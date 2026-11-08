@@ -41,10 +41,19 @@ fi
 
 # torch==2.6 (CUDA 12.4 build from PyPI), moshi from git, sphn, whisper_timestamped, ...
 pip install -e .
+# Keep torchaudio matched to torch (pip otherwise picks 2.11), and add what the G0 identity gate needs
+# (scripts/g0_gate_fdb.py: speechbrain ECAPA, pandas, soundfile) without touching the pinned core.
+printf 'torch==2.6.0
+torchaudio==2.6.0
+numpy==2.2.6
+moshi==0.2.13
+sphn==0.2.1
+' > "$W/configs/constraints_moshi_ft.txt"
+pip install -c "$W/configs/constraints_moshi_ft.txt" "torchaudio==2.6.0" "speechbrain==1.0.3" pandas soundfile
 
 python - <<'PY'
-import torch, sphn, moshi
-print("torch", torch.__version__, "| cuda build", torch.version.cuda)
+import torch, torchaudio, sphn, moshi, speechbrain
+print("torch", torch.__version__, "| cuda build", torch.version.cuda, "| torchaudio", torchaudio.__version__, "| speechbrain", speechbrain.__version__)
 print("sphn", sphn.__version__ if hasattr(sphn, "__version__") else "ok")
 print("moshi", getattr(moshi, "__version__", "ok"))
 PY

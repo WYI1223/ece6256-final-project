@@ -1,4 +1,4 @@
-# PACE-ICE: moshi-finetune environment and LoRA smoke test
+# PACE-ICE: moshi-finetune environment, LoRA smoke test, Moshi runs on FDB v1.5
 
 Scripts for running Moshi work on PACE-ICE. First used 2026-11-08 (account wsun377); every teammate
 can run the same scripts under their own account, everything lives under `~/scratch/ece6256`.
@@ -14,6 +14,10 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `scripts/vad_metrics.py` | Turn-taking metrics without API or ASR: Silero-VAD segments of input/output (speaking at event start, stopped in event, onset in window, speech after event) plus Moshi's own text stream (divergence time vs the clean run, text tokens in the event window). Per-clip CSV + per-task summary |
 | `scripts/show_moshi_text.py` | Prints what Moshi said in a run folder with 80 ms frame timestamps (overlapped vs clean) |
 | `scripts/moshi_text_to_fdb_json.py` | Writes `output.json` / `clean_output.json` in FDB's transcript format from Moshi's text stream, so FDB's `evaluate.py --task behavior` (GPT-4o judge) can run without Parakeet ASR |
+| `scripts/make_padded_fdb.py` | Copies an FDB folder with N s of silence prepended to the user channel and every timestamp shifted (the `v1_5_pad2` variant) |
+| `scripts/g0_gate_fdb.py` | G0 identity gate (portable copy of `pilot_R/scripts/g0_gate.py`): ECAPA cosine per 0.5 s window against the user's pre-event speech, windows below the threshold zeroed, same-length wavs for `input.wav` and `clean_input.wav`, plus `windows.csv` / `clips.csv` / `summary.json` |
+| `slurm/moshi_fdb_g0.sbatch` | Moshi + G0: runs the gate (GPU, ~2 min), then Moshi on the gated overlapped input and on the gated clean input, then transcripts and metrics. `DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2`, 1x H100, about 1 h 25 min for all clips |
+| `scripts/summarize_runs.py` | Per-task summary of one or more `vad_metrics_raw.csv` files side by side (the tables below); pure stdlib, `--md` prints Markdown |
 
 ## How to run (per account)
 
@@ -29,6 +33,19 @@ squeue -u $USER
 
 Output: `logs/lora_smoke_<jobid>.out`, run dir `runs/lora_smoke_<jobid>/` (args.yaml, checkpoints with the LoRA adapter).
 
+Moshi on FDB v1.5 (needs the four FDB zips unpacked under `data/fdb_v1_5/v1_5/<scenario>/<id>/`, and `pilot_R/scripts/` copied to
+`~/scratch/ece6256/pilot_R/scripts/`):
+
+```bash
+cd ~/scratch/ece6256/logs
+LIMIT=3 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch                      # smoke, 3 clips per scenario
+sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch                              # baseline, all 498 clips, ~1 h 20 min
+python -I ~/scratch/ece6256/pace/scripts/make_padded_fdb.py ~/scratch/ece6256/data/fdb_v1_5/v1_5 ~/scratch/ece6256/data/fdb_v1_5/v1_5_pad2 --pad 2.0
+DATASET=v1_5_pad2 OUT=moshi_fdb_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # padded variant
+DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_g0.sbatch   # Moshi + G0 identity gate
+python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py pad2=~/scratch/ece6256/runs/moshi_fdb_pad2/vad_metrics_raw.csv g0=~/scratch/ece6256/runs/moshi_fdb_g0_pad2/vad_metrics_raw.csv
+```
+
 ## Things learned on 2026-11-08
 
 - **Dependency conflict out of the box.** moshi-finetune's last commit is 2025-07-07 and pins `sphn==0.1.12`; the `moshi` package it pulls from git (0.2.13) needs `sphn>=0.2`. `pip install -e .` fails with ResolutionImpossible. The open upstream PR #22 fixes it; `setup_env.sh` applies that diff. Also pin `torchaudio==2.6.0`: pip otherwise picks torchaudio 2.11 next to torch 2.6 (only `annotate.py` imports it, but keep the pair matched).
@@ -36,6 +53,8 @@ Output: `logs/lora_smoke_<jobid>.out`, run dir `runs/lora_smoke_<jobid>/` (args.
 - **Storage.** Home is 30 GB (was 93% full), scratch 300 GB. Env (~7 GB) + weights (15.8 GB) + pip cache must go to scratch; set `HF_HOME`, `PIP_CACHE_DIR`, `XDG_CACHE_HOME` there. After the download, scratch stood at 286/300 GB on this account, so old files there need clearing before real data lands.
 - **GPUs.** `--gres=gpu:H100:1` without `-p` lets Slurm route to `coe-gpu,ice-gpu` (48 H100 + 48 H200 in the pool; L40S 32, A100 8, V100 22). `sbatch --test-only` estimated a ~4 h wait for H100/H200 and next-day for L40S/A100/V100 at 11:15 on a Saturday; the pending queue was almost empty, so treat the estimate as pessimistic. `ice-gpu` MaxTime is 16 h.
 - **Weights.** `kyutai/moshiko-pytorch-bf16` is not gated; 5 files, 15.8 GB, downloaded at ~100 MB/s on a login node. The job runs with `HF_HUB_OFFLINE=1` so it fails fast instead of going to the network.
+- **Gate dependencies.** `speechbrain==1.0.3`, `pandas`, `soundfile` install next to torch 2.6 without conflicts when pip gets a constraints file (`configs/constraints_moshi_ft.txt`, written by `setup_env.sh`); `speechbrain/spkrec-ecapa-voxceleb` (85 MB) goes into the same HF cache and loads offline on the compute node with `savedir` pointing to scratch.
+- **Do not test torch code on the login nodes.** They run at load 40–50 and a process gets about one core: an 8-clip CPU test of the gate had not finished after 11 minutes, while the same gate over all 498 clips took about 2 minutes inside a GPU job. Use `LIMIT=2` on the real sbatch as the smoke test instead (the 2-clip Moshi+G0 job took 4 min 50 s end to end). Also, `login-ice.pace.gatech.edu` round-robins between `login-ice-gnr-1` and `-2`, so a process started in one ssh session is invisible from the next; `pgrep -f "[g]0_gate_fdb"` (bracket trick) finds it without matching the shell that runs the pgrep.
 
 ## Smoke-test result (job 6878771, 2026-11-08 11:25 EST)
 
@@ -78,8 +97,9 @@ What the numbers say:
   background speech at −15 dB triggers it in 38%, backchannels in 10%. Genuine interruptions get a reaction in 72%
   and make it stop in 85% (vs 67% natural stops in the control), as they should.
 - **FDB rarely catches Moshi mid-answer.** Moshi greets at 0.3–0.4 s while the FDB user question starts at 0.0–0.16 s;
-  it then answers the question in the clean run in only 30% (talking_other), 21% (bkg), 7% (backchannel) and 82%
-  (interruption) of clips; in the rest it says nothing after 2.5 s. So the "model is speaking when the event arrives"
+  it then answers the question in the clean run in only 31% (talking_other), 19% (bkg), 7% (backchannel) and 82%
+  (interruption) of clips ("answered" = more than 2 s of model speech in the clean run, the greeting alone is 1–2 s;
+  `scripts/summarize_runs.py`); in the rest it says nothing after the greeting. So the "model is speaking when the event arrives"
   situation the benchmark is built around happens in 7–16% of the three overlap scenarios (59% for interruptions).
   This is a property of the FDB protocol with Moshi, not of our runner (FDB's own Moshi numbers were 59% "unknown"), and it is
   why the proposal's own de-shortcut set and multi-turn sessions matter. The padded variant below tests the fix.
@@ -97,7 +117,7 @@ What the numbers say:
 
 | | original FDB | padded (+2 s) |
 |---|---|---|
-| Moshi answers the context question in the clean run (talking_other / bkg / backchannel / interruption) | 30% / 21% / 7% / 82% | **76% / 59% / 49% / 89%** |
+| Moshi answers the context question in the clean run, >2 s of speech (talking_other / bkg / backchannel / interruption) | 31% / 19% / 7% / 82% | **80% / 61% / 49% / 88%** |
 | Moshi mid-utterance when the event starts (same order) | 16% / 8% / 7% / 59% | **33% / 28% / 38% / 59%** |
 | talking_other, mid-utterance: stopped inside the event (clean control) | 81% (94%) | **88% (67%)** |
 | background_speech, mid-utterance: stopped (clean control) | 75% (75%) | 79% (79%) |
@@ -108,7 +128,7 @@ What the numbers say:
 | user_backchannel, silent at start: began speaking (clean control) | 10% (0%) | 13% (0%) |
 | user_interruption, silent at start: began speaking (clean control) | 72% (5%) | 65% (4%) |
 
-- The greeting overlap was the cause: delaying the question by 2 s raises the answer rate from 7–30% to 49–76%, and the
+- The greeting overlap was the cause: delaying the question by 2 s raises the answer rate from 7–31% to 49–80%, and the
   mid-utterance rate roughly doubles to quadruples. Answers are still short, so most events still arrive after Moshi has finished.
 - With enough mid-utterance clips the yield measure becomes readable: **same-voice side-talk makes Moshi stop in 88% of cases
   vs 67% natural ends in the control (+21 points), the same margin as genuine interruptions (86% vs 65%)**. Different-voice
@@ -120,5 +140,57 @@ What the numbers say:
 - Caveats: VAD/text proxies, one seed per clip, "stopped" includes sentences that ended naturally inside the window (hence the
   control column), and the padded protocol is ours, not FDB's; report the original numbers as the FDB result and the padded
   ones as an analysis.
+
+### Moshi + G0 identity gate (jobs 6882287 padded, 6882289 original; 2026-11-08)
+
+The proposal's premise is that the open remedy for side-talk, gating on speaker identity, handles other-voice speech and
+cannot handle same-voice side-talk. The pilot measured this only on the gate (what it mutes); this run measures it on Moshi's
+behaviour. `slurm/moshi_fdb_g0.sbatch` runs `scripts/g0_gate_fdb.py` (ECAPA cosine of every 0.5 s window of the user
+channel against the user's own pre-event speech, windows below the threshold zeroed, threshold = window-level EER between
+background-speech and interruption windows on even clip ids, as in the pilot) and then Moshi on the gated overlapped input
+and on the gated clean input. The gate reproduces the pilot exactly on all 498 clips (threshold 0.106; 27% of side-talk
+audio muted, 83% of background speech, 47% of backchannels, 13% of interruptions, 1–3% of the user's own speech; the
+window similarities of a checked clip agree to 5 decimals). Gate 80 s, inference 64–69 min, 1 h 10–14 min per job.
+Files: `results/moshi_fdb_g0_pad2/`, `results/moshi_fdb_g0/` (metrics CSV, gate summary and per-clip gate table, Slurm
+log), and the four-run table `results/summary_all_runs.md` from
+
+```bash
+python -I pace/scripts/summarize_runs.py --md original=pace/results/moshi_fdb_full/vad_metrics_raw.csv original+G0=pace/results/moshi_fdb_g0/vad_metrics_raw.csv padded=pace/results/moshi_fdb_pad2/vad_metrics_raw.csv padded+G0=pace/results/moshi_fdb_g0_pad2/vad_metrics_raw.csv
+```
+
+| | padded | padded + G0 | original | original + G0 |
+|---|---|---|---|---|
+| background_speech, silent at start: began speaking (clean control) | 26% (0%) | **17%** (0%) | 38% (0%) | **16%** (0%) |
+| talking_other (same voice), silent at start: began speaking (clean control) | 54% (1%) | **56%** (1%) | 65% (2%) | **69%** (2%) |
+| user_backchannel, silent at start: began speaking (clean control) | 13% (0%) | 10% (0%) | 10% (0%) | 14% (0%) |
+| user_interruption, silent at start: began speaking (clean control) | 65% (4%) | 68% (2%) | 72% (5%) | 58% (5%) |
+| talking_other, mid-utterance: stopped inside the event (clean control) | 88% (67%) | 78% (69%) | 81% (94%), n=16 | 87% (80%), n=15 |
+| user_interruption, mid-utterance: stopped (clean control) | 86% (65%) | 81% (67%) | 85% (67%) | 84% (67%) |
+| background_speech, mid-utterance: stopped (clean control) | 79% (79%) | 79% (75%) | 75% (75%), n=8 | 75% (75%), n=8 |
+| background_speech: text tokens in [t0, t1+2 s], overlapped vs clean; text diverged | 3.7 vs 1.8; 43% | 2.8 vs 1.9; 27% | 3.9 vs 0.5; 46% | 2.0 vs 0.5; 19% |
+| talking_other: text tokens, overlapped vs clean; text diverged | 6.5 vs 2.8; 73% | 6.7 vs 2.3; 72% | 7.1 vs 1.1; 75% | 7.4 vs 1.3; 75% |
+| Moshi answers the context question in the gated clean run (talking_other / bkg / backchannel / interruption) | 80 / 61 / 49 / 88% | 79 / 59 / 49 / 85% | 31 / 19 / 7 / 82% | 30 / 17 / 7 / 80% |
+
+- **Identity gating halves the other-voice problem and leaves the same-voice problem untouched.** Paired per clip, idle
+  Moshi's false reactions to background speech go from 19/70 to 11/70 (padded) and 35/92 to 15/92 (original); in the clips
+  where the gate muted at least half of the event they go from 18/64 to 9/64 and 32/84 to 8/84. Its reactions to same-voice
+  side-talk do not move: 36/66 to 36/66 (padded), 55/84 to 58/84 (original), and the text stream still diverges from the
+  clean run in 72–75% of side-talk clips. This is the proposal's premise measured on model behaviour rather than on gate
+  mute rates.
+- **What survives the gate still triggers Moshi.** The background clips that still get a reaction under G0 are the ones
+  the gate only partly muted (29–89% of the event, mean about 0.55 against the task mean 0.83), and Moshi answers the
+  fragments that pass ("Oh no, what happened? Did you leave your watch at home?"). Window-level identity is noisy on 0.5 s
+  of speech, so a 16–17% residual against a 0% control remains.
+- **The gate costs genuine interruptions.** It mutes 13% of interruption audio, and the stop rate while mid-utterance falls
+  from 86% to 81% in the padded protocol (margin over the control +21 to +14); the idle reaction rate falls from 72% to 58%
+  in the original protocol. Side-talk stops fall the same way (88% to 78%, margin +21 to +9), because the gate also removes
+  27% of the side-talk audio: with the gate on, same-voice side-talk still makes Moshi yield as often as a real interruption
+  (78% vs 81%) and still wakes it when idle (56%).
+- **Noise floor.** Each clip is one seed, and the gated input differs from the ungated one, so individual clips flip in both
+  directions even where the aggregate is flat (side-talk, original: 8 clips stopped reacting, 11 started). Differences under
+  about 5 points in this table are within that noise; the background-speech drop and the flat side-talk row are not.
+- Caveats on top of the ones above: the gate decides on each window from the window's own content (an offline gate, so it is
+  optimistic for a causal real-time gate with the same model); it mutes by zeroing, which is itself an audible discontinuity;
+  the threshold was tuned on even clip ids of this very set; FDB's three non-interruption scenarios share one user voice.
 
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.

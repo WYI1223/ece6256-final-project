@@ -168,7 +168,7 @@ Extra:
   * Per wav, it replays exactly the frame loop of kyutai `moshi/server.py::recv_loop`: 24 kHz, 1920-sample frames, drops the first encoded frame, then `LMGen.step` → `mimi.decode`.
   * It reproduces FDB's client alignment (1 leading frame of zeros, then trim or pad to the input length).
   * It writes `output.wav` / `clean_output.wav` and copies the provided `input.json` / `clean_input.json`.
-  * `--input_override runs/g0/.../wavs` produces the **Moshi + G0** condition.
+  * `--input_override runs/g0/.../wavs` produces the **Moshi + G0** condition; `--clean_input_override runs/g0/.../clean_wavs` gates the clean control the same way (added 2026-11-08). The gate itself runs on PACE through `../pace/scripts/g0_gate_fdb.py`, a path-free copy of `scripts/g0_gate.py` that reproduces its window similarities exactly; the Moshi+G0 job is `../pace/slurm/moshi_fdb_g0.sbatch`, results in `../pace/README.md`.
 * **Why not the alternatives.**
   * The repo's `fdb/v1_v1.5/model_inference/moshi/inference.py` is the FDB inference example for Moshi. It is a websocket client that streams in **real time** to `python -m moshi.server`. It also has a bug: `root_dir_path` is a `str` joined with `/`.
   * kyutai `python -m moshi.run_inference in.wav out.wav` reloads the 7B model per file and skips the server's first-frame convention.
@@ -211,7 +211,7 @@ Extra:
    * Even the stricter threshold that keeps exactly 95% of interruptions still accepts 65%.
    * G0 lets 73–80% of side-talk audio through.
    * Remaining risk: the small separability that does exist (AUC 0.61 voice-matched) is the far-field rendering, not addressee.
-4. **Blocked by PACE.**
+4. **Blocked by PACE** (written 11/3; unblocked 11/8: the raw, clean, padded and Moshi+G0 runs are in `../pace/README.md`, with VAD/text-stream proxies instead of the GPT-4o labels).
    * All Moshi numbers are blocked: raw, clean and Moshi+G0 Respond/Resume rates, so whether G0 actually helps on bkg_speech is still open.
    * Needs a GPU with ≥ 24 GB. The 3070 cannot hold the 7B bf16 model.
    * Scoring also needs an **OpenAI API key**, and the `gpt-4o-2024-08-06` snapshot must still be available, otherwise our numbers will not be comparable to the published ones.

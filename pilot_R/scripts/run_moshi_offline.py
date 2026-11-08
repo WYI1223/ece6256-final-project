@@ -31,6 +31,7 @@ Example:
   # G0 condition: feed identity-gated user channel instead of input.wav
   python -I scripts/run_moshi_offline.py ... --out_root OUT/moshi_g0 \
       --input_override runs/g0/win0.5_ctx0.0/wavs  # expects <override>/<scenario_alias>/<id>.wav
+  # ... and the gated clean control:  --prefix clean_ --clean_input_override runs/g0/.../clean_wavs
 """
 from __future__ import annotations
 
@@ -63,6 +64,8 @@ def main():
     ap.add_argument("--tasks", nargs="+", default=list(ALIAS))
     ap.add_argument("--prefix", default="", choices=["", "clean_"], help='"" -> input.wav, "clean_" -> clean_input.wav')
     ap.add_argument("--input_override", default=None, help="dir with <scenario_alias>/<id>.wav replacing input.wav")
+    ap.add_argument("--clean_input_override", default=None,
+                    help="dir with <scenario_alias>/<id>.wav replacing clean_input.wav (gated clean control)")
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--seed", type=int, default=4242)
@@ -111,6 +114,8 @@ def main():
             inp = src / f"{args.prefix}input.wav"
             if args.input_override and args.prefix == "":
                 inp = Path(args.input_override) / ALIAS[task] / f"{cid}.wav"
+            if args.clean_input_override and args.prefix == "clean_":
+                inp = Path(args.clean_input_override) / ALIAS[task] / f"{cid}.wav"
             pcm, _ = sphn.read(str(inp), sample_rate=sr)          # (C, T) float32 @ 24 kHz
             pcm = pcm[:1]                                          # mono user channel
             n_target = pcm.shape[-1]

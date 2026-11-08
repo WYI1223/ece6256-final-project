@@ -43,4 +43,10 @@ with open(d / "smoke.jsonl", "w") as f:
         print(f"{Path(p).name:10s} {dur:6.1f} s  transcript={'yes' if Path(p).with_suffix('.json').exists() else 'NO'}")
 print("wrote", d / "smoke.jsonl")
 PY
+# ECAPA-TDNN speaker encoder for the G0 identity gate (scripts/g0_gate_fdb.py), ~85 MB, into the same HF cache
+python - <<'PY'
+from huggingface_hub import snapshot_download
+print("ecapa at", snapshot_download("speechbrain/spkrec-ecapa-voxceleb"))
+PY
+
 echo ASSETS_DONE
