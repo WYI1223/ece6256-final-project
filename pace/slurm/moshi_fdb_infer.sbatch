@@ -4,7 +4,9 @@
 # timing metrics. No API key needed. Submit from the logs dir:
 #   cd ~/scratch/ece6256/logs && LIMIT=3 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # smoke
 #   cd ~/scratch/ece6256/logs && sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch           # all 499 clips
-# Env vars: LIMIT (clips per task, 0 = all), TASKS, COND (raw|clean|both), OUT (run dir name).
+# Env vars: LIMIT (clips per task, 0 = all), TASKS, COND (raw|clean|both), OUT (run dir name),
+#           DATASET (subdir of data/fdb_v1_5: v1_5 = original, v1_5_pad2 = 2 s silence prepended, see scripts/make_padded_fdb.py).
+#   e.g. DATASET=v1_5_pad2 OUT=moshi_fdb_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch
 #SBATCH -J moshi_fdb
 #SBATCH -o moshi_fdb_%j.out
 #SBATCH -N 1
@@ -19,6 +21,7 @@ LIMIT=${LIMIT:-0}
 TASKS=${TASKS:-"talking_to_other background_speech user_backchannel user_interruption"}
 COND=${COND:-both}
 OUT=${OUT:-moshi_fdb}
+DATASET=${DATASET:-v1_5}
 export HF_HOME="$W/hf" HF_HUB_OFFLINE=1 XDG_CACHE_HOME="$W/.cache" PYTHONUNBUFFERED=1
 if ! command -v module >/dev/null 2>&1; then
   for f in /etc/profile.d/z00_lmod_pace.sh /etc/profile.d/modules.sh; do [ -r "$f" ] && source "$f" && break; done
@@ -26,9 +29,9 @@ fi
 module load python/3.11.9
 source "$W/envs/moshi-ft/bin/activate"
 
-echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  LIMIT=$LIMIT COND=$COND"
+echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  LIMIT=$LIMIT COND=$COND DATASET=$DATASET"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-DATA="$W/data/fdb_v1_5/v1_5"
+DATA="$W/data/fdb_v1_5/$DATASET"
 RUN="$W/runs/$OUT"
 mkdir -p "$RUN"
 cd "$W/pilot_R/scripts"
