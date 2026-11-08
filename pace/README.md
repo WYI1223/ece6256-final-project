@@ -82,13 +82,43 @@ What the numbers say:
   (interruption) of clips; in the rest it says nothing after 2.5 s. So the "model is speaking when the event arrives"
   situation the benchmark is built around happens in 7–16% of the three overlap scenarios (59% for interruptions).
   This is a property of the FDB protocol with Moshi, not of our runner (FDB's own Moshi numbers were 59% "unknown"), and it is
-  why the proposal's own de-shortcut set and multi-turn sessions matter. A cheap variant worth running: prepend about 2 s
-  of silence to the user channel so the greeting finishes before the question, then the event would land mid-answer far
-  more often.
+  why the proposal's own de-shortcut set and multi-turn sessions matter. The padded variant below tests the fix.
 - Still missing for the FDB-comparable table: the GPT-4o behaviour labels (C_RESPOND / C_RESUME / C_UNCERTAIN / C_UNKNOWN).
   `output.json` / `clean_output.json` in FDB format are already written from Moshi's text stream, so
   `fdb/v1_v1.5/evaluation/evaluate.py --task behavior` only needs an OpenAI key (model `gpt-4o-2024-08-06` is hard-coded;
   an OpenAI-compatible judge such as DeepSeek would need the model name changed and would not be comparable to the paper).
 - PersonaPlex-7B and Freeze-Omni baselines are not run yet (PersonaPlex weights are gated on Hugging Face).
+
+### Padded variant: 2 s of silence before the user channel (job 6880443, 2026-11-08)
+
+`scripts/make_padded_fdb.py` prepends 2.0 s of digital silence to input.wav / clean_input.wav and shifts every timestamp;
+`DATASET=v1_5_pad2 OUT=moshi_fdb_pad2 sbatch slurm/moshi_fdb_infer.sbatch`. Same 996 passes, 1 h 18 min. Files in
+`results/moshi_fdb_pad2/`.
+
+| | original FDB | padded (+2 s) |
+|---|---|---|
+| Moshi answers the context question in the clean run (talking_other / bkg / backchannel / interruption) | 30% / 21% / 7% / 82% | **76% / 59% / 49% / 89%** |
+| Moshi mid-utterance when the event starts (same order) | 16% / 8% / 7% / 59% | **33% / 28% / 38% / 59%** |
+| talking_other, mid-utterance: stopped inside the event (clean control) | 81% (94%) | **88% (67%)** |
+| background_speech, mid-utterance: stopped (clean control) | 75% (75%) | 79% (79%) |
+| user_backchannel, mid-utterance: stopped (clean control) | 14% (14%) | 30% (27%) |
+| user_interruption, mid-utterance: stopped (clean control) | 85% (67%) | 86% (65%) |
+| talking_other, silent at start: began speaking (clean control) | 65% (2%) | 54% (1%) |
+| background_speech, silent at start: began speaking (clean control) | 38% (0%) | 26% (0%) |
+| user_backchannel, silent at start: began speaking (clean control) | 10% (0%) | 13% (0%) |
+| user_interruption, silent at start: began speaking (clean control) | 72% (5%) | 65% (4%) |
+
+- The greeting overlap was the cause: delaying the question by 2 s raises the answer rate from 7–30% to 49–76%, and the
+  mid-utterance rate roughly doubles to quadruples. Answers are still short, so most events still arrive after Moshi has finished.
+- With enough mid-utterance clips the yield measure becomes readable: **same-voice side-talk makes Moshi stop in 88% of cases
+  vs 67% natural ends in the control (+21 points), the same margin as genuine interruptions (86% vs 65%)**. Different-voice
+  background speech adds nothing (79% vs 79%) and backchannels little (30% vs 27%). So Moshi yields to same-voice side-talk as
+  if it were a real interruption, and ignores other-voice speech: exactly the identity-vs-addressee split the proposal is about.
+  Of the 29 side-talk stops, 10 resumed speaking within 2 s of the event's end.
+- Idle-Moshi reactions to side-talk drop from 65% to 54% when the question was actually answered first (the model has "said its
+  piece"), still 50 points above the control. Stop latency to side-talk is 1.3 s (0.8 s unpadded), to interruptions 1.8 s.
+- Caveats: VAD/text proxies, one seed per clip, "stopped" includes sentences that ended naturally inside the window (hence the
+  control column), and the padded protocol is ours, not FDB's; report the original numbers as the FDB result and the padded
+  ones as an analysis.
 
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.
