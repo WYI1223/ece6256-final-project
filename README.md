@@ -4,7 +4,7 @@
 
 Georgia Tech ECE 6256 Conversational AI, final-project repository (private). Open full-duplex speech models (Moshi, PersonaPlex, Freeze-Omni) answer when the user turns to a third person; the shipped fixes have no published method, and the open remedies gate on speaker identity, which cannot help when the side-talk is in the user's own voice. We measure how much identity gating solves, build a de-shortcut same-voice side-talk test set with voice cloning, LoRA-fine-tune Moshi on cue-controlled synthetic side-talk, and ablate lexical against acoustic cues.
 
-**Status (2026-11-07):** proposal submitted 11/5; instructor feedback expected within a week (around 11/12). Next deliverable is the 11/19 milestone. PACE-ICE is reachable again.
+**Status (2026-11-08):** proposal submitted 11/5; instructor feedback expected within a week (around 11/12). Next deliverable is the 11/19 milestone. PACE-ICE is reachable again, and the moshi-finetune LoRA smoke test passed on one H100 (see `pace/README.md`).
 
 | deadline | deliverable |
 |---|---|
@@ -21,6 +21,7 @@ Work split: the proposal names one area per member (§6), but in practice whoeve
 |---|---|
 | `ConvAI_Fall2026_Final_Project.pdf` | The instructor's assignment handout (Oct 26, 2026): the five tests a proposal must pass, deliverables, the final-paper rubric, and the code/data requirements |
 | `proposal/` | Submitted proposal `proposal_submitted_2026-11-05.pdf`, its source `proposal.tex` / `proposal.bib` (20 entries, 17 cited), `build.sh`, and a `README.md` (Chinese) with the change log, the citation-verification record and where every number in the text comes from |
+| `pace/` | PACE-ICE scripts: moshi-finetune environment setup, weight/data download, LoRA smoke-test config and Slurm job, the upstream dependency patch, and the smoke-test log and metrics under `results/` |
 | `pilot_R/` | Pilot for the main topic on Full-Duplex-Bench v1.5: ECAPA identity cue per scenario, the G0 window gate, the vocative/far-field shortcut check, Chatterbox voice-clone timing. Results, figure and exact commands in `pilot_R/README_pilot.md`; Table 1 of the proposal comes from `pilot_R/runs/similarity/` and `pilot_R/runs/g0/` |
 | `pilot_B/` | Pilot for the former Plan B (ConFormBench closed-loop error persistence, DeepSeek API), dropped from the submitted proposal. Results in `pilot_B/README_pilot.md` and `pilot_B/runs/r2_analysis.md` |
 | `选题建议-2026-11-02.md` | Topic survey and recommendation (Chinese): what is already taken in the field, the recommended topic plus three backups, analysis of the two directions from the team doc, both pilot results |

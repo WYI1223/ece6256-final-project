@@ -1,0 +1,134 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-08-2026 11:25:08
+Job ID:    6878771
+User ID:   wsun377
+Account:   ece
+Job name:  lora_smoke
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-011-8-0.pace.gatech.edu  job: 6878771  Sun Nov  8 11:25:09 AM EST 2026
+name, memory.total [MiB], driver_version
+NVIDIA H100 80GB HBM3, 81559 MiB, 615.71.09
+== config: /home/hice1/wsun377/scratch/ece6256/configs/lora_smoke_6878771.yaml
+# moshi-finetune config for the LoRA smoke test. /home/hice1/wsun377/scratch/ece6256 and /home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771 are filled in by slurm/lora_smoke.sbatch.
+# Same LoRA settings as the proposal (rank 128, scaling 2); only the schedule is tiny: 10 steps, batch 2, 30 s clips.
+data:
+  train_data: /home/hice1/wsun377/scratch/ece6256/data/dailytalk_smoke/smoke.jsonl
+  eval_data: ''
+  shuffle: true
+
+moshi_paths:
+  hf_repo_id: "kyutai/moshiko-pytorch-bf16"
+
+full_finetuning: false
+lora:
+  enable: true
+  rank: 128
+  scaling: 2.
+  ft_embed: false
+
+first_codebook_weight_multiplier: 100.
+text_padding_weight: .5
+
+duration_sec: 30
+batch_size: 2
+max_steps: 10
+gradient_checkpointing: true
+optim:
+  lr: 2e-6
+  weight_decay: 0.1
+  pct_start: 0.05
+
+seed: 0
+log_freq: 1
+eval_freq: 0
+do_eval: false
+do_ckpt: true
+ckpt_freq: 10
+save_adapters: true
+
+run_dir: /home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771
+== moshi-finetune @ 2acc879
+Warning: `hf_repo_id` is set but `config_path` is None. This will load default models.
+2026-11-08 11:25:21 (EST) - 0:00:07 - distributed - INFO - torch.cuda.device_count: 1
+2026-11-08 11:25:21 (EST) - 0:00:07 - distributed - INFO - CUDA_VISIBLE_DEVICES: 0
+2026-11-08 11:25:21 (EST) - 0:00:07 - distributed - INFO - local rank: 0
+2026-11-08 11:25:22 (EST) - 0:00:07 - train - INFO - Going to init comms...
+2026-11-08 11:25:22 (EST) - 0:00:07 - train - INFO - Run dir: /home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771
+[rank0]:[W1108 11:25:22.911124941 ProcessGroupNCCL.cpp:4561] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 to perform barrier as devices used by this process are currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. Specify device_ids in barrier() to force use of a particular device, or call init_process_group() with a device_id.
+2026-11-08 11:25:22 (EST) - 0:00:08 - train - INFO - TrainArgs: {'batch_size': 2,
+ 'ckpt_freq': 10,
+ 'data': {'eval_data': '',
+          'shuffle': True,
+          'train_data': '/home/hice1/wsun377/scratch/ece6256/data/dailytalk_smoke/smoke.jsonl'},
+ 'do_ckpt': True,
+ 'do_eval': False,
+ 'duration_sec': 30.0,
+ 'eval_freq': 0,
+ 'first_codebook_weight_multiplier': 100.0,
+ 'full_finetuning': False,
+ 'gradient_checkpointing': True,
+ 'log_freq': 1,
+ 'lora': {'enable': True, 'ft_embed': False, 'rank': 128, 'scaling': 2.0},
+ 'max_norm': 1.0,
+ 'max_steps': 10,
+ 'moshi_paths': {'config_path': None,
+                 'hf_repo_id': 'kyutai/moshiko-pytorch-bf16',
+                 'mimi_path': None,
+                 'moshi_path': None,
+                 'tokenizer_path': None},
+ 'num_ckpt_keep': 3,
+ 'num_microbatches': 1,
+ 'optim': {'lr': 2e-06, 'pct_start': 0.05, 'weight_decay': 0.1},
+ 'overwrite_run_dir': False,
+ 'param_dtype': 'bfloat16',
+ 'run_dir': '/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771',
+ 'save_adapters': True,
+ 'seed': 0,
+ 'text_padding_weight': 0.5,
+ 'wandb': {'key': None, 'offline': False, 'project': None, 'run_name': None},
+ 'world_size': 1}
+2026-11-08 11:25:22 (EST) - 0:00:08 - train - INFO - Loading Mimi and Moshi...
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+2026-11-08 11:25:23 (EST) - 0:00:09 - finetune.wrapped_model - INFO - Converting model to dtype torch.bfloat16 ...
+2026-11-08 11:25:23 (EST) - 0:00:09 - finetune.wrapped_model - INFO - Initializing lora layers ...
+2026-11-08 11:25:24 (EST) - 0:00:10 - finetune.wrapped_model - INFO - Finished initialization!
+2026-11-08 11:25:55 (EST) - 0:00:40 - train - INFO - step: 000001 - done (%): 10.0 - loss: 1.908 - lr: 2.0e-06 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 340.6 - avg_words_per_second: 340.6 - ETA: >2026-11-08 11:28:53
+2026-11-08 11:25:56 (EST) - 0:00:41 - train - INFO - step: 000002 - done (%): 20.0 - loss: 2.172 - lr: 1.9e-06 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 9457.2 - avg_words_per_second: 657.5 - ETA: >2026-11-08 11:27:18
+2026-11-08 11:25:56 (EST) - 0:00:42 - train - INFO - step: 000003 - done (%): 30.0 - loss: 1.889 - lr: 1.7e-06 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 9487.5 - avg_words_per_second: 953.2 - ETA: >2026-11-08 11:26:46
+2026-11-08 11:25:57 (EST) - 0:00:43 - train - INFO - step: 000004 - done (%): 40.0 - loss: 2.257 - lr: 1.4e-06 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 9462.2 - avg_words_per_second: 1229.7 - ETA: >2026-11-08 11:26:30
+2026-11-08 11:25:58 (EST) - 0:00:43 - train - INFO - step: 000005 - done (%): 50.0 - loss: 2.060 - lr: 1.1e-06 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 9736.8 - avg_words_per_second: 1490.0 - ETA: >2026-11-08 11:26:20
+Rank 0 finished epoch 1
+2026-11-08 11:25:59 (EST) - 0:00:44 - train - INFO - step: 000006 - done (%): 60.0 - loss: 2.231 - lr: 7.5e-07 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 9432.7 - avg_words_per_second: 1733.3 - ETA: >2026-11-08 11:26:14
+2026-11-08 11:25:59 (EST) - 0:00:45 - train - INFO - step: 000007 - done (%): 70.0 - loss: 1.962 - lr: 4.5e-07 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 7937.0 - avg_words_per_second: 1951.2 - ETA: >2026-11-08 11:26:10
+2026-11-08 11:26:00 (EST) - 0:00:46 - train - INFO - step: 000008 - done (%): 80.0 - loss: 1.792 - lr: 2.1e-07 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 10051.5 - avg_words_per_second: 2169.7 - ETA: >2026-11-08 11:26:06
+2026-11-08 11:26:01 (EST) - 0:00:46 - train - INFO - step: 000009 - done (%): 90.0 - loss: 2.011 - lr: 5.4e-08 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 10025.1 - avg_words_per_second: 2376.6 - ETA: >2026-11-08 11:26:04
+2026-11-08 11:26:01 (EST) - 0:00:47 - train - INFO - step: 000010 - done (%): 100.0 - loss: 2.037 - lr: 8.0e-12 - peak_alloc_mem (GB): 22.8 - alloc_mem (GB): 20.6 - words_per_second: 10056.3 - avg_words_per_second: 2573.1 - ETA: >2026-11-08 11:26:01
+2026-11-08 11:26:01 (EST) - 0:00:47 - checkpointing - INFO - Dumping checkpoint in /home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/checkpoints/checkpoint_000010/consolidated using tmp name: tmp.consolidated
+2026-11-08 11:26:02 (EST) - 0:00:48 - checkpointing - INFO - Done dumping checkpoint in /home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/checkpoints/checkpoint_000010/consolidated for step: 10
+2026-11-08 11:26:02 (EST) - 0:00:48 - checkpointing - INFO - Done deleting checkpoints 
+2026-11-08 11:26:02 (EST) - 0:00:48 - checkpointing - INFO - Done!
+2026-11-08 11:26:02 (EST) - 0:00:48 - train - INFO - done!
+2026-11-08 11:26:02 (EST) - 0:00:48 - utils - INFO - Closing: eval_logger
+2026-11-08 11:26:02 (EST) - 0:00:48 - utils - INFO - Closed: eval_logger
+2026-11-08 11:26:02 (EST) - 0:00:48 - utils - INFO - Closing: metrics_logger
+2026-11-08 11:26:02 (EST) - 0:00:48 - utils - INFO - Closed: metrics_logger
+2026-11-08 11:26:02 (EST) - 0:00:48 - train - INFO - Closed everything!
+[rank0]:[W1108 11:26:03.879523510 ProcessGroupNCCL.cpp:1496] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+== train wall time: 55 s
+== run dir ==
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/metrics.train.jsonl
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/tb
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/tb/events.out.tfevents.1794155122.atl1-1-03-011-8-0.pace.gatech.edu.983647.1.eval
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/tb/events.out.tfevents.1794155122.atl1-1-03-011-8-0.pace.gatech.edu.983647.0.train
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/checkpoints
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/checkpoints/checkpoint_000010
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/checkpoints/checkpoint_000010/consolidated
+/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771/args.yaml
+737M	/home/hice1/wsun377/scratch/ece6256/runs/lora_smoke_6878771
+memory.used [MiB]
+0 MiB
+SMOKE_DONE

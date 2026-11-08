@@ -1,0 +1,38 @@
+# moshi-finetune config for the LoRA smoke test. __W__ and __RUN__ are filled in by slurm/lora_smoke.sbatch.
+# Same LoRA settings as the proposal (rank 128, scaling 2); only the schedule is tiny: 10 steps, batch 2, 30 s clips.
+data:
+  train_data: __W__/data/dailytalk_smoke/smoke.jsonl
+  eval_data: ''
+  shuffle: true
+
+moshi_paths:
+  hf_repo_id: "kyutai/moshiko-pytorch-bf16"
+
+full_finetuning: false
+lora:
+  enable: true
+  rank: 128
+  scaling: 2.
+  ft_embed: false
+
+first_codebook_weight_multiplier: 100.
+text_padding_weight: .5
+
+duration_sec: 30
+batch_size: 2
+max_steps: 10
+gradient_checkpointing: true
+optim:
+  lr: 2e-6
+  weight_decay: 0.1
+  pct_start: 0.05
+
+seed: 0
+log_freq: 1
+eval_freq: 0
+do_eval: false
+do_ckpt: true
+ckpt_freq: 10
+save_adapters: true
+
+run_dir: __RUN__

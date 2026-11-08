@@ -1,0 +1,36 @@
+diff --git a/finetune/distributed.py b/finetune/distributed.py
+index 5e9d2de..126d984 100644
+--- a/finetune/distributed.py
++++ b/finetune/distributed.py
+@@ -22,12 +22,16 @@ def get_world_size() -> int:
+ 
+ 
+ def visible_devices() -> List[int]:
+-    return [int(d) for d in os.environ["CUDA_VISIBLE_DEVICES"].split(",")]
++    cvd = os.environ.get("CUDA_VISIBLE_DEVICES")
++    if cvd is not None:
++        return [int(d) for d in cvd.split(",")]
++    # CUDA_VISIBLE_DEVICES not set — enumerate all available devices.
++    return list(range(torch.cuda.device_count()))
+ 
+ 
+ def set_device():
+     logger.info(f"torch.cuda.device_count: {torch.cuda.device_count()}")
+-    logger.info(f"CUDA_VISIBLE_DEVICES: {os.environ['CUDA_VISIBLE_DEVICES']}")
++    logger.info(f"CUDA_VISIBLE_DEVICES: {os.environ.get('CUDA_VISIBLE_DEVICES', '<not set>')}")
+     logger.info(f"local rank: {int(os.environ['LOCAL_RANK'])}")
+ 
+     assert torch.cuda.is_available()
+diff --git a/pyproject.toml b/pyproject.toml
+index 22ff2d5..1c791a4 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -17,7 +17,7 @@ dependencies = [
+   # We could also use [tool.uv.sources] to point to the git repo, but this maintains
+   # compatibility with `pip install -e .`
+   "moshi @ git+https://github.com/kyutai-labs/moshi.git#subdirectory=moshi",
+-  "sphn==0.1.12",
++  "sphn>=0.2.0,<0.3.0",
+   "auditok==0.2",
+   "whisper_timestamped",
+   "huggingface_hub",
