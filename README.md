@@ -2,25 +2,28 @@
 
 **Working title:** *Is That for Me? Addressee-Aware Turn-Keeping for Open Full-Duplex Speech Models under Same-Voice Side-Talk*
 
-Georgia Tech ECE 6256 Conversational AI, final-project repository. Open full-duplex speech models (Moshi, PersonaPlex, Freeze-Omni) answer when the user turns to a third person; the shipped fixes have no published method, and the open remedies gate on speaker identity, which cannot help when the side-talk is in the user's own voice. We propose to measure how much identity gating solves, build a de-shortcut same-voice side-talk test set with voice cloning, LoRA-fine-tune Moshi on cue-controlled synthetic side-talk, and ablate lexical against acoustic cues.
+Georgia Tech ECE 6256 Conversational AI, final-project repository (private). Open full-duplex speech models (Moshi, PersonaPlex, Freeze-Omni) answer when the user turns to a third person; the shipped fixes have no published method, and the open remedies gate on speaker identity, which cannot help when the side-talk is in the user's own voice. We measure how much identity gating solves, build a de-shortcut same-voice side-talk test set with voice cloning, LoRA-fine-tune Moshi on cue-controlled synthetic side-talk, and ablate lexical against acoustic cues.
 
-Status (2026-11-03): proposal draft ready for the 11/5 deadline; topic pilots done on a laptop; PACE jobs prepared but not yet run.
+**Status (2026-11-07):** proposal submitted 11/5; instructor feedback expected within a week (around 11/12). Next deliverable is the 11/19 milestone. PACE-ICE is reachable again.
 
 | deadline | deliverable |
 |---|---|
-| 11/5 | proposal (2-page ACL format, >= 5 team-verified citations) |
-| 11/19 | milestone |
-| 12/3 | poster |
-| 12/8 | paper + code |
+| 11/5 (done) | proposal: 2 pages ACL format plus references |
+| 11/19 | milestone: 4 pages ACL plus references; draft Introduction/Background, a running baseline with at least one real result, changes since the proposal and the plan for the last three weeks |
+| 12/3 | poster (PDF due the night before) |
+| 12/8 | paper (up to 8 pages plus references, Limitations, Ethics, appendices) + code repository |
+
+Roles (proposal §6): Zimo Fan, evaluation and baselines; Ruihuan Gao, synthesis and test sets; Ruize Sun, G0 and analysis; Weiyi Sun, LoRA.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `proposal/` | ACL-format proposal: `proposal.tex`, `proposal.bib` (14 verified entries), compiled `proposal.pdf`, `build.sh`, and a `README.md` with the citation-verification record and the must-change list (author placeholders!) |
+| `ConvAI_Fall2026_Final_Project.pdf` | The instructor's assignment handout (Oct 26, 2026): the five tests a proposal must pass, deliverables, the final-paper rubric, and the code/data requirements |
+| `proposal/` | Submitted proposal `proposal_submitted_2026-11-05.pdf`, its source `proposal.tex` / `proposal.bib` (20 entries, 17 cited), `build.sh`, and a `README.md` (Chinese) with the change log, the citation-verification record and where every number in the text comes from |
 | `pilot_R/` | Pilot for the main topic on Full-Duplex-Bench v1.5: ECAPA identity cue per scenario, the G0 window gate, the vocative/far-field shortcut check, Chatterbox voice-clone timing. Results, figure and exact commands in `pilot_R/README_pilot.md`; Table 1 of the proposal comes from `pilot_R/runs/similarity/` and `pilot_R/runs/g0/` |
-| `pilot_B/` | Pilot for Plan B (ConFormBench closed-loop error persistence, DeepSeek API). Results in `pilot_B/README_pilot.md` and `pilot_B/runs/r2_analysis.md`; LLM-generated trajectories in `pilot_B/runs/*.jsonl` |
-| `选题建议-2026-11-02.md` | Topic survey and recommendation (Chinese): what is already taken in the field, the recommended topic R plus three backups, analysis of the two directions from the team doc, both pilot results, pointer to the proposal |
+| `pilot_B/` | Pilot for the former Plan B (ConFormBench closed-loop error persistence, DeepSeek API), dropped from the submitted proposal. Results in `pilot_B/README_pilot.md` and `pilot_B/runs/r2_analysis.md` |
+| `选题建议-2026-11-02.md` | Topic survey and recommendation (Chinese): what is already taken in the field, the recommended topic plus three backups, analysis of the two directions from the team doc, both pilot results |
 | `pilot_R/fdb`, `pilot_B/conformbench` | Git submodules: [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) @ `3e799c4` (CC BY-NC 4.0) and [ConFormBench](https://github.com/tveigel/conformbench) @ `23cbfd0` (MIT) |
 
 ## Clone
@@ -29,7 +32,7 @@ Status (2026-11-03): proposal draft ready for the 11/5 deadline; topic pilots do
 git clone --recursive https://github.com/WYI1223/ece6256-final-project.git
 ```
 
-Already cloned without `--recursive`? Run `git submodule update --init`.
+The repository is private, so cloning needs a GitHub login that has been added as a collaborator (`gh auth login` or a personal access token). Already cloned without `--recursive`? Run `git submodule update --init`.
 
 ## Build the proposal
 
@@ -37,7 +40,7 @@ Already cloned without `--recursive`? Run `git submodule update --init`.
 cd proposal && bash build.sh
 ```
 
-Needs `pdflatex` and `bibtex` (any TeX Live). For Overleaf, upload `proposal.tex`, `proposal.bib`, `acl.sty` and `acl_natbib.bst`. ACL convention does not count references toward the page limit (body is exactly 2 pages, references on page 3); `proposal/README.md` says which entries to cut if the instructor counts them.
+Needs `pdflatex` and `bibtex` (any TeX Live). The script writes `proposal/proposal.pdf`, which is git-ignored; the file of record is `proposal/proposal_submitted_2026-11-05.pdf`. For Overleaf, upload `proposal.tex`, `proposal.bib`, `acl.sty` and `acl_natbib.bst`. ACL convention does not count references toward the page limit (body is exactly 2 pages, references on page 3).
 
 ## Reproduce the pilots
 
