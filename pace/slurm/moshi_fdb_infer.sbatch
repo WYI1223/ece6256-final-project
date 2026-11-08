@@ -41,8 +41,10 @@ if [ "$COND" = clean ] || [ "$COND" = both ]; then
 fi
 echo "== inference wall time: $(( $(date +%s) - START )) s"
 
+echo "== FDB-format transcripts from Moshi's text stream =="
+python -I "$W/pace/scripts/moshi_text_to_fdb_json.py" "$RUN/raw" --tasks $TASKS
 echo "== VAD timing metrics =="
-python -I "$W/pace/scripts/vad_metrics.py" --run_root "$RUN/raw" --tasks $TASKS --out "$RUN/vad_metrics_raw.csv"
+python -I "$W/pace/scripts/vad_metrics.py" --run_root "$RUN/raw" --tasks $TASKS --out "$RUN/vad_metrics_raw.csv" --quiet
 echo "== done: $(date)"
 du -sh "$RUN"
 echo INFER_DONE
