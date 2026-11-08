@@ -13,7 +13,7 @@ Georgia Tech ECE 6256 Conversational AI, final-project repository (private). Ope
 | 12/3 | poster (PDF due the night before) |
 | 12/8 | paper (up to 8 pages plus references, Limitations, Ethics, appendices) + code repository |
 
-Roles (proposal §6): Zimo Fan, evaluation and baselines; Ruihuan Gao, synthesis and test sets; Ruize Sun, G0 and analysis; Weiyi Sun, LoRA.
+Work split: the proposal names one area per member (§6), but in practice whoever is free pushes the next item and the team syncs and decides together. Experiments will be cut into several scripts per person and run in parallel on PACE-ICE, so all four allocations get used; the GPU-hour and API figures in the proposal are rough estimates, not a budget.
 
 ## Layout
 
