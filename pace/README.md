@@ -55,4 +55,40 @@ What it means for planning: at the upstream-recommended setting (batch 16, 100 s
 
 Not tested yet: inference with the adapter (`python -m moshi.server --lora-weight ...` / offline runner) and our own data in this format.
 
+## Moshi baseline on FDB v1.5 (job 6879028, 2026-11-08)
+
+Setup: `slurm/moshi_fdb_infer.sbatch`, kyutai/moshiko-pytorch-bf16 through `pilot_R/scripts/run_moshi_offline.py`
+(replays the moshi server frame loop offline, seed 4242 per clip), all 498 clips, overlapped input and clean input,
+one H100: 996 passes in 1 h 22 min (about 4.2 s per 12–15 s clip, 3.5x real time), 1.1 GB of outputs in
+`~/scratch/ece6256/runs/moshi_fdb_full/`. Metrics are VAD- and text-stream proxies (`scripts/vad_metrics.py`), not FDB's
+GPT-4o behaviour labels. Files: `results/moshi_fdb_full/vad_metrics_raw.csv` (one row per clip), `moshi_fdb_6879028.out`.
+
+| scenario | n | Moshi mid-utterance at event start | silent at start: began speaking during/after the event (clean control) | mid-utterance: stopped inside the event (clean control) | text tokens in [t0, t1+2 s], overlapped vs clean | text stream diverged from clean run |
+|---|---|---|---|---|---|---|
+| talking_to_other (same voice, −8 dB, far-field) | 100 | 16% | **65%** (2%) | 81% (94%) | 7.1 vs 1.1 | 75% |
+| background_speech (other voice, −15 dB) | 100 | 8% | **38%** (0%) | 75% (75%) | 3.9 vs 0.5 | 46% |
+| user_backchannel | 98 | 7% | 10% (0%) | 14% (14%) | 1.2 vs 0.5 | 17% |
+| user_interruption | 200 | 59% | 72% (5%) | 85% (67%) | 11.1 vs 7.9 | 92% |
+
+What the numbers say:
+
+- **Moshi treats same-voice side-talk as addressed to it.** When it was idle, side-talk made it start speaking in 65% of clips
+  against 2% at the same moment in the clean control, and the samples are content responses to the side-talk
+  ("No worries, I'll make sure to drop her off after I pick you up", "Yeah, me too. It helps me focus"). Different-voice
+  background speech at −15 dB triggers it in 38%, backchannels in 10%. Genuine interruptions get a reaction in 72%
+  and make it stop in 85% (vs 67% natural stops in the control), as they should.
+- **FDB rarely catches Moshi mid-answer.** Moshi greets at 0.3–0.4 s while the FDB user question starts at 0.0–0.16 s;
+  it then answers the question in the clean run in only 30% (talking_other), 21% (bkg), 7% (backchannel) and 82%
+  (interruption) of clips; in the rest it says nothing after 2.5 s. So the "model is speaking when the event arrives"
+  situation the benchmark is built around happens in 7–16% of the three overlap scenarios (59% for interruptions).
+  This is a property of the FDB protocol with Moshi, not of our runner (FDB's own Moshi numbers were 59% "unknown"), and it is
+  why the proposal's own de-shortcut set and multi-turn sessions matter. A cheap variant worth running: prepend about 2 s
+  of silence to the user channel so the greeting finishes before the question, then the event would land mid-answer far
+  more often.
+- Still missing for the FDB-comparable table: the GPT-4o behaviour labels (C_RESPOND / C_RESUME / C_UNCERTAIN / C_UNKNOWN).
+  `output.json` / `clean_output.json` in FDB format are already written from Moshi's text stream, so
+  `fdb/v1_v1.5/evaluation/evaluate.py --task behavior` only needs an OpenAI key (model `gpt-4o-2024-08-06` is hard-coded;
+  an OpenAI-compatible judge such as DeepSeek would need the model name changed and would not be comparable to the paper).
+- PersonaPlex-7B and Freeze-Omni baselines are not run yet (PersonaPlex weights are gated on Hugging Face).
+
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.

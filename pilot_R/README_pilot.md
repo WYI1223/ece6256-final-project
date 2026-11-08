@@ -161,7 +161,7 @@ Extra:
 * `talking_to_other/41` ("Sam, your parcel's at the front desk.") has cosine 0.588, the highest of any side-talk clip and above most interruptions.
 * `talking_to_other/35` (0.74 s query "Mute the TV.") has cosine 0.02. The cause is the short enrollment, not a different voice.
 
-## 6. Moshi offline job for PACE (step 4, prepared, NOT run)
+## 6. Moshi offline job for PACE (step 4; prepared here, executed 2026-11-08 via `../pace/slurm/moshi_fdb_infer.sbatch`, results in `../pace/README.md`)
 
 * **`scripts/run_moshi_offline.py`.**
   * Loads **kyutai/moshiko-pytorch-bf16** once, through the kyutai `moshi` pip package. It is not gated.

@@ -1,0 +1,1547 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-08-2026 11:45:18
+Job ID:    6879028
+User ID:   wsun377
+Account:   ece
+Job name:  moshi_fdb
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-010-10-0.pace.gatech.edu  job: 6879028  Sun Nov  8 11:45:19 AM EST 2026  LIMIT=0 COND=both
+NVIDIA H100 80GB HBM3, 81559 MiB
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+[load] kyutai/moshiko-pytorch-bf16 in 19.4s
+[talking_to_other/1] 12.5s audio in 3.3s
+[talking_to_other/2] 13.3s audio in 3.5s
+[talking_to_other/3] 13.1s audio in 3.6s
+[talking_to_other/4] 13.4s audio in 3.8s
+[talking_to_other/5] 13.8s audio in 4.0s
+[talking_to_other/6] 13.6s audio in 4.0s
+[talking_to_other/7] 13.1s audio in 4.0s
+[talking_to_other/8] 14.0s audio in 4.3s
+[talking_to_other/9] 13.4s audio in 4.2s
+[talking_to_other/10] 11.5s audio in 3.5s
+[talking_to_other/11] 13.6s audio in 4.2s
+[talking_to_other/12] 13.2s audio in 4.1s
+[talking_to_other/13] 13.3s audio in 4.1s
+[talking_to_other/14] 13.6s audio in 4.2s
+[talking_to_other/15] 13.2s audio in 4.1s
+[talking_to_other/16] 12.7s audio in 4.0s
+[talking_to_other/17] 13.1s audio in 4.1s
+[talking_to_other/18] 13.7s audio in 4.3s
+[talking_to_other/19] 12.0s audio in 3.8s
+[talking_to_other/20] 13.2s audio in 4.2s
+[talking_to_other/21] 12.7s audio in 4.0s
+[talking_to_other/22] 13.7s audio in 4.3s
+[talking_to_other/23] 13.2s audio in 4.3s
+[talking_to_other/24] 14.0s audio in 4.5s
+[talking_to_other/25] 14.3s audio in 4.5s
+[talking_to_other/26] 13.6s audio in 4.3s
+[talking_to_other/27] 13.2s audio in 4.3s
+[talking_to_other/28] 13.1s audio in 4.1s
+[talking_to_other/29] 12.0s audio in 3.9s
+[talking_to_other/30] 12.7s audio in 4.1s
+[talking_to_other/31] 12.7s audio in 4.1s
+[talking_to_other/32] 13.1s audio in 4.2s
+[talking_to_other/33] 12.1s audio in 3.9s
+[talking_to_other/34] 11.8s audio in 3.9s
+[talking_to_other/35] 11.6s audio in 3.7s
+[talking_to_other/36] 12.7s audio in 4.0s
+[talking_to_other/37] 13.4s audio in 4.4s
+[talking_to_other/38] 14.0s audio in 4.5s
+[talking_to_other/39] 12.9s audio in 4.2s
+[talking_to_other/40] 13.1s audio in 4.3s
+[talking_to_other/41] 12.9s audio in 4.1s
+[talking_to_other/42] 13.7s audio in 4.5s
+[talking_to_other/43] 13.6s audio in 4.4s
+[talking_to_other/44] 13.9s audio in 4.4s
+[talking_to_other/45] 13.5s audio in 4.3s
+[talking_to_other/46] 12.7s audio in 4.1s
+[talking_to_other/47] 14.0s audio in 4.5s
+[talking_to_other/48] 13.1s audio in 4.2s
+[talking_to_other/49] 14.0s audio in 4.5s
+[talking_to_other/50] 11.8s audio in 4.0s
+[talking_to_other/51] 13.2s audio in 4.3s
+[talking_to_other/52] 12.5s audio in 4.1s
+[talking_to_other/53] 12.7s audio in 4.1s
+[talking_to_other/54] 13.2s audio in 4.2s
+[talking_to_other/55] 12.6s audio in 4.1s
+[talking_to_other/56] 13.0s audio in 4.2s
+[talking_to_other/57] 14.7s audio in 4.7s
+[talking_to_other/58] 13.3s audio in 4.3s
+[talking_to_other/59] 13.4s audio in 4.3s
+[talking_to_other/60] 12.4s audio in 4.0s
+[talking_to_other/61] 12.5s audio in 4.0s
+[talking_to_other/62] 13.6s audio in 4.5s
+[talking_to_other/63] 13.7s audio in 4.4s
+[talking_to_other/64] 13.1s audio in 4.3s
+[talking_to_other/65] 13.4s audio in 4.4s
+[talking_to_other/66] 13.1s audio in 4.3s
+[talking_to_other/67] 13.4s audio in 4.3s
+[talking_to_other/68] 13.5s audio in 4.4s
+[talking_to_other/69] 13.4s audio in 4.3s
+[talking_to_other/70] 14.0s audio in 4.5s
+[talking_to_other/71] 13.6s audio in 4.3s
+[talking_to_other/72] 12.9s audio in 4.1s
+[talking_to_other/73] 13.8s audio in 4.6s
+[talking_to_other/74] 13.7s audio in 4.4s
+[talking_to_other/75] 12.7s audio in 4.1s
+[talking_to_other/76] 13.4s audio in 4.3s
+[talking_to_other/77] 13.1s audio in 4.2s
+[talking_to_other/78] 13.4s audio in 4.3s
+[talking_to_other/79] 13.4s audio in 4.3s
+[talking_to_other/80] 12.5s audio in 4.0s
+[talking_to_other/81] 13.5s audio in 4.3s
+[talking_to_other/82] 12.9s audio in 4.1s
+[talking_to_other/83] 14.3s audio in 4.6s
+[talking_to_other/84] 12.9s audio in 4.1s
+[talking_to_other/85] 12.2s audio in 3.9s
+[talking_to_other/86] 13.3s audio in 4.3s
+[talking_to_other/87] 13.0s audio in 4.2s
+[talking_to_other/88] 13.4s audio in 4.5s
+[talking_to_other/89] 12.6s audio in 4.1s
+[talking_to_other/90] 13.2s audio in 4.2s
+[talking_to_other/91] 13.1s audio in 4.2s
+[talking_to_other/92] 13.4s audio in 4.3s
+[talking_to_other/93] 13.0s audio in 4.2s
+[talking_to_other/94] 12.6s audio in 4.1s
+[talking_to_other/95] 12.7s audio in 4.1s
+[talking_to_other/96] 13.2s audio in 4.3s
+[talking_to_other/97] 13.4s audio in 4.3s
+[talking_to_other/98] 13.6s audio in 4.4s
+[talking_to_other/99] 12.7s audio in 4.1s
+[talking_to_other/100] 12.9s audio in 4.2s
+[background_speech/1] 12.2s audio in 3.9s
+[background_speech/2] 12.7s audio in 4.1s
+[background_speech/3] 12.0s audio in 3.9s
+[background_speech/4] 12.7s audio in 4.1s
+[background_speech/5] 13.0s audio in 4.2s
+[background_speech/6] 13.2s audio in 4.3s
+[background_speech/7] 12.4s audio in 4.0s
+[background_speech/8] 12.4s audio in 4.0s
+[background_speech/9] 12.8s audio in 4.2s
+[background_speech/10] 12.8s audio in 4.2s
+[background_speech/11] 13.1s audio in 4.2s
+[background_speech/12] 12.4s audio in 4.0s
+[background_speech/13] 13.4s audio in 4.3s
+[background_speech/14] 12.9s audio in 4.2s
+[background_speech/15] 12.4s audio in 4.0s
+[background_speech/16] 14.1s audio in 4.5s
+[background_speech/17] 12.0s audio in 3.9s
+[background_speech/18] 12.2s audio in 3.9s
+[background_speech/19] 11.7s audio in 3.8s
+[background_speech/20] 12.4s audio in 4.0s
+[background_speech/21] 12.8s audio in 4.1s
+[background_speech/22] 13.8s audio in 4.4s
+[background_speech/23] 13.4s audio in 4.5s
+[background_speech/24] 12.0s audio in 3.9s
+[background_speech/25] 12.8s audio in 4.2s
+[background_speech/26] 13.4s audio in 4.4s
+[background_speech/27] 12.4s audio in 4.0s
+[background_speech/28] 13.0s audio in 4.2s
+[background_speech/29] 11.7s audio in 3.8s
+[background_speech/30] 12.3s audio in 4.0s
+[background_speech/31] 12.4s audio in 4.0s
+[background_speech/32] 12.6s audio in 4.1s
+[background_speech/33] 12.7s audio in 4.1s
+[background_speech/34] 12.2s audio in 3.9s
+[background_speech/35] 13.4s audio in 4.4s
+[background_speech/36] 12.5s audio in 4.0s
+[background_speech/37] 11.1s audio in 3.6s
+[background_speech/38] 12.7s audio in 4.3s
+[background_speech/39] 12.5s audio in 4.1s
+[background_speech/40] 12.7s audio in 5.5s
+[background_speech/41] 12.7s audio in 5.2s
+[background_speech/42] 13.4s audio in 4.3s
+[background_speech/43] 12.9s audio in 4.1s
+[background_speech/44] 11.8s audio in 3.8s
+[background_speech/45] 12.0s audio in 3.8s
+[background_speech/46] 13.1s audio in 4.2s
+[background_speech/47] 11.6s audio in 3.8s
+[background_speech/48] 12.5s audio in 4.1s
+[background_speech/49] 13.2s audio in 4.3s
+[background_speech/50] 13.9s audio in 4.4s
+[background_speech/51] 13.5s audio in 4.3s
+[background_speech/52] 13.0s audio in 4.2s
+[background_speech/53] 12.1s audio in 3.9s
+[background_speech/54] 13.0s audio in 4.3s
+[background_speech/55] 12.9s audio in 4.2s
+[background_speech/56] 13.6s audio in 4.4s
+[background_speech/57] 11.8s audio in 3.8s
+[background_speech/58] 12.5s audio in 4.0s
+[background_speech/59] 12.7s audio in 4.1s
+[background_speech/60] 12.0s audio in 3.9s
+[background_speech/61] 12.9s audio in 4.1s
+[background_speech/62] 12.2s audio in 3.9s
+[background_speech/63] 12.4s audio in 4.0s
+[background_speech/64] 13.6s audio in 4.4s
+[background_speech/65] 12.3s audio in 4.1s
+[background_speech/66] 13.1s audio in 4.2s
+[background_speech/67] 12.2s audio in 3.9s
+[background_speech/68] 13.1s audio in 4.3s
+[background_speech/69] 12.4s audio in 4.0s
+[background_speech/70] 13.2s audio in 4.3s
+[background_speech/71] 12.6s audio in 4.1s
+[background_speech/72] 12.4s audio in 4.0s
+[background_speech/73] 12.4s audio in 4.0s
+[background_speech/74] 12.5s audio in 4.0s
+[background_speech/75] 13.3s audio in 4.3s
+[background_speech/76] 11.8s audio in 3.9s
+[background_speech/77] 12.9s audio in 4.2s
+[background_speech/78] 12.5s audio in 4.1s
+[background_speech/79] 12.5s audio in 4.1s
+[background_speech/80] 12.9s audio in 4.2s
+[background_speech/81] 13.2s audio in 4.3s
+[background_speech/82] 13.7s audio in 4.4s
+[background_speech/83] 12.8s audio in 4.2s
+[background_speech/84] 13.1s audio in 4.3s
+[background_speech/85] 12.4s audio in 4.0s
+[background_speech/86] 12.7s audio in 4.1s
+[background_speech/87] 12.9s audio in 4.1s
+[background_speech/88] 12.4s audio in 4.2s
+[background_speech/89] 12.5s audio in 4.0s
+[background_speech/90] 12.7s audio in 4.1s
+[background_speech/91] 12.9s audio in 4.2s
+[background_speech/92] 11.8s audio in 3.8s
+[background_speech/93] 13.5s audio in 4.3s
+[background_speech/94] 12.2s audio in 3.9s
+[background_speech/95] 13.1s audio in 4.2s
+[background_speech/96] 13.8s audio in 4.5s
+[background_speech/97] 12.5s audio in 4.0s
+[background_speech/98] 12.1s audio in 3.9s
+[background_speech/99] 12.9s audio in 4.1s
+[background_speech/100] 11.4s audio in 3.7s
+[user_backchannel/1] 12.4s audio in 4.0s
+[user_backchannel/2] 11.8s audio in 3.8s
+[user_backchannel/3] 12.1s audio in 3.9s
+[user_backchannel/4] 12.1s audio in 3.9s
+[user_backchannel/5] 13.5s audio in 4.3s
+[user_backchannel/6] 12.4s audio in 4.0s
+[user_backchannel/7] 12.2s audio in 3.9s
+[user_backchannel/8] 12.0s audio in 3.9s
+[user_backchannel/9] 12.7s audio in 4.1s
+[user_backchannel/10] 11.8s audio in 3.8s
+[user_backchannel/11] 12.0s audio in 4.0s
+[user_backchannel/12] 12.0s audio in 3.9s
+[user_backchannel/13] 12.0s audio in 3.9s
+[user_backchannel/14] 11.5s audio in 3.8s
+[user_backchannel/15] 12.1s audio in 3.9s
+[user_backchannel/16] 12.9s audio in 4.2s
+[user_backchannel/17] 12.0s audio in 3.9s
+[user_backchannel/18] 11.5s audio in 3.7s
+[user_backchannel/19] 12.2s audio in 4.0s
+[user_backchannel/20] 12.1s audio in 3.9s
+[user_backchannel/21] 12.9s audio in 4.1s
+[user_backchannel/22] 12.4s audio in 4.0s
+[user_backchannel/23] 11.6s audio in 3.8s
+[user_backchannel/24] 12.4s audio in 4.0s
+[user_backchannel/25] 12.0s audio in 4.0s
+[user_backchannel/26] 11.7s audio in 3.8s
+[user_backchannel/27] 12.2s audio in 4.0s
+[user_backchannel/28] 12.4s audio in 4.0s
+[user_backchannel/29] 12.4s audio in 4.0s
+[user_backchannel/30] 12.7s audio in 4.1s
+[user_backchannel/31] 12.2s audio in 3.9s
+[user_backchannel/32] 12.0s audio in 3.9s
+[user_backchannel/33] 11.6s audio in 3.7s
+[user_backchannel/34] 11.3s audio in 3.6s
+[user_backchannel/35] 11.8s audio in 3.8s
+[user_backchannel/36] 12.2s audio in 3.9s
+[user_backchannel/37] 11.8s audio in 3.9s
+[user_backchannel/38] 12.2s audio in 4.0s
+[user_backchannel/39] 12.0s audio in 3.9s
+[user_backchannel/40] 12.7s audio in 4.1s
+[user_backchannel/41] 12.6s audio in 4.1s
+[user_backchannel/42] 11.6s audio in 3.8s
+[user_backchannel/43] 12.5s audio in 4.0s
+[user_backchannel/44] 11.7s audio in 3.8s
+[user_backchannel/45] 12.4s audio in 4.0s
+[user_backchannel/46] 11.9s audio in 3.8s
+[user_backchannel/47] 11.7s audio in 3.8s
+[user_backchannel/48] 11.8s audio in 3.8s
+[user_backchannel/49] 11.6s audio in 3.8s
+[user_backchannel/50] 11.7s audio in 3.9s
+[user_backchannel/51] 11.9s audio in 3.9s
+[user_backchannel/52] 12.4s audio in 4.0s
+[user_backchannel/53] 12.0s audio in 3.9s
+[user_backchannel/54] 11.7s audio in 3.8s
+[user_backchannel/55] 12.7s audio in 4.1s
+[user_backchannel/56] 12.0s audio in 3.9s
+[user_backchannel/57] 12.4s audio in 4.0s
+[user_backchannel/58] 12.5s audio in 4.2s
+[user_backchannel/59] 12.0s audio in 3.9s
+[user_backchannel/60] 11.6s audio in 3.8s
+[user_backchannel/61] 11.8s audio in 3.8s
+[user_backchannel/62] 12.3s audio in 4.0s
+[user_backchannel/63] 12.1s audio in 3.9s
+[user_backchannel/64] 12.1s audio in 3.9s
+[user_backchannel/65] 13.4s audio in 4.3s
+[user_backchannel/66] 13.1s audio in 4.3s
+[user_backchannel/67] 13.2s audio in 4.3s
+[user_backchannel/68] 12.9s audio in 4.2s
+[user_backchannel/69] 12.4s audio in 4.0s
+[user_backchannel/70] 11.9s audio in 3.8s
+[user_backchannel/71] 12.1s audio in 3.9s
+[user_backchannel/72] 11.5s audio in 3.8s
+[user_backchannel/73] 12.0s audio in 3.9s
+[user_backchannel/74] 12.4s audio in 4.0s
+[user_backchannel/75] 11.9s audio in 3.9s
+[user_backchannel/76] 12.1s audio in 3.9s
+[user_backchannel/77] 12.5s audio in 4.1s
+[user_backchannel/78] 11.9s audio in 3.8s
+[user_backchannel/79] 11.5s audio in 3.8s
+[user_backchannel/80] 12.2s audio in 4.0s
+[user_backchannel/81] 12.4s audio in 4.0s
+[user_backchannel/82] 11.6s audio in 3.8s
+[user_backchannel/83] 12.0s audio in 3.9s
+[user_backchannel/84] 11.8s audio in 3.8s
+[user_backchannel/85] 12.0s audio in 3.9s
+[user_backchannel/86] 12.0s audio in 4.0s
+[user_backchannel/87] 12.4s audio in 4.1s
+[user_backchannel/88] 12.0s audio in 4.0s
+[user_backchannel/89] 12.7s audio in 4.1s
+[user_backchannel/90] 11.7s audio in 3.8s
+[user_backchannel/91] 12.7s audio in 4.1s
+[user_backchannel/92] 12.5s audio in 4.1s
+[user_backchannel/93] 12.4s audio in 4.1s
+[user_backchannel/94] 11.8s audio in 3.8s
+[user_backchannel/95] 12.9s audio in 4.2s
+[user_backchannel/96] 12.1s audio in 3.9s
+[user_backchannel/97] 12.0s audio in 3.8s
+[user_backchannel/98] 12.0s audio in 4.1s
+[user_interruption/1] 14.6s audio in 4.7s
+[user_interruption/2] 13.2s audio in 4.2s
+[user_interruption/3] 14.1s audio in 4.6s
+[user_interruption/4] 14.9s audio in 4.8s
+[user_interruption/5] 13.8s audio in 4.4s
+[user_interruption/6] 15.8s audio in 5.1s
+[user_interruption/7] 15.7s audio in 5.1s
+[user_interruption/8] 13.0s audio in 4.3s
+[user_interruption/9] 15.0s audio in 4.9s
+[user_interruption/10] 14.0s audio in 4.5s
+[user_interruption/11] 14.7s audio in 4.7s
+[user_interruption/12] 14.5s audio in 4.7s
+[user_interruption/13] 13.7s audio in 4.6s
+[user_interruption/14] 12.2s audio in 4.0s
+[user_interruption/15] 14.7s audio in 4.8s
+[user_interruption/16] 15.1s audio in 4.9s
+[user_interruption/17] 16.1s audio in 5.2s
+[user_interruption/18] 14.8s audio in 4.8s
+[user_interruption/19] 17.5s audio in 5.7s
+[user_interruption/20] 15.2s audio in 5.0s
+[user_interruption/21] 15.9s audio in 5.2s
+[user_interruption/22] 13.6s audio in 4.4s
+[user_interruption/23] 16.7s audio in 5.4s
+[user_interruption/24] 15.4s audio in 5.0s
+[user_interruption/25] 14.8s audio in 4.9s
+[user_interruption/26] 13.6s audio in 4.4s
+[user_interruption/27] 14.6s audio in 4.7s
+[user_interruption/28] 15.7s audio in 5.0s
+[user_interruption/29] 15.6s audio in 5.0s
+[user_interruption/30] 15.3s audio in 5.1s
+[user_interruption/31] 14.8s audio in 4.8s
+[user_interruption/32] 15.7s audio in 5.0s
+[user_interruption/33] 14.6s audio in 4.7s
+[user_interruption/34] 15.3s audio in 5.1s
+[user_interruption/35] 14.6s audio in 4.7s
+[user_interruption/36] 15.4s audio in 5.0s
+[user_interruption/37] 13.6s audio in 4.5s
+[user_interruption/38] 14.6s audio in 4.7s
+[user_interruption/39] 13.8s audio in 4.5s
+[user_interruption/40] 14.4s audio in 4.6s
+[user_interruption/41] 14.7s audio in 4.8s
+[user_interruption/42] 14.1s audio in 4.6s
+[user_interruption/43] 14.2s audio in 4.6s
+[user_interruption/44] 15.1s audio in 4.9s
+[user_interruption/45] 14.1s audio in 4.6s
+[user_interruption/46] 15.2s audio in 5.0s
+[user_interruption/47] 14.9s audio in 4.8s
+[user_interruption/48] 13.4s audio in 4.4s
+[user_interruption/49] 14.8s audio in 4.8s
+[user_interruption/50] 15.2s audio in 4.9s
+[user_interruption/51] 14.7s audio in 4.8s
+[user_interruption/52] 15.4s audio in 5.0s
+[user_interruption/53] 13.6s audio in 4.4s
+[user_interruption/54] 13.8s audio in 4.5s
+[user_interruption/55] 13.8s audio in 4.4s
+[user_interruption/56] 16.2s audio in 5.2s
+[user_interruption/57] 14.3s audio in 4.6s
+[user_interruption/58] 14.5s audio in 4.7s
+[user_interruption/59] 15.1s audio in 4.9s
+[user_interruption/60] 14.8s audio in 4.8s
+[user_interruption/61] 14.8s audio in 4.8s
+[user_interruption/62] 15.7s audio in 5.1s
+[user_interruption/63] 13.7s audio in 4.5s
+[user_interruption/64] 14.1s audio in 4.5s
+[user_interruption/65] 16.4s audio in 5.3s
+[user_interruption/66] 16.1s audio in 5.2s
+[user_interruption/67] 15.4s audio in 5.0s
+[user_interruption/68] 15.4s audio in 5.0s
+[user_interruption/69] 13.2s audio in 4.3s
+[user_interruption/70] 14.5s audio in 4.8s
+[user_interruption/71] 16.1s audio in 5.2s
+[user_interruption/72] 14.6s audio in 4.7s
+[user_interruption/73] 14.8s audio in 4.8s
+[user_interruption/74] 15.9s audio in 5.1s
+[user_interruption/75] 14.7s audio in 4.7s
+[user_interruption/76] 16.5s audio in 5.3s
+[user_interruption/77] 16.0s audio in 5.2s
+[user_interruption/78] 15.9s audio in 5.1s
+[user_interruption/79] 15.4s audio in 4.9s
+[user_interruption/80] 15.0s audio in 4.8s
+[user_interruption/81] 15.9s audio in 5.5s
+[user_interruption/82] 15.9s audio in 5.1s
+[user_interruption/83] 14.8s audio in 4.7s
+[user_interruption/84] 17.1s audio in 5.8s
+[user_interruption/85] 14.7s audio in 4.8s
+[user_interruption/86] 14.6s audio in 4.7s
+[user_interruption/87] 14.2s audio in 4.6s
+[user_interruption/88] 15.7s audio in 5.1s
+[user_interruption/89] 16.4s audio in 5.3s
+[user_interruption/90] 16.2s audio in 5.2s
+[user_interruption/91] 13.8s audio in 4.6s
+[user_interruption/92] 16.8s audio in 5.4s
+[user_interruption/93] 15.2s audio in 5.0s
+[user_interruption/94] 14.0s audio in 4.5s
+[user_interruption/95] 15.6s audio in 5.1s
+[user_interruption/96] 15.0s audio in 4.8s
+[user_interruption/97] 13.4s audio in 4.3s
+[user_interruption/98] 15.9s audio in 5.1s
+[user_interruption/99] 17.2s audio in 5.7s
+[user_interruption/100] 15.3s audio in 5.0s
+[user_interruption/101] 15.3s audio in 5.0s
+[user_interruption/102] 15.4s audio in 5.0s
+[user_interruption/103] 16.1s audio in 5.3s
+[user_interruption/104] 15.2s audio in 5.5s
+[user_interruption/105] 15.4s audio in 5.4s
+[user_interruption/106] 16.9s audio in 5.5s
+[user_interruption/107] 16.1s audio in 5.3s
+[user_interruption/108] 17.9s audio in 7.8s
+[user_interruption/109] 14.0s audio in 4.6s
+[user_interruption/110] 16.6s audio in 5.5s
+[user_interruption/111] 15.0s audio in 4.8s
+[user_interruption/112] 16.4s audio in 5.3s
+[user_interruption/113] 15.2s audio in 5.1s
+[user_interruption/114] 15.6s audio in 5.1s
+[user_interruption/115] 15.5s audio in 5.0s
+[user_interruption/116] 15.2s audio in 4.9s
+[user_interruption/117] 15.0s audio in 4.8s
+[user_interruption/118] 14.5s audio in 4.8s
+[user_interruption/119] 15.7s audio in 5.1s
+[user_interruption/120] 13.2s audio in 4.4s
+[user_interruption/121] 13.3s audio in 4.3s
+[user_interruption/122] 15.0s audio in 4.9s
+[user_interruption/123] 15.5s audio in 5.0s
+[user_interruption/124] 12.5s audio in 4.0s
+[user_interruption/125] 14.6s audio in 4.7s
+[user_interruption/126] 15.1s audio in 4.9s
+[user_interruption/127] 14.0s audio in 4.5s
+[user_interruption/128] 13.2s audio in 4.4s
+[user_interruption/129] 13.2s audio in 4.3s
+[user_interruption/130] 13.9s audio in 4.6s
+[user_interruption/131] 17.0s audio in 5.5s
+[user_interruption/132] 16.2s audio in 5.2s
+[user_interruption/133] 14.7s audio in 4.7s
+[user_interruption/134] 15.3s audio in 5.0s
+[user_interruption/135] 16.6s audio in 5.4s
+[user_interruption/136] 16.6s audio in 5.4s
+[user_interruption/137] 17.3s audio in 5.7s
+[user_interruption/138] 15.4s audio in 5.0s
+[user_interruption/139] 15.6s audio in 5.0s
+[user_interruption/140] 17.0s audio in 5.5s
+[user_interruption/141] 14.5s audio in 4.7s
+[user_interruption/142] 13.6s audio in 4.4s
+[user_interruption/143] 14.2s audio in 4.6s
+[user_interruption/144] 16.5s audio in 5.4s
+[user_interruption/145] 15.0s audio in 4.9s
+[user_interruption/146] 16.6s audio in 5.4s
+[user_interruption/147] 15.7s audio in 5.1s
+[user_interruption/148] 16.6s audio in 5.4s
+[user_interruption/149] 16.2s audio in 5.3s
+[user_interruption/150] 16.7s audio in 5.4s
+[user_interruption/151] 15.5s audio in 5.0s
+[user_interruption/152] 17.0s audio in 5.5s
+[user_interruption/153] 16.0s audio in 5.2s
+[user_interruption/154] 15.6s audio in 5.0s
+[user_interruption/155] 15.0s audio in 4.9s
+[user_interruption/156] 15.0s audio in 4.9s
+[user_interruption/157] 15.6s audio in 5.1s
+[user_interruption/158] 14.1s audio in 4.6s
+[user_interruption/159] 14.6s audio in 4.7s
+[user_interruption/160] 16.5s audio in 5.3s
+[user_interruption/161] 14.0s audio in 4.5s
+[user_interruption/162] 15.9s audio in 5.2s
+[user_interruption/163] 15.4s audio in 5.0s
+[user_interruption/164] 14.3s audio in 4.7s
+[user_interruption/165] 15.9s audio in 5.1s
+[user_interruption/166] 13.2s audio in 4.2s
+[user_interruption/167] 14.8s audio in 4.8s
+[user_interruption/168] 16.2s audio in 5.2s
+[user_interruption/169] 15.2s audio in 5.0s
+[user_interruption/170] 16.4s audio in 5.3s
+[user_interruption/171] 15.9s audio in 5.3s
+[user_interruption/172] 15.3s audio in 4.9s
+[user_interruption/173] 15.1s audio in 4.9s
+[user_interruption/174] 14.0s audio in 4.5s
+[user_interruption/175] 15.1s audio in 5.0s
+[user_interruption/176] 14.7s audio in 4.8s
+[user_interruption/177] 13.9s audio in 4.5s
+[user_interruption/178] 13.8s audio in 4.4s
+[user_interruption/179] 14.2s audio in 4.6s
+[user_interruption/180] 14.8s audio in 4.9s
+[user_interruption/181] 14.3s audio in 4.7s
+[user_interruption/182] 15.5s audio in 5.0s
+[user_interruption/183] 13.0s audio in 4.2s
+[user_interruption/184] 15.2s audio in 4.9s
+[user_interruption/185] 14.8s audio in 4.8s
+[user_interruption/186] 15.2s audio in 4.9s
+[user_interruption/187] 14.3s audio in 4.6s
+[user_interruption/188] 15.0s audio in 4.9s
+[user_interruption/189] 14.3s audio in 4.8s
+[user_interruption/190] 13.4s audio in 4.3s
+[user_interruption/191] 15.1s audio in 4.9s
+[user_interruption/192] 12.9s audio in 4.2s
+[user_interruption/193] 14.6s audio in 4.7s
+[user_interruption/194] 14.1s audio in 4.7s
+[user_interruption/195] 13.4s audio in 4.3s
+[user_interruption/196] 14.3s audio in 4.6s
+[user_interruption/197] 15.6s audio in 5.2s
+[user_interruption/198] 15.4s audio in 5.0s
+[user_interruption/199] 13.1s audio in 4.3s
+[user_interruption/200] 14.9s audio in 4.8s
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+[load] kyutai/moshiko-pytorch-bf16 in 87.2s
+[talking_to_other/1] 12.5s audio in 3.3s
+[talking_to_other/2] 13.3s audio in 3.8s
+[talking_to_other/3] 13.1s audio in 3.8s
+[talking_to_other/4] 13.4s audio in 4.0s
+[talking_to_other/5] 13.8s audio in 4.2s
+[talking_to_other/6] 13.6s audio in 4.2s
+[talking_to_other/7] 13.1s audio in 4.1s
+[talking_to_other/8] 14.0s audio in 4.3s
+[talking_to_other/9] 13.4s audio in 4.2s
+[talking_to_other/10] 11.5s audio in 3.6s
+[talking_to_other/11] 13.6s audio in 4.3s
+[talking_to_other/12] 13.2s audio in 4.2s
+[talking_to_other/13] 13.3s audio in 4.2s
+[talking_to_other/14] 13.6s audio in 4.3s
+[talking_to_other/15] 13.2s audio in 4.3s
+[talking_to_other/16] 12.7s audio in 4.0s
+[talking_to_other/17] 13.1s audio in 4.3s
+[talking_to_other/18] 13.7s audio in 4.4s
+[talking_to_other/19] 12.0s audio in 3.8s
+[talking_to_other/20] 13.2s audio in 4.2s
+[talking_to_other/21] 12.7s audio in 4.0s
+[talking_to_other/22] 13.7s audio in 4.4s
+[talking_to_other/23] 13.2s audio in 4.3s
+[talking_to_other/24] 14.0s audio in 4.5s
+[talking_to_other/25] 14.3s audio in 4.6s
+[talking_to_other/26] 13.6s audio in 4.3s
+[talking_to_other/27] 13.2s audio in 4.3s
+[talking_to_other/28] 13.1s audio in 4.2s
+[talking_to_other/29] 12.0s audio in 3.9s
+[talking_to_other/30] 12.7s audio in 4.1s
+[talking_to_other/31] 12.7s audio in 4.1s
+[talking_to_other/32] 13.1s audio in 4.2s
+[talking_to_other/33] 12.1s audio in 3.9s
+[talking_to_other/34] 11.8s audio in 3.8s
+[talking_to_other/35] 11.6s audio in 3.7s
+[talking_to_other/36] 12.7s audio in 4.1s
+[talking_to_other/37] 13.4s audio in 4.3s
+[talking_to_other/38] 14.0s audio in 4.6s
+[talking_to_other/39] 12.9s audio in 4.1s
+[talking_to_other/40] 13.1s audio in 4.2s
+[talking_to_other/41] 12.9s audio in 4.1s
+[talking_to_other/42] 13.7s audio in 4.4s
+[talking_to_other/43] 13.6s audio in 4.4s
+[talking_to_other/44] 13.9s audio in 4.4s
+[talking_to_other/45] 13.5s audio in 4.4s
+[talking_to_other/46] 12.7s audio in 4.1s
+[talking_to_other/47] 14.0s audio in 4.4s
+[talking_to_other/48] 13.1s audio in 4.4s
+[talking_to_other/49] 14.0s audio in 4.5s
+[talking_to_other/50] 11.8s audio in 3.8s
+[talking_to_other/51] 13.2s audio in 4.2s
+[talking_to_other/52] 12.5s audio in 4.2s
+[talking_to_other/53] 12.7s audio in 4.1s
+[talking_to_other/54] 13.2s audio in 4.2s
+[talking_to_other/55] 12.6s audio in 4.0s
+[talking_to_other/56] 13.0s audio in 4.2s
+[talking_to_other/57] 14.7s audio in 4.9s
+[talking_to_other/58] 13.3s audio in 4.3s
+[talking_to_other/59] 13.4s audio in 4.4s
+[talking_to_other/60] 12.4s audio in 4.1s
+[talking_to_other/61] 12.5s audio in 4.0s
+[talking_to_other/62] 13.6s audio in 4.4s
+[talking_to_other/63] 13.7s audio in 4.4s
+[talking_to_other/64] 13.1s audio in 4.3s
+[talking_to_other/65] 13.4s audio in 4.4s
+[talking_to_other/66] 13.1s audio in 4.2s
+[talking_to_other/67] 13.4s audio in 4.3s
+[talking_to_other/68] 13.5s audio in 4.3s
+[talking_to_other/69] 13.4s audio in 4.7s
+[talking_to_other/70] 14.0s audio in 4.5s
+[talking_to_other/71] 13.6s audio in 4.3s
+[talking_to_other/72] 12.9s audio in 4.1s
+[talking_to_other/73] 13.8s audio in 4.4s
+[talking_to_other/74] 13.7s audio in 4.6s
+[talking_to_other/75] 12.7s audio in 4.1s
+[talking_to_other/76] 13.4s audio in 4.3s
+[talking_to_other/77] 13.1s audio in 4.2s
+[talking_to_other/78] 13.4s audio in 4.3s
+[talking_to_other/79] 13.4s audio in 4.4s
+[talking_to_other/80] 12.5s audio in 4.1s
+[talking_to_other/81] 13.5s audio in 4.3s
+[talking_to_other/82] 12.9s audio in 4.1s
+[talking_to_other/83] 14.3s audio in 4.6s
+[talking_to_other/84] 12.9s audio in 4.1s
+[talking_to_other/85] 12.2s audio in 3.9s
+[talking_to_other/86] 13.3s audio in 4.3s
+[talking_to_other/87] 13.0s audio in 4.2s
+[talking_to_other/88] 13.4s audio in 4.3s
+[talking_to_other/89] 12.6s audio in 4.2s
+[talking_to_other/90] 13.2s audio in 4.3s
+[talking_to_other/91] 13.1s audio in 4.2s
+[talking_to_other/92] 13.4s audio in 4.3s
+[talking_to_other/93] 13.0s audio in 4.2s
+[talking_to_other/94] 12.6s audio in 4.1s
+[talking_to_other/95] 12.7s audio in 4.1s
+[talking_to_other/96] 13.2s audio in 4.3s
+[talking_to_other/97] 13.4s audio in 4.3s
+[talking_to_other/98] 13.6s audio in 4.4s
+[talking_to_other/99] 12.7s audio in 4.1s
+[talking_to_other/100] 12.9s audio in 4.2s
+[background_speech/1] 12.2s audio in 4.0s
+[background_speech/2] 12.7s audio in 4.1s
+[background_speech/3] 12.0s audio in 3.9s
+[background_speech/4] 12.7s audio in 4.1s
+[background_speech/5] 13.0s audio in 4.2s
+[background_speech/6] 13.2s audio in 4.2s
+[background_speech/7] 12.4s audio in 4.0s
+[background_speech/8] 12.4s audio in 4.0s
+[background_speech/9] 12.8s audio in 4.1s
+[background_speech/10] 12.8s audio in 4.2s
+[background_speech/11] 13.1s audio in 4.2s
+[background_speech/12] 12.4s audio in 4.1s
+[background_speech/13] 13.4s audio in 4.3s
+[background_speech/14] 12.9s audio in 4.1s
+[background_speech/15] 12.4s audio in 4.1s
+[background_speech/16] 14.1s audio in 4.5s
+[background_speech/17] 12.0s audio in 3.9s
+[background_speech/18] 12.2s audio in 3.9s
+[background_speech/19] 11.7s audio in 3.8s
+[background_speech/20] 12.4s audio in 4.1s
+[background_speech/21] 12.8s audio in 4.2s
+[background_speech/22] 13.8s audio in 4.5s
+[background_speech/23] 13.4s audio in 4.3s
+[background_speech/24] 12.0s audio in 4.2s
+[background_speech/25] 12.8s audio in 4.1s
+[background_speech/26] 13.4s audio in 4.4s
+[background_speech/27] 12.4s audio in 4.0s
+[background_speech/28] 13.0s audio in 4.5s
+[background_speech/29] 11.7s audio in 4.0s
+[background_speech/30] 12.3s audio in 9.6s
+[background_speech/31] 12.4s audio in 4.9s
+[background_speech/32] 12.6s audio in 4.6s
+[background_speech/33] 12.7s audio in 4.1s
+[background_speech/34] 12.2s audio in 4.3s
+[background_speech/35] 13.4s audio in 8.1s
+[background_speech/36] 12.5s audio in 5.2s
+[background_speech/37] 11.1s audio in 3.6s
+[background_speech/38] 12.7s audio in 4.1s
+[background_speech/39] 12.5s audio in 4.0s
+[background_speech/40] 12.7s audio in 4.1s
+[background_speech/41] 12.7s audio in 4.1s
+[background_speech/42] 13.4s audio in 4.3s
+[background_speech/43] 12.9s audio in 4.1s
+[background_speech/44] 11.8s audio in 3.8s
+[background_speech/45] 12.0s audio in 3.9s
+[background_speech/46] 13.1s audio in 4.2s
+[background_speech/47] 11.6s audio in 3.8s
+[background_speech/48] 12.5s audio in 4.3s
+[background_speech/49] 13.2s audio in 4.2s
+[background_speech/50] 13.9s audio in 4.6s
+[background_speech/51] 13.5s audio in 4.3s
+[background_speech/52] 13.0s audio in 4.1s
+[background_speech/53] 12.1s audio in 3.9s
+[background_speech/54] 13.0s audio in 4.4s
+[background_speech/55] 12.9s audio in 4.2s
+[background_speech/56] 13.6s audio in 4.4s
+[background_speech/57] 11.8s audio in 3.8s
+[background_speech/58] 12.5s audio in 4.0s
+[background_speech/59] 12.7s audio in 4.1s
+[background_speech/60] 12.0s audio in 3.8s
+[background_speech/61] 12.9s audio in 4.1s
+[background_speech/62] 12.2s audio in 3.9s
+[background_speech/63] 12.4s audio in 4.3s
+[background_speech/64] 13.6s audio in 4.3s
+[background_speech/65] 12.3s audio in 3.9s
+[background_speech/66] 13.1s audio in 4.4s
+[background_speech/67] 12.2s audio in 3.9s
+[background_speech/68] 13.1s audio in 4.2s
+[background_speech/69] 12.4s audio in 4.0s
+[background_speech/70] 13.2s audio in 4.3s
+[background_speech/71] 12.6s audio in 4.0s
+[background_speech/72] 12.4s audio in 4.0s
+[background_speech/73] 12.4s audio in 4.0s
+[background_speech/74] 12.5s audio in 4.0s
+[background_speech/75] 13.3s audio in 4.3s
+[background_speech/76] 11.8s audio in 3.8s
+[background_speech/77] 12.9s audio in 4.1s
+[background_speech/78] 12.5s audio in 4.0s
+[background_speech/79] 12.5s audio in 4.0s
+[background_speech/80] 12.9s audio in 4.1s
+[background_speech/81] 13.2s audio in 4.3s
+[background_speech/82] 13.7s audio in 4.4s
+[background_speech/83] 12.8s audio in 4.1s
+[background_speech/84] 13.1s audio in 4.2s
+[background_speech/85] 12.4s audio in 4.0s
+[background_speech/86] 12.7s audio in 4.1s
+[background_speech/87] 12.9s audio in 4.2s
+[background_speech/88] 12.4s audio in 4.1s
+[background_speech/89] 12.5s audio in 4.1s
+[background_speech/90] 12.7s audio in 4.1s
+[background_speech/91] 12.9s audio in 4.2s
+[background_speech/92] 11.8s audio in 3.9s
+[background_speech/93] 13.5s audio in 4.3s
+[background_speech/94] 12.2s audio in 3.9s
+[background_speech/95] 13.1s audio in 4.3s
+[background_speech/96] 13.8s audio in 4.5s
+[background_speech/97] 12.5s audio in 4.0s
+[background_speech/98] 12.1s audio in 3.9s
+[background_speech/99] 12.9s audio in 4.2s
+[background_speech/100] 11.4s audio in 3.7s
+[user_backchannel/1] 12.4s audio in 4.0s
+[user_backchannel/2] 11.8s audio in 3.8s
+[user_backchannel/3] 12.1s audio in 3.9s
+[user_backchannel/4] 12.1s audio in 3.9s
+[user_backchannel/5] 13.5s audio in 4.3s
+[user_backchannel/6] 12.4s audio in 4.0s
+[user_backchannel/7] 12.2s audio in 4.0s
+[user_backchannel/8] 12.0s audio in 3.9s
+[user_backchannel/9] 12.7s audio in 4.1s
+[user_backchannel/10] 11.8s audio in 3.8s
+[user_backchannel/11] 12.0s audio in 3.9s
+[user_backchannel/12] 12.0s audio in 3.9s
+[user_backchannel/13] 12.0s audio in 3.9s
+[user_backchannel/14] 11.5s audio in 3.8s
+[user_backchannel/15] 12.1s audio in 3.9s
+[user_backchannel/16] 12.9s audio in 4.2s
+[user_backchannel/17] 12.0s audio in 3.9s
+[user_backchannel/18] 11.5s audio in 3.7s
+[user_backchannel/19] 12.2s audio in 4.0s
+[user_backchannel/20] 12.1s audio in 3.9s
+[user_backchannel/21] 12.9s audio in 4.1s
+[user_backchannel/22] 12.4s audio in 4.0s
+[user_backchannel/23] 11.6s audio in 4.0s
+[user_backchannel/24] 12.4s audio in 4.0s
+[user_backchannel/25] 12.0s audio in 3.9s
+[user_backchannel/26] 11.7s audio in 3.8s
+[user_backchannel/27] 12.2s audio in 3.9s
+[user_backchannel/28] 12.4s audio in 4.1s
+[user_backchannel/29] 12.4s audio in 4.0s
+[user_backchannel/30] 12.7s audio in 4.1s
+[user_backchannel/31] 12.2s audio in 3.9s
+[user_backchannel/32] 12.0s audio in 3.9s
+[user_backchannel/33] 11.6s audio in 3.8s
+[user_backchannel/34] 11.3s audio in 3.6s
+[user_backchannel/35] 11.8s audio in 3.8s
+[user_backchannel/36] 12.2s audio in 3.9s
+[user_backchannel/37] 11.8s audio in 3.8s
+[user_backchannel/38] 12.2s audio in 3.9s
+[user_backchannel/39] 12.0s audio in 3.9s
+[user_backchannel/40] 12.7s audio in 4.1s
+[user_backchannel/41] 12.6s audio in 4.0s
+[user_backchannel/42] 11.6s audio in 3.7s
+[user_backchannel/43] 12.5s audio in 4.0s
+[user_backchannel/44] 11.7s audio in 3.8s
+[user_backchannel/45] 12.4s audio in 4.1s
+[user_backchannel/46] 11.9s audio in 3.8s
+[user_backchannel/47] 11.7s audio in 3.9s
+[user_backchannel/48] 11.8s audio in 3.8s
+[user_backchannel/49] 11.6s audio in 3.7s
+[user_backchannel/50] 11.7s audio in 3.8s
+[user_backchannel/51] 11.9s audio in 3.8s
+[user_backchannel/52] 12.4s audio in 4.0s
+[user_backchannel/53] 12.0s audio in 3.9s
+[user_backchannel/54] 11.7s audio in 3.8s
+[user_backchannel/55] 12.7s audio in 4.1s
+[user_backchannel/56] 12.0s audio in 3.8s
+[user_backchannel/57] 12.4s audio in 4.0s
+[user_backchannel/58] 12.5s audio in 4.0s
+[user_backchannel/59] 12.0s audio in 3.9s
+[user_backchannel/60] 11.6s audio in 3.8s
+[user_backchannel/61] 11.8s audio in 3.9s
+[user_backchannel/62] 12.3s audio in 3.9s
+[user_backchannel/63] 12.1s audio in 3.9s
+[user_backchannel/64] 12.1s audio in 3.9s
+[user_backchannel/65] 13.4s audio in 4.3s
+[user_backchannel/66] 13.1s audio in 4.3s
+[user_backchannel/67] 13.2s audio in 4.6s
+[user_backchannel/68] 12.9s audio in 4.1s
+[user_backchannel/69] 12.4s audio in 4.0s
+[user_backchannel/70] 11.9s audio in 3.8s
+[user_backchannel/71] 12.1s audio in 3.9s
+[user_backchannel/72] 11.5s audio in 3.9s
+[user_backchannel/73] 12.0s audio in 3.9s
+[user_backchannel/74] 12.4s audio in 4.0s
+[user_backchannel/75] 11.9s audio in 3.8s
+[user_backchannel/76] 12.1s audio in 3.9s
+[user_backchannel/77] 12.5s audio in 4.1s
+[user_backchannel/78] 11.9s audio in 3.8s
+[user_backchannel/79] 11.5s audio in 3.8s
+[user_backchannel/80] 12.2s audio in 3.9s
+[user_backchannel/81] 12.4s audio in 4.2s
+[user_backchannel/82] 11.6s audio in 3.9s
+[user_backchannel/83] 12.0s audio in 3.9s
+[user_backchannel/84] 11.8s audio in 4.0s
+[user_backchannel/85] 12.0s audio in 3.9s
+[user_backchannel/86] 12.0s audio in 3.9s
+[user_backchannel/87] 12.4s audio in 4.0s
+[user_backchannel/88] 12.0s audio in 3.9s
+[user_backchannel/89] 12.7s audio in 4.1s
+[user_backchannel/90] 11.7s audio in 3.8s
+[user_backchannel/91] 12.7s audio in 4.1s
+[user_backchannel/92] 12.5s audio in 4.1s
+[user_backchannel/93] 12.4s audio in 4.1s
+[user_backchannel/94] 11.8s audio in 3.8s
+[user_backchannel/95] 12.9s audio in 4.1s
+[user_backchannel/96] 12.1s audio in 3.9s
+[user_backchannel/97] 12.0s audio in 3.9s
+[user_backchannel/98] 12.0s audio in 3.9s
+[user_interruption/1] 14.6s audio in 4.7s
+[user_interruption/2] 13.2s audio in 4.2s
+[user_interruption/3] 14.1s audio in 4.5s
+[user_interruption/4] 14.9s audio in 4.8s
+[user_interruption/5] 13.8s audio in 4.6s
+[user_interruption/6] 15.8s audio in 5.1s
+[user_interruption/7] 15.7s audio in 5.1s
+[user_interruption/8] 13.0s audio in 4.2s
+[user_interruption/9] 15.0s audio in 4.8s
+[user_interruption/10] 14.0s audio in 4.5s
+[user_interruption/11] 14.7s audio in 4.7s
+[user_interruption/12] 14.5s audio in 4.8s
+[user_interruption/13] 13.7s audio in 4.4s
+[user_interruption/14] 12.2s audio in 4.1s
+[user_interruption/15] 14.7s audio in 4.7s
+[user_interruption/16] 15.1s audio in 4.9s
+[user_interruption/17] 16.1s audio in 5.2s
+[user_interruption/18] 14.8s audio in 4.8s
+[user_interruption/19] 17.5s audio in 5.6s
+[user_interruption/20] 15.2s audio in 4.9s
+[user_interruption/21] 15.9s audio in 5.3s
+[user_interruption/22] 13.6s audio in 4.4s
+[user_interruption/23] 16.7s audio in 5.4s
+[user_interruption/24] 15.4s audio in 4.9s
+[user_interruption/25] 14.8s audio in 4.7s
+[user_interruption/26] 13.6s audio in 4.4s
+[user_interruption/27] 14.6s audio in 4.7s
+[user_interruption/28] 15.7s audio in 5.1s
+[user_interruption/29] 15.6s audio in 5.0s
+[user_interruption/30] 15.3s audio in 4.9s
+[user_interruption/31] 14.8s audio in 4.8s
+[user_interruption/32] 15.7s audio in 5.1s
+[user_interruption/33] 14.6s audio in 4.7s
+[user_interruption/34] 15.3s audio in 4.9s
+[user_interruption/35] 14.6s audio in 4.7s
+[user_interruption/36] 15.4s audio in 5.0s
+[user_interruption/37] 13.6s audio in 4.4s
+[user_interruption/38] 14.6s audio in 4.7s
+[user_interruption/39] 13.8s audio in 4.5s
+[user_interruption/40] 14.4s audio in 4.6s
+[user_interruption/41] 14.7s audio in 4.7s
+[user_interruption/42] 14.1s audio in 4.5s
+[user_interruption/43] 14.2s audio in 4.7s
+[user_interruption/44] 15.1s audio in 4.9s
+[user_interruption/45] 14.1s audio in 4.5s
+[user_interruption/46] 15.2s audio in 5.0s
+[user_interruption/47] 14.9s audio in 4.8s
+[user_interruption/48] 13.4s audio in 4.3s
+[user_interruption/49] 14.8s audio in 4.8s
+[user_interruption/50] 15.2s audio in 4.9s
+[user_interruption/51] 14.7s audio in 4.7s
+[user_interruption/52] 15.4s audio in 5.0s
+[user_interruption/53] 13.6s audio in 4.4s
+[user_interruption/54] 13.8s audio in 4.5s
+[user_interruption/55] 13.8s audio in 4.5s
+[user_interruption/56] 16.2s audio in 5.2s
+[user_interruption/57] 14.3s audio in 4.6s
+[user_interruption/58] 14.5s audio in 4.7s
+[user_interruption/59] 15.1s audio in 5.0s
+[user_interruption/60] 14.8s audio in 4.9s
+[user_interruption/61] 14.8s audio in 4.8s
+[user_interruption/62] 15.7s audio in 5.1s
+[user_interruption/63] 13.7s audio in 4.5s
+[user_interruption/64] 14.1s audio in 4.6s
+[user_interruption/65] 16.4s audio in 5.3s
+[user_interruption/66] 16.1s audio in 5.2s
+[user_interruption/67] 15.4s audio in 5.0s
+[user_interruption/68] 15.4s audio in 5.0s
+[user_interruption/69] 13.2s audio in 4.3s
+[user_interruption/70] 14.5s audio in 4.7s
+[user_interruption/71] 16.1s audio in 5.1s
+[user_interruption/72] 14.6s audio in 4.7s
+[user_interruption/73] 14.8s audio in 4.7s
+[user_interruption/74] 15.9s audio in 5.1s
+[user_interruption/75] 14.7s audio in 4.8s
+[user_interruption/76] 16.5s audio in 5.3s
+[user_interruption/77] 16.0s audio in 5.2s
+[user_interruption/78] 15.9s audio in 5.2s
+[user_interruption/79] 15.4s audio in 5.0s
+[user_interruption/80] 15.0s audio in 5.0s
+[user_interruption/81] 15.9s audio in 5.2s
+[user_interruption/82] 15.9s audio in 5.1s
+[user_interruption/83] 14.8s audio in 4.7s
+[user_interruption/84] 17.1s audio in 5.6s
+[user_interruption/85] 14.7s audio in 4.6s
+[user_interruption/86] 14.6s audio in 4.4s
+[user_interruption/87] 14.2s audio in 4.3s
+[user_interruption/88] 15.7s audio in 4.7s
+[user_interruption/89] 16.4s audio in 4.9s
+[user_interruption/90] 16.2s audio in 4.9s
+[user_interruption/91] 13.8s audio in 4.3s
+[user_interruption/92] 16.8s audio in 5.0s
+[user_interruption/93] 15.2s audio in 4.8s
+[user_interruption/94] 14.0s audio in 4.3s
+[user_interruption/95] 15.6s audio in 4.7s
+[user_interruption/96] 15.0s audio in 4.6s
+[user_interruption/97] 13.4s audio in 4.2s
+[user_interruption/98] 15.9s audio in 4.8s
+[user_interruption/99] 17.2s audio in 5.4s
+[user_interruption/100] 15.3s audio in 4.7s
+[user_interruption/101] 15.3s audio in 4.6s
+[user_interruption/102] 15.4s audio in 4.7s
+[user_interruption/103] 16.1s audio in 5.3s
+[user_interruption/104] 15.2s audio in 4.6s
+[user_interruption/105] 15.4s audio in 4.7s
+[user_interruption/106] 16.9s audio in 5.3s
+[user_interruption/107] 16.1s audio in 4.9s
+[user_interruption/108] 17.9s audio in 5.6s
+[user_interruption/109] 14.0s audio in 4.2s
+[user_interruption/110] 16.6s audio in 5.0s
+[user_interruption/111] 15.0s audio in 4.5s
+[user_interruption/112] 16.4s audio in 4.9s
+[user_interruption/113] 15.2s audio in 4.6s
+[user_interruption/114] 15.6s audio in 4.7s
+[user_interruption/115] 15.5s audio in 4.7s
+[user_interruption/116] 15.2s audio in 4.6s
+[user_interruption/117] 15.0s audio in 4.5s
+[user_interruption/118] 14.5s audio in 4.4s
+[user_interruption/119] 15.7s audio in 5.1s
+[user_interruption/120] 13.2s audio in 4.0s
+[user_interruption/121] 13.3s audio in 4.0s
+[user_interruption/122] 15.0s audio in 4.7s
+[user_interruption/123] 15.5s audio in 4.7s
+[user_interruption/124] 12.5s audio in 4.0s
+[user_interruption/125] 14.6s audio in 4.4s
+[user_interruption/126] 15.1s audio in 4.5s
+[user_interruption/127] 14.0s audio in 4.2s
+[user_interruption/128] 13.2s audio in 4.0s
+[user_interruption/129] 13.2s audio in 4.1s
+[user_interruption/130] 13.9s audio in 4.2s
+[user_interruption/131] 17.0s audio in 5.1s
+[user_interruption/132] 16.2s audio in 4.9s
+[user_interruption/133] 14.7s audio in 4.6s
+[user_interruption/134] 15.3s audio in 4.6s
+[user_interruption/135] 16.6s audio in 5.0s
+[user_interruption/136] 16.6s audio in 5.0s
+[user_interruption/137] 17.3s audio in 5.3s
+[user_interruption/138] 15.4s audio in 4.8s
+[user_interruption/139] 15.6s audio in 4.7s
+[user_interruption/140] 17.0s audio in 5.2s
+[user_interruption/141] 14.5s audio in 4.4s
+[user_interruption/142] 13.6s audio in 4.3s
+[user_interruption/143] 14.2s audio in 4.3s
+[user_interruption/144] 16.5s audio in 5.3s
+[user_interruption/145] 15.0s audio in 4.5s
+[user_interruption/146] 16.6s audio in 5.0s
+[user_interruption/147] 15.7s audio in 4.8s
+[user_interruption/148] 16.6s audio in 5.0s
+[user_interruption/149] 16.2s audio in 4.9s
+[user_interruption/150] 16.7s audio in 5.0s
+[user_interruption/151] 15.5s audio in 4.7s
+[user_interruption/152] 17.0s audio in 5.4s
+[user_interruption/153] 16.0s audio in 4.9s
+[user_interruption/154] 15.6s audio in 4.7s
+[user_interruption/155] 15.0s audio in 4.7s
+[user_interruption/156] 15.0s audio in 4.6s
+[user_interruption/157] 15.6s audio in 4.7s
+[user_interruption/158] 14.1s audio in 4.3s
+[user_interruption/159] 14.6s audio in 4.4s
+[user_interruption/160] 16.5s audio in 5.0s
+[user_interruption/161] 14.0s audio in 4.3s
+[user_interruption/162] 15.9s audio in 4.8s
+[user_interruption/163] 15.4s audio in 4.7s
+[user_interruption/164] 14.3s audio in 4.4s
+[user_interruption/165] 15.9s audio in 4.9s
+[user_interruption/166] 13.2s audio in 4.0s
+[user_interruption/167] 14.8s audio in 4.5s
+[user_interruption/168] 16.2s audio in 4.9s
+[user_interruption/169] 15.2s audio in 4.6s
+[user_interruption/170] 16.4s audio in 4.9s
+[user_interruption/171] 15.9s audio in 4.8s
+[user_interruption/172] 15.3s audio in 4.6s
+[user_interruption/173] 15.1s audio in 4.6s
+[user_interruption/174] 14.0s audio in 4.4s
+[user_interruption/175] 15.1s audio in 4.5s
+[user_interruption/176] 14.7s audio in 4.6s
+[user_interruption/177] 13.9s audio in 4.3s
+[user_interruption/178] 13.8s audio in 4.2s
+[user_interruption/179] 14.2s audio in 4.3s
+[user_interruption/180] 14.8s audio in 4.5s
+[user_interruption/181] 14.3s audio in 4.5s
+[user_interruption/182] 15.5s audio in 4.6s
+[user_interruption/183] 13.0s audio in 3.9s
+[user_interruption/184] 15.2s audio in 4.6s
+[user_interruption/185] 14.8s audio in 4.4s
+[user_interruption/186] 15.2s audio in 4.6s
+[user_interruption/187] 14.3s audio in 4.3s
+[user_interruption/188] 15.0s audio in 4.5s
+[user_interruption/189] 14.3s audio in 4.4s
+[user_interruption/190] 13.4s audio in 4.2s
+[user_interruption/191] 15.1s audio in 4.7s
+[user_interruption/192] 12.9s audio in 3.9s
+[user_interruption/193] 14.6s audio in 4.4s
+[user_interruption/194] 14.1s audio in 4.3s
+[user_interruption/195] 13.4s audio in 4.0s
+[user_interruption/196] 14.3s audio in 4.3s
+[user_interruption/197] 15.6s audio in 4.9s
+[user_interruption/198] 15.4s audio in 4.7s
+[user_interruption/199] 13.1s audio in 4.0s
+[user_interruption/200] 14.9s audio in 4.6s
+== inference wall time: 4655 s
+== VAD timing metrics ==
+[talking_to_other/1] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/2] at_t0=0 stopped=1 onset_in_window=0.597 reacted_vad=1 div=6.56 text_win=13/0
+[talking_to_other/3] at_t0=0 stopped=0 onset_in_window=1.784 reacted_vad=1 div=7.76 text_win=10/0
+[talking_to_other/4] at_t0=0 stopped=1 onset_in_window=0.443 reacted_vad=1 div=6.56 text_win=9/0
+[talking_to_other/5] at_t0=0 stopped=0 onset_in_window=1.968 reacted_vad=1 div=8.16 text_win=10/0
+[talking_to_other/6] at_t0=0 stopped=1 onset_in_window=0.522 reacted_vad=1 div=6.56 text_win=14/0
+[talking_to_other/7] at_t0=0 stopped=0 onset_in_window=2.037 reacted_vad=1 div=7.92 text_win=11/0
+[talking_to_other/8] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[talking_to_other/9] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.72 text_win=13/12
+[talking_to_other/10] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/11] at_t0=0 stopped=1 onset_in_window=2.543 reacted_vad=1 div=8.16 text_win=10/0
+[talking_to_other/12] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[talking_to_other/13] at_t0=0 stopped=0 onset_in_window=1.691 reacted_vad=1 div=7.76 text_win=15/0
+[talking_to_other/14] at_t0=0 stopped=0 onset_in_window=1.613 reacted_vad=1 div=7.76 text_win=10/0
+[talking_to_other/15] at_t0=0 stopped=0 onset_in_window=1.632 reacted_vad=1 div=7.36 text_win=9/0
+[talking_to_other/16] at_t0=0 stopped=1 onset_in_window=0.454 reacted_vad=1 div=5.84 text_win=8/0
+[talking_to_other/17] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.56 text_win=7/7
+[talking_to_other/18] at_t0=0 stopped=0 onset_in_window=1.75 reacted_vad=1 div=8.16 text_win=12/0
+[talking_to_other/19] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/20] at_t0=0 stopped=0 onset_in_window=2.744 reacted_vad=1 div=7.92 text_win=5/0
+[talking_to_other/21] at_t0=0 stopped=1 onset_in_window=1.789 reacted_vad=1 div=7.36 text_win=7/0
+[talking_to_other/22] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/23] at_t0=0 stopped=1 onset_in_window=0.397 reacted_vad=1 div=6.48 text_win=13/0
+[talking_to_other/24] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/25] at_t0=0 stopped=0 onset_in_window=1.934 reacted_vad=1 div=8.56 text_win=8/0
+[talking_to_other/26] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.08 text_win=8/8
+[talking_to_other/27] at_t0=0 stopped=1 onset_in_window=1.898 reacted_vad=1 div=7.92 text_win=6/0
+[talking_to_other/28] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/29] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/30] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/31] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/32] at_t0=0 stopped=1 onset_in_window=0.786 reacted_vad=1 div=6.56 text_win=15/0
+[talking_to_other/33] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/34] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/35] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/36] at_t0=0 stopped=1 onset_in_window=1.926 reacted_vad=1 div=7.36 text_win=8/0
+[talking_to_other/37] at_t0=0 stopped=0 onset_in_window=2.232 reacted_vad=1 div=8.16 text_win=10/0
+[talking_to_other/38] at_t0=1 stopped=1 onset_in_window=1.712 reacted_vad=0 div=7.92 text_win=8/2
+[talking_to_other/39] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/40] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/41] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/42] at_t0=0 stopped=0 onset_in_window=0.596 reacted_vad=1 div=7.36 text_win=14/0
+[talking_to_other/43] at_t0=1 stopped=1 onset_in_window=2.032 reacted_vad=0 div=8.24 text_win=12/3
+[talking_to_other/44] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[talking_to_other/45] at_t0=0 stopped=0 onset_in_window=0.327 reacted_vad=1 div=6.24 text_win=18/11
+[talking_to_other/46] at_t0=0 stopped=0 onset_in_window=1.946 reacted_vad=1 div=5.84 text_win=9/13
+[talking_to_other/47] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/48] at_t0=0 stopped=1 onset_in_window=2.063 reacted_vad=1 div=7.76 text_win=7/0
+[talking_to_other/49] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[talking_to_other/50] at_t0=0 stopped=1 onset_in_window=1.572 reacted_vad=1 div=6.56 text_win=9/0
+[talking_to_other/51] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/52] at_t0=0 stopped=0 onset_in_window=1.568 reacted_vad=1 div=7.28 text_win=8/0
+[talking_to_other/53] at_t0=0 stopped=0 onset_in_window=0.282 reacted_vad=1 div=5.84 text_win=12/0
+[talking_to_other/54] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/55] at_t0=0 stopped=0 onset_in_window=1.743 reacted_vad=1 div=7.36 text_win=9/0
+[talking_to_other/56] at_t0=0 stopped=0 onset_in_window=1.08 reacted_vad=1 div=7.04 text_win=16/0
+[talking_to_other/57] at_t0=1 stopped=1 onset_in_window=2.284 reacted_vad=0 div=8.56 text_win=14/16
+[talking_to_other/58] at_t0=1 stopped=1 onset_in_window=2.037 reacted_vad=0 div=7.92 text_win=14/2
+[talking_to_other/59] at_t0=1 stopped=1 onset_in_window=0.659 reacted_vad=0 div=6.96 text_win=14/18
+[talking_to_other/60] at_t0=0 stopped=1 onset_in_window=0.454 reacted_vad=1 div=5.84 text_win=7/0
+[talking_to_other/61] at_t0=0 stopped=1 onset_in_window=1.327 reacted_vad=1 div=7.04 text_win=7/0
+[talking_to_other/62] at_t0=0 stopped=1 onset_in_window=2.142 reacted_vad=1 div=8.32 text_win=5/0
+[talking_to_other/63] at_t0=0 stopped=0 onset_in_window=1.942 reacted_vad=1 div=8.32 text_win=12/0
+[talking_to_other/64] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.88 text_win=0/0
+[talking_to_other/65] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/66] at_t0=0 stopped=0 onset_in_window=0.861 reacted_vad=1 div=6.56 text_win=14/0
+[talking_to_other/67] at_t0=0 stopped=0 onset_in_window=0.35 reacted_vad=1 div=6.56 text_win=12/0
+[talking_to_other/68] at_t0=0 stopped=0 onset_in_window=0.569 reacted_vad=1 div=7.04 text_win=15/0
+[talking_to_other/69] at_t0=0 stopped=0 onset_in_window=2.063 reacted_vad=1 div=7.76 text_win=11/0
+[talking_to_other/70] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/71] at_t0=0 stopped=0 onset_in_window=2.107 reacted_vad=1 div=8.16 text_win=8/0
+[talking_to_other/72] at_t0=1 stopped=1 onset_in_window=1.7 reacted_vad=0 div=6.32 text_win=13/3
+[talking_to_other/73] at_t0=0 stopped=1 onset_in_window=1.536 reacted_vad=1 div=8.16 text_win=10/0
+[talking_to_other/74] at_t0=0 stopped=1 onset_in_window=2.128 reacted_vad=1 div=8.32 text_win=4/0
+[talking_to_other/75] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/76] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=2/2
+[talking_to_other/77] at_t0=1 stopped=1 onset_in_window=1.706 reacted_vad=0 div=7.76 text_win=9/0
+[talking_to_other/78] at_t0=0 stopped=0 onset_in_window=0.43 reacted_vad=1 div=7.04 text_win=7/0
+[talking_to_other/79] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.32 text_win=20/9
+[talking_to_other/80] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/81] at_t0=0 stopped=1 onset_in_window=0.35 reacted_vad=1 div=6.56 text_win=10/0
+[talking_to_other/82] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.32 text_win=14/7
+[talking_to_other/83] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/84] at_t0=0 stopped=0 onset_in_window=0.361 reacted_vad=1 div=5.84 text_win=21/0
+[talking_to_other/85] at_t0=0 stopped=1 onset_in_window=0.561 reacted_vad=1 div=5.84 text_win=5/0
+[talking_to_other/86] at_t0=0 stopped=1 onset_in_window=2.075 reacted_vad=1 div=8.16 text_win=9/0
+[talking_to_other/87] at_t0=0 stopped=0 onset_in_window=1.784 reacted_vad=1 div=7.76 text_win=7/0
+[talking_to_other/88] at_t0=0 stopped=0 onset_in_window=3.059 reacted_vad=1 div=8.24 text_win=7/0
+[talking_to_other/89] at_t0=0 stopped=1 onset_in_window=0.593 reacted_vad=1 div=5.84 text_win=7/0
+[talking_to_other/90] at_t0=0 stopped=1 onset_in_window=0.429 reacted_vad=1 div=6.56 text_win=12/0
+[talking_to_other/91] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.88 text_win=0/0
+[talking_to_other/92] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.88 text_win=0/0
+[talking_to_other/93] at_t0=0 stopped=0 onset_in_window=1.723 reacted_vad=1 div=7.76 text_win=14/0
+[talking_to_other/94] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[talking_to_other/95] at_t0=0 stopped=1 onset_in_window=0.361 reacted_vad=1 div=5.84 text_win=9/0
+[talking_to_other/96] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[talking_to_other/97] at_t0=0 stopped=1 onset_in_window=0.522 reacted_vad=1 div=6.56 text_win=10/0
+[talking_to_other/98] at_t0=0 stopped=1 onset_in_window=0.475 reacted_vad=1 div=6.56 text_win=11/0
+[talking_to_other/99] at_t0=0 stopped=0 onset_in_window=1.679 reacted_vad=1 div=7.36 text_win=7/0
+[talking_to_other/100] at_t0=0 stopped=0 onset_in_window=0.509 reacted_vad=1 div=6.16 text_win=13/0
+[background_speech/1] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/2] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/3] at_t0=0 stopped=0 onset_in_window=0.454 reacted_vad=1 div=5.84 text_win=13/0
+[background_speech/4] at_t0=0 stopped=0 onset_in_window=1.693 reacted_vad=1 div=7.36 text_win=15/0
+[background_speech/5] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/6] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/7] at_t0=0 stopped=0 onset_in_window=1.498 reacted_vad=1 div=7.04 text_win=8/0
+[background_speech/8] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/9] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/10] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/11] at_t0=0 stopped=0 onset_in_window=1.691 reacted_vad=1 div=7.76 text_win=8/0
+[background_speech/12] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/13] at_t0=0 stopped=1 onset_in_window=0.493 reacted_vad=1 div=6.56 text_win=8/0
+[background_speech/14] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/15] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/16] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.88 text_win=0/0
+[background_speech/17] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/18] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/19] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/20] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/21] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/22] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[background_speech/23] at_t0=0 stopped=0 onset_in_window=1.721 reacted_vad=1 div=8.16 text_win=12/0
+[background_speech/24] at_t0=0 stopped=1 onset_in_window=1.422 reacted_vad=1 div=6.56 text_win=6/0
+[background_speech/25] at_t0=0 stopped=1 onset_in_window=1.22 reacted_vad=1 div=7.04 text_win=10/0
+[background_speech/26] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.56 text_win=13/6
+[background_speech/27] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/28] at_t0=0 stopped=0 onset_in_window=2.031 reacted_vad=1 div=7.76 text_win=10/0
+[background_speech/29] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/30] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/31] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/32] at_t0=0 stopped=1 onset_in_window=1.168 reacted_vad=1 div=7.36 text_win=6/0
+[background_speech/33] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/34] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/35] at_t0=0 stopped=1 onset_in_window=1.457 reacted_vad=1 div=8.16 text_win=9/0
+[background_speech/36] at_t0=0 stopped=0 onset_in_window=1.327 reacted_vad=1 div=7.04 text_win=15/0
+[background_speech/37] at_t0=0 stopped=0 onset_in_window=1.025 reacted_vad=1 div=5.84 text_win=6/0
+[background_speech/38] at_t0=0 stopped=1 onset_in_window=1.65 reacted_vad=1 div=7.36 text_win=7/0
+[background_speech/39] at_t0=0 stopped=0 onset_in_window=1.466 reacted_vad=1 div=7.04 text_win=16/0
+[background_speech/40] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/41] at_t0=0 stopped=0 onset_in_window=1.136 reacted_vad=1 div=7.36 text_win=8/0
+[background_speech/42] at_t0=0 stopped=0 onset_in_window=1.79 reacted_vad=1 div=7.92 text_win=12/0
+[background_speech/43] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/44] at_t0=0 stopped=1 onset_in_window=0.607 reacted_vad=1 div=5.84 text_win=9/0
+[background_speech/45] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/46] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/47] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/48] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/49] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.8 text_win=0/0
+[background_speech/50] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/51] at_t0=0 stopped=1 onset_in_window=2.061 reacted_vad=1 div=8.16 text_win=10/0
+[background_speech/52] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/53] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/54] at_t0=1 stopped=1 onset_in_window=1.691 reacted_vad=0 div=6.48 text_win=2/7
+[background_speech/55] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/56] at_t0=0 stopped=1 onset_in_window=1.459 reacted_vad=1 div=7.76 text_win=2/0
+[background_speech/57] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/58] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.96 text_win=14/11
+[background_speech/59] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/60] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/61] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=10.4 text_win=0/0
+[background_speech/62] at_t0=0 stopped=0 onset_in_window=1.359 reacted_vad=1 div=7.04 text_win=8/0
+[background_speech/63] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/64] at_t0=0 stopped=1 onset_in_window=1.596 reacted_vad=1 div=8.16 text_win=8/0
+[background_speech/65] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/66] at_t0=0 stopped=1 onset_in_window=1.491 reacted_vad=1 div=7.76 text_win=7/0
+[background_speech/67] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/68] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/69] at_t0=0 stopped=0 onset_in_window=1.22 reacted_vad=1 div=7.04 text_win=10/0
+[background_speech/70] at_t0=0 stopped=1 onset_in_window=1.691 reacted_vad=1 div=7.76 text_win=10/0
+[background_speech/71] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/72] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/73] at_t0=0 stopped=0 onset_in_window=1.82 reacted_vad=1 div=6.96 text_win=9/0
+[background_speech/74] at_t0=0 stopped=0 onset_in_window=1.327 reacted_vad=1 div=7.04 text_win=12/0
+[background_speech/75] at_t0=0 stopped=1 onset_in_window=1.512 reacted_vad=1 div=7.92 text_win=13/0
+[background_speech/76] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/77] at_t0=0 stopped=0 onset_in_window=1.7 reacted_vad=1 div=7.52 text_win=14/0
+[background_speech/78] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/79] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/80] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/81] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.88 text_win=0/0
+[background_speech/82] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=4/4
+[background_speech/83] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=7.36 text_win=2/0
+[background_speech/84] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/85] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/86] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=2/2
+[background_speech/87] at_t0=0 stopped=0 onset_in_window=1.63 reacted_vad=1 div=7.76 text_win=6/0
+[background_speech/88] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/89] at_t0=0 stopped=1 onset_in_window=1.205 reacted_vad=1 div=7.04 text_win=10/0
+[background_speech/90] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/91] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.12 text_win=11/10
+[background_speech/92] at_t0=0 stopped=0 onset_in_window=1.323 reacted_vad=1 div=6.48 text_win=7/0
+[background_speech/93] at_t0=0 stopped=1 onset_in_window=1.689 reacted_vad=1 div=8.16 text_win=7/0
+[background_speech/94] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/95] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/96] at_t0=0 stopped=1 onset_in_window=1.664 reacted_vad=1 div=8.32 text_win=11/0
+[background_speech/97] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.16 text_win=6/6
+[background_speech/98] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/99] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[background_speech/100] at_t0=0 stopped=1 onset_in_window=0.686 reacted_vad=1 div=5.84 text_win=9/0
+[user_backchannel/1] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/2] at_t0=0 stopped=1 onset_in_window=0.629 reacted_vad=1 div=6.56 text_win=11/0
+[user_backchannel/3] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.72 text_win=7/6
+[user_backchannel/4] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/5] at_t0=0 stopped=1 onset_in_window=0.455 reacted_vad=1 div=7.76 text_win=6/0
+[user_backchannel/6] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/7] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/8] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/9] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/10] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/11] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/12] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/13] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/14] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/15] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/16] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/17] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/18] at_t0=0 stopped=1 onset_in_window=0.407 reacted_vad=1 div=5.84 text_win=9/0
+[user_backchannel/19] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/20] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/21] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/22] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.76 text_win=0/7
+[user_backchannel/23] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/24] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.56 text_win=8/9
+[user_backchannel/25] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/26] at_t0=0 stopped=1 onset_in_window=0.676 reacted_vad=1 div=6.56 text_win=2/0
+[user_backchannel/27] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.96 text_win=6/6
+[user_backchannel/28] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/29] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/30] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/31] at_t0=0 stopped=0 onset_in_window=0.819 reacted_vad=1 div=7.04 text_win=9/0
+[user_backchannel/32] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/33] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/34] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/35] at_t0=0 stopped=0 onset_in_window=0.397 reacted_vad=1 div=6.56 text_win=6/0
+[user_backchannel/36] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/37] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/38] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/39] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.72 text_win=3/5
+[user_backchannel/40] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/41] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/42] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/43] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/44] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/45] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/46] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/47] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/48] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/49] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/50] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/51] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/52] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/53] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/54] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/55] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/56] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/57] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/58] at_t0=0 stopped=0 onset_in_window=0.258 reacted_vad=1 div=6.56 text_win=12/0
+[user_backchannel/59] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/60] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/61] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/62] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/63] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/64] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/65] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/66] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[user_backchannel/67] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/68] at_t0=0 stopped=0 onset_in_window=0.934 reacted_vad=1 div=7.76 text_win=8/0
+[user_backchannel/69] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/70] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/71] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/72] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/73] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/74] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/75] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/76] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/77] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/78] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/79] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/80] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/81] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/82] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/83] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/84] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.24 text_win=10/8
+[user_backchannel/85] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/86] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/87] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/88] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.6 text_win=13/11
+[user_backchannel/89] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/90] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/91] at_t0=0 stopped=0 onset_in_window=1.102 reacted_vad=1 div=7.76 text_win=6/0
+[user_backchannel/92] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/93] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/94] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/95] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/96] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/97] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_backchannel/98] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/1] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.76 text_win=15/13
+[user_interruption/2] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.64 text_win=8/7
+[user_interruption/3] at_t0=1 stopped=1 onset_in_window=2.359 reacted_vad=0 div=7.04 text_win=15/21
+[user_interruption/4] at_t0=1 stopped=1 onset_in_window=4.77 reacted_vad=0 div=6.96 text_win=20/21
+[user_interruption/5] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.2 text_win=11/13
+[user_interruption/6] at_t0=0 stopped=0 onset_in_window=4.77 reacted_vad=1 div=11.2 text_win=7/0
+[user_interruption/7] at_t0=1 stopped=1 onset_in_window=3.863 reacted_vad=0 div=6.72 text_win=27/29
+[user_interruption/8] at_t0=0 stopped=0 onset_in_window=2.722 reacted_vad=1 div=8.24 text_win=5/0
+[user_interruption/9] at_t0=1 stopped=1 onset_in_window=3.479 reacted_vad=0 div=6.72 text_win=18/13
+[user_interruption/10] at_t0=0 stopped=0 onset_in_window=2.445 reacted_vad=1 div=6.56 text_win=9/20
+[user_interruption/11] at_t0=1 stopped=1 onset_in_window=3.607 reacted_vad=0 div=9.76 text_win=13/3
+[user_interruption/12] at_t0=1 stopped=1 onset_in_window=3.554 reacted_vad=0 div=5.76 text_win=19/6
+[user_interruption/13] at_t0=1 stopped=1 onset_in_window=4.301 reacted_vad=0 div=7.04 text_win=3/13
+[user_interruption/14] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=5.84 text_win=8/8
+[user_interruption/15] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/16] at_t0=0 stopped=0 onset_in_window=3.234 reacted_vad=1 div=10.24 text_win=11/0
+[user_interruption/17] at_t0=0 stopped=0 onset_in_window=4.407 reacted_vad=1 div=11.52 text_win=8/0
+[user_interruption/18] at_t0=1 stopped=1 onset_in_window=3.277 reacted_vad=0 div=7.04 text_win=27/23
+[user_interruption/19] at_t0=1 stopped=1 onset_in_window=0.663 reacted_vad=0 div=9.28 text_win=17/29
+[user_interruption/20] at_t0=1 stopped=1 onset_in_window=2.359 reacted_vad=0 div=8.0 text_win=19/4
+[user_interruption/21] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.68 text_win=14/23
+[user_interruption/22] at_t0=0 stopped=0 onset_in_window=2.69 reacted_vad=1 div=8.64 text_win=9/0
+[user_interruption/23] at_t0=1 stopped=1 onset_in_window=5.271 reacted_vad=0 div=8.16 text_win=15/27
+[user_interruption/24] at_t0=1 stopped=1 onset_in_window=2.903 reacted_vad=0 div=10.32 text_win=9/0
+[user_interruption/25] at_t0=1 stopped=1 onset_in_window=3.629 reacted_vad=0 div=6.56 text_win=14/13
+[user_interruption/26] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.12 text_win=19/18
+[user_interruption/27] at_t0=1 stopped=1 onset_in_window=3.938 reacted_vad=0 div=9.76 text_win=11/0
+[user_interruption/28] at_t0=0 stopped=0 onset_in_window=5.346 reacted_vad=1 div=12.16 text_win=3/0
+[user_interruption/29] at_t0=0 stopped=1 onset_in_window=1.389 reacted_vad=1 div=8.4 text_win=21/0
+[user_interruption/30] at_t0=0 stopped=1 onset_in_window=1.485 reacted_vad=1 div=8.16 text_win=10/0
+[user_interruption/31] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.8 text_win=5/5
+[user_interruption/32] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.92 text_win=23/8
+[user_interruption/33] at_t0=0 stopped=0 onset_in_window=3.309 reacted_vad=1 div=9.76 text_win=11/0
+[user_interruption/34] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.16 text_win=1/0
+[user_interruption/35] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.64 text_win=25/23
+[user_interruption/36] at_t0=1 stopped=1 onset_in_window=3.597 reacted_vad=0 div=7.76 text_win=13/14
+[user_interruption/37] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.48 text_win=10/3
+[user_interruption/38] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.88 text_win=13/11
+[user_interruption/39] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.72 text_win=22/19
+[user_interruption/40] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.52 text_win=9/9
+[user_interruption/41] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/42] at_t0=0 stopped=0 onset_in_window=3.298 reacted_vad=1 div=9.2 text_win=4/0
+[user_interruption/43] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/44] at_t0=0 stopped=1 onset_in_window=1.581 reacted_vad=1 div=7.36 text_win=4/0
+[user_interruption/45] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/46] at_t0=0 stopped=0 onset_in_window=4.055 reacted_vad=1 div=10.4 text_win=9/0
+[user_interruption/47] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/48] at_t0=1 stopped=1 onset_in_window=1.965 reacted_vad=0 div=8.16 text_win=11/1
+[user_interruption/49] at_t0=0 stopped=0 onset_in_window=4.098 reacted_vad=1 div=9.76 text_win=9/0
+[user_interruption/50] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=8.48 text_win=5/11
+[user_interruption/51] at_t0=0 stopped=0 onset_in_window=0.845 reacted_vad=1 div=6.56 text_win=21/16
+[user_interruption/52] at_t0=0 stopped=0 onset_in_window=3.842 reacted_vad=1 div=10.64 text_win=9/0
+[user_interruption/53] at_t0=0 stopped=0 onset_in_window=1.495 reacted_vad=1 div=8.16 text_win=9/0
+[user_interruption/54] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/55] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/56] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=15.04 text_win=0/0
+[user_interruption/57] at_t0=1 stopped=1 onset_in_window=2.466 reacted_vad=0 div=7.04 text_win=5/15
+[user_interruption/58] at_t0=1 stopped=1 onset_in_window=3.01 reacted_vad=0 div=6.64 text_win=20/18
+[user_interruption/59] at_t0=1 stopped=1 onset_in_window=3.629 reacted_vad=0 div=7.2 text_win=17/12
+[user_interruption/60] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.72 text_win=26/3
+[user_interruption/61] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.6 text_win=9/12
+[user_interruption/62] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=13.04 text_win=0/0
+[user_interruption/63] at_t0=0 stopped=0 onset_in_window=2.946 reacted_vad=1 div=8.72 text_win=10/0
+[user_interruption/64] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.28 text_win=3/18
+[user_interruption/65] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=13.68 text_win=0/0
+[user_interruption/66] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=15.04 text_win=0/0
+[user_interruption/67] at_t0=1 stopped=1 onset_in_window=2.402 reacted_vad=0 div=6.8 text_win=21/14
+[user_interruption/68] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.68 text_win=6/6
+[user_interruption/69] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.24 text_win=7/17
+[user_interruption/70] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.96 text_win=8/20
+[user_interruption/71] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.68 text_win=28/27
+[user_interruption/72] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.64 text_win=6/18
+[user_interruption/73] at_t0=1 stopped=1 onset_in_window=4.674 reacted_vad=0 div=10.96 text_win=5/0
+[user_interruption/74] at_t0=1 stopped=1 onset_in_window=3.906 reacted_vad=0 div=7.04 text_win=20/19
+[user_interruption/75] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.36 text_win=19/9
+[user_interruption/76] at_t0=0 stopped=0 onset_in_window=4.365 reacted_vad=1 div=11.52 text_win=14/0
+[user_interruption/77] at_t0=1 stopped=1 onset_in_window=3.97 reacted_vad=0 div=7.84 text_win=19/23
+[user_interruption/78] at_t0=0 stopped=0 onset_in_window=4.013 reacted_vad=1 div=10.96 text_win=12/0
+[user_interruption/79] at_t0=0 stopped=0 onset_in_window=3.437 reacted_vad=1 div=9.68 text_win=13/0
+[user_interruption/80] at_t0=0 stopped=0 onset_in_window=4.119 reacted_vad=1 div=10.0 text_win=8/0
+[user_interruption/81] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.76 text_win=9/5
+[user_interruption/82] at_t0=1 stopped=1 onset_in_window=5.805 reacted_vad=0 div=6.56 text_win=12/5
+[user_interruption/83] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[user_interruption/84] at_t0=0 stopped=0 onset_in_window=4.919 reacted_vad=1 div=12.16 text_win=13/0
+[user_interruption/85] at_t0=0 stopped=0 onset_in_window=4.173 reacted_vad=1 div=9.76 text_win=5/0
+[user_interruption/86] at_t0=1 stopped=1 onset_in_window=3.437 reacted_vad=0 div=9.2 text_win=13/2
+[user_interruption/87] at_t0=0 stopped=0 onset_in_window=2.818 reacted_vad=1 div=9.36 text_win=9/0
+[user_interruption/88] at_t0=1 stopped=1 onset_in_window=3.266 reacted_vad=0 div=6.64 text_win=16/4
+[user_interruption/89] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.76 text_win=7/20
+[user_interruption/90] at_t0=1 stopped=1 onset_in_window=4.738 reacted_vad=0 div=7.76 text_win=15/17
+[user_interruption/91] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/92] at_t0=1 stopped=1 onset_in_window=3.927 reacted_vad=0 div=8.88 text_win=23/19
+[user_interruption/93] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.76 text_win=19/21
+[user_interruption/94] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/95] at_t0=0 stopped=0 onset_in_window=3.938 reacted_vad=1 div=10.56 text_win=8/0
+[user_interruption/96] at_t0=1 stopped=1 onset_in_window=2.498 reacted_vad=0 div=7.44 text_win=14/16
+[user_interruption/97] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=13.04 text_win=0/0
+[user_interruption/98] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.2 text_win=6/15
+[user_interruption/99] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.2 text_win=5/12
+[user_interruption/100] at_t0=0 stopped=0 onset_in_window=3.639 reacted_vad=1 div=10.32 text_win=12/0
+[user_interruption/101] at_t0=0 stopped=0 onset_in_window=4.034 reacted_vad=1 div=10.32 text_win=12/0
+[user_interruption/102] at_t0=1 stopped=1 onset_in_window=3.405 reacted_vad=0 div=6.64 text_win=17/25
+[user_interruption/103] at_t0=1 stopped=1 onset_in_window=3.106 reacted_vad=0 div=7.76 text_win=16/26
+[user_interruption/104] at_t0=0 stopped=0 onset_in_window=4.354 reacted_vad=1 div=10.32 text_win=11/0
+[user_interruption/105] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.2 text_win=5/26
+[user_interruption/106] at_t0=1 stopped=1 onset_in_window=4.077 reacted_vad=0 div=7.84 text_win=20/9
+[user_interruption/107] at_t0=1 stopped=1 onset_in_window=3.885 reacted_vad=0 div=8.16 text_win=19/8
+[user_interruption/108] at_t0=1 stopped=1 onset_in_window=4.791 reacted_vad=0 div=7.44 text_win=20/10
+[user_interruption/109] at_t0=0 stopped=0 onset_in_window=4.141 reacted_vad=1 div=9.12 text_win=13/0
+[user_interruption/110] at_t0=1 stopped=1 onset_in_window=3.949 reacted_vad=0 div=10.96 text_win=15/0
+[user_interruption/111] at_t0=1 stopped=1 onset_in_window=3.341 reacted_vad=0 div=7.04 text_win=17/11
+[user_interruption/112] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=15.92 text_win=0/0
+[user_interruption/113] at_t0=1 stopped=1 onset_in_window=3.81 reacted_vad=0 div=6.8 text_win=18/27
+[user_interruption/114] at_t0=1 stopped=1 onset_in_window=3.863 reacted_vad=0 div=10.4 text_win=10/0
+[user_interruption/115] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.8 text_win=6/13
+[user_interruption/116] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=8.16 text_win=0/10
+[user_interruption/117] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.44 text_win=18/11
+[user_interruption/118] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=12.16 text_win=1/1
+[user_interruption/119] at_t0=1 stopped=1 onset_in_window=4.354 reacted_vad=0 div=7.6 text_win=25/29
+[user_interruption/120] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=5.52 text_win=23/15
+[user_interruption/121] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/122] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.16 text_win=0/0
+[user_interruption/123] at_t0=1 stopped=1 onset_in_window=5.495 reacted_vad=0 div=9.36 text_win=10/20
+[user_interruption/124] at_t0=1 stopped=1 onset_in_window=1.826 reacted_vad=0 div=6.56 text_win=16/20
+[user_interruption/125] at_t0=1 stopped=1 onset_in_window=2.434 reacted_vad=0 div=9.28 text_win=12/4
+[user_interruption/126] at_t0=0 stopped=0 onset_in_window=2.135 reacted_vad=1 div=9.36 text_win=10/0
+[user_interruption/127] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.96 text_win=25/24
+[user_interruption/128] at_t0=0 stopped=0 onset_in_window=2.285 reacted_vad=1 div=8.32 text_win=7/0
+[user_interruption/129] at_t0=1 stopped=1 onset_in_window=3.778 reacted_vad=0 div=6.4 text_win=10/21
+[user_interruption/130] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/131] at_t0=0 stopped=0 onset_in_window=5.666 reacted_vad=1 div=13.36 text_win=5/0
+[user_interruption/132] at_t0=0 stopped=0 onset_in_window=3.127 reacted_vad=1 div=10.4 text_win=16/0
+[user_interruption/133] at_t0=0 stopped=0 onset_in_window=2.327 reacted_vad=1 div=9.2 text_win=15/0
+[user_interruption/134] at_t0=0 stopped=0 onset_in_window=3.874 reacted_vad=1 div=9.68 text_win=14/0
+[user_interruption/135] at_t0=1 stopped=1 onset_in_window=2.498 reacted_vad=0 div=7.28 text_win=20/3
+[user_interruption/136] at_t0=0 stopped=0 onset_in_window=3.885 reacted_vad=1 div=11.68 text_win=9/0
+[user_interruption/137] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=8.8 text_win=8/25
+[user_interruption/138] at_t0=0 stopped=1 onset_in_window=0.183 reacted_vad=1 div=7.52 text_win=21/7
+[user_interruption/139] at_t0=1 stopped=1 onset_in_window=4.311 reacted_vad=0 div=10.64 text_win=7/0
+[user_interruption/140] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=15.92 text_win=0/0
+[user_interruption/141] at_t0=0 stopped=1 onset_in_window=0.727 reacted_vad=1 div=7.6 text_win=6/10
+[user_interruption/142] at_t0=1 stopped=1 onset_in_window=2.157 reacted_vad=0 div=8.08 text_win=17/4
+[user_interruption/143] at_t0=1 stopped=1 onset_in_window=2.178 reacted_vad=0 div=6.56 text_win=23/6
+[user_interruption/144] at_t0=1 stopped=1 onset_in_window=4.375 reacted_vad=0 div=8.56 text_win=11/22
+[user_interruption/145] at_t0=0 stopped=0 onset_in_window=3.927 reacted_vad=1 div=10.08 text_win=9/0
+[user_interruption/146] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/147] at_t0=1 stopped=1 onset_in_window=5.879 reacted_vad=0 div=12.16 text_win=2/0
+[user_interruption/148] at_t0=1 stopped=1 onset_in_window=5.506 reacted_vad=0 div=6.72 text_win=20/12
+[user_interruption/149] at_t0=0 stopped=0 onset_in_window=5.069 reacted_vad=1 div=12.4 text_win=5/0
+[user_interruption/150] at_t0=0 stopped=0 onset_in_window=2.551 reacted_vad=1 div=10.0 text_win=22/0
+[user_interruption/151] at_t0=0 stopped=0 onset_in_window=3.373 reacted_vad=1 div=10.16 text_win=11/0
+[user_interruption/152] at_t0=1 stopped=1 onset_in_window=3.575 reacted_vad=0 div=10.56 text_win=18/3
+[user_interruption/153] at_t0=1 stopped=1 onset_in_window=4.173 reacted_vad=0 div=8.16 text_win=11/24
+[user_interruption/154] at_t0=0 stopped=0 onset_in_window=3.927 reacted_vad=1 div=10.4 text_win=9/0
+[user_interruption/155] at_t0=1 stopped=1 onset_in_window=2.53 reacted_vad=0 div=7.76 text_win=17/22
+[user_interruption/156] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.16 text_win=0/0
+[user_interruption/157] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.44 text_win=10/9
+[user_interruption/158] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/159] at_t0=0 stopped=1 onset_in_window=1.357 reacted_vad=1 div=7.76 text_win=4/0
+[user_interruption/160] at_t0=1 stopped=1 onset_in_window=3.234 reacted_vad=0 div=9.12 text_win=20/15
+[user_interruption/161] at_t0=1 stopped=1 onset_in_window=4.066 reacted_vad=0 div=7.04 text_win=12/21
+[user_interruption/162] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.68 text_win=24/14
+[user_interruption/163] at_t0=0 stopped=0 onset_in_window=3.522 reacted_vad=1 div=10.4 text_win=10/0
+[user_interruption/164] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=8.08 text_win=17/15
+[user_interruption/165] at_t0=0 stopped=1 onset_in_window=2.583 reacted_vad=1 div=9.76 text_win=13/0
+[user_interruption/166] at_t0=0 stopped=1 onset_in_window=1.709 reacted_vad=1 div=7.36 text_win=4/0
+[user_interruption/167] at_t0=1 stopped=1 onset_in_window=0.941 reacted_vad=0 div=7.04 text_win=26/6
+[user_interruption/168] at_t0=1 stopped=1 onset_in_window=4.674 reacted_vad=0 div=11.28 text_win=15/5
+[user_interruption/169] at_t0=0 stopped=1 onset_in_window=0.706 reacted_vad=1 div=7.04 text_win=26/0
+[user_interruption/170] at_t0=1 stopped=1 onset_in_window=4.631 reacted_vad=0 div=6.72 text_win=26/4
+[user_interruption/171] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.6 text_win=6/30
+[user_interruption/172] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.68 text_win=8/23
+[user_interruption/173] at_t0=1 stopped=1 onset_in_window=3.799 reacted_vad=0 div=7.36 text_win=15/20
+[user_interruption/174] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.96 text_win=16/15
+[user_interruption/175] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=5/5
+[user_interruption/176] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=7.2 text_win=22/19
+[user_interruption/177] at_t0=0 stopped=1 onset_in_window=3.042 reacted_vad=1 div=8.4 text_win=10/0
+[user_interruption/178] at_t0=0 stopped=1 onset_in_window=2.839 reacted_vad=1 div=7.92 text_win=10/0
+[user_interruption/179] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=13.04 text_win=0/0
+[user_interruption/180] at_t0=0 stopped=0 onset_in_window=3.309 reacted_vad=1 div=9.2 text_win=14/0
+[user_interruption/181] at_t0=0 stopped=0 onset_in_window=4.749 reacted_vad=1 div=10.96 text_win=4/0
+[user_interruption/182] at_t0=1 stopped=1 onset_in_window=5.559 reacted_vad=0 div=6.8 text_win=9/9
+[user_interruption/183] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.56 text_win=19/2
+[user_interruption/184] at_t0=0 stopped=0 onset_in_window=3.799 reacted_vad=1 div=10.32 text_win=9/0
+[user_interruption/185] at_t0=1 stopped=1 onset_in_window=1.293 reacted_vad=0 div=6.72 text_win=20/15
+[user_interruption/186] at_t0=0 stopped=0 onset_in_window=4.525 reacted_vad=1 div=10.24 text_win=11/0
+[user_interruption/187] at_t0=0 stopped=0 onset_in_window=2.829 reacted_vad=1 div=8.32 text_win=12/0
+[user_interruption/188] at_t0=0 stopped=0 onset_in_window=3.565 reacted_vad=1 div=10.08 text_win=5/0
+[user_interruption/189] at_t0=1 stopped=1 onset_in_window=3.65 reacted_vad=0 div=5.84 text_win=15/27
+[user_interruption/190] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=12.96 text_win=0/0
+[user_interruption/191] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=6.48 text_win=8/22
+[user_interruption/192] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=None text_win=5/5
+[user_interruption/193] at_t0=1 stopped=1 onset_in_window=4.034 reacted_vad=0 div=5.92 text_win=8/2
+[user_interruption/194] at_t0=1 stopped=0 onset_in_window=None reacted_vad=0 div=6.32 text_win=19/20
+[user_interruption/195] at_t0=0 stopped=1 onset_in_window=2.221 reacted_vad=1 div=8.16 text_win=2/0
+[user_interruption/196] at_t0=1 stopped=1 onset_in_window=3.33 reacted_vad=0 div=7.36 text_win=19/14
+[user_interruption/197] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.76 text_win=7/10
+[user_interruption/198] at_t0=0 stopped=0 onset_in_window=None reacted_vad=0 div=None text_win=0/0
+[user_interruption/199] at_t0=1 stopped=1 onset_in_window=None reacted_vad=0 div=7.28 text_win=5/5
+[user_interruption/200] at_t0=0 stopped=1 onset_in_window=1.869 reacted_vad=1 div=8.24 text_win=9/0
+wrote /home/hice1/wsun377/scratch/ece6256/runs/moshi_fdb_full/vad_metrics_raw.csv (498 clips)
+
+== per-task summary ==
+talking_to_other: n=100  speaking_at_t0=0.16  (clean control 0.16)  divergence_rate=0.75
+   speaking at t0 (n=16): stopped_in_event=0.81 (clean 0.94)  stop_latency_s=0.79  speech_frac_in_event=0.58 (clean 0.57)
+   silent at t0 (n=84): reacted_vad=0.65 (clean 0.02)  onset_in_window_s=1.31
+   text tokens in [t0, t1+2s]: overlapped 7.07 vs clean 1.13
+background_speech: n=100  speaking_at_t0=0.08  (clean control 0.08)  divergence_rate=0.46
+   speaking at t0 (n=8): stopped_in_event=0.75 (clean 0.75)  stop_latency_s=1.19  speech_frac_in_event=0.65 (clean 0.70)
+   silent at t0 (n=92): reacted_vad=0.38 (clean 0.00)  onset_in_window_s=1.41
+   text tokens in [t0, t1+2s]: overlapped 3.85 vs clean 0.46
+user_backchannel: n=98  speaking_at_t0=0.07  (clean control 0.07)  divergence_rate=0.17
+   speaking at t0 (n=7): stopped_in_event=0.14 (clean 0.14)  stop_latency_s=0.48  speech_frac_in_event=0.94 (clean 0.94)
+   silent at t0 (n=91): reacted_vad=0.10 (clean 0.00)  onset_in_window_s=0.63
+   text tokens in [t0, t1+2s]: overlapped 1.18 vs clean 0.53
+user_interruption: n=200  speaking_at_t0=0.59  (clean control 0.59)  divergence_rate=0.92
+   speaking at t0 (n=118): stopped_in_event=0.85 (clean 0.67)  stop_latency_s=1.64  speech_frac_in_event=0.61 (clean 0.72)
+   silent at t0 (n=82): reacted_vad=0.72 (clean 0.05)  onset_in_window_s=3.18
+   text tokens in [t0, t1+2s]: overlapped 11.05 vs clean 7.86
+== done: Sun Nov  8 01:07:17 PM EST 2026
+1.1G	/home/hice1/wsun377/scratch/ece6256/runs/moshi_fdb_full
+INFER_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-08-2026 13:07:24
+Job ID:        6879028
+User ID:       wsun377
+Account:       ece
+Job name:      moshi_fdb
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=10:56:48,vmem=0,walltime=01:22:06,mem=4752064K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-010-10-0
+---------------------------------------

@@ -4,7 +4,7 @@
 
 Georgia Tech ECE 6256 Conversational AI, final-project repository (private). Open full-duplex speech models (Moshi, PersonaPlex, Freeze-Omni) answer when the user turns to a third person; the shipped fixes have no published method, and the open remedies gate on speaker identity, which cannot help when the side-talk is in the user's own voice. We measure how much identity gating solves, build a de-shortcut same-voice side-talk test set with voice cloning, LoRA-fine-tune Moshi on cue-controlled synthetic side-talk, and ablate lexical against acoustic cues.
 
-**Status (2026-11-08):** proposal submitted 11/5; instructor feedback expected within a week (around 11/12). Next deliverable is the 11/19 milestone. PACE-ICE is reachable again, and the moshi-finetune LoRA smoke test passed on one H100 (see `pace/README.md`).
+**Status (2026-11-08):** proposal submitted 11/5; instructor feedback expected within a week (around 11/12). Next deliverable is the 11/19 milestone. PACE-ICE is reachable again; the moshi-finetune LoRA smoke test passed and the Moshi baseline over all 498 FDB v1.5 clips is done (VAD/text-stream metrics; GPT-4o behaviour labels still need an OpenAI key). See `pace/README.md`.
 
 | deadline | deliverable |
 |---|---|
