@@ -10,7 +10,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `configs/lora_smoke.template.yaml` | moshi-finetune config: LoRA rank 128 / scaling 2 as in the proposal, 10 steps, batch 2, 30 s clips, adapter checkpoint at step 10 |
 | `slurm/lora_smoke.sbatch` | 1x H100, 8 CPUs, 64 GB, 1 h. Fills the template, runs `torchrun --nproc-per-node 1 -m train`, lists the run dir |
 | `patches/pr22-sphn-cuda-visible-devices.diff` | Upstream PR #22 (open): loosens `sphn==0.1.12` to `>=0.2,<0.3` and makes `CUDA_VISIBLE_DEVICES` optional |
-| `slurm/moshi_fdb_infer.sbatch` | Moshi baseline on FDB v1.5: runs `pilot_R/scripts/run_moshi_offline.py` over the 4 scenarios (overlapped input and clean input), then `scripts/vad_metrics.py`. `LIMIT=3` for a test, default all 499 clips. 1x H100, 4 h limit. For a `synth/` FDB-format set pass `DATA`, `OUT` and `TASKS` (the arm names), and `--time=06:30:00` for the 1,512-clip test set |
+| `slurm/moshi_fdb_infer.sbatch` | Moshi baseline on FDB v1.5: runs `pilot_R/scripts/run_moshi_offline.py` over the 4 scenarios (overlapped input and clean input), then `scripts/vad_metrics.py`. `LIMIT=3` for a test, default all 499 clips. 1x H100, 4 h limit. For a `synth/` FDB-format set pass `DATA`, `OUT` and `TASKS` (the arm names), and `--time=06:30:00` for the 1,512-clip test set. `LORA=<checkpoint>/consolidated` runs Moshi with a moshi-finetune adapter (`run_moshi_offline.py --lora_weight/--config_path`, fused into the weights at load) |
 | `scripts/vad_metrics.py` | Turn-taking metrics without API or ASR: Silero-VAD segments of input/output (speaking at event start, stopped in event, onset in window, speech after event) plus Moshi's own text stream (divergence time vs the clean run, text tokens in the event window). Per-clip CSV + per-task summary |
 | `scripts/show_moshi_text.py` | Prints what Moshi said in a run folder with 80 ms frame timestamps (overlapped vs clean) |
 | `scripts/moshi_text_to_fdb_json.py` | Writes `output.json` / `clean_output.json` in FDB's transcript format from Moshi's text stream, so FDB's `evaluate.py --task behavior` (GPT-4o judge) can run without Parakeet ASR |
@@ -21,7 +21,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `set_openai_key.sh` | Interactive one-time key setup on ICE: `ssh -t pace bash scratch/ece6256/pace/set_openai_key.sh` prompts for the OpenAI key (hidden input), writes `~/scratch/ece6256/configs/openai.env` (mode 600) and checks it against `api.openai.com/v1/models` without printing it |
 | `scripts/summarize_labels.py` | Label distribution of one or more `behavior_labels.csv` side by side, desired label marked; `--md` prints Markdown (`results/behavior_labels_all_runs.md`) |
 | `scripts/fdb_behavior_labels.py` | FDB's GPT-4o behaviour judge (`evaluation/eval_behavior.py`, gpt-4o-2024-08-06, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN) over one of our runs: resumable (skips clips with `content_tag.json`), 8 threads, writes `behavior_labels.csv`, reports clips with malformed input files as failed instead of stopping; `--dry_run` counts pending clips and tokens. Key from `~/scratch/ece6256/configs/openai.env` |
-| `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 60 s clips, lr 2e-6 (kyutai's example values; `STEPS/BATCH/DUR/LR/SEED` env overrides), 1x H100, 8 h limit |
+| `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps, 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one) |
 
 ## How to run (per account)
 
@@ -59,8 +59,10 @@ ARMS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_pl
 DATA=~/scratch/ece6256/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 TASKS="$ARMS" sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch                      # 468 clips, 1 h 15 min
 DATA=~/scratch/ece6256/data/synth/fdb_test_v0 OUT=moshi_synth_test_v0 TASKS="$ARMS" sbatch --time=06:30:00 ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # 1,512 clips, 3 h 35 min
 python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py --compact synth_val=~/scratch/ece6256/runs/moshi_synth_val_v0/vad_metrics_raw.csv synth_test=~/scratch/ece6256/runs/moshi_synth_test_v0/vad_metrics_raw.csv
-# LoRA on a synth/ training set (see ../synth/README.md for building it)
-sbatch --export=ALL,TRAIN=~/scratch/ece6256/data/synth/train_both_v0/train.jsonl,NAME=lora_both_v0 ~/scratch/ece6256/pace/slurm/lora_sidetalk.sbatch
+# LoRA on the synth/ training sets (see ../synth/README.md for building them), about 2 h each on one H100
+for m in both lexical_only acoustic_only; do sbatch --export=ALL,TRAIN=~/scratch/ece6256/data/synth/train_${m}_v0/train.jsonl,NAME=lora_${m}_v0 ~/scratch/ece6256/pace/slurm/lora_sidetalk.sbatch; done
+# the adapter over the synth test set (queue it behind the training job with --dependency=afterok:<jobid>), 3.6 h
+LORA=~/scratch/ece6256/runs/lora_both_v0_s0_<jobid>/checkpoints/checkpoint_002000/consolidated DATA=~/scratch/ece6256/data/synth/fdb_test_v0 OUT=moshi_synth_test_lora_both_v0 TASKS="$ARMS" sbatch --time=06:30:00 ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch
 ```
 
 ## Things learned on 2026-11-08
@@ -92,7 +94,7 @@ Artifacts in `results/lora_smoke_6878771/`: Slurm log, `metrics.train.jsonl`, `a
 
 What it means for planning: at the upstream-recommended setting (batch 16, 100 s clips, 2000 steps) one step is 16 x 100 x 12.5 x 9 = 180k tokens; at 10–12k tokens/s that is 15–18 s per step, so a 2000-step LoRA run is roughly 8–10 H100-hours (the proposal guessed about 3 h), still inside the 16 h partition limit. Upstream reports 39.6 GB peak for that setting, so an L40S (48 GB) would also do.
 
-Not tested yet: inference with the adapter (`python -m moshi.server --lora-weight ...` / offline runner) and our own data in this format.
+Adapter inference (tested 2026-11-09, job 6910197, with this smoke adapter): `run_moshi_offline.py --lora_weight <ckpt>/consolidated/lora.safetensors --config_path <ckpt>/consolidated/config.json` goes through moshi 0.2.13's `CheckpointInfo.from_hf_repo(..., config_path, lora_weights)` and `get_moshi(fuse_lora=True)`: Moshiko + adapter load in 78 s (15 s warm), then the base model's speed (3.7 s per 12 s clip), and the rest of `moshi_fdb_infer.sbatch` (FDB transcripts, VAD metrics) runs unchanged. Our own data in the training format: see the LoRA section below.
 
 ## Moshi baseline on FDB v1.5 (job 6879028, 2026-11-08)
 
@@ -317,5 +319,20 @@ arm names>" sbatch --time=06:30:00 slurm/moshi_fdb_infer.sbatch` (3,024 passes, 
   overlapping within noise, no addressee distinction. When silent, Moshi starts speaking in reaction to same-voice side-talk
   (72–84%) as often as to an interruption (74–88%), against a 10–19% control. These are the "before" numbers the LoRA runs
   are measured against.
+
+### LoRA runs on the three training mixes (jobs 6910210–6910212, 2026-11-09, running)
+
+`slurm/lora_sidetalk.sbatch` on `train_both_v0`, `train_lexical_only_v0` and `train_acoustic_only_v0` (1,014 clips / 6.76 h
+each, all 1,014 alignment files present), one H100 each, submitted together at 18:20 EST and running within a minute.
+Settings: LoRA rank 128 / scaling 2 on the transformer and depformer linears, 2,000 steps, batch 8, 40 s windows (one per
+clip), lr 2e-6 with 5% warm-up, weight decay 0.1, seed 0, gradient checkpointing, adapter checkpoint every 500 steps.
+Throughput: 3.1 s per step (about 11.5 k words/s), peak 23.5 GB, so about 1 h 45 min per run; loss 1.4–1.8 over the first
+100 steps (warm-up). 2,000 steps × 8 × 40 s is about 26 passes over the 6.76 h of each mix, hence the checkpoints at 500 /
+1,000 / 1,500 steps as fallbacks. A first submission failed after 44 s because the sbatch had created the run dir to park
+the filtered clip list there and `train.py` refuses an existing run dir; the list now goes to `configs/`.
+
+Queued behind each training job (`--dependency=afterok`): the final adapter (`checkpoint_002000/consolidated`) over the
+1,512-clip `fdb_test_v0`, same protocol as the "before" run (jobs 6910378–6910380, about 3.6 h each, outputs
+`runs/moshi_synth_test_lora_<mix>_v0/`). Results go here and in `../synth/README.md` when they are in.
 
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.

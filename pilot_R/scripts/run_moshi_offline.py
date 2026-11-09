@@ -67,6 +67,10 @@ def main():
     ap.add_argument("--clean_input_override", default=None,
                     help="dir with <scenario_alias>/<id>.wav replacing clean_input.wav (gated clean control)")
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
+    ap.add_argument("--lora_weight", default=None,
+                    help="moshi-finetune adapter (<ckpt>/consolidated/lora.safetensors); fused into the base weights")
+    ap.add_argument("--config_path", default=None,
+                    help="<ckpt>/consolidated/config.json next to the adapter (carries lora rank / scaling)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--seed", type=int, default=4242)
     ap.add_argument("--overwrite", action="store_true")
@@ -77,10 +81,12 @@ def main():
     from moshi.models import LMGen, loaders
 
     t_load = time.time()
-    ckpt = loaders.CheckpointInfo.from_hf_repo(args.hf_repo)
+    if (args.lora_weight is None) != (args.config_path is None):
+        raise SystemExit("--lora_weight and --config_path go together")
+    ckpt = loaders.CheckpointInfo.from_hf_repo(args.hf_repo, config_path=args.config_path, lora_weights=args.lora_weight)
     mimi = ckpt.get_mimi(device=args.device)
     tok = ckpt.get_text_tokenizer()
-    lm = ckpt.get_moshi(device=args.device, dtype=torch.bfloat16)
+    lm = ckpt.get_moshi(device=args.device, dtype=torch.bfloat16, fuse_lora=args.lora_weight is not None)
     lm_gen = LMGen(lm, **ckpt.lm_gen_config)  # moshiko defaults: temp .8 / temp_text .7 / top_k 250 / 25
     sr = mimi.sample_rate                       # 24000
     frame = int(sr / mimi.frame_rate)           # 1920 samples = 80 ms
@@ -94,7 +100,8 @@ def main():
                 if tk is not None:
                     mimi.decode(tk[:, 1:])
     torch.cuda.synchronize()
-    print(f"[load] {args.hf_repo} in {time.time() - t_load:.1f}s", flush=True)
+    print(f"[load] {args.hf_repo} {'+ LoRA ' + args.lora_weight if args.lora_weight else '(base)'} "
+          f"in {time.time() - t_load:.1f}s", flush=True)
 
     out_name = f"{args.prefix}output.wav"
     for task in args.tasks:

@@ -2,8 +2,10 @@
 # LoRA fine-tuning of Moshiko-7B on a synthetic side-talk set (synth/ pipeline output), one H100, PACE-ICE.
 # Submit from $W/logs, e.g.
 #   sbatch --export=ALL,TRAIN=$W/data/synth/train_both_v0/train.jsonl,NAME=lora_both_v0 $W/pace/slurm/lora_sidetalk.sbatch
-# Optional env: EVAL (jsonl), STEPS (2000), BATCH (8), DUR (60), LR (2e-6), SEED (0).
-# Output: $W/runs/<NAME>_s<SEED>_<jobid>/ with checkpoints/ (adapters), metrics.train.jsonl, args.yaml.
+# Optional env: EVAL (jsonl), STEPS (2000), BATCH (8), DUR (40: the synth clips are 9-39 s, every clip is one
+# window; 60 only adds padding), LR (2e-6), SEED (0).
+# Output: $W/runs/<NAME>_s<SEED>_<jobid>/ with checkpoints/ (adapters), metrics.train.jsonl, args.yaml; the filled
+# config and the filtered clip list in $W/configs/<NAME>_s<SEED>_<jobid>.{yaml,train.jsonl}.
 #SBATCH -J lora_sidetalk
 #SBATCH -o lora_sidetalk_%j.out
 #SBATCH -N 1
@@ -22,7 +24,7 @@ source "$W/envs/moshi-ft/bin/activate"
 TRAIN=${TRAIN:?TRAIN=path to train.jsonl}
 NAME=${NAME:-lora_sidetalk}
 EVAL=${EVAL:-}
-STEPS=${STEPS:-2000}; BATCH=${BATCH:-8}; DUR=${DUR:-60}; LR=${LR:-2e-6}; SEED=${SEED:-0}
+STEPS=${STEPS:-2000}; BATCH=${BATCH:-8}; DUR=${DUR:-40}; LR=${LR:-2e-6}; SEED=${SEED:-0}
 DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
 
 echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)"
@@ -30,10 +32,11 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo "== train: $TRAIN ($(wc -l < "$TRAIN") clips, $(python -c "import json,sys;print(round(sum(json.loads(l)['duration'] for l in open(sys.argv[1]))/3600,2))" "$TRAIN") h)"
 RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
 CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
-mkdir -p "$RUN"
+# train.py creates the run dir itself and refuses one that already exists, so nothing is written there beforehand
+# (the first three runs on 2026-11-09 failed on exactly that after a mkdir here).
 # moshi-finetune's loader opens <clip>.json for every clip and crashes if it is missing, so keep only clips
-# whose whisper alignment exists (annotate.py writes <clip>.json.err for failures).
-TRAIN_USED="$RUN/train_used.jsonl"
+# whose whisper alignment exists (annotate.py writes <clip>.json.err for failures); the filtered list sits next to the config.
+TRAIN_USED="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.train.jsonl"
 python - "$TRAIN" "$TRAIN_USED" <<'PY'
 import json, os, sys
 src, dst = sys.argv[1], sys.argv[2]

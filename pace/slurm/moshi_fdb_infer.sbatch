@@ -7,6 +7,7 @@
 # Env vars: LIMIT (clips per task, 0 = all), TASKS, COND (raw|clean|both), OUT (run dir name),
 #           DATASET (subdir of data/fdb_v1_5: v1_5 = original, v1_5_pad2 = 2 s silence prepended, see scripts/make_padded_fdb.py).
 #   e.g. DATASET=v1_5_pad2 OUT=moshi_fdb_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch
+#           LORA (a moshi-finetune <checkpoint>/consolidated dir: lora.safetensors + config.json) to run Moshi with an adapter
 #           DATA (full path; overrides DATASET) for a synth/ FDB-format set, with TASKS set to its arm names, e.g.
 #   DATA=$W/data/synth/fdb_test_v0 TASKS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_plain ov_far_voc bkg_other_far bkg_libri_far int_near int_near_voc int_far" OUT=moshi_synth_test_v0 sbatch ...
 #SBATCH -J moshi_fdb
@@ -24,6 +25,12 @@ TASKS=${TASKS:-"talking_to_other background_speech user_backchannel user_interru
 COND=${COND:-both}
 OUT=${OUT:-moshi_fdb}
 DATASET=${DATASET:-v1_5}
+LORA=${LORA:-}
+LORA_ARGS=""
+if [ -n "$LORA" ]; then
+  [ -f "$LORA/lora.safetensors" ] && [ -f "$LORA/config.json" ] || { echo "LORA=$LORA has no lora.safetensors + config.json" >&2; exit 1; }
+  LORA_ARGS="--lora_weight $LORA/lora.safetensors --config_path $LORA/config.json"
+fi
 export HF_HOME="$W/hf" HF_HUB_OFFLINE=1 XDG_CACHE_HOME="$W/.cache" PYTHONUNBUFFERED=1
 if ! command -v module >/dev/null 2>&1; then
   for f in /etc/profile.d/z00_lmod_pace.sh /etc/profile.d/modules.sh; do [ -r "$f" ] && source "$f" && break; done
@@ -31,7 +38,7 @@ fi
 module load python/3.11.9
 source "$W/envs/moshi-ft/bin/activate"
 
-echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  LIMIT=$LIMIT COND=$COND DATASET=$DATASET"
+echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  LIMIT=$LIMIT COND=$COND DATASET=$DATASET LORA=${LORA:-none}"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 DATA=${DATA:-"$W/data/fdb_v1_5/$DATASET"}   # DATA overrides DATASET, e.g. a synth/ FDB-format set
 RUN="$W/runs/$OUT"
@@ -39,10 +46,10 @@ mkdir -p "$RUN"
 cd "$W/pilot_R/scripts"
 START=$(date +%s)
 if [ "$COND" = raw ] || [ "$COND" = both ]; then
-  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix "" --limit "$LIMIT"
+  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix "" --limit "$LIMIT" $LORA_ARGS
 fi
 if [ "$COND" = clean ] || [ "$COND" = both ]; then
-  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix clean_ --limit "$LIMIT"
+  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix clean_ --limit "$LIMIT" $LORA_ARGS
 fi
 echo "== inference wall time: $(( $(date +%s) - START )) s"
 
