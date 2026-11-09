@@ -102,11 +102,22 @@ def chat(base_url: str, key: str, model: str, system: str, user: str, temperatur
     raise RuntimeError(f"API failed: {last}")
 
 
-def pick_slots(rows, n_dialogues, per_dialogue, min_user_clean, min_asst_clean, rng):
+def prev_user_text(r, s):
+    """Text of the user utterance that precedes the slot (None if the slot has none)."""
+    if s.get("prev_b_utt") is None:
+        return None
+    return next((u["text"].strip() for u in r["utterances"] if u["idx"] == s["prev_b_utt"]), None)
+
+
+def pick_slots(rows, n_dialogues, per_dialogue, min_user_clean, min_asst_clean, rng, require_question=False):
+    """One (dialogue, slots) pair per eligible dialogue, shuffled, the first n_dialogues kept. With require_question only
+    slots whose preceding user utterance ends with "?" are eligible: that is what render_set.py --format fdb needs, so a
+    test set should be generated with it (the validation set was not, and only 39 of its 203 events had a question)."""
     chosen = []
     for r in rows:
         cands = [s for s in r["slots"]
-                 if r["clean_s"][str(s["b"])] >= min_user_clean and r["clean_s"][str(s["a"])] >= min_asst_clean]
+                 if r["clean_s"][str(s["b"])] >= min_user_clean and r["clean_s"][str(s["a"])] >= min_asst_clean
+                 and (not require_question or (prev_user_text(r, s) or "").endswith("?"))]
         if not cands:
             continue
         roles = sorted({(s["a"], s["b"]) for s in cands})
@@ -167,6 +178,8 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="only the first N slots (smoke test)")
+    ap.add_argument("--require_question", action="store_true",
+                    help="only slots whose preceding user utterance ends with '?' (needed for FDB-format clips)")
     args = ap.parse_args()
 
     load_env_file(Path(args.env_file))
@@ -183,7 +196,7 @@ def main():
         rows += [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
     rng = random.Random(args.seed)
     chosen = pick_slots(rows, args.n_dialogues, args.slots_per_dialogue, args.min_user_clean,
-                        args.min_asst_clean, rng)
+                        args.min_asst_clean, rng, require_question=args.require_question)
     jobs = []
     for r, slots in chosen:
         for s in slots:
@@ -209,6 +222,7 @@ def main():
             f.write(json.dumps({"_meta": {"model": model, "base_url": base_url, "prompt_file": PROMPT_FILE.name,
                                           "prompt_sha1": prompt_sha, "seed": args.seed,
                                           "n_dialogues": args.n_dialogues, "slots_per_dialogue": args.slots_per_dialogue,
+                                          "require_question": args.require_question,
                                           "temperature": args.temperature, "third_parties": THIRD_PARTIES}}) + "\n")
     todo = [j for j in jobs if j[0] not in done]
     print(f"{len(rows)} dialogues indexed, {len(chosen)} chosen, {len(jobs)} slots, {len(todo)} to do, model {model}")
