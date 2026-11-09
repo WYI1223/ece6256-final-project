@@ -130,6 +130,16 @@ Not done: the **test-split lines** (`events/test_v0.jsonl`): the DeepSeek accoun
 
 ## Caveats
 
+* **Behavior-SD dialogue ids repeat across splits** (247 of the 925 test ids are also validation ids). Until 2026-11-09 the
+  scripts keyed the index by id alone, so with both index files loaded (the Slurm default) a test dialogue whose id also
+  exists in validation was silently replaced by the validation one: the first test-set TTS run cloned the wrong "user" voice
+  for 37 of the 126 events and the FDB render crashed looking up the preceding question. `tts_events.py`, `render_set.py`
+  and `check_tts.py` now key everything by (split, id) and name references `refs/<split>_<dialogue>_spk<n>.wav`; the test
+  set was regenerated with the fixed code. The validation-split sets of 11/8 (`tts_val_v0`, the three training mixes,
+  `fdb_val_v0`) are unaffected in content (validation was loaded last, so every lookup hit the right dialogue), but their
+  other-voice speakers were drawn from a pool of 1,610 instead of 1,857 speakers, so re-running step 3 with the fixed code
+  draws different other-voice speakers for them; the exact 11/8 renders come from commit 4a9a5bf (or from the data kept on
+  ICE).
 * Behavior-SD voices are TTS voices (the `tts_speaker_ids` pool); the assistant channel is a TTS speaker, not Moshi's own voice, exactly as in kyutai's DailyTalk example. Fine-tuning on it will pull Moshi's voice toward those speakers; a Moshi-generated assistant channel (self-generated targets) is the alternative if that matters.
 * The acoustic condition is a synthetic room, matched to FDB's levels (−8 dB) rather than measured from FDB's impulse responses.
 * Chatterbox renders carry an imperceptible Perth watermark; the voice match to the user (ECAPA cosine) and intelligibility (Whisper WER) are reported by `check_tts.py` per set.

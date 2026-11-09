@@ -223,11 +223,11 @@ class EventAudio:
 
 # ----------------------------------------------------------------------------- clip builders
 def dialogue_audio(row, cache):
-    if row["id"] not in cache:
+    if row["flac"] not in cache:  # by path, not id: ids repeat across splits
         x, sr = sf.read(row["flac"], dtype="float32", always_2d=True)
         cache.clear()
-        cache[row["id"]] = resample(x, sr, SR)
-    return cache[row["id"]]
+        cache[row["flac"]] = resample(x, sr, SR)
+    return cache[row["flac"]]
 
 
 def place_event(ev, dur, rng):
@@ -398,22 +398,22 @@ def main():
     events = [e for e in load_jsonl(args.events) if "event_id" in e]
     if args.limit:
         events = events[:args.limit]
-    index = {}
+    index = {}  # keyed by (split, id): dialogue ids repeat across Behavior-SD splits (see tts_events.py)
     for p in args.index:
         for r in load_jsonl(p):
-            index[r["id"]] = r
+            index[(r["split"], r["id"])] = r
     src = EventAudio(args.tts, args.libri)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     rows, skipped = [], {}
     counters = {a: 0 for a in arms}
     if args.format == "fdb":
-        usable = [ev for ev in events if fdb_question(ev, index[ev["dialogue"]], not args.any_prev_turn)]
+        usable = [ev for ev in events if fdb_question(ev, index[(ev["split"], ev["dialogue"])], not args.any_prev_turn)]
         print(f"{len(usable)} of {len(events)} events have a usable preceding user "
               f"{'turn' if args.any_prev_turn else 'question'}")
         events = usable
     for ev in events:
-        row = index[ev["dialogue"]]
+        row = index[(ev["split"], ev["dialogue"])]
         for arm in arms:
             key, voice, fx, target = ARMS[arm]
             rng = seed_for(ev["event_id"], arm, args.seed)

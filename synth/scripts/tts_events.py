@@ -72,7 +72,8 @@ def pick_other(ev: dict, pool: list, rng: random.Random):
     """A speaker from another dialogue with a different TTS id, other gender if possible."""
     user_gender = ev["genders"][ev["b"]]
     own_ids = set(ev["tts_speaker_ids"])
-    cands = [p for p in pool if p["tts_id"] not in own_ids and p["dialogue"] != ev["dialogue"]]
+    cands = [p for p in pool if p["tts_id"] not in own_ids
+             and (p["split"], p["dialogue"]) != (ev["split"], ev["dialogue"])]
     pref = [p for p in cands if p["gender"] != user_gender]
     return rng.choice(pref or cands)
 
@@ -97,11 +98,14 @@ def main():
     events = [e for e in load_jsonl(args.events) if "event_id" in e]
     if args.limit:
         events = events[:args.limit]
+    # keyed by (split, id): Behavior-SD dialogue ids repeat across splits (247 of the 925 test ids are also
+    # validation ids), so an id-only dict loaded from both index files replaced test dialogues by validation ones
     index = {}
     for p in args.index:
         for r in load_jsonl(p):
-            index[r["id"]] = r
-    pool = [{"dialogue": r["id"], "spk": s, "tts_id": r["tts_speaker_ids"][s], "gender": r["genders"][s]}
+            index[(r["split"], r["id"])] = r
+    pool = [{"split": r["split"], "dialogue": r["id"], "spk": s, "tts_id": r["tts_speaker_ids"][s],
+             "gender": r["genders"][s]}
             for r in index.values() for s in (0, 1) if r["clean_s"][str(s)] >= 8.0]
     manifest_path = out / "manifest.jsonl"
     done = {(m["event_id"], m["key"], m["voice"]) for m in load_jsonl(manifest_path)} if manifest_path.exists() else set()
@@ -110,16 +114,16 @@ def main():
     plan = {}
     for ev in events:
         rng = random.Random(int(hashlib.sha1((ev["event_id"] + str(args.seed)).encode()).hexdigest()[:8], 16))
-        row = index[ev["dialogue"]]
+        row = index[(ev["split"], ev["dialogue"])]
         groups = [(row, ev["b"], "same", SAME_KEYS), (row, ev["a"], "asst", ASST_KEYS)]
         if not args.no_other:
             o = pick_other(ev, pool, rng)
-            groups.append((index[o["dialogue"]], o["spk"], "other", OTHER_KEYS))
+            groups.append((index[(o["split"], o["dialogue"])], o["spk"], "other", OTHER_KEYS))
         for ref_row, spk, voice, keys in groups:
             for k in keys:
                 if (ev["event_id"], k, voice) in done:
                     continue
-                plan.setdefault((ref_row["id"], spk), []).append((ev, k, voice, ref_row, spk))
+                plan.setdefault((ref_row["split"], ref_row["id"], spk), []).append((ev, k, voice, ref_row, spk))
     n_todo = sum(len(v) for v in plan.values())
     print(f"{len(events)} events, {n_todo} utterances to render over {len(plan)} references, {len(done)} already done")
     if not n_todo:
@@ -133,9 +137,9 @@ def main():
     n = 0
     t_all = time.time()
     with open(manifest_path, "a", encoding="utf-8") as mf:
-        for (did, spk), items in plan.items():
+        for (split, did, spk), items in plan.items():
             ref_row = items[0][3]
-            ref = build_ref(ref_row, spk, out / "refs" / f"{did}_spk{spk}.wav", args.ref_s)
+            ref = build_ref(ref_row, spk, out / "refs" / f"{split}_{did}_spk{spk}.wav", args.ref_s)
             model.prepare_conditionals(str(ref), exaggeration=args.exaggeration)
             for ev, key, voice, _, _ in items:
                 text = ev["texts"][key]
@@ -152,7 +156,7 @@ def main():
                 wp.parent.mkdir(parents=True, exist_ok=True)
                 sf.write(wp, y, model.sr, subtype="PCM_16")
                 rec = {"event_id": ev["event_id"], "key": key, "voice": voice, "text": text,
-                       "ref_dialogue": did, "ref_spk": spk, "ref_tts_id": ref_row["tts_speaker_ids"][spk],
+                       "ref_split": split, "ref_dialogue": did, "ref_spk": spk, "ref_tts_id": ref_row["tts_speaker_ids"][spk],
                        "ref_gender": ref_row["genders"][spk], "path": str(wp), "sr": model.sr,
                        "dur": round(len(y) / model.sr, 3), "gen_s": round(dt, 2), "seed": seed}
                 mf.write(json.dumps(rec, ensure_ascii=False) + "\n")

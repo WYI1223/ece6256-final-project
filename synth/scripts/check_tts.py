@@ -87,14 +87,18 @@ def main():
         return emb_cache[path]
 
     # same-voice reference per event = the user-role speaker's reference used by voice=same renders
-    user_ref = {r["event_id"]: refs_dir / f"{r['ref_dialogue']}_spk{r['ref_spk']}.wav" for r in rows if r["voice"] == "same"}
+    def ref_path(r):  # refs are <split>_<dialogue>_spk<n>.wav; manifests written before 2026-11-09 have no ref_split
+        pre = f"{r['ref_split']}_" if r.get("ref_split") else ""
+        return refs_dir / f"{pre}{r['ref_dialogue']}_spk{r['ref_spk']}.wav"
+
+    user_ref = {r["event_id"]: ref_path(r) for r in rows if r["voice"] == "same"}
     out_rows = []
     for i, r in enumerate(rows):
         # pass the samples, not the path: whisper's own loader shells out to ffmpeg, which the nodes lack
         audio = load16k(r["path"]).numpy()
         res = wm.transcribe(audio, language="en", fp16=args.device.startswith("cuda"))
         hyp = res["text"]
-        own_ref = refs_dir / f"{r['ref_dialogue']}_spk{r['ref_spk']}.wav"
+        own_ref = ref_path(r)
         e = emb(r["path"])
         cos_own = float((e * emb(own_ref)).sum())
         uref = user_ref.get(r["event_id"])
