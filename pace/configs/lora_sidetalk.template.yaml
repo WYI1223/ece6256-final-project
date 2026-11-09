@@ -1,0 +1,40 @@
+# moshi-finetune config for the side-talk LoRA runs. Placeholders are filled by slurm/lora_sidetalk.sbatch:
+# __TRAIN__ (train.jsonl from synth/scripts/render_set.py), __EVAL__ ('' or a jsonl), __RUN__, __STEPS__,
+# __BATCH__, __DUR__, __LR__, __SEED__. LoRA settings as in the proposal (rank 128, scaling 2); kyutai's
+# example uses duration 100 s x batch 16 (39.6 GB on one H100); our clips are <= 60 s.
+data:
+  train_data: __TRAIN__
+  eval_data: '__EVAL__'
+  shuffle: true
+
+moshi_paths:
+  hf_repo_id: "kyutai/moshiko-pytorch-bf16"
+
+full_finetuning: false
+lora:
+  enable: true
+  rank: 128
+  scaling: 2.
+  ft_embed: false
+
+first_codebook_weight_multiplier: 100.
+text_padding_weight: .5
+
+duration_sec: __DUR__
+batch_size: __BATCH__
+max_steps: __STEPS__
+gradient_checkpointing: true
+optim:
+  lr: __LR__
+  weight_decay: 0.1
+  pct_start: 0.05
+
+seed: __SEED__
+log_freq: 10
+eval_freq: 200
+do_eval: __DO_EVAL__
+do_ckpt: true
+ckpt_freq: 500
+save_adapters: true
+
+run_dir: __RUN__

@@ -1,0 +1,27 @@
+{
+  "dialogues": 925,
+  "dialogues_with_slot": 520,
+  "dialogues_with_slot_and_voice_refs": 496,
+  "slots": 1039,
+  "slots_with_prev_user_utterance": 426,
+  "slot_dur_s": {
+    "min": 4.0,
+    "median": 5.593,
+    "p90": 9.474,
+    "max": 18.1
+  },
+  "gender_pairs": {
+    "female/female": 228,
+    "female/male": 210,
+    "male/female": 250,
+    "male/male": 237
+  },
+  "sr": [
+    22050
+  ],
+  "channels": [
+    2
+  ],
+  "total_audio_h": 18.47,
+  "interrupt_utterances": 1714
+}

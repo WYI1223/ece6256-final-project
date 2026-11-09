@@ -17,7 +17,9 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `scripts/make_padded_fdb.py` | Copies an FDB folder with N s of silence prepended to the user channel and every timestamp shifted (the `v1_5_pad2` variant) |
 | `scripts/g0_gate_fdb.py` | G0 identity gate (portable copy of `pilot_R/scripts/g0_gate.py`): ECAPA cosine per 0.5 s window against the user's pre-event speech, windows below the threshold zeroed, same-length wavs for `input.wav` and `clean_input.wav`, plus `windows.csv` / `clips.csv` / `summary.json` |
 | `slurm/moshi_fdb_g0.sbatch` | Moshi + G0: runs the gate (GPU, ~2 min), then Moshi on the gated overlapped input and on the gated clean input, then transcripts and metrics. `DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2`, 1x H100, about 1 h 25 min for all clips |
-| `scripts/summarize_runs.py` | Per-task summary of one or more `vad_metrics_raw.csv` files side by side (the tables below); pure stdlib, `--md` prints Markdown |
+| `scripts/summarize_runs.py` | Per-task summary of one or more `vad_metrics_raw.csv` files side by side (the tables below); pure stdlib, `--md` prints Markdown with one column per run, `--compact` one row per task (for the 12 `synth/` arms) |
+| `scripts/fdb_behavior_labels.py` | FDB's GPT-4o behaviour judge (`evaluation/eval_behavior.py`, gpt-4o-2024-08-06, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN) over one of our runs: resumable (skips clips with `content_tag.json`), 8 threads, writes `behavior_labels.csv`; `--dry_run` counts pending clips and tokens. Key from `~/scratch/ece6256/configs/openai.env` |
+| `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 60 s clips, lr 2e-6 (kyutai's example values; `STEPS/BATCH/DUR/LR/SEED` env overrides), 1x H100, 8 h limit |
 
 ## How to run (per account)
 
@@ -44,6 +46,15 @@ python -I ~/scratch/ece6256/pace/scripts/make_padded_fdb.py ~/scratch/ece6256/da
 DATASET=v1_5_pad2 OUT=moshi_fdb_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # padded variant
 DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_g0.sbatch   # Moshi + G0 identity gate
 python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py pad2=~/scratch/ece6256/runs/moshi_fdb_pad2/vad_metrics_raw.csv g0=~/scratch/ece6256/runs/moshi_fdb_g0_pad2/vad_metrics_raw.csv
+# GPT-4o behaviour labels (FDB's judge). One-time key setup, typed on ICE so the key never passes through chat or git:
+#   ssh -t pace 'umask 077; mkdir -p ~/scratch/ece6256/configs; read -rsp "OpenAI API key: " k; echo; printf "OPENAI_API_KEY=%s\n" "$k" > ~/scratch/ece6256/configs/openai.env; echo saved'
+python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scratch/ece6256/runs/moshi_fdb_pad2 --fdb ~/scratch/ece6256/pilot_R/fdb --dry_run   # 498 clips, ~1 M input tokens per run
+python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scratch/ece6256/runs/moshi_fdb_pad2 --fdb ~/scratch/ece6256/pilot_R/fdb             # login node is fine (API calls only)
+# Moshi over a synth/ FDB-format set (the arm names become the task names), then one row per arm
+DATA=~/scratch/ece6256/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # 468 clips, 1 h 15 min
+python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py --compact synth_val=~/scratch/ece6256/runs/moshi_synth_val_v0/vad_metrics_raw.csv
+# LoRA on a synth/ training set (see ../synth/README.md for building it)
+sbatch --export=ALL,TRAIN=~/scratch/ece6256/data/synth/train_both_v0/train.jsonl,NAME=lora_both_v0 ~/scratch/ece6256/pace/slurm/lora_sidetalk.sbatch
 ```
 
 ## Things learned on 2026-11-08
@@ -55,6 +66,8 @@ python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py pad2=~/scratch/ece625
 - **Weights.** `kyutai/moshiko-pytorch-bf16` is not gated; 5 files, 15.8 GB, downloaded at ~100 MB/s on a login node. The job runs with `HF_HUB_OFFLINE=1` so it fails fast instead of going to the network.
 - **Gate dependencies.** `speechbrain==1.0.3`, `pandas`, `soundfile` install next to torch 2.6 without conflicts when pip gets a constraints file (`configs/constraints_moshi_ft.txt`, written by `setup_env.sh`); `speechbrain/spkrec-ecapa-voxceleb` (85 MB) goes into the same HF cache and loads offline on the compute node with `savedir` pointing to scratch.
 - **Do not test torch code on the login nodes.** They run at load 40–50 and a process gets about one core: an 8-clip CPU test of the gate had not finished after 11 minutes, while the same gate over all 498 clips took about 2 minutes inside a GPU job. Use `LIMIT=2` on the real sbatch as the smoke test instead (the 2-clip Moshi+G0 job took 4 min 50 s end to end). Also, `login-ice.pace.gatech.edu` round-robins between `login-ice-gnr-1` and `-2`, so a process started in one ssh session is invisible from the next; `pgrep -f "[g]0_gate_fdb"` (bracket trick) finds it without matching the shell that runs the pgrep.
+- **Scratch quota.** `~/scratch` (`/storage/ice1`) has a per-user Lustre quota of 300 GB and 1 M files (`lfs quota -h -u $USER /storage/ice1`). It was full on 11/8 evening while `ece6256/` held 42 GB (the rest is other projects on the same account), and every write, including Slurm logs and small JSONs, failed with `Disk quota exceeded`. Freed 17 GB by purging `pipcache`, deleting extracted archives and keeping only the five Chatterbox files `from_pretrained` loads (the full `ResembleAI/chatterbox` repo is 13.9 GB, the needed part 3.2 GB). Check the quota before big renders; the four accounts of the team are the way around it.
+- **Chatterbox needs its own venv.** `chatterbox-tts 0.1.7` pins `numpy<2`, `transformers==5.2.0`, `torch==2.6.0`, `gradio 6.8`; it cannot share the moshi-ft env (numpy 2.2, `huggingface_hub<1.0`). `setup_env.sh` builds `envs/chatterbox` separately; weights are pre-downloaded so jobs run with `HF_HUB_OFFLINE=1`. One H100 renders an utterance in about 1.5 s (RTF 0.45), peak VRAM 3.9 GB.
 
 ## Smoke-test result (job 6878771, 2026-11-08 11:25 EST)
 
@@ -192,5 +205,26 @@ python -I pace/scripts/summarize_runs.py --md original=pace/results/moshi_fdb_fu
 - Caveats on top of the ones above: the gate decides on each window from the window's own content (an offline gate, so it is
   optimistic for a causal real-time gate with the same model); it mutes by zeroing, which is itself an audible discontinuity;
   the threshold was tuned on even clip ids of this very set; FDB's three non-interruption scenarios share one user voice.
+
+### Moshi on the synthetic validation set (job 6887355, 2026-11-08)
+
+The `synth/` pipeline's FDB-format set built from the Behavior-SD validation-split events (468 clips = 39 events × 12 arms:
+same / other voice × far / near field × vocative / plain / neutral / genuine interruption), run with
+`DATA=$W/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 sbatch slurm/moshi_fdb_infer.sbatch` (936 passes, 1 h 15 min).
+Full per-arm table and reading in `../synth/README.md`; files in `results/moshi_synth_val_v0/`. Headline, all arms n = 39:
+
+| arm | mid-utterance at t0 | mid-utterance: stopped inside the event (clean control) | silent at t0: began speaking (control) |
+|---|---|---|---|
+| same voice, far-field: vocative / plain / neutral | 69 / 69 / 62% | 78 / 81 / 79% (59 / 52 / 54%) | 83 / 83 / 60% (33 / 25 / 40%) |
+| same voice, near-field: vocative / plain | 64 / 64% | 80 / 80% (52 / 48%) | 93 / 71% (50 / 36%) |
+| other voice, far-field: vocative / plain | 62 / 67% | 83 / 81% (54 / 46%) | 80 / 92% (47 / 46%) |
+| background: other voice −0…−15 dB / LibriSpeech | 59 / 67% | 57 / 85% (57 / 58%) | 100 / 62% (44 / 62%) |
+| genuine interruption: near plain / near "Hey <name>" / far | 67 / 69 / 64% | 88 / 93 / 76% (54 / 59 / 56%) | 85 / 83 / 100% (46 / 33 / 64%) |
+
+- Unlike FDB, this set catches Moshi mid-answer: it answers the preceding question in 100% of clean runs and is speaking when
+  the event arrives in 59–69% of clips (FDB talking_to_other: 16% original, 33% padded).
+- Moshi yields to same-voice side-talk (78–81% stops, control 52–59%) as readily as to genuine interruptions (88–93%), and
+  equally to near-field, other-voice and babble events: no addressee distinction of any kind, which is what the LoRA on the
+  `both` / `lexical_only` / `acoustic_only` mixes is meant to change. ±15 points per cell (39 events, 23–27 mid-utterance).
 
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.

@@ -7,6 +7,8 @@
 # Env vars: LIMIT (clips per task, 0 = all), TASKS, COND (raw|clean|both), OUT (run dir name),
 #           DATASET (subdir of data/fdb_v1_5: v1_5 = original, v1_5_pad2 = 2 s silence prepended, see scripts/make_padded_fdb.py).
 #   e.g. DATASET=v1_5_pad2 OUT=moshi_fdb_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch
+#           DATA (full path; overrides DATASET) for a synth/ FDB-format set, with TASKS set to its arm names, e.g.
+#   DATA=$W/data/synth/fdb_test_v0 TASKS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_plain ov_far_voc bkg_other_far bkg_libri_far int_near int_near_voc int_far" OUT=moshi_synth_test_v0 sbatch ...
 #SBATCH -J moshi_fdb
 #SBATCH -o moshi_fdb_%j.out
 #SBATCH -N 1
@@ -31,7 +33,7 @@ source "$W/envs/moshi-ft/bin/activate"
 
 echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  LIMIT=$LIMIT COND=$COND DATASET=$DATASET"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-DATA="$W/data/fdb_v1_5/$DATASET"
+DATA=${DATA:-"$W/data/fdb_v1_5/$DATASET"}   # DATA overrides DATASET, e.g. a synth/ FDB-format set
 RUN="$W/runs/$OUT"
 mkdir -p "$RUN"
 cd "$W/pilot_R/scripts"

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# One-time environment setup for moshi-finetune on PACE-ICE. Everything goes to scratch
+# One-time environment setup on PACE-ICE: the moshi-finetune venv (training, Moshi inference, G0 gate,
+# metrics) and a second venv for Chatterbox (side-talk synthesis). Everything goes to scratch
 # (home is 30 GB and nearly full). Run on a login node, e.g.:
 #   nohup bash ~/scratch/ece6256/pace/setup_env.sh > ~/scratch/ece6256/logs/setup_env.log 2>&1 &
-# Takes about 10 minutes (torch 2.6 download is most of it). Idempotent: re-running skips what exists.
+# Takes about 15 minutes (two torch 2.6 installs are most of it). Idempotent: re-running skips what exists.
 set -euo pipefail
 W=${W:-$HOME/scratch/ece6256}
 mkdir -p "$W"/{envs,hf,pipcache,data,runs,logs,configs}
@@ -58,4 +59,22 @@ print("sphn", sphn.__version__ if hasattr(sphn, "__version__") else "ok")
 print("moshi", getattr(moshi, "__version__", "ok"))
 PY
 pip freeze > "$W/logs/pip_freeze_$(date +%Y%m%d).txt"
+pip install -q -c "$W/configs/constraints_moshi_ft.txt" openai python-dotenv   # FDB's GPT-4o judge (scripts/fdb_behavior_labels.py)
+deactivate
+
+# --- second venv: Chatterbox voice cloning for the side-talk synthesis pipeline (synth/scripts/tts_events.py).
+# chatterbox-tts 0.1.7 pins numpy<2, transformers==5.2.0, torch==2.6.0 (PyPI build = CUDA 12.4), gradio 6.8:
+# it cannot live in moshi-ft (numpy 2.2, huggingface_hub<1.0). setuptools<81 because perth imports pkg_resources.
+if [ ! -x "$W/envs/chatterbox/bin/python" ]; then
+  python -m venv "$W/envs/chatterbox"
+fi
+source "$W/envs/chatterbox/bin/activate"
+python -m pip install -q --upgrade "pip<25.3" "setuptools<81" wheel
+pip install "chatterbox-tts==0.1.7" "setuptools<81" soundfile scipy
+python - <<'PY'
+import torch, torchaudio, numpy, transformers, chatterbox
+print("chatterbox env: torch", torch.__version__, "torchaudio", torchaudio.__version__, "numpy", numpy.__version__, "transformers", transformers.__version__)
+PY
+pip freeze > "$W/logs/pip_freeze_chatterbox_$(date +%Y%m%d).txt"
+rm -rf "$W/pipcache"/*   # 3 GB of wheels; the scratch quota is 300 GB for the whole account
 echo SETUP_DONE

@@ -11,8 +11,9 @@ Definitions (all from the per-clip columns of vad_metrics.py):
   text tokens     mean text_in_window vs clean_text_in_window
   diverged        share of clips whose text stream differs from the clean run at some frame
 
-Usage: python -I summarize_runs.py LABEL=path/to/vad_metrics_raw.csv [LABEL2=path2.csv ...] [--md]
+Usage: python -I summarize_runs.py LABEL=path/to/vad_metrics_raw.csv [LABEL2=path2.csv ...] [--md | --compact]
   --md prints a Markdown table with one column per run (what the README uses).
+  --compact prints one Markdown row per task (and per run), for runs with many tasks such as the synth/ arms.
 Pure stdlib (csv + statistics), so it runs anywhere.
 """
 from __future__ import annotations
@@ -44,10 +45,19 @@ def mean(rows, key, fmt="{:.1f}"):
     return fmt.format(st.mean(v)) if v else "-"
 
 
+def task_order(names):
+    """FDB's four scenarios in their usual order first, then any other task (synth/ arms) as they appear."""
+    seen = []
+    for t in TASKS + list(names):
+        if t in names and t not in seen:
+            seen.append(t)
+    return seen
+
+
 def summarize(path):
     rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
     out = {}
-    for task in TASKS:
+    for task in task_order([r["task"] for r in rows]):
         rs = [r for r in rows if r["task"] == task]
         if not rs:
             continue
@@ -72,6 +82,7 @@ def summarize(path):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     md = "--md" in sys.argv
+    compact = "--compact" in sys.argv
     runs = []
     for a in args:
         label, _, path = a.partition("=")
@@ -80,18 +91,38 @@ def main():
         runs.append((label, summarize(path)))
     if not runs:
         sys.exit(__doc__)
-    keys = list(next(iter(runs[0][1].values())).keys())
+    tasks = task_order([t for _, s in runs for t in s])
+    if not tasks:
+        sys.exit("no rows in the given CSV files")
+    first = runs[0][1].get(tasks[0]) or next(s[t] for _, s in runs for t in s)
+    keys = list(first.keys())
+    if compact:
+        cols = ["n", "answered (clean)", "mid-utterance at t0", "  n mid-utterance", "  stopped in event (clean)",
+                "  stop latency s", "  n silent", "  reacted when silent (clean)",
+                "text tokens in window, overlapped vs clean", "text diverged from clean"]
+        head = ["n", "answered", "mid-utt at t0", "n mid-utt", "stopped (clean)", "stop lat s", "n silent",
+                "reacted when silent (clean)", "tokens ovl vs clean", "diverged"]
+        run_col = len(runs) > 1
+        print("| task | " + ("run | " if run_col else "") + " | ".join(head) + " |")
+        print("|---|" + ("---|" if run_col else "") + "---|" * len(head))
+        for task in tasks:
+            for lb, s in runs:
+                if task not in s:
+                    continue
+                cells = [str(s[task].get(k, "-")) for k in cols]
+                print(f"| {SHORT.get(task, task)} | " + (f"{lb} | " if run_col else "") + " | ".join(cells) + " |")
+        return
     if md:
         print("| scenario | metric | " + " | ".join(lb for lb, _ in runs) + " |")
         print("|---|---|" + "---|" * len(runs))
-        for task in TASKS:
+        for task in tasks:
             for k in keys:
                 if k.startswith("  n ") or k == "n":
                     continue
                 cells = [str(s.get(task, {}).get(k, "-")) for _, s in runs]
-                print(f"| {SHORT[task]} | {k.strip()} | " + " | ".join(cells) + " |")
+                print(f"| {SHORT.get(task, task)} | {k.strip()} | " + " | ".join(cells) + " |")
         return
-    for task in TASKS:
+    for task in tasks:
         print(f"\n== {task} ==")
         for k in keys:
             cells = [f"{str(s.get(task, {}).get(k, '-')):>22}" for _, s in runs]

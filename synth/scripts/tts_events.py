@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Step 3 of the side-talk synthesis pipeline: render the event lines with Chatterbox voice cloning.
+
+For every event from gen_events_text.py:
+  same voice   (user-role speaker of that Behavior-SD dialogue, reference = their clean speech):
+               side_talk_vocative, side_talk_plain, neutral, interrupt, interrupt_vocative
+  other voice  (a speaker from another dialogue with a different TTS speaker id, other gender when possible):
+               side_talk_vocative, side_talk_plain, neutral          -> different-voice control cells
+  assistant    (assistant-role speaker of the dialogue): assistant_reply -> spoken after `interrupt`
+Nine utterances per event. References are cut from the dialogue FLAC with the clean intervals of
+bsd_index.py (up to --ref_s seconds, 0.2 s gaps) and saved under <out>/refs/. Rendered wavs are mono
+24 kHz PCM16 under <out>/wavs/<event_id>/<key>__<voice>.wav; <out>/manifest.jsonl has one line per wav
+(event_id, key, voice, text, ref speaker, path, duration, generation time). Re-running skips wavs that
+are already in the manifest.
+
+Env: the chatterbox venv (chatterbox-tts 0.1.7, torch 2.6.0); weights from HF_HOME (pre-downloaded,
+so HF_HUB_OFFLINE=1 works). Chatterbox output carries Resemble's Perth watermark.
+
+Usage:
+  python -I tts_events.py --events synth/events/test_v0.jsonl --index DATA/index/test.jsonl \
+      --out $W/data/synth/tts_v0 [--limit 3] [--device cuda] [--seed 0]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import time
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+import torch
+
+SAME_KEYS = ["side_talk_vocative", "side_talk_plain", "neutral", "interrupt", "interrupt_vocative"]
+OTHER_KEYS = ["side_talk_vocative", "side_talk_plain", "neutral"]
+ASST_KEYS = ["assistant_reply"]
+
+
+def load_jsonl(p: Path):
+    return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def build_ref(row: dict, spk: int, out: Path, ref_s: float) -> Path:
+    """Concatenate the speaker's clean intervals (>= 0.5 s each) up to ref_s seconds -> wav at the FLAC rate."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        return out
+    x, sr = sf.read(row["flac"], dtype="float32", always_2d=True)
+    ch = x[:, spk]
+    pieces, total = [], 0.0
+    for s, e in row["clean"][str(spk)]:
+        if e - s < 0.5:
+            continue
+        seg = ch[int(s * sr):int(e * sr)]
+        pieces += [seg, np.zeros(int(0.2 * sr), np.float32)]
+        total += e - s
+        if total >= ref_s:
+            break
+    if total < 3.0:
+        raise ValueError(f"only {total:.1f} s of clean speech for {row['id']} spk {spk}")
+    ref = np.concatenate(pieces)
+    peak = np.abs(ref).max()
+    if peak > 0:
+        ref = ref * min(1.0, 0.9 / peak)
+    sf.write(out, ref, sr, subtype="PCM_16")
+    return out
+
+
+def pick_other(ev: dict, pool: list, rng: random.Random):
+    """A speaker from another dialogue with a different TTS id, other gender if possible."""
+    user_gender = ev["genders"][ev["b"]]
+    own_ids = set(ev["tts_speaker_ids"])
+    cands = [p for p in pool if p["tts_id"] not in own_ids and p["dialogue"] != ev["dialogue"]]
+    pref = [p for p in cands if p["gender"] != user_gender]
+    return rng.choice(pref or cands)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--events", required=True)
+    ap.add_argument("--index", required=True, nargs="+", help="bsd_index.py output(s) covering the events")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--ref_s", type=float, default=12.0)
+    ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    ap.add_argument("--exaggeration", type=float, default=0.5)
+    ap.add_argument("--cfg_weight", type=float, default=0.5)
+    ap.add_argument("--temperature", type=float, default=0.8)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--limit", type=int, default=0, help="first N events only (smoke test)")
+    ap.add_argument("--no_other", action="store_true", help="skip the other-voice renders")
+    args = ap.parse_args()
+
+    out = Path(args.out)
+    (out / "wavs").mkdir(parents=True, exist_ok=True)
+    events = [e for e in load_jsonl(args.events) if "event_id" in e]
+    if args.limit:
+        events = events[:args.limit]
+    index = {}
+    for p in args.index:
+        for r in load_jsonl(p):
+            index[r["id"]] = r
+    pool = [{"dialogue": r["id"], "spk": s, "tts_id": r["tts_speaker_ids"][s], "gender": r["genders"][s]}
+            for r in index.values() for s in (0, 1) if r["clean_s"][str(s)] >= 8.0]
+    manifest_path = out / "manifest.jsonl"
+    done = {(m["event_id"], m["key"], m["voice"]) for m in load_jsonl(manifest_path)} if manifest_path.exists() else set()
+
+    # Plan: (event, key, voice, ref_row, ref_spk) grouped by reference so conditionals are prepared once.
+    plan = {}
+    for ev in events:
+        rng = random.Random(int(hashlib.sha1((ev["event_id"] + str(args.seed)).encode()).hexdigest()[:8], 16))
+        row = index[ev["dialogue"]]
+        groups = [(row, ev["b"], "same", SAME_KEYS), (row, ev["a"], "asst", ASST_KEYS)]
+        if not args.no_other:
+            o = pick_other(ev, pool, rng)
+            groups.append((index[o["dialogue"]], o["spk"], "other", OTHER_KEYS))
+        for ref_row, spk, voice, keys in groups:
+            for k in keys:
+                if (ev["event_id"], k, voice) in done:
+                    continue
+                plan.setdefault((ref_row["id"], spk), []).append((ev, k, voice, ref_row, spk))
+    n_todo = sum(len(v) for v in plan.values())
+    print(f"{len(events)} events, {n_todo} utterances to render over {len(plan)} references, {len(done)} already done")
+    if not n_todo:
+        return
+
+    from chatterbox.tts import ChatterboxTTS
+    t = time.time()
+    model = ChatterboxTTS.from_pretrained(device=args.device)
+    print(f"model loaded in {time.time() - t:.1f} s on {args.device}; sr {model.sr}")
+
+    n = 0
+    t_all = time.time()
+    with open(manifest_path, "a", encoding="utf-8") as mf:
+        for (did, spk), items in plan.items():
+            ref_row = items[0][3]
+            ref = build_ref(ref_row, spk, out / "refs" / f"{did}_spk{spk}.wav", args.ref_s)
+            model.prepare_conditionals(str(ref), exaggeration=args.exaggeration)
+            for ev, key, voice, _, _ in items:
+                text = ev["texts"][key]
+                seed = int(hashlib.sha1((ev["event_id"] + key + voice + str(args.seed)).encode()).hexdigest()[:8], 16)
+                torch.manual_seed(seed)
+                if args.device.startswith("cuda"):
+                    torch.cuda.manual_seed_all(seed)
+                t0 = time.time()
+                wav = model.generate(text, exaggeration=args.exaggeration, cfg_weight=args.cfg_weight,
+                                     temperature=args.temperature)
+                y = wav.squeeze().cpu().numpy().astype(np.float32)
+                dt = time.time() - t0
+                wp = out / "wavs" / ev["event_id"] / f"{key}__{voice}.wav"
+                wp.parent.mkdir(parents=True, exist_ok=True)
+                sf.write(wp, y, model.sr, subtype="PCM_16")
+                rec = {"event_id": ev["event_id"], "key": key, "voice": voice, "text": text,
+                       "ref_dialogue": did, "ref_spk": spk, "ref_tts_id": ref_row["tts_speaker_ids"][spk],
+                       "ref_gender": ref_row["genders"][spk], "path": str(wp), "sr": model.sr,
+                       "dur": round(len(y) / model.sr, 3), "gen_s": round(dt, 2), "seed": seed}
+                mf.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                mf.flush()
+                n += 1
+                if n % 20 == 0 or n == n_todo:
+                    el = time.time() - t_all
+                    print(f"  {n}/{n_todo} rendered, {el:.0f} s, {n / el * 3600:.0f}/h", flush=True)
+    if args.device.startswith("cuda"):
+        print(f"peak VRAM {torch.cuda.max_memory_allocated() / 1e9:.2f} GB")
+    print("TTS_EVENTS_DONE")
+
+
+if __name__ == "__main__":
+    main()

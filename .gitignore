@@ -9,6 +9,9 @@ pilot_R/data/
 pilot_R/runs/models/
 pilot_B/data_zenodo/
 
+# --- Behavior-SD index (7 MB, regenerate with synth/scripts/bsd_index.py); the *_summary.json files stay ---
+synth/index/*.jsonl
+
 # --- bulky generated audio (502 G0 muted wavs; regenerate with g0_gate.py --write_wavs 1) ---
 pilot_R/runs/g0/**/wavs/
 pilot_R/runs/tts_demo/ref_voiceX.wav
