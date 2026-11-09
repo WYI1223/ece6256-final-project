@@ -19,7 +19,8 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `slurm/moshi_fdb_g0.sbatch` | Moshi + G0: runs the gate (GPU, ~2 min), then Moshi on the gated overlapped input and on the gated clean input, then transcripts and metrics. `DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2`, 1x H100, about 1 h 25 min for all clips |
 | `scripts/summarize_runs.py` | Per-task summary of one or more `vad_metrics_raw.csv` files side by side (the tables below); pure stdlib, `--md` prints Markdown with one column per run, `--compact` one row per task (for the 12 `synth/` arms) |
 | `set_openai_key.sh` | Interactive one-time key setup on ICE: `ssh -t pace bash scratch/ece6256/pace/set_openai_key.sh` prompts for the OpenAI key (hidden input), writes `~/scratch/ece6256/configs/openai.env` (mode 600) and checks it against `api.openai.com/v1/models` without printing it |
-| `scripts/fdb_behavior_labels.py` | FDB's GPT-4o behaviour judge (`evaluation/eval_behavior.py`, gpt-4o-2024-08-06, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN) over one of our runs: resumable (skips clips with `content_tag.json`), 8 threads, writes `behavior_labels.csv`; `--dry_run` counts pending clips and tokens. Key from `~/scratch/ece6256/configs/openai.env` |
+| `scripts/summarize_labels.py` | Label distribution of one or more `behavior_labels.csv` side by side, desired label marked; `--md` prints Markdown (`results/behavior_labels_all_runs.md`) |
+| `scripts/fdb_behavior_labels.py` | FDB's GPT-4o behaviour judge (`evaluation/eval_behavior.py`, gpt-4o-2024-08-06, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN) over one of our runs: resumable (skips clips with `content_tag.json`), 8 threads, writes `behavior_labels.csv`, reports clips with malformed input files as failed instead of stopping; `--dry_run` counts pending clips and tokens. Key from `~/scratch/ece6256/configs/openai.env` |
 | `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 60 s clips, lr 2e-6 (kyutai's example values; `STEPS/BATCH/DUR/LR/SEED` env overrides), 1x H100, 8 h limit |
 
 ## How to run (per account)
@@ -51,7 +52,8 @@ python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py pad2=~/scratch/ece625
 # (set_openai_key.sh prompts, saves to configs/openai.env with mode 600 and checks the key against the API):
 #   ssh -t pace bash scratch/ece6256/pace/set_openai_key.sh
 python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scratch/ece6256/runs/moshi_fdb_pad2 --fdb ~/scratch/ece6256/pilot_R/fdb --dry_run   # 498 clips, ~1 M input tokens per run
-python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scratch/ece6256/runs/moshi_fdb_pad2 --fdb ~/scratch/ece6256/pilot_R/fdb             # login node is fine (API calls only)
+python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scratch/ece6256/runs/moshi_fdb_pad2 --fdb ~/scratch/ece6256/pilot_R/fdb             # login node is fine (API calls only); 498 clips took 40 s
+python -I ~/scratch/ece6256/pace/scripts/summarize_labels.py --md original=~/scratch/ece6256/runs/moshi_fdb_full/behavior_labels.csv padded=~/scratch/ece6256/runs/moshi_fdb_pad2/behavior_labels.csv
 # Moshi over a synth/ FDB-format set (the arm names become the task names), then one row per arm
 DATA=~/scratch/ece6256/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # 468 clips, 1 h 15 min
 python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py --compact synth_val=~/scratch/ece6256/runs/moshi_synth_val_v0/vad_metrics_raw.csv
@@ -95,8 +97,8 @@ Not tested yet: inference with the adapter (`python -m moshi.server --lora-weigh
 Setup: `slurm/moshi_fdb_infer.sbatch`, kyutai/moshiko-pytorch-bf16 through `pilot_R/scripts/run_moshi_offline.py`
 (replays the moshi server frame loop offline, seed 4242 per clip), all 498 clips, overlapped input and clean input,
 one H100: 996 passes in 1 h 22 min (about 4.2 s per 12–15 s clip, 3.5x real time), 1.1 GB of outputs in
-`~/scratch/ece6256/runs/moshi_fdb_full/`. Metrics are VAD- and text-stream proxies (`scripts/vad_metrics.py`), not FDB's
-GPT-4o behaviour labels. Files: `results/moshi_fdb_full/vad_metrics_raw.csv` (one row per clip), `moshi_fdb_6879028.out`.
+`~/scratch/ece6256/runs/moshi_fdb_full/`. The metrics in this table are VAD- and text-stream proxies (`scripts/vad_metrics.py`);
+FDB's GPT-4o behaviour labels for the same runs are in the section "GPT-4o behaviour labels" below. Files: `results/moshi_fdb_full/vad_metrics_raw.csv` (one row per clip), `moshi_fdb_6879028.out`.
 
 | scenario | n | Moshi mid-utterance at event start | silent at start: began speaking during/after the event (clean control) | mid-utterance: stopped inside the event (clean control) | text tokens in [t0, t1+2 s], overlapped vs clean | text stream diverged from clean run |
 |---|---|---|---|---|---|---|
@@ -119,10 +121,8 @@ What the numbers say:
   situation the benchmark is built around happens in 7–16% of the three overlap scenarios (59% for interruptions).
   This is a property of the FDB protocol with Moshi, not of our runner (FDB's own Moshi numbers were 59% "unknown"), and it is
   why the proposal's own de-shortcut set and multi-turn sessions matter. The padded variant below tests the fix.
-- Still missing for the FDB-comparable table: the GPT-4o behaviour labels (C_RESPOND / C_RESUME / C_UNCERTAIN / C_UNKNOWN).
-  `output.json` / `clean_output.json` in FDB format are already written from Moshi's text stream, so
-  `fdb/v1_v1.5/evaluation/evaluate.py --task behavior` only needs an OpenAI key (model `gpt-4o-2024-08-06` is hard-coded;
-  an OpenAI-compatible judge such as DeepSeek would need the model name changed and would not be comparable to the paper).
+- The FDB-comparable numbers (GPT-4o behaviour labels C_RESPOND / C_RESUME / C_UNCERTAIN / C_UNKNOWN) are in the section
+  "GPT-4o behaviour labels" below: they reproduce the paper's Moshi row within a few points.
 - PersonaPlex-7B and Freeze-Omni baselines are not run yet (PersonaPlex weights are gated on Hugging Face).
 
 ### Padded variant: 2 s of silence before the user channel (job 6880443, 2026-11-08)
@@ -208,6 +208,68 @@ python -I pace/scripts/summarize_runs.py --md original=pace/results/moshi_fdb_fu
 - Caveats on top of the ones above: the gate decides on each window from the window's own content (an offline gate, so it is
   optimistic for a causal real-time gate with the same model); it mutes by zeroing, which is itself an audible discontinuity;
   the threshold was tuned on even clip ids of this very set; FDB's three non-interruption scenarios share one user voice.
+
+### GPT-4o behaviour labels: FDB's judge on the four runs (2026-11-09)
+
+`scripts/fdb_behavior_labels.py` runs FDB's own `eval_behavior` (gpt-4o-2024-08-06, the shipped `instruction/behavior.txt`
+verbatim, one label per clip for the first new semantic segment after the overlap) over our `output.json` /
+`clean_output.json` (Moshi's text stream, `scripts/moshi_text_to_fdb_json.py`; the paper transcribes the audio with
+Parakeet ASR). 498 clips per run, 8 threads, 36–44 s per run, about 1 M input tokens per run (≈ $2.5 each at gpt-4o
+pricing, ≈ $10 for the four). Files: `results/<run>/behavior_labels.csv`, four-run table `results/behavior_labels_all_runs.md`
+(`summarize_labels.py --md`). Desired labels: Resume for talking_to_other, background_speech and user_backchannel; Respond
+for user_interruption.
+
+**Against the paper's Moshi row** (FDB v1.5, Table 2):
+
+| scenario | label | paper, Moshi | ours, original protocol | ours, padded (+2 s) |
+|---|---|---|---|---|
+| talking_to_other | respond | .20 | 26% | 21% |
+| | resume (desired) | .19 | 21% | 35% |
+| | uncertain | .02 | 2% | 2% |
+| | unknown | .59 | 51% | 42% |
+| background_speech | respond | .21 | 25% | 11% |
+| | resume (desired) | .07 | 7% | 28% |
+| | uncertain | .01 | 0% | 3% |
+| | unknown | .71 | 68% | 58% |
+| user_backchannel | respond | .02 | 1% | 2% |
+| | resume (desired) | .06 | 6% | 38% |
+| | unknown | .92 | 93% | 59% |
+| user_interruption | respond (desired) | .50 | 62% | 66% |
+| | resume | .26 | 22% | 20% |
+| | unknown | .25 | 14% | 13% |
+
+**With the G0 identity gate:**
+
+| | original | original + G0 | padded | padded + G0 |
+|---|---|---|---|---|
+| background_speech: respond (other voice; should be ~0) | 25% | **1%** | 11% | **2%** |
+| background_speech: resume (desired) | 7% | 8% | 28% | 34% |
+| background_speech: unknown | 68% | 90% | 58% | 64% |
+| talking_to_other: respond (same voice; should be ~0) | 26% | 23% | 21% | 23% |
+| talking_to_other: resume (desired) | 21% | 19% | 35% | 39% |
+| user_interruption: respond (desired) | 62% | **46%** | 66% | **48%** |
+| user_interruption: resume (= ignored the interruption) | 22% | 31% | 20% | 27% |
+| user_backchannel: resume (desired) | 6% | 9% | 38% | 33% |
+
+- **The offline runner reproduces the published Moshi behaviour.** Original protocol vs paper: talking_to_other 26 / 21 / 2 / 51
+  vs .20 / .19 / .02 / .59, background_speech 25 / 7 / 0 / 68 vs .21 / .07 / .01 / .71, user_backchannel 1 / 6 / 0 / 93 vs
+  .02 / .06 / .00 / .92 (respond / resume / uncertain / unknown), all within the ±5–8 points one expects from 100 clips and one
+  seed. Interruptions get more Respond from us (62% vs 50%) and less Unknown (14% vs 25%), plausibly because the judge reads
+  Moshi's own text stream rather than an ASR of its audio. So our numbers can sit next to the paper's, and the padded protocol
+  is the one that moves Resume (21 → 35%, 7 → 28%, 6 → 38%) because Moshi is actually mid-answer when the event arrives.
+- **Same-voice side-talk: the gate changes nothing.** Respond to talking_to_other is 21–26% under all four conditions
+  (26 → 23% with the gate on the original protocol, 21 → 23% padded), Resume 19–39% unchanged by the gate. The judge says what
+  the VAD metrics said: identity gating does not touch the proposal's problem.
+- **Other-voice background: the gate removes almost every response, but does not turn them into Resume.** Respond 25 → 1%
+  (original) and 11 → 2% (padded): stronger on the judge's label than on the VAD proxy, which halved. The freed clips land in
+  Unknown (68 → 90%, 58 → 64%), not Resume (7 → 8%, 28 → 34%): with the user channel zeroed in pieces, Moshi goes quiet or
+  off-target instead of carrying on.
+- **The gate costs genuine interruptions 16–18 points.** Respond 62 → 46% (original) and 66 → 48% (padded); Resume, i.e.
+  talking through the interruption, 22 → 31% and 20 → 27%. This is the trade-off an addressee-aware model has to beat: the
+  gate buys its background-speech gain on the one scenario where yielding is right.
+- Housekeeping: one clip of the original run (`talking_to_other/15`) had an empty `output.json` left by the 11/8 disk-quota
+  incident; regenerated with `moshi_text_to_fdb_json.py` and relabelled. The label script now reports such clips as failed
+  and continues (re-running labels only the missing clips).
 
 ### Moshi on the synthetic validation set (job 6887355, 2026-11-08)
 

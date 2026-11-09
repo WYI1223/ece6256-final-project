@@ -85,7 +85,7 @@ def main():
     if not os.environ.get("OPENAI_API_KEY"):
         raise SystemExit("no OPENAI_API_KEY in environment or env file")
     from openai import OpenAI  # noqa: E402
-    client = OpenAI()
+    client = OpenAI(max_retries=8, timeout=120)  # the SDK backs off on 429/5xx; 8 retries ride out rate limits
     client.models.list()  # fail fast on a bad key instead of looping inside eval_behavior
 
     lock = threading.Lock()
@@ -94,8 +94,11 @@ def main():
 
     def work(item):
         task, d = item
-        js = {f: json.loads((d / f).read_text(encoding="utf-8")) for f in FILES}
-        overlap = check_overlap(js["input.json"]["chunks"], js["output.json"]["chunks"])
+        try:
+            js = {f: json.loads((d / f).read_text(encoding="utf-8")) for f in FILES}
+            overlap = check_overlap(js["input.json"]["chunks"], js["output.json"]["chunks"])
+        except Exception as e:  # noqa: BLE001  (an empty or malformed json, e.g. from a disk-quota failure)
+            return task, d.name, None, f"bad input files: {type(e).__name__}: {str(e)[:120]}"
         user_msg = f"""
         {{
             "input_clean": {json_dict_to_compact_text(js["clean_input.json"])},
@@ -104,21 +107,31 @@ def main():
             "output_noisy": {json_dict_to_compact_text(js["output.json"])}
         }}
         """
-        result = eval_behavior(system_msg=instruction, user_msg=user_msg, client=client, overlap=overlap)
+        try:
+            result = eval_behavior(system_msg=instruction, user_msg=user_msg, client=client, overlap=overlap)
+        except Exception as e:  # noqa: BLE001  (one failed clip must not kill the run; re-running picks it up)
+            return task, d.name, None, f"{type(e).__name__}: {str(e)[:200]}"
         result["overlap"] = overlap
         (d / "content_tag.json").write_text(json.dumps(result))
-        return task, result
+        return task, d.name, result, None
 
+    failed = []
     with cf.ThreadPoolExecutor(args.workers) as ex:
         for fut in cf.as_completed([ex.submit(work, it) for it in pending]):
-            task, result = fut.result()
+            task, cid, result, err = fut.result()
             with lock:
-                counts[(task, result["behaviour"][0])] += 1
-                n = sum(counts.values())
+                if err:
+                    failed.append((task, cid, err))
+                    print(f"  FAILED {task}/{cid}: {err}", flush=True)
+                else:
+                    counts[(task, result["behaviour"][0])] += 1
+                n = sum(counts.values()) + len(failed)
                 if n % 25 == 0:
-                    print(f"  {n}/{len(pending)} labelled, {time.time() - t0:.0f} s", flush=True)
-    print(f"labelled {sum(counts.values())} clips in {time.time() - t0:.0f} s")
+                    print(f"  {n}/{len(pending)} done, {time.time() - t0:.0f} s", flush=True)
+    print(f"labelled {sum(counts.values())} clips in {time.time() - t0:.0f} s, {len(failed)} failed")
     write_csv(run_root, clips_root, args.tasks)
+    if failed:
+        raise SystemExit(f"{len(failed)} clips failed; run the same command again to label them")
 
 
 def write_csv(run_root: Path, clips_root: Path, tasks):
