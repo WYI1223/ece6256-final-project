@@ -44,7 +44,8 @@ bash pace/setup_env.sh            # the chatterbox venv is created by the second
 python -I synth/scripts/bsd_index.py --root $W/data/behavior_sd/extracted --splits test validation --out $W/data/behavior_sd/index
 # 2. event lines (laptop or login node; DeepSeek key in pilot_B/conformbench/.env)
 python -I synth/scripts/gen_events_text.py --index synth/index/validation.jsonl --out synth/events/val_v0.jsonl --n_dialogues 300 --slots_per_dialogue 2 --seed 1
-python -I synth/scripts/gen_events_text.py --index synth/index/test.jsonl       --out synth/events/test_v0.jsonl --n_dialogues 300 --slots_per_dialogue 2 --seed 0
+#    test split: only slots whose preceding user turn is a question (what the FDB-format clips need), gpt-4o via the OpenAI key on ICE
+python -I synth/scripts/gen_events_text.py --index synth/index/test.jsonl --out synth/events/test_v0.jsonl --n_dialogues 300 --slots_per_dialogue 3 --seed 0 --require_question --env_file ~/scratch/ece6256/configs/openai.env --base_url https://api.openai.com/v1 --model gpt-4o --temperature 0.9
 # 3. TTS (GPU job, ~1.5 s per utterance on an H100)
 cd $W/logs && sbatch --export=ALL,EVENTS=$W/synth/events/val_v0.jsonl,OUT=$W/data/synth/tts_val_v0 $W/synth/slurm/tts_events.sbatch
 cd $W/logs && sbatch --export=ALL,EVENTS=$W/synth/events/test_v0.jsonl,OUT=$W/data/synth/tts_test_v0 $W/synth/slurm/tts_events.sbatch
@@ -106,6 +107,20 @@ Smoke tests use `LIMIT=3` (3 events → 27 renders, 2 min 10 s wall including mo
   - **Moshi makes no addressee distinction.** Mid-utterance, it stops inside the event in 78–81% of same-voice far-field side-talk clips (control 52–59%), 80% near-field, 81–83% other-voice, 85% LibriSpeech babble, against 88–93% for near-field genuine interruptions and 76% far-field. The margin over the clean control is +20 to +35 points for every speech-like event whether the target is keep or yield; the one exception is `bkg_other_far` (57% vs 57%, n = 23), the arm with the quietest events (−0…−15 dB). This is the behaviour the LoRA is meant to change on the keep arms while keeping the yield arms.
   - The "began speaking when silent" column is less informative here than on FDB: the control is already 25–64% because Moshi resumes after a pause inside the t1 + 2 s window anyway. Side-talk with a vocative and interruptions raise Moshi's token count in the window (15.8 vs 12.2, 18.3 vs 13.1), babble lowers it (8.1 vs 12.8); the text stream diverges from the clean run in 90–100% of clips (FDB: 46–92%), because the events are 3–5 s long and land inside an answer.
   - **Noise floor.** 39 events per arm, 23–27 of them mid-utterance, so each cell carries about ±15 points: differences between the side-talk arms are noise, the side-talk-vs-control margins and the side-talk ≈ interruption pattern are not. One seed per clip; t0 differs between arms of the same event (the gap after the question is sampled per arm), so the clean columns differ too.
+
+### Test-split lines (2026-11-09)
+
+`events/test_v0.jsonl`: 126 events in 112 test-split dialogues, every one at a slot whose preceding user turn ends with "?"
+(`--require_question`; the test split has 426 such slots, 126 of them in dialogues that also meet the clean-speech
+thresholds once one speaker pair per dialogue is fixed), written by **gpt-4o** (temperature 0.9, same prompt, `prompt_sha1`
+ccf295aad5, 19 s for the 126 calls, under $1). gpt-4o-mini was tried first (36 s): every line passed the format checks,
+but 75 of its 126 `interrupt` lines were "Can/Could you repeat …" and 32 `side_talk_plain` lines opened with "Can you
+check", so a test set built from it would have had one lexical pattern per arm. gpt-4o spreads the openers (most frequent
+3-word opener 14/126 for `interrupt`, 18/126 for `side_talk_vocative`; 119–126 distinct lines per key). The training lines
+(validation split) are DeepSeek's, so the LoRA cannot learn the test set's phrasing from the training set's LLM. Checks on
+the 126: all six lines present, vocatives start with the third party's name 126/126, `interrupt_vocative` starts with
+"Hey <assistant>" 126/126; mean length 7–9 words. Gender pairs (assistant, user): 39 male–female, 34 male–male, 32
+female–female, 21 female–male.
 
 ## Status
 
