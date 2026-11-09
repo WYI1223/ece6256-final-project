@@ -10,7 +10,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `configs/lora_smoke.template.yaml` | moshi-finetune config: LoRA rank 128 / scaling 2 as in the proposal, 10 steps, batch 2, 30 s clips, adapter checkpoint at step 10 |
 | `slurm/lora_smoke.sbatch` | 1x H100, 8 CPUs, 64 GB, 1 h. Fills the template, runs `torchrun --nproc-per-node 1 -m train`, lists the run dir |
 | `patches/pr22-sphn-cuda-visible-devices.diff` | Upstream PR #22 (open): loosens `sphn==0.1.12` to `>=0.2,<0.3` and makes `CUDA_VISIBLE_DEVICES` optional |
-| `slurm/moshi_fdb_infer.sbatch` | Moshi baseline on FDB v1.5: runs `pilot_R/scripts/run_moshi_offline.py` over the 4 scenarios (overlapped input and clean input), then `scripts/vad_metrics.py`. `LIMIT=3` for a test, default all 499 clips. 1x H100, 4 h limit |
+| `slurm/moshi_fdb_infer.sbatch` | Moshi baseline on FDB v1.5: runs `pilot_R/scripts/run_moshi_offline.py` over the 4 scenarios (overlapped input and clean input), then `scripts/vad_metrics.py`. `LIMIT=3` for a test, default all 499 clips. 1x H100, 4 h limit. For a `synth/` FDB-format set pass `DATA`, `OUT` and `TASKS` (the arm names), and `--time=06:30:00` for the 1,512-clip test set |
 | `scripts/vad_metrics.py` | Turn-taking metrics without API or ASR: Silero-VAD segments of input/output (speaking at event start, stopped in event, onset in window, speech after event) plus Moshi's own text stream (divergence time vs the clean run, text tokens in the event window). Per-clip CSV + per-task summary |
 | `scripts/show_moshi_text.py` | Prints what Moshi said in a run folder with 80 ms frame timestamps (overlapped vs clean) |
 | `scripts/moshi_text_to_fdb_json.py` | Writes `output.json` / `clean_output.json` in FDB's transcript format from Moshi's text stream, so FDB's `evaluate.py --task behavior` (GPT-4o judge) can run without Parakeet ASR |
@@ -55,8 +55,10 @@ python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scr
 python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scratch/ece6256/runs/moshi_fdb_pad2 --fdb ~/scratch/ece6256/pilot_R/fdb             # login node is fine (API calls only); 498 clips took 40 s
 python -I ~/scratch/ece6256/pace/scripts/summarize_labels.py --md original=~/scratch/ece6256/runs/moshi_fdb_full/behavior_labels.csv padded=~/scratch/ece6256/runs/moshi_fdb_pad2/behavior_labels.csv
 # Moshi over a synth/ FDB-format set (the arm names become the task names), then one row per arm
-DATA=~/scratch/ece6256/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # 468 clips, 1 h 15 min
-python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py --compact synth_val=~/scratch/ece6256/runs/moshi_synth_val_v0/vad_metrics_raw.csv
+ARMS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_plain ov_far_voc bkg_other_far bkg_libri_far int_near int_near_voc int_far"
+DATA=~/scratch/ece6256/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 TASKS="$ARMS" sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch                      # 468 clips, 1 h 15 min
+DATA=~/scratch/ece6256/data/synth/fdb_test_v0 OUT=moshi_synth_test_v0 TASKS="$ARMS" sbatch --time=06:30:00 ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch   # 1,512 clips, 3 h 35 min
+python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py --compact synth_val=~/scratch/ece6256/runs/moshi_synth_val_v0/vad_metrics_raw.csv synth_test=~/scratch/ece6256/runs/moshi_synth_test_v0/vad_metrics_raw.csv
 # LoRA on a synth/ training set (see ../synth/README.md for building it)
 sbatch --export=ALL,TRAIN=~/scratch/ece6256/data/synth/train_both_v0/train.jsonl,NAME=lora_both_v0 ~/scratch/ece6256/pace/slurm/lora_sidetalk.sbatch
 ```
@@ -291,5 +293,29 @@ Full per-arm table and reading in `../synth/README.md`; files in `results/moshi_
 - Moshi yields to same-voice side-talk (78–81% stops, control 52–59%) as readily as to genuine interruptions (88–93%), and
   equally to near-field, other-voice and babble events: no addressee distinction of any kind, which is what the LoRA on the
   `both` / `lexical_only` / `acoustic_only` mixes is meant to change. ±15 points per cell (39 events, 23–27 mid-utterance).
+
+### Moshi on the synthetic test set (job 6896445, 2026-11-09)
+
+The de-shortcut test set: 126 test-split events (gpt-4o lines; the training mixes use validation-split dialogues and
+DeepSeek lines) × 12 arms = 1,512 clips, run with `DATA=$W/data/synth/fdb_test_v0 OUT=moshi_synth_test_v0 TASKS="<the 12
+arm names>" sbatch --time=06:30:00 slurm/moshi_fdb_infer.sbatch` (3,024 passes, 3 h 35 min). Full table and reading in
+`../synth/README.md`; files in `results/moshi_synth_test_v0/`. Headline, all arms n = 126 (about 70 mid-utterance, so
+±10 points per cell):
+
+| arm | mid-utterance at t0 | mid-utterance: stopped inside the event (clean control) | silent at t0: began speaking (control) |
+|---|---|---|---|
+| same voice, far-field: vocative / plain / neutral | 57 / 56 / 60% | 83 / 73 / 83% (74 / 69 / 65%) | 72 / 84 / 76% (13 / 16 / 12%) |
+| same voice, near-field: vocative / plain | 60 / 56% | 75 / 68% (63 / 61%) | 84 / 80% (10 / 15%) |
+| other voice, far-field: vocative / plain | 57 / 55% | 85 / 80% (72 / 68%) | 83 / 68% (19 / 18%) |
+| background: other voice −0…−15 dB / LibriSpeech | 61 / 56% | 81 / 94% (69 / 67%) | 57 / 54% (12 / 18%) |
+| genuine interruption: near plain / near "Hey <name>" / far | 55 / 60 / 55% | 80 / 89 / 72% (61 / 64 / 64%) | 75 / 74 / 88% (12 / 12 / 14%) |
+
+- Moshi answers the preceding question in 86% of the clean runs and is mid-answer in 55–61% of the clips; the clean control
+  itself stops inside the event window in 61–74% (the event comes late in the answer), so the margins are smaller than on
+  the validation set.
+- Same-voice side-talk adds +4 to +18 points of stopping over the control, genuine interruptions +8 to +25, babble +27:
+  overlapping within noise, no addressee distinction. When silent, Moshi starts speaking in reaction to same-voice side-talk
+  (72–84%) as often as to an interruption (74–88%), against a 10–19% control. These are the "before" numbers the LoRA runs
+  are measured against.
 
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.

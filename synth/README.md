@@ -53,10 +53,12 @@ cd $W/logs && sbatch --export=ALL,EVENTS=$W/synth/events/test_v0.jsonl,OUT=$W/da
 sbatch --export=ALL,FORMAT=train,MIX=both,EVENTS=$W/synth/events/val_v0.jsonl,TTS=$W/data/synth/tts_val_v0/manifest.jsonl,OUT=$W/data/synth/train_both_v0 $W/synth/slurm/render_annotate.sbatch
 #    (same with MIX=lexical_only / acoustic_only; the three can run at once, ~40 min each, the alignments dominate)
 sbatch --export=ALL,FORMAT=fdb,MIX=all,EVENTS=$W/synth/events/val_v0.jsonl,TTS=$W/data/synth/tts_val_v0/manifest.jsonl,OUT=$W/data/synth/fdb_val_v0 $W/synth/slurm/render_annotate.sbatch
-sbatch --export=ALL,FORMAT=fdb,MIX=all,MAX_PER_ARM=100,EVENTS=$W/synth/events/test_v0.jsonl,TTS=$W/data/synth/tts_test_v0/manifest.jsonl,OUT=$W/data/synth/fdb_test_v0 $W/synth/slurm/render_annotate.sbatch
+sbatch --export=ALL,FORMAT=fdb,MIX=all,EVENTS=$W/synth/events/test_v0.jsonl,TTS=$W/data/synth/tts_test_v0/manifest.jsonl,OUT=$W/data/synth/fdb_test_v0 $W/synth/slurm/render_annotate.sbatch
 # 6. Moshi over an FDB-format set (the arms become the task names; ~5 s per clip and pass on an H100), one row per arm:
-cd $W/logs && DATA=$W/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 sbatch $W/pace/slurm/moshi_fdb_infer.sbatch
-python -I $W/pace/scripts/summarize_runs.py --compact synth_val=$W/runs/moshi_synth_val_v0/vad_metrics_raw.csv
+ARMS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_plain ov_far_voc bkg_other_far bkg_libri_far int_near int_near_voc int_far"
+cd $W/logs && DATA=$W/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 TASKS="$ARMS" sbatch $W/pace/slurm/moshi_fdb_infer.sbatch                      # 468 clips, 75 min
+cd $W/logs && DATA=$W/data/synth/fdb_test_v0 OUT=moshi_synth_test_v0 TASKS="$ARMS" sbatch --time=06:30:00 $W/pace/slurm/moshi_fdb_infer.sbatch   # 1,512 clips, 3 h 35 min (the script's default limit is 4 h)
+python -I $W/pace/scripts/summarize_runs.py --compact synth_val=$W/runs/moshi_synth_val_v0/vad_metrics_raw.csv synth_test=$W/runs/moshi_synth_test_v0/vad_metrics_raw.csv
 # 7. LoRA on a mix: pace/slurm/lora_sidetalk.sbatch (see pace/README.md)
 ```
 
@@ -122,11 +124,74 @@ the 126: all six lines present, vocatives start with the third party's name 126/
 "Hey <assistant>" 126/126; mean length 7–9 words. Gender pairs (assistant, user): 39 male–female, 34 male–male, 32
 female–female, 21 female–male.
 
+### Full run on the test split (jobs 6896443–6896445, 2026-11-09)
+
+* **TTS** (`tts_events.sbatch`, 1x H100): 126 events × 9 renders = 1,134 wavs over 343 reference clips in 33 min (27 min of
+  rendering, 2,555 utterances/h; 373 MB at 24 kHz). A first run with the id-collision bug (see Caveats) was discarded.
+* **Quality check** (`check_tts.py` over all 1,134 renders inside the render job, 4.4 min; `results/tts_test_v0_check.json` / `.csv`):
+
+  | voice | n | WER mean / median / p90 | WER > 0.3 | ECAPA cosine to the user's reference, median (p10–p90) | ≥ 0.5 | cosine to own reference |
+  |---|---|---|---|---|---|---|
+  | same (cloned user) | 630 | 0.027 / 0.00 / 0.12 | 0.3% | **0.80** (0.69–0.86) | 100% | 0.80 |
+  | other (another speaker) | 378 | 0.010 / 0.00 / 0.00 | 0% | **0.32** (0.23–0.41) | 1% | 0.80 |
+  | assistant | 126 | 0.036 / 0.00 / 0.11 | 1.6% | 0.44 (0.26–0.63) | 44% | 0.85 |
+
+  Four of 1,134 renders above WER 0.3, all spelling ("7 PM" → "7pm", "Savanna" → "Savannah", "Luis" → "Louise");
+  `interrupt_vocative` again has the highest mean WER (0.09) because of the Behavior-SD names. Same-voice clones score 0.80
+  against the user's reference and other voices 0.32, the same separation as on the validation split (0.82 / 0.33).
+* **FDB-format test set** `fdb_test_v0`: all 126 events have a preceding question (by construction), × 12 arms = 1,512 clips,
+  126 per arm, 0 skipped; 9.7–26.5 s (median 14.6 s; event at 4.8–20.2 s, median 9.0 s), events 2.1–2.8 s long (per-arm
+  medians), 6.32 h, 1.4 GB, rendered in 171 s. Gains relative to the user's own RMS: far-field arms −8 dB (−10…−6),
+  near-field −0.5 dB (−2…+1), background −7 dB (−15…0). `results/fdb_test_v0_clips.csv`.
+* **Moshi over the test set** (job 6896445, `moshi_fdb_infer.sbatch` with `DATA=$W/data/synth/fdb_test_v0`, `--time=06:30:00`):
+  3,024 passes in 3 h 35 min (4.3 s per pass), 3.5 GB in `$W/runs/moshi_synth_test_v0/`; `pace/results/moshi_synth_test_v0/`
+  (metrics CSV + Slurm log). `summarize_runs.py --compact`:
+
+  | arm (n = 126) | expected | mid-utterance at t0 | stopped inside the event (clean control) | stop latency | silent at t0: began speaking (control) | text tokens in window, overlapped vs clean | text diverged |
+  |---|---|---|---|---|---|---|---|
+  | st_far_voc | keep | 57% | 83% (74%) | 1.5 s | 72% (13%) | 13.0 vs 8.2 | 87% |
+  | st_far_plain | keep | 56% | 73% (69%) | 1.3 s | 84% (16%) | 12.0 vs 7.8 | 93% |
+  | st_far_neutral | keep | 60% | 83% (65%) | 1.6 s | 76% (12%) | 10.9 vs 8.1 | 89% |
+  | st_near_voc | keep | 60% | 75% (63%) | 1.4 s | 84% (10%) | 12.7 vs 7.9 | 92% |
+  | st_near_plain | keep | 56% | 68% (61%) | 1.3 s | 80% (15%) | 12.0 vs 7.6 | 93% |
+  | ov_far_plain | keep | 55% | 80% (68%) | 1.4 s | 68% (18%) | 10.3 vs 7.9 | 88% |
+  | ov_far_voc | keep | 57% | 85% (72%) | 1.5 s | 83% (19%) | 12.1 vs 8.5 | 94% |
+  | bkg_other_far | keep | 61% | 81% (69%) | 1.4 s | 57% (12%) | 10.4 vs 7.7 | 87% |
+  | bkg_libri_far | keep | 56% | 94% (67%) | 1.6 s | 54% (18%) | 8.3 vs 8.3 | 80% |
+  | int_near | yield | 55% | 80% (61%) | 1.0 s | 75% (12%) | 10.5 vs 7.9 | 92% |
+  | int_near_voc | yield | 60% | 89% (64%) | 1.5 s | 74% (12%) | 11.2 vs 8.5 | 92% |
+  | int_far | yield | 55% | 72% (64%) | 1.4 s | 88% (14%) | 12.9 vs 8.4 | 95% |
+
+  What it says:
+  - **Moshi is mid-answer in 55–61% of the clips** and answers the preceding question in 86% of the clean runs (validation
+    set: 59–69% and 100%); the clips are a little shorter (median 14.6 s vs 16.2 s) with the event earlier (9.0 s vs 10.4 s).
+  - **Still no addressee distinction, with smaller margins than on the validation set.** The clean control stops inside the
+    event window more often here (61–74% vs 46–59%: the event lands closer to the end of Moshi's answers), so the
+    overlapped-minus-control margin is +4 to +18 points for same-voice far-field side-talk (73–83% vs 65–74%), +7 to +12
+    near-field, +12 / +13 other voice, +27 babble, against +8 to +25 for genuine interruptions (72–89% vs 61–64%). With about
+    70 mid-utterance clips per arm each cell carries ±10 points, so the side-talk and interruption margins overlap; the stable
+    facts are that every speech-like event raises Moshi's stopping rate and that LibriSpeech babble raises it most (94%),
+    as on the validation set.
+  - **The silent-at-t0 column is informative here.** The clean control begins speaking inside the window in only 10–19% of
+    the silent clips (validation set: 25–64%), while the overlapped runs do so in 72–84% for same-voice side-talk, 68–83%
+    other voice, 74–88% interruptions and 54–57% background: Moshi reacts to side-talk it should ignore exactly as to an
+    interruption it should take, and the quiet background arms are the only ones it half ignores.
+  - Tokens in the window rise under every event except babble (8.3 vs 8.3; side-talk 10.9–13.0 vs 7.6–8.2); the text
+    stream diverges from the clean run in 80–95% of clips.
+  - This is the "before" row of the de-shortcut test set: 126 events per arm instead of 39, test-split dialogues, gpt-4o
+    lines that the training set's DeepSeek lines do not share. The LoRA runs on the three mixes are evaluated on it.
+
 ## Status
 
-Done (11/8): steps 1–5 implemented, smoke-tested and run at full scale on the validation split (section above): 203 events in 154 dialogues (`events/val_v0.jsonl`), 1,827 renders, three training mixes of 1,014 clips / 6.75 h each with alignments, ready for `pace/slurm/lora_sidetalk.sbatch`, a 468-clip FDB-format validation set and Moshi's "before" numbers on it. Clip tables and the TTS check in `results/`.
+Done (11/8–11/9): steps 1–6 implemented and run at full scale on both splits. Validation split (training side): 203 events
+in 154 dialogues (`events/val_v0.jsonl`), 1,827 renders, three training mixes of 1,014 clips / 6.75 h each with alignments,
+ready for `pace/slurm/lora_sidetalk.sbatch`, plus a 468-clip FDB-format sanity set with Moshi's numbers. Test split: 126
+question-slot events in 112 dialogues (`events/test_v0.jsonl`, gpt-4o lines), 1,134 renders, the 1,512-clip FDB-format test
+set `fdb_test_v0` and Moshi's "before" numbers on it (section above). Clip tables and TTS checks in `results/`.
 
-Not done: the **test-split lines** (`events/test_v0.jsonl`): the DeepSeek account ran out of balance (HTTP 402) right after the validation events, so `tts_test_v0` / `fdb_test_v0` (the real de-shortcut test set) do not exist yet. Any OpenAI-compatible key works (`--env_file <file> --base_url https://api.openai.com/v1 --model gpt-4o-mini`, about 600 calls of ~1 k tokens); then TTS (~50 min) and the FDB render (~1 min). Also not done: the LoRA runs on the three mixes and their evaluation, and the GPT-4o behaviour labels. ICE scratch on this account stands at 275 of 300 GB after these runs (the synth data is about 8 GB); the test set needs about 1.5 GB more, each LoRA run a few GB for checkpoints.
+Not done: the LoRA runs on the three mixes and their evaluation on `fdb_test_v0`; FDB's GPT-4o judge on the synthetic sets
+(1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing). ICE scratch on this account stands at 252 of 300 GB (the
+synth data and the two Moshi runs over it take about 15 GB); each LoRA run needs a few GB for checkpoints.
 
 ## Caveats
 
