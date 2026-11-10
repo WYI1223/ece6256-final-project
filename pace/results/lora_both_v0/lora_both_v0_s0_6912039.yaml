@@ -1,0 +1,40 @@
+# moshi-finetune config for the side-talk LoRA runs. Placeholders are filled by slurm/lora_sidetalk.sbatch:
+# /home/hice1/wsun377/scratch/ece6256/configs/lora_both_v0_s0_6912039.train.jsonl (train.jsonl from synth/scripts/render_set.py),  ('' or a jsonl), /home/hice1/wsun377/scratch/ece6256/runs/lora_both_v0_s0_6912039, 2000,
+# 8, 40, 2e-6, 0. LoRA settings as in the proposal (rank 128, scaling 2); kyutai's
+# example uses duration 100 s x batch 16 (39.6 GB on one H100); our clips are <= 60 s.
+data:
+  train_data: /home/hice1/wsun377/scratch/ece6256/configs/lora_both_v0_s0_6912039.train.jsonl
+  eval_data: ''
+  shuffle: true
+
+moshi_paths:
+  hf_repo_id: "kyutai/moshiko-pytorch-bf16"
+
+full_finetuning: false
+lora:
+  enable: true
+  rank: 128
+  scaling: 2.
+  ft_embed: false
+
+first_codebook_weight_multiplier: 100.
+text_padding_weight: .5
+
+duration_sec: 40
+batch_size: 8
+max_steps: 2000
+gradient_checkpointing: true
+optim:
+  lr: 2e-6
+  weight_decay: 0.1
+  pct_start: 0.05
+
+seed: 0
+log_freq: 10
+eval_freq: 200
+do_eval: false
+do_ckpt: true
+ckpt_freq: 500
+save_adapters: true
+
+run_dir: /home/hice1/wsun377/scratch/ece6256/runs/lora_both_v0_s0_6912039

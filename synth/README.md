@@ -59,7 +59,8 @@ ARMS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_pl
 cd $W/logs && DATA=$W/data/synth/fdb_val_v0 OUT=moshi_synth_val_v0 TASKS="$ARMS" sbatch $W/pace/slurm/moshi_fdb_infer.sbatch                      # 468 clips, 75 min
 cd $W/logs && DATA=$W/data/synth/fdb_test_v0 OUT=moshi_synth_test_v0 TASKS="$ARMS" sbatch --time=06:30:00 $W/pace/slurm/moshi_fdb_infer.sbatch   # 1,512 clips, 3 h 35 min (the script's default limit is 4 h)
 python -I $W/pace/scripts/summarize_runs.py --compact synth_val=$W/runs/moshi_synth_val_v0/vad_metrics_raw.csv synth_test=$W/runs/moshi_synth_test_v0/vad_metrics_raw.csv
-# 7. LoRA on a mix: pace/slurm/lora_sidetalk.sbatch (see pace/README.md)
+# 7. LoRA on a mix and its adapter over the test set: pace/slurm/lora_sidetalk.sbatch, then moshi_fdb_infer.sbatch with LORA= (see pace/README.md)
+python -I $W/pace/scripts/summarize_runs.py --compact before=$W/runs/moshi_synth_test_v0/vad_metrics_raw.csv both=$W/runs/moshi_synth_test_lora_both_v0/vad_metrics_raw.csv lexical=$W/runs/moshi_synth_test_lora_lexical_only_v0/vad_metrics_raw.csv acoustic=$W/runs/moshi_synth_test_lora_acoustic_only_v0/vad_metrics_raw.csv
 ```
 
 Smoke tests use `LIMIT=3` (3 events → 27 renders, 2 min 10 s wall including model load; render + annotate + check in one job).
@@ -179,7 +180,70 @@ female–female, 21 female–male.
   - Tokens in the window rise under every event except babble (8.3 vs 8.3; side-talk 10.9–13.0 vs 7.6–8.2); the text
     stream diverges from the clean run in 80–95% of clips.
   - This is the "before" row of the de-shortcut test set: 126 events per arm instead of 39, test-split dialogues, gpt-4o
-    lines that the training set's DeepSeek lines do not share. The LoRA runs on the three mixes are evaluated on it.
+    lines that the training set's DeepSeek lines do not share. The LoRA runs on the three mixes are evaluated on it (next
+    section).
+
+### LoRA adapters on the test split (jobs 6910380 / 6912040 / 6912042, 2026-11-10)
+
+The three adapters from `pace/slurm/lora_sidetalk.sbatch` (rank 128, 2,000 steps × 8 clips × 40 s on the 1,014-clip mixes,
+final checkpoint, one seed; training details and loss curves in `pace/README.md`) run over the same 1,512 clips with
+`LORA=<run>/checkpoints/checkpoint_002000/consolidated` (3 h 28–37 min each; metrics CSV and Slurm log in
+`pace/results/moshi_synth_test_lora_<mix>_v0/`). Mix membership: B = `both` {st_far_voc, st_far_plain, bkg_libri_far,
+int_near, int_near_voc}, L = `lexical_only` {st_near_voc, st_near_plain, bkg_libri_far, int_near, int_near_voc}, A =
+`acoustic_only` {st_far_neutral, ov_far_plain, bkg_libri_far, int_near, int_near_voc}. Cells: among the clips where Moshi
+is mid-utterance at the event onset, the share that stops inside the event window, the same for the clean control in
+brackets, and the margin between them; about 90–110 mid-utterance clips per cell after the adapters (70 before), so ±10
+points.
+
+| arm (n = 126) | expected | in mix | before | both | lexical_only | acoustic_only |
+|---|---|---|---|---|---|---|
+| st_far_voc | keep | B | 83% (74%) +9 | 80% (70%) +10 | 77% (82%) −5 | 69% (63%) +6 |
+| st_far_plain | keep | B | 73% (69%) +4 | 72% (62%) +10 | 76% (72%) +4 | 62% (56%) +6 |
+| st_far_neutral | keep | A | 83% (65%) +18 | 84% (67%) +17 | 80% (78%) +2 | 67% (57%) +10 |
+| st_near_voc | keep | L | 75% (63%) +12 | **93% (63%) +30** | 80% (75%) +5 | **82% (52%) +30** |
+| st_near_plain | keep | L | 68% (61%) +7 | **91% (59%) +32** | 72% (70%) +2 | **83% (47%) +36** |
+| ov_far_plain | keep | A | 80% (68%) +12 | 77% (65%) +12 | 82% (74%) +8 | 60% (57%) +3 |
+| ov_far_voc | keep | – | 85% (72%) +13 | 76% (72%) +4 | 84% (81%) +3 | 66% (62%) +4 |
+| bkg_other_far | keep | – | 81% (69%) +12 | 75% (65%) +10 | 83% (76%) +7 | 61% (54%) +7 |
+| bkg_libri_far | keep | B L A | 94% (67%) +27 | 75% (67%) +8 | 82% (82%) 0 | 66% (57%) +9 |
+| int_near | yield | B L A | 80% (61%) +19 | **92% (60%) +32** | 77% (66%) +11 | **88% (53%) +35** |
+| int_near_voc | yield | B L A | 89% (64%) +25 | **93% (67%) +26** | 79% (80%) −1 | **86% (59%) +27** |
+| int_far | yield | – | 72% (64%) +8 | 75% (68%) +7 | 77% (75%) +2 | 60% (53%) +7 |
+
+The runs differ in Moshi's baseline behaviour before any event:
+
+| run | answered the question (clean) | mid-utterance at t0 | clean control: began speaking when silent | began speaking when silent, under the event | stop latency, near-field / far-field arms | text diverged |
+|---|---|---|---|---|---|---|
+| before | 86% | 55–61% | 10–19% | 54–88% | 1.0–1.5 / 1.3–1.6 s | 80–95% |
+| both | 100% | 82–87% | 47–74% | 100% | 0.9–1.0 / 1.2–1.5 s | 99–100% |
+| lexical_only | 100% | 69–78% | 29–44% | 94–100% | 1.1–1.3 / 1.3–1.6 s | 98–100% |
+| acoustic_only | 100% | 78–85% | 30–69% | 90–100% | 1.0–1.2 / 1.3–1.6 s | 98–100% |
+
+What it says:
+- **Every adapter moves Moshi's baseline.** It now answers every preceding question (86% before), is mid-answer at the
+  onset in 69–87% of the clips (55–61%), and in the clean control starts speaking after a silence in 29–74% of the silent
+  clips (10–19%). That is the adapter absorbing the Behavior-SD "assistant" channel, a human dialogue partner who talks a
+  lot, not anything about side-talk; the silent-at-t0 column saturates at 90–100% under every event and stops being
+  informative, so the comparison rests on the mid-utterance stop margin.
+- **`both` and `acoustic_only` learn distance, not addressee.** Near-field speech raises stopping by +26 to +36 points
+  whatever it says (same-voice side-talk +30 / +32 and +30 / +36, interruptions +32 / +26 and +35 / +27, stop latency
+  0.9–1.2 s), far-field speech by +3 to +17 whatever it says (before: +4 to +27), and LibriSpeech babble drops from +27 to
+  +8 / +9. `both` had the lexical cue available (its side-talk and interruption arms differ in content as well as in
+  distance) and used only distance: the near-field side-talk it never saw is treated exactly like a near-field interruption.
+  The far-field interruption (`int_far`, in no mix) stays at +7.
+- **`lexical_only`, where the words were the only cue, did not learn to use them.** All twelve margins collapse to
+  −5…+11, the interruptions included (int_near +11, int_near_voc −1, against +19 / +25 before): the adapter learned
+  "overlapping speech is not a reason to stop" as a blanket rule, not an addressee decision, and its clean control stops
+  inside the window more often (66–82%), which compresses the margins further.
+- **Addressee distinction at equal voice and distance (st_near vs int_near):** before +12 / +7 vs +19 / +25; both
+  +30 / +32 vs +32 / +26; lexical_only +5 / +2 vs +11 / −1; acoustic_only +30 / +36 vs +35 / +27. No adapter separates them
+  beyond the cell noise. First answer to RQ3: with 6.76 h of synthetic data and 2,000 LoRA steps, Moshi picks up the
+  acoustic cue readily and the lexical cue not at all.
+- Caveats: one seed; the final checkpoint only (the 1,000- and 1,500-step adapters are kept on ICE, the 500-step one was
+  dropped by moshi-finetune's `num_ckpt_keep: 3`); VAD-based metrics without FDB's judge; and the training "assistant" is a
+  human speaker rather than Moshi's own answers, which is what moves the baseline. Candidates for the next round: the
+  1,000-step adapters (less drift), fewer steps or a lower lr, a mix whose assistant channel is Moshi's own speech, and the
+  judge on all four runs.
 
 ## Status
 
@@ -189,12 +253,13 @@ ready for `pace/slurm/lora_sidetalk.sbatch`, plus a 468-clip FDB-format sanity s
 question-slot events in 112 dialogues (`events/test_v0.jsonl`, gpt-4o lines), 1,134 renders, the 1,512-clip FDB-format test
 set `fdb_test_v0` and Moshi's "before" numbers on it (section above). Clip tables and TTS checks in `results/`.
 
-In progress (11/9 evening): the LoRA runs on the three mixes (`pace/slurm/lora_sidetalk.sbatch`, about 1 h 45 min each on one
-H100; `acoustic_only` done at 20:05 EST with the loss down from 1.9 to about 0.96 over 2,000 steps, `both` and `lexical_only`
-rerunning as jobs 6912039 / 6912041 after both died of a bus error on one node; details in `pace/README.md`) with the
-evaluation of each final adapter on `fdb_test_v0` queued behind them. Not done:
-FDB's GPT-4o judge on the synthetic sets (1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing). ICE scratch on this account stands at 252 of 300 GB (the
-synth data and the two Moshi runs over it take about 15 GB); each LoRA run needs a few GB for checkpoints.
+Done (11/9–11/10): the LoRA runs on the three mixes (`pace/slurm/lora_sidetalk.sbatch`, 1 h 43 min each on one H100, loss
+1.9 → 0.95–0.99 over 2,000 steps; two of the three had to be rerun after a bus error on one node) and each final adapter
+over `fdb_test_v0` (section above): `both` and `acoustic_only` learn the distance cue, `lexical_only` learns to ignore
+overlap altogether, none separates same-voice side-talk from an interruption at the same distance. Not done: FDB's GPT-4o
+judge on the synthetic sets (1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing per run; four runs now). ICE scratch
+on this account stands at 288 of 300 GB (`ece6256` is 56 GB: the synth data 3 GB, the three adapters 6.6 GB, the four Moshi
+runs over the test set 14 GB, the rest FDB and the environments).
 
 ## Caveats
 
