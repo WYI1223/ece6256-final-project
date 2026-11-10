@@ -1,0 +1,164 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-09-2026 18:23:23
+Job ID:    6910211
+User ID:   wsun377
+Account:   ece
+Job name:  lora_sidetalk
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-012-8-0.pace.gatech.edu  job: 6910211  Mon Nov  9 06:23:24 PM EST 2026
+NVIDIA H100 80GB HBM3, 81559 MiB
+== train: /home/hice1/wsun377/scratch/ece6256/data/synth/train_lexical_only_v0/train.jsonl (1014 clips, 6.75 h)
+== 1014 of 1014 clips have an alignment json; 6.75 h used
+== config: /home/hice1/wsun377/scratch/ece6256/configs/lora_lexical_only_v0_s0_6910211.yaml
+# moshi-finetune config for the side-talk LoRA runs. Placeholders are filled by slurm/lora_sidetalk.sbatch:
+# /home/hice1/wsun377/scratch/ece6256/configs/lora_lexical_only_v0_s0_6910211.train.jsonl (train.jsonl from synth/scripts/render_set.py),  ('' or a jsonl), /home/hice1/wsun377/scratch/ece6256/runs/lora_lexical_only_v0_s0_6910211, 2000,
+# 8, 40, 2e-6, 0. LoRA settings as in the proposal (rank 128, scaling 2); kyutai's
+# example uses duration 100 s x batch 16 (39.6 GB on one H100); our clips are <= 60 s.
+data:
+  train_data: /home/hice1/wsun377/scratch/ece6256/configs/lora_lexical_only_v0_s0_6910211.train.jsonl
+  eval_data: ''
+  shuffle: true
+
+moshi_paths:
+  hf_repo_id: "kyutai/moshiko-pytorch-bf16"
+
+full_finetuning: false
+lora:
+  enable: true
+  rank: 128
+  scaling: 2.
+  ft_embed: false
+
+first_codebook_weight_multiplier: 100.
+text_padding_weight: .5
+
+duration_sec: 40
+batch_size: 8
+max_steps: 2000
+gradient_checkpointing: true
+optim:
+  lr: 2e-6
+  weight_decay: 0.1
+  pct_start: 0.05
+
+seed: 0
+log_freq: 10
+eval_freq: 200
+do_eval: false
+do_ckpt: true
+ckpt_freq: 500
+save_adapters: true
+
+run_dir: /home/hice1/wsun377/scratch/ece6256/runs/lora_lexical_only_v0_s0_6910211
+== moshi-finetune @ 2acc879
+Warning: `hf_repo_id` is set but `config_path` is None. This will load default models.
+2026-11-09 18:23:30 (EST) - 0:00:03 - distributed - INFO - torch.cuda.device_count: 1
+2026-11-09 18:23:30 (EST) - 0:00:03 - distributed - INFO - CUDA_VISIBLE_DEVICES: 0
+2026-11-09 18:23:30 (EST) - 0:00:03 - distributed - INFO - local rank: 0
+2026-11-09 18:23:31 (EST) - 0:00:04 - train - INFO - Going to init comms...
+2026-11-09 18:23:31 (EST) - 0:00:04 - train - INFO - Run dir: /home/hice1/wsun377/scratch/ece6256/runs/lora_lexical_only_v0_s0_6910211
+[rank0]:[W1109 18:23:31.573960418 ProcessGroupNCCL.cpp:4561] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 to perform barrier as devices used by this process are currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. Specify device_ids in barrier() to force use of a particular device, or call init_process_group() with a device_id.
+2026-11-09 18:23:33 (EST) - 0:00:05 - train - INFO - TrainArgs: {'batch_size': 8,
+ 'ckpt_freq': 500,
+ 'data': {'eval_data': '',
+          'shuffle': True,
+          'train_data': '/home/hice1/wsun377/scratch/ece6256/configs/lora_lexical_only_v0_s0_6910211.train.jsonl'},
+ 'do_ckpt': True,
+ 'do_eval': False,
+ 'duration_sec': 40.0,
+ 'eval_freq': 200,
+ 'first_codebook_weight_multiplier': 100.0,
+ 'full_finetuning': False,
+ 'gradient_checkpointing': True,
+ 'log_freq': 10,
+ 'lora': {'enable': True, 'ft_embed': False, 'rank': 128, 'scaling': 2.0},
+ 'max_norm': 1.0,
+ 'max_steps': 2000,
+ 'moshi_paths': {'config_path': None,
+                 'hf_repo_id': 'kyutai/moshiko-pytorch-bf16',
+                 'mimi_path': None,
+                 'moshi_path': None,
+                 'tokenizer_path': None},
+ 'num_ckpt_keep': 3,
+ 'num_microbatches': 1,
+ 'optim': {'lr': 2e-06, 'pct_start': 0.05, 'weight_decay': 0.1},
+ 'overwrite_run_dir': False,
+ 'param_dtype': 'bfloat16',
+ 'run_dir': '/home/hice1/wsun377/scratch/ece6256/runs/lora_lexical_only_v0_s0_6910211',
+ 'save_adapters': True,
+ 'seed': 0,
+ 'text_padding_weight': 0.5,
+ 'wandb': {'key': None, 'offline': False, 'project': None, 'run_name': None},
+ 'world_size': 1}
+2026-11-09 18:23:33 (EST) - 0:00:05 - train - INFO - Loading Mimi and Moshi...
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+2026-11-09 18:23:34 (EST) - 0:00:07 - finetune.wrapped_model - INFO - Converting model to dtype torch.bfloat16 ...
+2026-11-09 18:23:34 (EST) - 0:00:07 - finetune.wrapped_model - INFO - Initializing lora layers ...
+2026-11-09 18:23:35 (EST) - 0:00:08 - finetune.wrapped_model - INFO - Finished initialization!
+2026-11-09 18:24:53 (EST) - 0:01:25 - train - INFO - step: 000010 - done (%): 0.5 - loss: 1.934 - lr: 1.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11417.0 - avg_words_per_second: 6264.0 - ETA: >2026-11-09 21:35:30
+2026-11-09 18:25:24 (EST) - 0:01:57 - train - INFO - step: 000020 - done (%): 1.0 - loss: 2.035 - lr: 2.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11405.1 - avg_words_per_second: 8086.1 - ETA: >2026-11-09 20:52:19
+2026-11-09 18:25:56 (EST) - 0:02:29 - train - INFO - step: 000030 - done (%): 1.5 - loss: 1.671 - lr: 4.6e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11533.5 - avg_words_per_second: 8952.9 - ETA: >2026-11-09 20:37:57
+2026-11-09 18:26:27 (EST) - 0:03:00 - train - INFO - step: 000040 - done (%): 2.0 - loss: 1.847 - lr: 7.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11677.4 - avg_words_per_second: 9479.5 - ETA: >2026-11-09 20:30:31
+2026-11-09 18:26:59 (EST) - 0:03:31 - train - INFO - step: 000050 - done (%): 2.5 - loss: 1.559 - lr: 1.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11354.3 - avg_words_per_second: 9812.0 - ETA: >2026-11-09 20:26:13
+2026-11-09 18:27:30 (EST) - 0:04:03 - train - INFO - step: 000060 - done (%): 3.0 - loss: 1.603 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11140.0 - avg_words_per_second: 10041.5 - ETA: >2026-11-09 20:23:26
+2026-11-09 18:28:02 (EST) - 0:04:34 - train - INFO - step: 000070 - done (%): 3.5 - loss: 1.731 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11374.3 - avg_words_per_second: 10225.0 - ETA: >2026-11-09 20:21:17
+2026-11-09 18:28:33 (EST) - 0:05:06 - train - INFO - step: 000080 - done (%): 4.0 - loss: 1.468 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11592.7 - avg_words_per_second: 10375.6 - ETA: >2026-11-09 20:19:35
+2026-11-09 18:30:09 (EST) - 0:06:42 - train - INFO - step: 000090 - done (%): 4.5 - loss: 1.518 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 527.9 - avg_words_per_second: 8664.8 - ETA: >2026-11-09 20:42:25
+2026-11-09 18:30:40 (EST) - 0:07:13 - train - INFO - step: 000100 - done (%): 5.0 - loss: 1.462 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11501.0 - avg_words_per_second: 8885.1 - ETA: >2026-11-09 20:38:59
+2026-11-09 18:31:12 (EST) - 0:07:44 - train - INFO - step: 000110 - done (%): 5.5 - loss: 1.525 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11592.7 - avg_words_per_second: 9077.1 - ETA: >2026-11-09 20:36:07
+2026-11-09 18:31:43 (EST) - 0:08:15 - train - INFO - step: 000120 - done (%): 6.0 - loss: 1.626 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11615.6 - avg_words_per_second: 9241.7 - ETA: >2026-11-09 20:33:46
+Rank 0 finished epoch 1
+2026-11-09 18:32:13 (EST) - 0:08:46 - train - INFO - step: 000130 - done (%): 6.5 - loss: 1.492 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12031.1 - avg_words_per_second: 9396.3 - ETA: >2026-11-09 20:31:38
+2026-11-09 18:33:56 (EST) - 0:10:29 - train - INFO - step: 000140 - done (%): 7.0 - loss: 1.354 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11960.9 - avg_words_per_second: 8391.0 - ETA: >2026-11-09 20:46:56
+2026-11-09 18:34:26 (EST) - 0:10:59 - train - INFO - step: 000150 - done (%): 7.5 - loss: 1.516 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12080.7 - avg_words_per_second: 8563.2 - ETA: >2026-11-09 20:44:03
+2026-11-09 18:34:56 (EST) - 0:11:29 - train - INFO - step: 000160 - done (%): 8.0 - loss: 1.481 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12025.3 - avg_words_per_second: 8719.3 - ETA: >2026-11-09 20:41:33
+2026-11-09 18:35:26 (EST) - 0:11:59 - train - INFO - step: 000170 - done (%): 8.5 - loss: 1.635 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12021.3 - avg_words_per_second: 8859.7 - ETA: >2026-11-09 20:39:22
+2026-11-09 18:35:56 (EST) - 0:12:29 - train - INFO - step: 000180 - done (%): 9.0 - loss: 1.382 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11763.7 - avg_words_per_second: 8988.4 - ETA: >2026-11-09 20:37:26
+E1109 18:39:10.279000 2046138 /storage/ice1/5/1/wsun377/ece6256/envs/moshi-ft/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/api.py:869] failed (exitcode: -7) local_rank: 0 (pid: 2048645) of binary: /home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/bin/python
+Traceback (most recent call last):
+  File "/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/bin/torchrun", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/torch/distributed/run.py", line 918, in main
+    run(args)
+  File "/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/torch/distributed/run.py", line 909, in run
+    elastic_launch(
+  File "/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/torch/distributed/launcher/api.py", line 138, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/torch/distributed/launcher/api.py", line 269, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+=======================================================
+train FAILED
+-------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+-------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-11-09_18:39:10
+  host      : atl1-1-03-012-8-0.pace.gatech.edu
+  rank      : 0 (local_rank: 0)
+  exitcode  : -7 (pid: 2048645)
+  error_file: <N/A>
+  traceback : Signal 7 (SIGBUS) received by PID 2048645
+=======================================================
+---------------------------------------
+Begin Slurm Epilog: Nov-09-2026 18:39:15
+Job ID:        6910211
+User ID:       wsun377
+Account:       ece
+Job name:      lora_sidetalk
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=02:07:12,vmem=0,walltime=00:15:54,mem=14373756K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-012-8-0
+---------------------------------------

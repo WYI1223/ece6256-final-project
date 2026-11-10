@@ -21,7 +21,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `set_openai_key.sh` | Interactive one-time key setup on ICE: `ssh -t pace bash scratch/ece6256/pace/set_openai_key.sh` prompts for the OpenAI key (hidden input), writes `~/scratch/ece6256/configs/openai.env` (mode 600) and checks it against `api.openai.com/v1/models` without printing it |
 | `scripts/summarize_labels.py` | Label distribution of one or more `behavior_labels.csv` side by side, desired label marked; `--md` prints Markdown (`results/behavior_labels_all_runs.md`) |
 | `scripts/fdb_behavior_labels.py` | FDB's GPT-4o behaviour judge (`evaluation/eval_behavior.py`, gpt-4o-2024-08-06, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN) over one of our runs: resumable (skips clips with `content_tag.json`), 8 threads, writes `behavior_labels.csv`, reports clips with malformed input files as failed instead of stopping; `--dry_run` counts pending clips and tokens. Key from `~/scratch/ece6256/configs/openai.env` |
-| `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps, 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one) |
+| `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps (moshi-finetune keeps the last three, so the 500-step one is dropped at the end), 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one) |
 
 ## How to run (per account)
 
@@ -320,19 +320,34 @@ arm names>" sbatch --time=06:30:00 slurm/moshi_fdb_infer.sbatch` (3,024 passes, 
   (72–84%) as often as to an interruption (74–88%), against a 10–19% control. These are the "before" numbers the LoRA runs
   are measured against.
 
-### LoRA runs on the three training mixes (jobs 6910210–6910212, 2026-11-09, running)
+### LoRA runs on the three training mixes (2026-11-09: acoustic_only done, both / lexical_only rerunning)
 
 `slurm/lora_sidetalk.sbatch` on `train_both_v0`, `train_lexical_only_v0` and `train_acoustic_only_v0` (1,014 clips / 6.76 h
-each, all 1,014 alignment files present), one H100 each, submitted together at 18:20 EST and running within a minute.
-Settings: LoRA rank 128 / scaling 2 on the transformer and depformer linears, 2,000 steps, batch 8, 40 s windows (one per
-clip), lr 2e-6 with 5% warm-up, weight decay 0.1, seed 0, gradient checkpointing, adapter checkpoint every 500 steps.
-Throughput: 3.1 s per step (about 11.5 k words/s), peak 23.5 GB, so about 1 h 45 min per run; loss 1.4–1.8 over the first
-100 steps (warm-up). 2,000 steps × 8 × 40 s is about 26 passes over the 6.76 h of each mix, hence the checkpoints at 500 /
-1,000 / 1,500 steps as fallbacks. A first submission failed after 44 s because the sbatch had created the run dir to park
-the filtered clip list there and `train.py` refuses an existing run dir; the list now goes to `configs/`.
+each, all 1,014 alignment files present), one H100 each, submitted together at 18:20 EST (jobs 6910210–6910212) and
+running within a minute. Settings: LoRA rank 128 / scaling 2 on the transformer and depformer linears, 2,000 steps, batch 8,
+40 s windows (one per clip), lr 2e-6 with 5% warm-up, weight decay 0.1, seed 0, gradient checkpointing, adapter checkpoint
+every 500 steps (last three kept). Throughput: 3.1 s per step (about 11.8 k words/s), peak 23.5 GB. 2,000 steps × 8 × 40 s
+is about 26 passes over the 6.76 h of each mix, hence the 1,000 / 1,500-step checkpoints as fallbacks. A first submission
+failed after 44 s because the sbatch had created the run dir to park the filtered clip list there and `train.py` refuses an
+existing run dir; the list now goes to `configs/`.
+
+**acoustic_only (job 6910212, node atl1-1-03-010-15-0): done.** 2,000 steps in 1 h 43 min (6,172 s of training), checkpoints
+1000 / 1500 / 2000 (2.2 GB). Loss, mean of the 10-step log lines: 1.69 over steps 10–100 (from 1.90 at step 10), 1.41 over
+110–500, 1.16 over 510–1,000, 1.03 over 1,010–1,500, 0.96 over 1,510–2,000 (range 0.77–1.13); `prob_real_tokens` flat at
+0.64–0.65 throughout. Files in `results/lora_acoustic_only_v0/` (`metrics.train.jsonl`, `args.yaml`, the filled config, the
+Slurm log).
+
+**both (6910210) and lexical_only (6910211): node fault, rerunning.** Both landed on node atl1-1-03-012-8-0 and both died
+with SIGBUS (`Bus error`, exit 135) at 18:39:10 and 18:39:15, five seconds apart at steps ~180 / ~170 with normal loss up to
+there, while the run on the other node went through, so a node-level fault rather than a data or config problem (logs in
+`results/lora_{both,lexical_only}_v0/*_sigbus.out`; the partial metrics are parked in `runs/failed/` on ICE). Resubmitted at
+20:10 EST with `--exclude=atl1-1-03-012-8-0` as jobs 6912039 (both) and 6912041 (lexical_only), pending on GPU availability
+at the time of writing.
 
 Queued behind each training job (`--dependency=afterok`): the final adapter (`checkpoint_002000/consolidated`) over the
-1,512-clip `fdb_test_v0`, same protocol as the "before" run (jobs 6910378–6910380, about 3.6 h each, outputs
-`runs/moshi_synth_test_lora_<mix>_v0/`). Results go here and in `../synth/README.md` when they are in.
+1,512-clip `fdb_test_v0`, same protocol as the "before" run (about 3.6 h each, outputs `runs/moshi_synth_test_lora_<mix>_v0/`):
+acoustic_only job 6910380 (running since 20:06 EST), both 6912040, lexical_only 6912042 (the evals queued behind the two
+failed jobs, 6910378 / 6910379, could never start and were cancelled). Results go here and in `../synth/README.md` when
+they are in.
 
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.

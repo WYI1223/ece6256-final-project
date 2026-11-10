@@ -189,8 +189,10 @@ ready for `pace/slurm/lora_sidetalk.sbatch`, plus a 468-clip FDB-format sanity s
 question-slot events in 112 dialogues (`events/test_v0.jsonl`, gpt-4o lines), 1,134 renders, the 1,512-clip FDB-format test
 set `fdb_test_v0` and Moshi's "before" numbers on it (section above). Clip tables and TTS checks in `results/`.
 
-In progress (11/9 evening): the LoRA runs on the three mixes (`pace/slurm/lora_sidetalk.sbatch`, jobs 6910210–6910212, about
-2 h each; details in `pace/README.md`) with the evaluation of each final adapter on `fdb_test_v0` queued behind them. Not done:
+In progress (11/9 evening): the LoRA runs on the three mixes (`pace/slurm/lora_sidetalk.sbatch`, about 1 h 45 min each on one
+H100; `acoustic_only` done at 20:05 EST with the loss down from 1.9 to about 0.96 over 2,000 steps, `both` and `lexical_only`
+rerunning as jobs 6912039 / 6912041 after both died of a bus error on one node; details in `pace/README.md`) with the
+evaluation of each final adapter on `fdb_test_v0` queued behind them. Not done:
 FDB's GPT-4o judge on the synthetic sets (1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing). ICE scratch on this account stands at 252 of 300 GB (the
 synth data and the two Moshi runs over it take about 15 GB); each LoRA run needs a few GB for checkpoints.
 
