@@ -258,8 +258,12 @@ Done (11/9–11/10): the LoRA runs on the three mixes (`pace/slurm/lora_sidetalk
 over `fdb_test_v0` (section above): `both` and `acoustic_only` learn the distance cue, `lexical_only` learns to ignore
 overlap altogether, none separates same-voice side-talk from an interruption at the same distance. Not done: FDB's GPT-4o
 judge on the synthetic sets (1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing per run; four runs now). ICE scratch
-on this account stands at 288 of 300 GB (`ece6256` is 56 GB: the synth data 3 GB, the three adapters 6.6 GB, the four Moshi
-runs over the test set 14 GB, the rest FDB and the environments).
+on this account stands at 267 of 300 GB after the 11/10 clean-up, `ece6256` at 64 GB: runs 20 GB (the four Moshi runs over
+the test set 2.2 GB of output audio each, the three adapters 2.2 GB each with their 1,000 / 1,500 / 2,000-step checkpoints,
+the FDB baseline runs), model cache 18 GB, data 14 GB (training mixes 6.6 GB, test set 1.4 GB, TTS renders 1 GB, Behavior-SD
+3.1 GB, FDB 1.4 GB), the two venvs 12 GB. The `input.wav` / `clean_input.wav` copies inside every run dir are symlinks to
+the dataset files since 11/10 (byte-identical copies, 7.8 GB freed); the smoke sets and runs were deleted (logs in
+`pace/results/`).
 
 ## Caveats
 
