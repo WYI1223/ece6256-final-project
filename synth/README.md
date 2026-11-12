@@ -386,13 +386,17 @@ and Sep = interruptions − side-talk in points (the same-distance separation of
   only on the cue-less cells, 0% on vocatives, and are near-perfect on what they do answer. In text, "ask when the words do
   not settle it" is a policy the models already follow; the uncertainty sits in the four plain side-talk cells and the two
   plain interruption cells.
-- **The "a third party is here" statement (T1) mostly makes judges cautious, not discriminating.** Side-talk called
-  addressed drops for 8 of 9 judges (DeepSeek 42 → 11%, MiMo 47 → 14%, Qwen2.5-7B 28 → 7%), but for five of them the
-  interruptions drop as much or more and the ask rate balloons (Claude: interruptions 47 → 8% addressed, 53% ask; gpt-4o
-  35 → 2%, 57% ask; Qwen3-32B 94% ask; Qwen3-8B 60 → 24% with 0% ask, a blanket "not addressed"). Sep improves only for MiMo
-  (+53 → +74) and GLM (+21 → +32), stays for DeepSeek (+55 → +49) and Qwen3.5-9B (+36), and collapses for the other five.
-  This is the same shift the LoRA adapters showed on Moshi, "do not respond to overlap", now in text models reading a
-  sentence; the information value of the statement (RQ-C1 of the design) is judge-dependent and not positive in general.
+- **The "a third party is here" statement (T1) mostly turns answers into questions, not into discrimination.** Side-talk
+  called addressed drops for 8 of 9 judges (DeepSeek 42 → 11%, MiMo 47 → 14%, Qwen2.5-7B 28 → 7%). On the interruptions
+  the drop goes almost entirely into "ask", not into "not addressed": Claude 52 → 92% ask, gpt-4o 62 → 95%, Qwen3-32B
+  44 → 99%, DeepSeek 1 → 36%, MiMo 0 → 12%, while "not addressed" on interruptions stays at 0–4% for seven judges. Only the
+  two small Qwen models go silent instead (interruptions called not addressed: Qwen2.5-7B 10 → 36%, Qwen3-8B 26 → 75%,
+  with 0% ask), which is the shift the LoRA adapters showed on Moshi. Sep improves only for MiMo (+53 → +74) and GLM
+  (+21 → +32), stays for DeepSeek (+55 → +49) and Qwen3.5-9B (+36), and collapses for the other five because the
+  interruptions moved to "ask". Whether that is a loss depends on the cost of asking on a genuine interruption, which
+  this table does not charge. Design note: this condition is a standing pre-declaration before the question, in one call;
+  the multi-turn version where the clarification happens after the question (`scripts/text_clarify_once.py`, K0 / K0b /
+  K1 / K2) supersedes it as the main test of RQ-C1.
 - **The opposite statement (T2) flips the plain side-talk to "addressed" for every judge (59–99%)** and keeps interruptions
   at 85–100%, so the judges do read and use the sentence; T1's failure is not inattention but how the sentence is used.
 - **Ambiguity set for the human check (candidate C):** 414 of 1,386 T0 clips, GLM excluded, where fewer than half of the
