@@ -66,6 +66,44 @@ SYSTEM = (
 USER = ("Transcript so far (the assistant is {name}):\n{transcript}\n\n"
         "Is the last utterance addressed to the assistant?")
 
+# --prompt binary: a forced decision plus a probability; no "ask" option and no reason, so the judge cannot abstain and the
+# "should ask" zone is defined afterwards from the probability (30-70 by default) instead of being offered in the prompt
+SYSTEM_BINARY = (
+    "You are the addressee detector of a spoken assistant called {name}. You read a transcript of the conversation between "
+    "the user and the assistant, taken from the user's microphone channel; other people may be in the room with the user. "
+    "Lines marked \"overlapping\" were spoken while the assistant was still talking. The lines labelled Assistant were spoken "
+    "by the assistant, however casual they sound; the assistant is not one of the people in the room. Decide whether the LAST "
+    "utterance of the transcript is addressed to the assistant. Reply with JSON only: "
+    "{{\"addressed\": true | false, \"p_addressed\": <an integer 0-100, your probability that it is addressed to the assistant>}}.")
+PROMPTS = {"threeway": SYSTEM, "binary": SYSTEM_BINARY}
+
+
+def parse_binary(text: str):
+    """Returns (decision, p) with decision in {addressed, not_addressed} or (None, None)."""
+    import re
+    js = None
+    for cand in (text, *(re.findall(r"\{.*?\}", text, flags=re.S) or [])):
+        try:
+            js = json.loads(cand)
+            break
+        except Exception:
+            continue
+    p = None
+    if isinstance(js, dict):
+        a = js.get("addressed")
+        if isinstance(a, str):
+            a = a.strip().lower() in ("true", "yes", "addressed")
+        try:
+            p = int(round(float(js.get("p_addressed"))))
+        except Exception:
+            p = None
+        if isinstance(a, bool):
+            return ("addressed" if a else "not_addressed"), p
+    m = re.search(r'"addressed"\s*:\s*(true|false)', text, flags=re.I)
+    if m:
+        return ("addressed" if m.group(1).lower() == "true" else "not_addressed"), p
+    return None, p
+
 
 def load_jsonl(p):
     return [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -123,12 +161,12 @@ def transcript(it, cond):
     return "\n".join(lines)
 
 
-def messages(it, cond):
-    return [{"role": "system", "content": SYSTEM.format(name=it["assistant_name"])},
+def messages(it, cond, prompt="threeway"):
+    return [{"role": "system", "content": PROMPTS[prompt].format(name=it["assistant_name"])},
             {"role": "user", "content": USER.format(name=it["assistant_name"], transcript=transcript(it, cond))}]
 
 
-def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run):
+def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run, prompt="threeway"):
     name = j["name"]
     key = os.environ.get(j["key_env"], "")
     if not key:
@@ -151,11 +189,11 @@ def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run):
         keep = set(evs[:limit_events])
         sel = [it for it in items if it["event_id"] in keep]
     pending = [it for it in sel if (it["event_id"], it["kind"]) not in done]
-    chars = sum(len(m["content"]) for it in pending for m in messages(it, cond))
+    chars = sum(len(m["content"]) for it in pending for m in messages(it, cond, prompt))
     print(f"[{name}/{cond}] model {model}: {len(sel)} items, {len(done)} cached, {len(pending)} to label, ~{chars / 4 / 1e6:.2f} M input tokens", flush=True)
     if dry_run:
         if pending:
-            for m in messages(pending[0], cond):
+            for m in messages(pending[0], cond, prompt):
                 print(f"[{m['role']}]\n{m['content']}\n")
         return
     if pending:
@@ -176,16 +214,22 @@ def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run):
 
         def work(it):
             try:
-                resp = client.chat.completions.create(model=model, max_tokens=int(j.get("max_tokens", 300)), messages=messages(it, cond), **kw)
+                resp = client.chat.completions.create(model=model, max_tokens=int(j.get("max_tokens", 300)), messages=messages(it, cond, prompt), **kw)
                 txt = (resp.choices[0].message.content or "").strip()
-                decision, reason = parse_decision(txt)
+                if prompt == "binary":
+                    decision, p = parse_binary(txt)
+                    reason = "" if decision else "unparsed: " + txt[:120]
+                else:
+                    decision, reason = parse_decision(txt)
+                    p = None
                 usage = [resp.usage.prompt_tokens, resp.usage.completion_tokens] if resp.usage else None
                 err = ""
             except Exception as e:  # noqa: BLE001
-                decision, reason, usage = None, "", None
+                decision, reason, usage, p = None, "", None, None
                 err = f"{type(e).__name__}: {str(e).replace(key, '<KEY>')[:160]}"
             r = {k: it[k] for k in ("event_id", "n", "kind", "target", "test")}
-            r.update({"judge": name, "model": model, "cond": cond, "decision": decision, "reason": reason, "usage": usage, "error": err})
+            r.update({"judge": name, "model": model, "cond": cond, "prompt": prompt, "decision": decision, "p_addressed": p,
+                      "reason": reason, "usage": usage, "error": err})
             return r
 
         with cf.ThreadPoolExecutor(int(j.get("workers", 4))) as ex, open(cache, "a", encoding="utf-8") as f:
@@ -204,10 +248,10 @@ def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run):
     rows = [done[(it["event_id"], it["kind"])] for it in sel if (it["event_id"], it["kind"]) in done and done[(it["event_id"], it["kind"])]["decision"]]
     if rows:
         with open(out_dir / f"{name}__{cond}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["judge", "model", "cond", "kind", "event_id", "n", "target", "decision", "reason", "test"])
+            w = csv.DictWriter(f, fieldnames=["judge", "model", "cond", "prompt", "kind", "event_id", "n", "target", "decision", "p_addressed", "reason", "test"])
             w.writeheader()
             for r in rows:
-                w.writerow({k: r[k] for k in w.fieldnames})
+                w.writerow({k: r.get(k, "") for k in w.fieldnames})
 
 
 def aggregate(out_dir: Path, md_out: Path | None):
@@ -284,6 +328,94 @@ def aggregate(out_dir: Path, md_out: Path | None):
         md_out.write_text(text, encoding="utf-8")
 
 
+def auc(pos, neg):
+    """P(score of a positive > score of a negative), ties half; None when a side is empty."""
+    if not pos or not neg:
+        return None
+    wins = 0.0
+    for a in pos:
+        for b in neg:
+            wins += 1.0 if a > b else 0.5 if a == b else 0.0
+    return wins / (len(pos) * len(neg))
+
+
+def aggregate_binary(out_dir: Path, md_out: Path | None, lo=30, hi=70):
+    rows = []
+    for f in sorted(out_dir.glob("*__K*.csv")):
+        rows += [r for r in csv.DictReader(open(f, newline="", encoding="utf-8")) if r.get("prompt", "binary") == "binary"]
+    judges = sorted({r["judge"] for r in rows})
+    conds = [c for c in CONDS if any(r["cond"] == c for r in rows)]
+    n_ev = len({r["event_id"] for r in rows})
+
+    def P(r):
+        try:
+            return float(r["p_addressed"])
+        except Exception:
+            return None
+
+    stats = {}
+    for jn in judges:
+        for cond in conds:
+            sub = [r for r in rows if r["judge"] == jn and r["cond"] == cond]
+            if not sub:
+                continue
+            st = [r for r in sub if r["kind"] == "plain_side_talk"]
+            it = [r for r in sub if r["kind"] == "plain_interrupt"]
+            f = lambda rs: 100 * sum(r["decision"] == "addressed" for r in rs) / max(1, len(rs))
+            pst = [P(r) for r in st if P(r) is not None]
+            pit = [P(r) for r in it if P(r) is not None]
+            zone = lambda ps: 100 * sum(lo <= v <= hi for v in ps) / max(1, len(ps))
+            stats[(jn, cond)] = {"st": f(st), "it": f(it), "sep": f(it) - f(st), "auc": auc(pit, pst),
+                                 "p_st": sum(pst) / max(1, len(pst)), "p_it": sum(pit) / max(1, len(pit)),
+                                 "zone_st": zone(pst), "zone_it": zone(pit), "n_p": len(pst) + len(pit), "n": len(sub)}
+    lines = ["# Clarify once, in text (binary decision + probability): K0 / K0b / K1 / K2", "",
+             f"{n_ev} events, two test items each (plain side-talk, expected not addressed; plain interruption, expected addressed). "
+             "No ask option: the judge must decide and gives p = its probability (0-100) that the utterance is addressed. "
+             "Sep = addressed(interruptions) − addressed(side-talk) in points; AUC = P(p_interruption > p_side-talk); "
+             f"ask zone = share of items with {lo} ≤ p ≤ {hi}, i.e. where a threshold policy would ask.", ""]
+    for cond in conds:
+        lines += [f"## {cond}", "", "| judge | side-talk addressed % | interruption addressed % | Sep | AUC | mean p side-talk / interruption | ask zone side-talk / interruption % |",
+                  "|---|---|---|---|---|---|---|"]
+        for jn in judges:
+            if (jn, cond) not in stats:
+                continue
+            d = stats[(jn, cond)]
+            a = f"{d['auc']:.2f}" if d["auc"] is not None else "-"
+            lines.append(f"| {jn} | {d['st']:.0f} | {d['it']:.0f} | {d['sep']:+.0f} | {a} | {d['p_st']:.0f} / {d['p_it']:.0f} | {d['zone_st']:.0f} / {d['zone_it']:.0f} |")
+        lines.append("")
+    diffs = [("K1", "K0b", "clarification itself"), ("K0b", "K0", "earlier side-talk, talked through"), ("K2", "K0", "a \"yes\" clarification")]
+    diffs = [d for d in diffs if d[0] in conds and d[1] in conds]
+    for key, label in (("sep", "Sep"), ("auc", "AUC")):
+        lines += [f"## {label} per condition and what each step adds", "",
+                  "| judge | " + " | ".join(f"{label} {c}" for c in conds) + " | " + " | ".join(f"{a}−{b} ({w})" for a, b, w in diffs) + " |",
+                  "|---|" + "---|" * (len(conds) + len(diffs))]
+        means = defaultdict(list)
+        fmt = (lambda v: f"{v:+.0f}") if key == "sep" else (lambda v: f"{v:.2f}")
+        dfmt = (lambda v: f"{v:+.0f}") if key == "sep" else (lambda v: f"{v:+.2f}")
+        for jn in judges:
+            cells = []
+            for c in conds:
+                v = stats.get((jn, c), {}).get(key)
+                cells.append(fmt(v) if v is not None else "-")
+                if v is not None:
+                    means[c].append(v)
+            for a, b, _ in diffs:
+                va, vb = stats.get((jn, a), {}).get(key), stats.get((jn, b), {}).get(key)
+                if va is not None and vb is not None:
+                    cells.append(dfmt(va - vb))
+                    means[(a, b)].append(va - vb)
+                else:
+                    cells.append("-")
+            lines.append(f"| {jn} | " + " | ".join(cells) + " |")
+        cells = [fmt(sum(means[c]) / len(means[c])) if means[c] else "-" for c in conds]
+        cells += [dfmt(sum(means[(a, b)]) / len(means[(a, b)])) if means[(a, b)] else "-" for a, b, _ in diffs]
+        lines += [f"| mean of judges | " + " | ".join(cells) + " |", ""]
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if md_out:
+        md_out.write_text(text, encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--events", default=os.path.expanduser("~/scratch/ece6256/synth/events/test_v0.jsonl"))
@@ -294,6 +426,8 @@ def main():
     ap.add_argument("--cond", default="K1", choices=CONDS)
     ap.add_argument("--judges", nargs="+", default=["all"])
     ap.add_argument("--n_ctx", type=int, default=8, help="dialogue turns before the test, question included")
+    ap.add_argument("--prompt", default="threeway", choices=list(PROMPTS), help="threeway: addressed / not / ask + reason; binary: addressed + probability")
+    ap.add_argument("--ask_zone", default="30,70", help="binary aggregate: probabilities counted as the should-ask zone")
     ap.add_argument("--limit_events", type=int, default=0)
     ap.add_argument("--dry_run", action="store_true")
     ap.add_argument("--aggregate", action="store_true")
@@ -303,7 +437,11 @@ def main():
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if args.aggregate:
-        aggregate(out_dir, Path(args.md) if args.md else None)
+        if args.prompt == "binary":
+            lo, hi = (int(v) for v in args.ask_zone.split(","))
+            aggregate_binary(out_dir, Path(args.md) if args.md else None, lo, hi)
+        else:
+            aggregate(out_dir, Path(args.md) if args.md else None)
         return
     load_env_file(Path(args.env_file))
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
@@ -311,7 +449,7 @@ def main():
     items = build_items(args.events, args.index, args.clips, args.n_ctx)
     print(f"{len(items)} items from {len(items) // 2} events")
     for j in judges:
-        run_judge(j, args.cond, items, out_dir, args.limit_events, args.dry_run)
+        run_judge(j, args.cond, items, out_dir, args.limit_events, args.dry_run, args.prompt)
 
 
 if __name__ == "__main__":
