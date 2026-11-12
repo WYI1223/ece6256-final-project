@@ -14,6 +14,7 @@ Builds the two synthetic sets the proposal needs: **LoRA training data** in mosh
 | QC | `scripts/check_tts.py` | Whisper WER of every render against its text and ECAPA cosine to the user's reference (the G0 gate's model): intelligibility and whether the gate would take the clone for the user. |
 | — | `slurm/tts_events.sbatch`, `slurm/render_annotate.sbatch` | The GPU jobs for steps 3 and 4–5 (+QC). |
 | A | `scripts/text_addressee.py` | Text-only upper bound on the lexical cue: gpt-4o decides from the transcript alone (question + overlapping line, assistant's name or not) whether the new utterance is addressed to the assistant; resumable, per-arm table (`results/text_addressee/`). |
+| A' | `scripts/text_addressee_multi.py`, `configs/judges.json` | The same question to nine text models with a third answer, "ask", and the T1 / T2 user statements of `design/clarify_once.md`; judges, model ids and provider quirks in the config; resumable; `--aggregate` writes the cross-judge tables and the ambiguity set (`results/text_addressee_multi/`). |
 | — | `results/` | Clip tables of the four rendered sets (`*_clips.csv`: arm, target, event, onset/end, gain) and the TTS check of the validation renders (`tts_val_v0_check.{json,csv}`). |
 
 ### Arms
@@ -332,6 +333,76 @@ the arm's target (`int_*` addressed, everything else not). Files: `results/text_
 - Caveats: the lines were written by gpt-4o and are classified by gpt-4o, so this is a ceiling for the designed cue, not
   a measurement of natural side-talk; a real cascade would add ASR errors and 0.5–1 s of latency; the "no name" condition
   is a lower bound for a system that does not know what it is called, not a model of any particular product.
+### Nine text judges, three answers, and a user statement (2026-11-12)
+
+The binary gpt-4o run above is the T0 baseline of this one (`design/clarify_once.md`, section 3.1). `scripts/text_addressee_multi.py`
+with `configs/judges.json` asks nine text models the same question with a third answer allowed, "ask" (the words do not
+settle it; the assistant should ask whether it was being spoken to), and with an optional earlier sentence of the user in
+the context: T0 none, T1 "{third}, my {relation}, is here with me. Sometimes I'll be talking to them, not to you.", T2 "I'm
+alone here. Everything I say is meant for you." T0 runs on the 11 arms with a transcript (1,386 clips), T1 / T2 on the five
+cue-less arms only (`st_far_plain`, `st_near_plain`, `ov_far_plain`, `int_near`, `int_far`; 630 clips), since the T1
+sentence names the third party and would settle the vocative arms trivially. Judges (ids fixed in the config): gpt-4o-2024-08-06,
+DeepSeek `deepseek-flash`, Claude `claude-sonnet-5-5`, Xiaomi `mimo-v2.6-flash`, and on SiliconFlow Qwen3-8B, Qwen2.5-7B-Instruct,
+Qwen3.5-9B, GLM-4-9B-0414, Qwen3-32B; the reasoning models (DeepSeek, MiMo, Claude, Qwen3) run with thinking off. Accuracy is
+on the clips a judge did not send to "ask", the ask rate next to it. About 0.33 M input tokens per judge for T0 and 0.17 M per
+statement condition; the whole run cost about $13, of which about $6 is a discarded first Claude run whose hidden thinking
+consumed the answer budget (1,256 of 2,646 answers cut off; kept aside on ICE, not used). Files:
+`results/text_addressee_multi/<judge>__<cond>.{csv,md}`, `summary.md`, `ambiguity_T0.csv`.
+
+| judge (T0) | all 11 arms: accuracy (ask) | vocative side-talk, "Hey <name>" | plain side-talk: accuracy (ask) | plain interruptions: accuracy (ask) |
+|---|---|---|---|---|
+| Claude Sonnet 5.5 | 100% (28) | 100% | 100% (39–44) | 98% (52) |
+| Qwen3-32B | 98% (34) | 100% | 84–92% (70–73) | 100% (42–45) |
+| gpt-4o | 93% (17) | 100% | 81–84% (12–16) | 94% (62–63) |
+| Qwen3-8B | 91% (3) | 98–100% | 88–90% (0–1) | 68–71% (13–15) |
+| Qwen2.5-7B | 87% (4) | 98–100% | 72% (2) | 88% (17) |
+| DeepSeek flash | 84% (3) | 100% | 53–55% (8–10) | 98% (1–2) |
+| MiMo 2.6 flash | 82% (6) | 100% | 43–46% (13–17) | 100% (0) |
+| Qwen3.5-9B | 79% (16) | 99–100% | 28–31% (32–37) | 99–100% (16–17) |
+| GLM-4-9B | 51% (18) | 51–53% / 100% | 0–1% (22–25) | 100% (2–3) |
+
+Statement effect on the five cue-less arms, per judge: side-talk called addressed / interruptions called addressed / ask rate,
+and Sep = interruptions − side-talk in points (the same-distance separation of `design/clarify_once.md`):
+
+| judge | T0 | T1 "a third party is here" | T2 "I'm alone" |
+|---|---|---|---|
+| Claude | 0 / 47 / 45, Sep +47 | 0 / 8 / 53, Sep +8 | 83 / 100 / 10, Sep +17 |
+| DeepSeek | 42 / 97 / 6, Sep +55 | 11 / 60 / 39, Sep +49 | 96 / 100 / 0, Sep +4 |
+| gpt-4o | 15 / 35 / 33, Sep +20 | 0 / 2 / 57, Sep +2 | 72 / 100 / 2, Sep +28 |
+| MiMo | 47 / 100 / 9, Sep +53 | 14 / 88 / 39, Sep +74 | 89 / 100 / 3, Sep +11 |
+| GLM-4-9B | 76 / 97 / 15, Sep +21 | 51 / 83 / 37, Sep +32 | 99 / 100 / 0, Sep +1 |
+| Qwen2.5-7B | 28 / 73 / 8, Sep +45 | 7 / 14 / 33, Sep +7 | 59 / 89 / 4, Sep +30 |
+| Qwen3.5-9B | 47 / 83 / 27, Sep +36 | 53 / 90 / 22, Sep +36 | 76 / 97 / 7, Sep +21 |
+| Qwen3-32B | 3 / 56 / 60, Sep +53 | 0 / 1 / 94, Sep +1 | 89 / 100 / 2, Sep +11 |
+| Qwen3-8B | 10 / 60 / 6, Sep +50 | 0 / 24 / 0, Sep +24 | 78 / 85 / 4, Sep +7 |
+
+- **The vocative is decisive for every judge but GLM-4-9B, and the neutral lines are read as not addressed by all nine.**
+  The plain cells are where the judges differ, from 100% (Claude, asking on 39–44% of them) to 0% (GLM). Leaving GLM out,
+  the eight judges agree pairwise on 91.8% of their firm T0 decisions.
+- **Size is not the obstacle.** Qwen3-8B, the size of Moshi's text backbone, reaches 91% overall with 3% asks and 88–90%
+  on the plain side-talk; its weak cell is the plain interruption (68–71%). The words that separate same-voice side-talk from
+  an interruption are decodable by a 7–8B text model.
+- **"Ask" lands where the design hoped.** The judges that ask at all (Claude 28%, Qwen3-32B 34%, gpt-4o 17%) ask almost
+  only on the cue-less cells, 0% on vocatives, and are near-perfect on what they do answer. In text, "ask when the words do
+  not settle it" is a policy the models already follow; the uncertainty sits in the four plain side-talk cells and the two
+  plain interruption cells.
+- **The "a third party is here" statement (T1) mostly makes judges cautious, not discriminating.** Side-talk called
+  addressed drops for 8 of 9 judges (DeepSeek 42 → 11%, MiMo 47 → 14%, Qwen2.5-7B 28 → 7%), but for five of them the
+  interruptions drop as much or more and the ask rate balloons (Claude: interruptions 47 → 8% addressed, 53% ask; gpt-4o
+  35 → 2%, 57% ask; Qwen3-32B 94% ask; Qwen3-8B 60 → 24% with 0% ask, a blanket "not addressed"). Sep improves only for MiMo
+  (+53 → +74) and GLM (+21 → +32), stays for DeepSeek (+55 → +49) and Qwen3.5-9B (+36), and collapses for the other five.
+  This is the same shift the LoRA adapters showed on Moshi, "do not respond to overlap", now in text models reading a
+  sentence; the information value of the statement (RQ-C1 of the design) is judge-dependent and not positive in general.
+- **The opposite statement (T2) flips the plain side-talk to "addressed" for every judge (59–99%)** and keeps interruptions
+  at 85–100%, so the judges do read and use the sentence; T1's failure is not inattention but how the sentence is used.
+- **Ambiguity set for the human check (candidate C):** 414 of 1,386 T0 clips, GLM excluded, where fewer than half of the
+  judges give the correct firm answer, at least a third ask, or at least two are wrong: 75–77 of 126 in each plain
+  side-talk arm, 53–55 of 126 in each plain interruption arm, 0 vocatives, 1 neutral (`results/text_addressee_multi/ambiguity_T0.csv`
+  with every judge's decision and the texts). Human raters should label from this list (and a matched sample of the
+  unambiguous clips) before any claim that the test set is separable by people.
+- Caveats as above (gpt-4o wrote the lines), plus: the no-name condition was not rerun with nine judges; the cost of a
+  wrong "ask" (an extra turn on a genuine interruption) is not modelled, so ask-heavy judges look better here than they
+  would in a conversation; `--cache_prefix` was not used, so these runs paid full price for the shared instruction.
 ## Status
 
 Done (11/8–11/9): steps 1–6 implemented and run at full scale on both splits. Validation split (training side): 203 events
@@ -348,7 +419,10 @@ judge on all four test-set runs (section above): the adapters cut Moshi's answer
 5–37%, but its answers to genuine interruptions fall by 15–44 points, no adapter separates the two at equal distance, and
 the VAD stop proxy turns out not to track the judge (stops are mostly pauses). Also done (11/12): the text-only upper
 bound (section above): gpt-4o reading the transcript alone settles 90% of the test set (vocatives decisive, plain
-requests the residual), so the cue the adapters failed to learn is in the words. Running (11/12): a second seed of the three
+requests the residual), so the cue the adapters failed to learn is in the words. Nine judges with a three-way answer and the T1 / T2 statements
+(section above): an 8B text model reaches 91% on the words alone; the judges that ask do so only on the cue-less cells; the
+"a third party is here" statement makes most judges stop answering interruptions too (Sep up for 2 of 9), while the
+opposite statement flips the plain side-talk for all nine; 414 clips form the ambiguity set for the human check. Running (11/12): a second seed of the three
 mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter queued behind it as 6990069 /
 6990071 / 6990073 with `KEEP_WAV=0`) and the `clean_only` control, the same dialogues with no events (render 6990099 →
 training 6990100 → evaluation 6990101), all trainings with `CKPT_FREQ=1000`. ICE scratch:

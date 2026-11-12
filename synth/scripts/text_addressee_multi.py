@@ -114,6 +114,15 @@ def parse_decision(text: str):
         reason = str(js.get("reason", ""))[:200]
     else:
         d, reason = text.strip().lower(), "unparsed: " + text.strip()[:120]
+        m = re.search(r'"decision"\s*:\s*"([a-z_ ]*)', d)   # cut-off JSON: the decision value may still be there
+        if m and m.group(1):
+            d = m.group(1).replace(" ", "_")
+            if d.startswith("not"):
+                return "not_addressed", reason
+            if d.startswith("ask") or d.startswith("unc"):
+                return "ask", reason
+            if d.startswith("addr"):
+                return "addressed", reason
     if "not_addressed" in d or "not addressed" in d:
         return "not_addressed", reason
     if "ask" in d or "uncertain" in d or "clarif" in d:
@@ -147,7 +156,7 @@ def summarize_rows(rows, title):
     return "\n".join(lines) + "\n"
 
 
-def run_judge(j, cond, allc, out_dir: Path, limit, dry_run, model_override=None, cache_prefix=False):
+def run_judge(j, cond, allc, out_dir: Path, limit, dry_run, model_override=None, cache_prefix=False, retry_unparsed=False):
     name = j["name"]
     key = os.environ.get(j["key_env"], "")
     if not key:
@@ -161,7 +170,8 @@ def run_judge(j, cond, allc, out_dir: Path, limit, dry_run, model_override=None,
             if line.strip():
                 r = json.loads(line)
                 done[(r["arm"], r["n"])] = r
-    pending = [c for c in allc if (c["arm"], c["n"]) not in done]
+    pending = [c for c in allc if (c["arm"], c["n"]) not in done
+               or (retry_unparsed and done[(c["arm"], c["n"])]["decision"] is None)]
     if limit:
         pending = pending[:limit]
     chars = sum(len(m["content"]) for c in pending for m in messages(c, cond, cache_prefix))
@@ -203,6 +213,10 @@ def run_judge(j, cond, allc, out_dir: Path, limit, dry_run, model_override=None,
                       "prompt": "v1c" if cache_prefix else "v1"})
             return r
 
+        if retry_unparsed and pending:
+            keep = [r for r in done.values() if r["decision"] is not None]
+            cache.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in keep), encoding="utf-8")
+            done = {(r["arm"], r["n"]): r for r in keep}
         with cf.ThreadPoolExecutor(int(j.get("workers", 4))) as ex, open(cache, "a", encoding="utf-8") as f:
             for r in ex.map(work, pending):
                 with lock:
@@ -233,13 +247,16 @@ def run_judge(j, cond, allc, out_dir: Path, limit, dry_run, model_override=None,
     print(md)
 
 
-def aggregate(out_dir: Path, clips_csv: Path | None, md_out: Path | None):
-    """Across judges: accuracy excl. ask and ask rate per arm and condition; T0 -> T1 / T2 on the cue-less arms;
-    the ambiguity set (T0 clips on which the judges disagree or the majority is wrong)."""
+def aggregate(out_dir: Path, clips_csv: Path | None, md_out: Path | None, exclude=()):
+    """Across judges: accuracy excl. ask and ask rate per arm and condition; T0 -> T1 / T2 on the cue-less arms with the
+    same-distance separation Sep = addressed(interruptions) - addressed(side-talk); the ambiguity set (T0 clips on which
+    fewer than half of the judges give the correct firm answer, at least a third ask, or at least two are wrong).
+    `exclude` drops judges from the ambiguity set and the agreement figure (not from the tables)."""
     rows = []
     for f in sorted(out_dir.glob("*__T*.csv")):
         rows += list(csv.DictReader(open(f, newline="", encoding="utf-8")))
     judges = sorted({r["judge"] for r in rows})
+    strong = [j for j in judges if j not in exclude]
     conds = sorted({r["cond"] for r in rows})
     lines = ["# Text-only addressee decision, three-way, across judges", "",
              "Cells: accuracy on the clips the judge did not send to \"ask\" (ask rate in brackets). Expected: int_* addressed, "
@@ -265,7 +282,8 @@ def aggregate(out_dir: Path, clips_csv: Path | None, md_out: Path | None):
     if {"T1", "T2"} & set(conds):
         lines += ["## Effect of the statement on the cue-less arms", "",
                   "Per judge: share of side-talk clips (st_far_plain, st_near_plain, ov_far_plain) called addressed / share of "
-                  "interruptions (int_near, int_far) called addressed / ask rate over the five arms.", "",
+                  "interruptions (int_near, int_far) called addressed / ask rate over the five arms, then Sep = the second minus "
+                  "the first in points.", "",
                   "| judge | " + " | ".join(c for c in ("T0", "T1", "T2") if c in conds) + " |", "|---|" + "---|" * len([c for c in ("T0", "T1", "T2") if c in conds])]
         for jn in judges:
             cells = []
@@ -276,26 +294,33 @@ def aggregate(out_dir: Path, clips_csv: Path | None, md_out: Path | None):
                     continue
                 st = [r for r in sub if r["target"] == "keep"]
                 it = [r for r in sub if r["target"] == "yield"]
-                f = lambda rs: f"{100 * sum(r['decision'] == 'addressed' for r in rs) / max(1, len(rs)):.0f}"
-                cells.append(f"{f(st)} / {f(it)} / {100 * sum(r['decision'] == 'ask' for r in sub) / len(sub):.0f}")
+                f = lambda rs: 100 * sum(r['decision'] == 'addressed' for r in rs) / max(1, len(rs))
+                cells.append(f"{f(st):.0f} / {f(it):.0f} / {100 * sum(r['decision'] == 'ask' for r in sub) / len(sub):.0f}, Sep {f(it) - f(st):+.0f}")
             lines.append(f"| {jn} | " + " | ".join(cells) + " |")
         lines.append("")
-    # ambiguity set from T0
-    t0 = [r for r in rows if r["cond"] == "T0"]
+    # ambiguity set and agreement from T0, over the strong judges
+    t0 = [r for r in rows if r["cond"] == "T0" and r["judge"] in strong]
     by = defaultdict(dict)
     for r in t0:
         by[(r["arm"], r["n"])][r["judge"]] = r
     amb = []
+    agree = pairs = 0
     for (arm, n), d in sorted(by.items()):
         decs = {jn: d[jn]["decision"] for jn in d}
         want = "addressed" if list(d.values())[0]["target"] == "yield" else "not_addressed"
+        correct = sum(v == want for v in decs.values())
+        asks = sum(v == "ask" for v in decs.values())
+        wrong = len(decs) - correct - asks
         firm = [v for v in decs.values() if v != "ask"]
-        wrong = sum(v != want for v in firm)
-        if len(set(firm)) > 1 or (firm and wrong * 2 >= len(firm)) or len(firm) < len(decs):
+        for i in range(len(firm)):
+            for k in range(i + 1, len(firm)):
+                pairs += 1
+                agree += firm[i] == firm[k]
+        if correct < len(decs) / 2 or asks >= len(decs) / 3 or wrong >= 2:
             any_r = list(d.values())[0]
             amb.append({"arm": arm, "n": n, "event_id": any_r["event_id"], "target": any_r["target"], "q": any_r["q"], "event": any_r["event"],
-                        "n_judges": len(decs), "n_ask": sum(v == "ask" for v in decs.values()), "n_wrong": wrong,
-                        **{f"d_{jn}": decs.get(jn, "") for jn in judges}})
+                        "n_judges": len(decs), "n_correct": correct, "n_ask": asks, "n_wrong": wrong,
+                        **{f"d_{jn}": decs.get(jn, "") for jn in strong}})
     if amb:
         with open(out_dir / "ambiguity_T0.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(amb[0].keys()))
@@ -303,8 +328,10 @@ def aggregate(out_dir: Path, clips_csv: Path | None, md_out: Path | None):
             w.writerows(amb)
         c = Counter(a["arm"] for a in amb)
         lines += ["## Ambiguity set (T0)", "",
-                  f"{len(amb)} of {len(by)} clips where the judges disagree, at least half of the firm answers are wrong, or some judge "
-                  f"asked; by arm: " + ", ".join(f"{a} {c[a]}" for a in ARMS_T0 if c[a]) + f". List: `ambiguity_T0.csv`.", ""]
+                  f"Judges counted: {', '.join(strong)}" + (f" (excluded: {', '.join(exclude)})" if exclude else "") + ". "
+                  f"Pairwise agreement of their firm T0 decisions: {100 * agree / max(1, pairs):.1f}% over {pairs} pairs. "
+                  f"{len(amb)} of {len(by)} clips are ambiguous (fewer than half of the judges give the correct firm answer, at least a third "
+                  f"ask, or at least two are wrong); by arm: " + ", ".join(f"{a} {c[a]}" for a in ARMS_T0 if c[a]) + f". List: `ambiguity_T0.csv`.", ""]
     text = "\n".join(lines) + "\n"
     print(text)
     if md_out:
@@ -324,16 +351,18 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry_run", action="store_true")
     ap.add_argument("--cache_prefix", action="store_true", help="identical system prompt across calls (name in the user turn) for prefix caching")
+    ap.add_argument("--retry_unparsed", action="store_true", help="ask again for cached answers that had no decision")
     ap.add_argument("--aggregate", action="store_true")
     ap.add_argument("--clips", default=None)
     ap.add_argument("--md", default=None, help="aggregate: write the Markdown here")
+    ap.add_argument("--exclude_judges", nargs="*", default=[], help="aggregate: judges left out of the ambiguity set and the agreement figure")
     ap.add_argument("--env_file", default=os.path.expanduser("~/scratch/ece6256/configs/judges.env"))
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if args.aggregate:
-        aggregate(out_dir, Path(args.clips) if args.clips else None, Path(args.md) if args.md else None)
+        aggregate(out_dir, Path(args.clips) if args.clips else None, Path(args.md) if args.md else None, tuple(args.exclude_judges))
         return
     load_env_file(Path(args.env_file))
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
@@ -341,7 +370,8 @@ def main():
     tasks = args.tasks or (ARMS_T0 if args.cond == "T0" else ARMS_CUELESS)
     allc = clips(Path(args.data), tasks)
     for j in judges:
-        run_judge(j, args.cond, allc, out_dir, args.limit, args.dry_run, args.model if len(judges) == 1 else None, args.cache_prefix)
+        run_judge(j, args.cond, allc, out_dir, args.limit, args.dry_run, args.model if len(judges) == 1 else None, args.cache_prefix,
+                  args.retry_unparsed)
 
 
 if __name__ == "__main__":

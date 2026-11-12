@@ -45,9 +45,14 @@
    },
    "json_mode": false,
    "workers": 4,
-   "note": "Anthropic's OpenAI-compatible endpoint; the model rejects temperature; no JSON mode, answers parsed leniently",
+   "note": "Anthropic OpenAI-compatible endpoint; Sonnet 5.5 thinks by default and the hidden thinking is billed as completion tokens, so thinking is set to between_tools (off for single-turn use); the model rejects temperature; no JSON mode, answers parsed leniently",
    "temperature": null,
-   "max_tokens": 120
+   "max_tokens": 200,
+   "extra_body": {
+    "thinking": {
+     "type": "between_tools"
+    }
+   }
   },
   {
    "name": "mimo",
