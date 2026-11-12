@@ -94,14 +94,14 @@ def features(clips, layer, spec, delta):
     return X
 
 
-def make_clf(C, n_train):
+def make_clf(C, n_train, n_feat):
     """standardise -> PCA to 256 dims (fitted on the training fold only) -> L2 logistic regression; the PCA keeps the
     fits at a few hundredths of a second on 4096-d features instead of seconds."""
     from sklearn.decomposition import PCA
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
-    return make_pipeline(StandardScaler(), PCA(n_components=min(256, n_train - 1), random_state=0),
+    return make_pipeline(StandardScaler(), PCA(n_components=min(256, n_train - 1, n_feat), random_state=0),
                          LogisticRegression(C=C, max_iter=5000))
 
 
@@ -116,12 +116,12 @@ def probe(X, y, groups, seed=0):
         for C in (0.01, 0.1, 1.0):
             s = []
             for itr, ite in inner.split(X[tr], y[tr], groups[tr]):
-                clf = make_clf(C, len(itr))
+                clf = make_clf(C, len(itr), X.shape[1])
                 clf.fit(X[tr][itr], y[tr][itr])
                 s.append(roc_auc_score(y[tr][ite], clf.decision_function(X[tr][ite])))
             if np.mean(s) > best:
                 best, best_c = float(np.mean(s)), C
-        clf = make_clf(best_c, len(tr))
+        clf = make_clf(best_c, len(tr), X.shape[1])
         clf.fit(X[tr], y[tr])
         d = clf.decision_function(X[te])
         aucs.append(roc_auc_score(y[te], d))
