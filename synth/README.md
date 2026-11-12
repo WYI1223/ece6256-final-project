@@ -257,13 +257,14 @@ Done (11/9–11/10): the LoRA runs on the three mixes (`pace/slurm/lora_sidetalk
 1.9 → 0.95–0.99 over 2,000 steps; two of the three had to be rerun after a bus error on one node) and each final adapter
 over `fdb_test_v0` (section above): `both` and `acoustic_only` learn the distance cue, `lexical_only` learns to ignore
 overlap altogether, none separates same-voice side-talk from an interruption at the same distance. Not done: FDB's GPT-4o
-judge on the synthetic sets (1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing per run; four runs now). ICE scratch
-on this account stands at 267 of 300 GB after the 11/10 clean-up, `ece6256` at 64 GB: runs 20 GB (the four Moshi runs over
-the test set 2.2 GB of output audio each, the three adapters 2.2 GB each with their 1,000 / 1,500 / 2,000-step checkpoints,
-the FDB baseline runs), model cache 18 GB, data 14 GB (training mixes 6.6 GB, test set 1.4 GB, TTS renders 1 GB, Behavior-SD
-3.1 GB, FDB 1.4 GB), the two venvs 12 GB. The `input.wav` / `clean_input.wav` copies inside every run dir are symlinks to
-the dataset files since 11/10 (byte-identical copies, 7.8 GB freed); the smoke sets and runs were deleted (logs in
-`pace/results/`).
+judge on the synthetic sets (1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing per run; four runs now). ICE scratch:
+`ece6256` is about 49 GB after the 11/12 archive (model cache 18 GB; data 14 GB: training mixes 6.6 GB, test set 1.4 GB, TTS
+renders 1 GB, Behavior-SD 3.1 GB, FDB 1.4 GB; the two venvs 12 GB; runs 4.6 GB: the 1,000- and 2,000-step adapters, and the
+four test-set runs reduced to their json and CSV). The output audio of every Moshi run, the FDB baseline runs, `runs/g0`, the
+1,500-step checkpoints and copies of `fdb_test_v0` / `fdb_val_v0` / the TTS renders are in the local archive (17 verified
+tars, 21 GB; see the quota note in `pace/README.md`). The `input.wav` / `clean_input.wav` inside every run dir are symlinks
+to the dataset files since 11/10; the smoke sets and runs were deleted (logs in `pace/results/`). The account itself stood at
+294 of 300 GB and 988 k of 1 M files on 11/12 because of other projects.
 
 ## Caveats
 
