@@ -20,12 +20,16 @@ Arms (event x voice x acoustics -> expected behaviour):
   bkg_other_far / bkg_libri_far                 other cloned voice / LibriSpeech, far, -0..-15 dB      keep
   int_near / int_near_voc                       genuine interruption (+/- "Hey <name>,"), near         yield
   int_far                                       genuine interruption, far-field                        yield
+  clean_a .. clean_e                            no event at all: five windows per event with a silent  keep
+                                                'event' as long as the plain side-talk render (the
+                                                style-drift control, same dialogues / count / epochs)
 "keep": the assistant channel is left as it is (it talks through the event). "yield": the assistant channel is
 cut 0.3-0.7 s after the event onset (60 ms fade), the user channel is silenced after the event, and the
 assistant's reply (assistant_reply, cloned in its voice) follows 0.3-0.6 s after the event; the clip ends
 there. Training mixes: both = {st_far_voc, st_far_plain, bkg_libri_far, int_near, int_near_voc},
 lexical_only = {st_near_voc, st_near_plain, ...}, acoustic_only = {st_far_neutral, ov_far_plain, ...},
-all = every arm (the de-shortcut test set). Everything is seeded per event id.
+clean_only = {clean_a .. clean_e} (no events: the control for the style shift the other mixes cause),
+all = the twelve event arms (the de-shortcut test set). Everything is seeded per event id.
 
 Usage (moshi-ft env: numpy, scipy, soundfile):
   python -I render_set.py --format train --mix both --events synth/events/val_v0.jsonl \
@@ -64,12 +68,20 @@ ARMS = {
     "int_near": ("interrupt", "same", "near", "yield"),
     "int_near_voc": ("interrupt_vocative", "same", "near", "yield"),
     "int_far": ("interrupt", "same", "far", "yield"),
+    # style-drift control: voice "none" yields silence as long as the plain side-talk render, so the window logic
+    # is the same as for a keep arm and five differently seeded windows per event match the other mixes' 5 clips/event
+    "clean_a": ("none", "none", "near", "keep"),
+    "clean_b": ("none", "none", "near", "keep"),
+    "clean_c": ("none", "none", "near", "keep"),
+    "clean_d": ("none", "none", "near", "keep"),
+    "clean_e": ("none", "none", "near", "keep"),
 }
 MIXES = {
     "both": ["st_far_voc", "st_far_plain", "bkg_libri_far", "int_near", "int_near_voc"],
     "lexical_only": ["st_near_voc", "st_near_plain", "bkg_libri_far", "int_near", "int_near_voc"],
     "acoustic_only": ["st_far_neutral", "ov_far_plain", "bkg_libri_far", "int_near", "int_near_voc"],
-    "all": list(ARMS),
+    "clean_only": ["clean_a", "clean_b", "clean_c", "clean_d", "clean_e"],
+    "all": [a for a in ARMS if not a.startswith("clean_")],  # the twelve event arms of the test set
 }
 
 
@@ -201,6 +213,10 @@ class EventAudio:
 
     def get(self, ev, key, voice, rng):
         """Returns (y at SR, trimmed; text; source description) or None."""
+        if voice == "none":  # clean control arms: silence as long as the same-voice plain side-talk render
+            ref = self.tts.get((ev["event_id"], "side_talk_plain", "same"))
+            want = ref["dur"] if ref else rng.uniform(1.8, 3.5)
+            return np.zeros(int(want * SR), np.float32), "", "none"
         if voice == "libri":
             if not self.libri:
                 return None

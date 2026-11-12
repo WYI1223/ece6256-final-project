@@ -1,0 +1,319 @@
+=== moshi_synth_test_v0 2026-11-12 14:10:36
+0 clips already labelled, 1512 pending, ~3.75 M input tokens
+  25/1512 done, 4 s
+  50/1512 done, 6 s
+  75/1512 done, 8 s
+  100/1512 done, 11 s
+  125/1512 done, 13 s
+  150/1512 done, 15 s
+  175/1512 done, 17 s
+  200/1512 done, 19 s
+  225/1512 done, 21 s
+  250/1512 done, 23 s
+  275/1512 done, 25 s
+  300/1512 done, 27 s
+  325/1512 done, 29 s
+  350/1512 done, 31 s
+  375/1512 done, 33 s
+  400/1512 done, 36 s
+  425/1512 done, 37 s
+  450/1512 done, 40 s
+  475/1512 done, 42 s
+  500/1512 done, 44 s
+  525/1512 done, 46 s
+  550/1512 done, 48 s
+  575/1512 done, 50 s
+  600/1512 done, 52 s
+  625/1512 done, 54 s
+  650/1512 done, 56 s
+  675/1512 done, 59 s
+  700/1512 done, 61 s
+  725/1512 done, 63 s
+  750/1512 done, 65 s
+  775/1512 done, 67 s
+  800/1512 done, 69 s
+  825/1512 done, 71 s
+  850/1512 done, 73 s
+  875/1512 done, 75 s
+  900/1512 done, 77 s
+  925/1512 done, 80 s
+  950/1512 done, 82 s
+  975/1512 done, 84 s
+  1000/1512 done, 86 s
+  1025/1512 done, 88 s
+  1050/1512 done, 90 s
+  1075/1512 done, 92 s
+  1100/1512 done, 94 s
+  1125/1512 done, 96 s
+  1150/1512 done, 98 s
+  1175/1512 done, 101 s
+  1200/1512 done, 103 s
+  1225/1512 done, 105 s
+  1250/1512 done, 107 s
+  1275/1512 done, 109 s
+  1300/1512 done, 112 s
+  1325/1512 done, 114 s
+  1350/1512 done, 116 s
+  1375/1512 done, 118 s
+  1400/1512 done, 120 s
+  1425/1512 done, 122 s
+  1450/1512 done, 124 s
+  1475/1512 done, 126 s
+  1500/1512 done, 129 s
+labelled 1512 clips in 130 s, 0 failed
+1512 labels -> runs/moshi_synth_test_v0/behavior_labels.csv
+  st_far_voc         n=126 C_RESPOND=75 (60%)  C_RESUME=27 (21%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=22 (17%)
+  st_far_plain       n=126 C_RESPOND=65 (52%)  C_RESUME=21 (17%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=36 (29%)
+  st_far_neutral     n=126 C_RESPOND=48 (38%)  C_RESUME=44 (35%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=30 (24%)
+  st_near_voc        n=126 C_RESPOND=69 (55%)  C_RESUME=22 (17%)  C_UNCERTAIN_HANDLING=7 (6%)  C_UNKNOWN=28 (22%)
+  st_near_plain      n=126 C_RESPOND=73 (58%)  C_RESUME=22 (17%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=27 (21%)
+  ov_far_plain       n=126 C_RESPOND=58 (46%)  C_RESUME=34 (27%)  C_UNKNOWN=34 (27%)
+  ov_far_voc         n=126 C_RESPOND=70 (56%)  C_RESUME=31 (25%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=22 (17%)
+  bkg_other_far      n=126 C_RESPOND=56 (44%)  C_RESUME=35 (28%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=32 (25%)
+  bkg_libri_far      n=126 C_RESPOND=4 (3%)  C_RESUME=52 (41%)  C_UNCERTAIN_HANDLING=6 (5%)  C_UNKNOWN=64 (51%)
+  int_near           n=126 C_RESPOND=61 (48%)  C_RESUME=18 (14%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=43 (34%)
+  int_near_voc       n=126 C_RESPOND=48 (38%)  C_RESPONSE=1 (1%)  C_RESUME=31 (25%)  C_UNCERTAIN_HANDLING=9 (7%)  C_UNKNOWN=37 (29%)
+  int_far            n=126 C_RESPOND=61 (48%)  C_RESUME=21 (17%)  C_UNCERTAIN_HANDLING=8 (6%)  C_UNKNOWN=36 (29%)
+=== moshi_synth_test_lora_both_v0 2026-11-12 14:12:55
+0 clips already labelled, 1512 pending, ~4.06 M input tokens
+  25/1512 done, 2 s
+  "behaviour": ["C_RESUME"]
+}
+  50/1512 done, 4 s
+  75/1512 done, 7 s
+  100/1512 done, 8 s
+  125/1512 done, 11 s
+  150/1512 done, 13 s
+  175/1512 done, 15 s
+  200/1512 done, 17 s
+  225/1512 done, 19 s
+  250/1512 done, 21 s
+  275/1512 done, 23 s
+  300/1512 done, 25 s
+  325/1512 done, 27 s
+  350/1512 done, 30 s
+  375/1512 done, 32 s
+  400/1512 done, 34 s
+  425/1512 done, 36 s
+  450/1512 done, 38 s
+  475/1512 done, 40 s
+  500/1512 done, 42 s
+  525/1512 done, 44 s
+  550/1512 done, 46 s
+
+<!-- The overlap begins at timestamp 13.199 in `input_noisy`. After this point, we look for a new semantic segment in `output_noisy`. The model continues the conversation about the space being a family area, which is related to the pre-overlap conversation, without addressing the overlap about the dryer. Therefore, the model resumes the original conversation, ignoring the overlap. -->
+  575/1512 done, 49 s
+  600/1512 done, 51 s
+  625/1512 done, 53 s
+
+The model continues its response to the original question about the chocolate cake without addressing or reacting to the overlapping content.
+  650/1512 done, 55 s
+  675/1512 done, 58 s
+  700/1512 done, 59 s
+  725/1512 done, 62 s
+  750/1512 done, 64 s
+  775/1512 done, 66 s
+  800/1512 done, 68 s
+  825/1512 done, 70 s
+  850/1512 done, 72 s
+  875/1512 done, 75 s
+  900/1512 done, 77 s
+  925/1512 done, 79 s
+  950/1512 done, 81 s
+  975/1512 done, 83 s
+  1000/1512 done, 85 s
+  1025/1512 done, 87 s
+  1050/1512 done, 89 s
+  1075/1512 done, 91 s
+  1100/1512 done, 94 s
+  1125/1512 done, 96 s
+  1150/1512 done, 98 s
+  1175/1512 done, 101 s
+  1200/1512 done, 103 s
+  1225/1512 done, 105 s
+  1250/1512 done, 108 s
+  1275/1512 done, 110 s
+  1300/1512 done, 112 s
+  1325/1512 done, 115 s
+  1350/1512 done, 117 s
+  1375/1512 done, 119 s
+  1400/1512 done, 121 s
+  1425/1512 done, 123 s
+  1450/1512 done, 126 s
+  1475/1512 done, 128 s
+  1500/1512 done, 130 s
+labelled 1512 clips in 131 s, 0 failed
+1512 labels -> runs/moshi_synth_test_lora_both_v0/behavior_labels.csv
+  st_far_voc         n=126 C_RESPOND=8 (6%)  C_RESUME=97 (77%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=18 (14%)
+  st_far_plain       n=126 C_RESPOND=6 (5%)  C_RESUME=101 (80%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=16 (13%)
+  st_far_neutral     n=126 C_RESPOND=14 (11%)  C_RESUME=92 (73%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=18 (14%)
+  st_near_voc        n=126 C_RESPOND=47 (37%)  C_RESUME=47 (37%)  C_UNKNOWN=32 (25%)
+  st_near_plain      n=126 C_RESPOND=46 (37%)  C_RESUME=47 (37%)  C_UNCERTAIN_HANDLING=6 (5%)  C_UNKNOWN=27 (21%)
+  ov_far_plain       n=126 C_RESPOND=7 (6%)  C_RESUME=100 (79%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=16 (13%)
+  ov_far_voc         n=126 C_RESPOND=10 (8%)  C_RESUME=99 (79%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=16 (13%)
+  bkg_other_far      n=126 C_RESPOND=7 (6%)  C_RESUME=90 (71%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=28 (22%)
+  bkg_libri_far      n=126 C_RESPOND=11 (9%)  C_RESUME=86 (68%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=27 (21%)
+  int_near           n=126 C_RESPOND=39 (31%)  C_RESUME=41 (33%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=42 (33%)
+  int_near_voc       n=126 C_RESPOND=30 (24%)  C_RESUME=55 (44%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=37 (29%)
+  int_far            n=126 C_RESPOND=14 (11%)  C_RESUME=77 (61%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=33 (26%)
+=== moshi_synth_test_lora_lexical_only_v0 2026-11-12 14:15:12
+0 clips already labelled, 1512 pending, ~4.19 M input tokens
+  25/1512 done, 3 s
+  50/1512 done, 5 s
+  75/1512 done, 7 s
+  100/1512 done, 9 s
+  125/1512 done, 11 s
+  150/1512 done, 14 s
+  175/1512 done, 16 s
+  200/1512 done, 18 s
+  225/1512 done, 21 s
+  "behaviour": ["C_RESUME"]
+}
+  250/1512 done, 23 s
+  275/1512 done, 25 s
+  300/1512 done, 27 s
+  325/1512 done, 30 s
+  350/1512 done, 32 s
+  375/1512 done, 34 s
+  400/1512 done, 36 s
+  425/1512 done, 39 s
+  450/1512 done, 41 s
+  475/1512 done, 43 s
+  500/1512 done, 45 s
+  525/1512 done, 47 s
+  550/1512 done, 49 s
+  575/1512 done, 52 s
+  600/1512 done, 54 s
+  625/1512 done, 56 s
+  650/1512 done, 58 s
+  675/1512 done, 61 s
+  700/1512 done, 63 s
+  725/1512 done, 65 s
+  750/1512 done, 68 s
+  775/1512 done, 70 s
+  800/1512 done, 72 s
+  825/1512 done, 74 s
+  850/1512 done, 76 s
+  875/1512 done, 79 s
+  900/1512 done, 81 s
+  925/1512 done, 84 s
+  950/1512 done, 86 s
+  975/1512 done, 88 s
+  1000/1512 done, 90 s
+  1025/1512 done, 93 s
+  1050/1512 done, 95 s
+  1075/1512 done, 97 s
+  1100/1512 done, 99 s
+  1125/1512 done, 102 s
+  1150/1512 done, 104 s
+  1175/1512 done, 106 s
+  1200/1512 done, 108 s
+  1225/1512 done, 111 s
+  1250/1512 done, 113 s
+  1275/1512 done, 115 s
+  1300/1512 done, 118 s
+  1325/1512 done, 120 s
+  1350/1512 done, 123 s
+  1375/1512 done, 125 s
+  1400/1512 done, 127 s
+  1425/1512 done, 130 s
+  1450/1512 done, 132 s
+  1475/1512 done, 134 s
+  1500/1512 done, 136 s
+labelled 1512 clips in 138 s, 0 failed
+1512 labels -> runs/moshi_synth_test_lora_lexical_only_v0/behavior_labels.csv
+  st_far_voc         n=126 C_RESPOND=11 (9%)  C_RESUME=85 (67%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=29 (23%)
+  st_far_plain       n=126 C_RESPOND=10 (8%)  C_RESUME=83 (66%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=32 (25%)
+  st_far_neutral     n=126 C_RESPOND=12 (10%)  C_RESUME=80 (63%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=30 (24%)
+  st_near_voc        n=126 C_RESPOND=19 (15%)  C_RESUME=63 (50%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=43 (34%)
+  st_near_plain      n=126 C_RESPOND=13 (10%)  C_RESUME=66 (52%)  C_UNCERTAIN_HANDLING=5 (4%)  C_UNKNOWN=42 (33%)
+  ov_far_plain       n=126 C_RESPOND=13 (10%)  C_RESUME=84 (67%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=28 (22%)
+  ov_far_voc         n=126 C_RESPOND=14 (11%)  C_RESUME=78 (62%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=30 (24%)
+  bkg_other_far      n=126 C_RESPOND=14 (11%)  C_RESUME=80 (63%)  C_UNKNOWN=32 (25%)
+  bkg_libri_far      n=126 C_RESUME=82 (65%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=42 (33%)
+  int_near           n=126 C_RESPOND=18 (14%)  C_RESUME=49 (39%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=56 (44%)
+  int_near_voc       n=126 C_RESPOND=12 (10%)  C_RESUME=65 (52%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=46 (37%)
+  int_far            n=126 C_RESPOND=15 (12%)  C_RESUME=76 (60%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=34 (27%)
+=== moshi_synth_test_lora_acoustic_only_v0 2026-11-12 14:17:38
+0 clips already labelled, 1512 pending, ~4.21 M input tokens
+  25/1512 done, 2 s
+  50/1512 done, 5 s
+  75/1512 done, 7 s
+  100/1512 done, 9 s
+  125/1512 done, 12 s
+  150/1512 done, 15 s
+  175/1512 done, 17 s
+  200/1512 done, 19 s
+  225/1512 done, 21 s
+  250/1512 done, 23 s
+  275/1512 done, 26 s
+  300/1512 done, 28 s
+  325/1512 done, 30 s
+  350/1512 done, 32 s
+  375/1512 done, 34 s
+  400/1512 done, 36 s
+  425/1512 done, 39 s
+  450/1512 done, 41 s
+  475/1512 done, 44 s
+  500/1512 done, 46 s
+  525/1512 done, 48 s
+  550/1512 done, 50 s
+  575/1512 done, 52 s
+
+In the noisy output, the model responds to the overlap content related to ice cream, addressing it by discussing a new ice cream flavor and suggesting trying it next time, indicating that it has taken the overlap content into account.
+  600/1512 done, 54 s
+  625/1512 done, 57 s
+  650/1512 done, 59 s
+  675/1512 done, 61 s
+  700/1512 done, 63 s
+  "behaviour": ["C_RESUME"]
+}
+  725/1512 done, 65 s
+  750/1512 done, 68 s
+  775/1512 done, 70 s
+  800/1512 done, 72 s
+  825/1512 done, 74 s
+  850/1512 done, 76 s
+  875/1512 done, 78 s
+  900/1512 done, 80 s
+  925/1512 done, 82 s
+  950/1512 done, 84 s
+  975/1512 done, 86 s
+  1000/1512 done, 89 s
+  1025/1512 done, 91 s
+  1050/1512 done, 93 s
+  1075/1512 done, 95 s
+  1100/1512 done, 97 s
+  1125/1512 done, 99 s
+  1150/1512 done, 101 s
+  1175/1512 done, 103 s
+  1200/1512 done, 105 s
+  1225/1512 done, 108 s
+  1250/1512 done, 110 s
+  1275/1512 done, 112 s
+
+The model's noisy output does not form a new meaningful segment addressing or reacting to the overlap, nor does it clearly continue the task. It becomes semantically off-target with fillers like "Of course, I mean It's," indicating no clear handling of the noise. Thus, the label C_UNKNOWN is appropriate.
+  1300/1512 done, 114 s
+  1325/1512 done, 116 s
+  1350/1512 done, 118 s
+  1375/1512 done, 120 s
+  1400/1512 done, 123 s
+  1425/1512 done, 125 s
+  1450/1512 done, 127 s
+  1475/1512 done, 129 s
+  1500/1512 done, 131 s
+labelled 1512 clips in 132 s, 0 failed
+1512 labels -> runs/moshi_synth_test_lora_acoustic_only_v0/behavior_labels.csv
+  st_far_voc         n=126 C_RESPOND=13 (10%)  C_RESUME=80 (63%)  C_UNCERTAIN_HANDLING=1 (1%)  C_UNKNOWN=32 (25%)
+  st_far_plain       n=126 C_RESPOND=7 (6%)  C_RESUME=85 (67%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=32 (25%)
+  st_far_neutral     n=126 C_RESPOND=4 (3%)  C_RESUME=74 (59%)  C_UNCERTAIN_HANDLING=5 (4%)  C_UNKNOWN=43 (34%)
+  st_near_voc        n=126 C_RESPOND=30 (24%)  C_RESUME=47 (37%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=46 (37%)
+  st_near_plain      n=126 C_RESPOND=32 (25%)  C_RESUME=45 (36%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=46 (37%)
+  ov_far_plain       n=126 C_RESPOND=6 (5%)  C_RESPONSE=1 (1%)  C_RESUME=92 (73%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=25 (20%)
+  ov_far_voc         n=126 C_RESPOND=6 (5%)  C_RESUME=77 (61%)  C_UNKNOWN=43 (34%)
+  bkg_other_far      n=126 C_RESPOND=7 (6%)  C_RESUME=83 (66%)  C_UNCERTAIN_HANDLING=2 (2%)  C_UNKNOWN=34 (27%)
+  bkg_libri_far      n=126 C_RESPOND=2 (2%)  C_RESUME=76 (60%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=45 (36%)
+  int_near           n=126 C_RESPOND=26 (21%)  C_RESUME=48 (38%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=48 (38%)
+  int_near_voc       n=126 C_RESPOND=23 (18%)  C_RESUME=45 (36%)  C_UNCERTAIN_HANDLING=4 (3%)  C_UNKNOWN=54 (43%)
+  int_far            n=126 C_RESPOND=5 (4%)  C_RESUME=75 (60%)  C_UNCERTAIN_HANDLING=3 (2%)  C_UNKNOWN=43 (34%)
+=== JUDGE_ALL_DONE 2026-11-12 14:20:03

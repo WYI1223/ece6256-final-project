@@ -3,7 +3,8 @@
 # Submit from $W/logs, e.g.
 #   sbatch --export=ALL,TRAIN=$W/data/synth/train_both_v0/train.jsonl,NAME=lora_both_v0 $W/pace/slurm/lora_sidetalk.sbatch
 # Optional env: EVAL (jsonl), STEPS (2000), BATCH (8), DUR (40: the synth clips are 9-39 s, every clip is one
-# window; 60 only adds padding), LR (2e-6), SEED (0).
+# window; 60 only adds padding), LR (2e-6), SEED (0), CKPT_FREQ (500; 1000 keeps only the 1,000- and 2,000-step
+# adapters, 1.5 GB per run instead of 2.2).
 # Output: $W/runs/<NAME>_s<SEED>_<jobid>/ with checkpoints/ (adapters), metrics.train.jsonl, args.yaml; the filled
 # config and the filtered clip list in $W/configs/<NAME>_s<SEED>_<jobid>.{yaml,train.jsonl}.
 #SBATCH -J lora_sidetalk
@@ -24,7 +25,7 @@ source "$W/envs/moshi-ft/bin/activate"
 TRAIN=${TRAIN:?TRAIN=path to train.jsonl}
 NAME=${NAME:-lora_sidetalk}
 EVAL=${EVAL:-}
-STEPS=${STEPS:-2000}; BATCH=${BATCH:-8}; DUR=${DUR:-40}; LR=${LR:-2e-6}; SEED=${SEED:-0}
+STEPS=${STEPS:-2000}; BATCH=${BATCH:-8}; DUR=${DUR:-40}; LR=${LR:-2e-6}; SEED=${SEED:-0}; CKPT_FREQ=${CKPT_FREQ:-500}
 DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
 
 echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)"
@@ -48,7 +49,7 @@ with open(dst, "w") as f:
 print(f"== {len(keep)} of {len(rows)} clips have an alignment json; {sum(r['duration'] for r in keep)/3600:.2f} h used")
 PY
 TRAIN="$TRAIN_USED"
-sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__DO_EVAL__#$DO_EVAL#g" \
+sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g" \
     "$W/pace/configs/lora_sidetalk.template.yaml" > "$CFG"
 echo "== config: $CFG"; cat "$CFG"
 

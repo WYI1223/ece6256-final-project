@@ -10,6 +10,8 @@
 #           LORA (a moshi-finetune <checkpoint>/consolidated dir: lora.safetensors + config.json) to run Moshi with an adapter
 #           DATA (full path; overrides DATASET) for a synth/ FDB-format set, with TASKS set to its arm names, e.g.
 #   DATA=$W/data/synth/fdb_test_v0 TASKS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_plain ov_far_voc bkg_other_far bkg_libri_far int_near int_near_voc int_far" OUT=moshi_synth_test_v0 sbatch ...
+#           KEEP_WAV=0 deletes every wav under raw/ once the metrics are written (the input copies and Moshi's output
+#           audio, 2.2 GB per test-set run); the json files the judge and summarize_runs.py read stay.
 #SBATCH -J moshi_fdb
 #SBATCH -o moshi_fdb_%j.out
 #SBATCH -N 1
@@ -57,6 +59,10 @@ echo "== FDB-format transcripts from Moshi's text stream =="
 python -I "$W/pace/scripts/moshi_text_to_fdb_json.py" "$RUN/raw" --tasks $TASKS
 echo "== VAD timing metrics =="
 python -I "$W/pace/scripts/vad_metrics.py" --run_root "$RUN/raw" --tasks $TASKS --out "$RUN/vad_metrics_raw.csv" --quiet
+if [ "${KEEP_WAV:-1}" = "0" ]; then
+  n=$(find "$RUN/raw" -name '*.wav' -type f -print -delete | wc -l)
+  echo "== KEEP_WAV=0: deleted $n wav files under $RUN/raw (metrics CSV and json kept)"
+fi
 echo "== done: $(date)"
 du -sh "$RUN"
 echo INFER_DONE

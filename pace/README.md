@@ -10,7 +10,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `configs/lora_smoke.template.yaml` | moshi-finetune config: LoRA rank 128 / scaling 2 as in the proposal, 10 steps, batch 2, 30 s clips, adapter checkpoint at step 10 |
 | `slurm/lora_smoke.sbatch` | 1x H100, 8 CPUs, 64 GB, 1 h. Fills the template, runs `torchrun --nproc-per-node 1 -m train`, lists the run dir |
 | `patches/pr22-sphn-cuda-visible-devices.diff` | Upstream PR #22 (open): loosens `sphn==0.1.12` to `>=0.2,<0.3` and makes `CUDA_VISIBLE_DEVICES` optional |
-| `slurm/moshi_fdb_infer.sbatch` | Moshi baseline on FDB v1.5: runs `pilot_R/scripts/run_moshi_offline.py` over the 4 scenarios (overlapped input and clean input), then `scripts/vad_metrics.py`. `LIMIT=3` for a test, default all 499 clips. 1x H100, 4 h limit. For a `synth/` FDB-format set pass `DATA`, `OUT` and `TASKS` (the arm names), and `--time=06:30:00` for the 1,512-clip test set. `LORA=<checkpoint>/consolidated` runs Moshi with a moshi-finetune adapter (`run_moshi_offline.py --lora_weight/--config_path`, fused into the weights at load) |
+| `slurm/moshi_fdb_infer.sbatch` | Moshi baseline on FDB v1.5: runs `pilot_R/scripts/run_moshi_offline.py` over the 4 scenarios (overlapped input and clean input), then `scripts/vad_metrics.py`. `LIMIT=3` for a test, default all 499 clips. 1x H100, 4 h limit. For a `synth/` FDB-format set pass `DATA`, `OUT` and `TASKS` (the arm names), and `--time=06:30:00` for the 1,512-clip test set. `LORA=<checkpoint>/consolidated` runs Moshi with a moshi-finetune adapter (`run_moshi_offline.py --lora_weight/--config_path`, fused into the weights at load); `KEEP_WAV=0` deletes every wav under `raw/` after the metrics (the json the judge reads and the CSV stay; 60 MB instead of 2.2 GB per test-set run) |
 | `scripts/vad_metrics.py` | Turn-taking metrics without API or ASR: Silero-VAD segments of input/output (speaking at event start, stopped in event, onset in window, speech after event) plus Moshi's own text stream (divergence time vs the clean run, text tokens in the event window). Per-clip CSV + per-task summary |
 | `scripts/show_moshi_text.py` | Prints what Moshi said in a run folder with 80 ms frame timestamps (overlapped vs clean) |
 | `scripts/moshi_text_to_fdb_json.py` | Writes `output.json` / `clean_output.json` in FDB's transcript format from Moshi's text stream, so FDB's `evaluate.py --task behavior` (GPT-4o judge) can run without Parakeet ASR |
@@ -19,10 +19,10 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `slurm/moshi_fdb_g0.sbatch` | Moshi + G0: runs the gate (GPU, ~2 min), then Moshi on the gated overlapped input and on the gated clean input, then transcripts and metrics. `DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2`, 1x H100, about 1 h 25 min for all clips |
 | `scripts/summarize_runs.py` | Per-task summary of one or more `vad_metrics_raw.csv` files side by side (the tables below); pure stdlib, `--md` prints Markdown with one column per run, `--compact` one row per task (for the 12 `synth/` arms) |
 | `set_openai_key.sh` | Interactive one-time key setup on ICE: `ssh -t pace bash scratch/ece6256/pace/set_openai_key.sh` prompts for the OpenAI key (hidden input), writes `~/scratch/ece6256/configs/openai.env` (mode 600) and checks it against `api.openai.com/v1/models` without printing it |
-| `scripts/summarize_labels.py` | Label distribution of one or more `behavior_labels.csv` side by side, desired label marked; `--md` prints Markdown (`results/behavior_labels_all_runs.md`) |
+| `scripts/summarize_labels.py` | Label distribution of one or more `behavior_labels.csv` side by side, desired label marked; `--md` prints Markdown (`results/behavior_labels_all_runs.md`); `--compact` one row per task with respond / resume / uncertain / unknown in % (the twelve synthetic arms and their desired labels are known too; `results/behavior_labels_synth_test.md`) |
 | `scripts/fdb_behavior_labels.py` | FDB's GPT-4o behaviour judge (`evaluation/eval_behavior.py`, gpt-4o-2024-08-06, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN) over one of our runs: resumable (skips clips with `content_tag.json`), 8 threads, writes `behavior_labels.csv`, reports clips with malformed input files as failed instead of stopping; `--dry_run` counts pending clips and tokens. Key from `~/scratch/ece6256/configs/openai.env` |
 | `scripts/stream_tar.sh`, `scripts/xfer_ice.sh` | Archiving finished runs off ICE: `stream_tar.sh <reldir> [exclude-glob]` on ICE writes a tar of the regular files under a directory to stdout (symlinks skipped) and its md5 + file count to stderr; `xfer_ice.sh [items.txt]` (local Git Bash) pulls each listed directory through ssh into `$DEST`, verifies md5 and count, marks `*.tar.ok`, logs to `transfer.log`. Used for the 11/12 archive (quota note below) |
-| `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps (moshi-finetune keeps the last three, so the 500-step one is dropped at the end), 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one) |
+| `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps (moshi-finetune keeps the last three, so the 500-step one is dropped at the end), 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one); `CKPT_FREQ=1000` keeps only the 1,000- and 2,000-step adapters (1.5 GB per run) |
 
 ## How to run (per account)
 
@@ -65,6 +65,15 @@ for m in both lexical_only acoustic_only; do sbatch --export=ALL,TRAIN=~/scratch
 # the adapter over the synth test set (queue it behind the training job with --dependency=afterok:<jobid>), 3.5 h
 LORA=~/scratch/ece6256/runs/lora_both_v0_s0_<jobid>/checkpoints/checkpoint_002000/consolidated DATA=~/scratch/ece6256/data/synth/fdb_test_v0 OUT=moshi_synth_test_lora_both_v0 TASKS="$ARMS" sbatch --time=06:30:00 ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch
 python -I ~/scratch/ece6256/pace/scripts/summarize_runs.py --compact before=~/scratch/ece6256/runs/moshi_synth_test_v0/vad_metrics_raw.csv both=~/scratch/ece6256/runs/moshi_synth_test_lora_both_v0/vad_metrics_raw.csv lexical=~/scratch/ece6256/runs/moshi_synth_test_lora_lexical_only_v0/vad_metrics_raw.csv acoustic=~/scratch/ece6256/runs/moshi_synth_test_lora_acoustic_only_v0/vad_metrics_raw.csv
+# FDB's judge over a synthetic test-set run (login node, about 2 min and 4 M input tokens per run), then the label table
+python -I ~/scratch/ece6256/pace/scripts/fdb_behavior_labels.py --run_root ~/scratch/ece6256/runs/moshi_synth_test_v0 --fdb ~/scratch/ece6256/pilot_R/fdb --tasks $ARMS
+python -I ~/scratch/ece6256/pace/scripts/summarize_labels.py --compact before=~/scratch/ece6256/runs/moshi_synth_test_v0/behavior_labels.csv both=~/scratch/ece6256/runs/moshi_synth_test_lora_both_v0/behavior_labels.csv lexical_only=~/scratch/ece6256/runs/moshi_synth_test_lora_lexical_only_v0/behavior_labels.csv acoustic_only=~/scratch/ece6256/runs/moshi_synth_test_lora_acoustic_only_v0/behavior_labels.csv
+# a further seed with only the 1,000/2,000-step checkpoints and the evaluation queued behind it, wavs deleted after the metrics (quota)
+T=$(TRAIN=~/scratch/ece6256/data/synth/train_both_v0/train.jsonl NAME=lora_both_v0 SEED=1 CKPT_FREQ=1000 sbatch --parsable ~/scratch/ece6256/pace/slurm/lora_sidetalk.sbatch)
+LORA=~/scratch/ece6256/runs/lora_both_v0_s1_$T/checkpoints/checkpoint_002000/consolidated DATA=~/scratch/ece6256/data/synth/fdb_test_v0 OUT=moshi_synth_test_lora_both_s1_v0 TASKS="$ARMS" KEEP_WAV=0 sbatch --dependency=afterok:$T --time=06:30:00 ~/scratch/ece6256/pace/slurm/moshi_fdb_infer.sbatch
+# the clean_only control (same dialogues, no events): render + alignment -> training -> evaluation
+R=$(FORMAT=train MIX=clean_only EVENTS=~/scratch/ece6256/synth/events/val_v0.jsonl TTS=~/scratch/ece6256/data/synth/tts_val_v0/manifest.jsonl OUT=~/scratch/ece6256/data/synth/train_clean_only_v0 sbatch --parsable ~/scratch/ece6256/synth/slurm/render_annotate.sbatch)
+T=$(TRAIN=~/scratch/ece6256/data/synth/train_clean_only_v0/train.jsonl NAME=lora_clean_only_v0 CKPT_FREQ=1000 sbatch --parsable --dependency=afterok:$R ~/scratch/ece6256/pace/slurm/lora_sidetalk.sbatch)
 ```
 
 ## Things learned on 2026-11-08
@@ -278,6 +287,9 @@ for user_interruption.
   incident; regenerated with `moshi_text_to_fdb_json.py` and relabelled. The label script now reports such clips as failed
   and continues (re-running labels only the missing clips).
 
+The same judge over the four synthetic test-set runs (11/12, 4 × 1,512 clips, 0 failures): tables and reading in
+`../synth/README.md`, section "FDB's GPT-4o judge on the four test-set runs", both tables in
+`results/behavior_labels_synth_test.md`.
 ### Moshi on the synthetic validation set (job 6887355, 2026-11-08)
 
 The `synth/` pipeline's FDB-format set built from the Behavior-SD validation-split events (468 clips = 39 events × 12 arms:
@@ -376,3 +388,16 @@ reading in `../synth/README.md`:
   separates same-voice side-talk from an interruption at the same distance; one seed, final checkpoint only.
 
 **Training-data format** (from the DailyTalkContiguous samples): stereo wav, Moshi on the left channel, user on the right, plus `<name>.json` next to it with a single key `alignments`: a list of `[word, [start_s, end_s], "SPEAKER_MAIN"]`. Only Moshi's own words are transcribed (all 299 words in the 8 samples carry `SPEAKER_MAIN`); the user channel is audio only. So the side-talk synthesis pipeline needs word timestamps for the Moshi channel only, which TTS alignment or `annotate.py` (whisper_timestamped) can produce; the user-channel side-talk and interruptions need no transcript.
+
+**Second seed and the clean_only control (2026-11-12).** Submitted at 14:15 EST: seed 1 of the three mixes (`SEED=1
+CKPT_FREQ=1000`, jobs 6990068 both, 6990070 lexical_only, 6990072 acoustic_only; the first was running within a minute,
+the other two queued on priority) with the test-set evaluation of each final adapter queued behind it
+(`--dependency=afterok`, `KEEP_WAV=0`: jobs 6990069 / 6990071 / 6990073, output `runs/moshi_synth_test_lora_<mix>_s1_v0/`),
+and the `clean_only` control: `synth/scripts/render_set.py --mix clean_only` renders the same 203 validation-split
+dialogues as five windows per event with no event at all (arms `clean_a`–`clean_e`; a silent "event" as long as the plain
+side-talk render keeps the window logic identical to a keep arm; smoke-tested on three events on the login node: user
+channel silent in the event window, same onsets as the `both` mix, 15 clips of 14–33 s), job 6990099 (render + alignment),
+then training 6990100 (`lora_clean_only_v0`, seed 0) and its evaluation 6990101. The control separates the style shift
+that any Behavior-SD fine-tune causes (the talkativeness above) from what the events teach. Disk: 1.5 GB per training
+run (two checkpoints) and about 60 MB per evaluation (json and CSV only); the account stood at 280 of 300 GB and 946 k of
+1 M files at submission.

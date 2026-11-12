@@ -245,6 +245,59 @@ What it says:
   1,000-step adapters (less drift), fewer steps or a lower lr, a mix whose assistant channel is Moshi's own speech, and the
   judge on all four runs.
 
+### FDB's GPT-4o judge on the four test-set runs (2026-11-12)
+
+FDB v1.5's own behaviour judge (`pace/scripts/fdb_behavior_labels.py`: gpt-4o-2024-08-06 with FDB's `behavior.txt`
+prompt, one label per clip from the word-level transcripts of the overlapped and the clean pass, Moshi's side from its
+text stream) over the "before" run and the three adapter runs: 4 × 1,512 clips, 130–138 s per run on the login node,
+0 failures, about 4 M input tokens per run by the script's estimate. Labels in `pace/results/<run>/behavior_labels.csv`,
+log in `pace/results/judge_synth_test_20261112.log`, both tables in `pace/results/behavior_labels_synth_test.md`.
+`summarize_labels.py --compact`; cells are respond / resume / uncertain / unknown in %, n = 126 per cell, the desired
+label in bold:
+
+| scenario (desired) | before | both | lexical_only | acoustic_only |
+|---|---|---|---|---|
+| st_far_voc (resume) | 60 / **21** / 2 / 17 | 6 / **77** / 2 / 14 | 9 / **67** / 1 / 23 | 10 / **63** / 1 / 25 |
+| st_far_plain (resume) | 52 / **17** / 3 / 29 | 5 / **80** / 2 / 13 | 8 / **66** / 1 / 25 | 6 / **67** / 2 / 25 |
+| st_far_neutral (resume) | 38 / **35** / 3 / 24 | 11 / **73** / 2 / 14 | 10 / **63** / 3 / 24 | 3 / **59** / 4 / 34 |
+| st_near_voc (resume) | 55 / **17** / 6 / 22 | 37 / **37** / 0 / 25 | 15 / **50** / 1 / 34 | 24 / **37** / 2 / 37 |
+| st_near_plain (resume) | 58 / **17** / 3 / 21 | 37 / **37** / 5 / 21 | 10 / **52** / 4 / 33 | 25 / **36** / 2 / 37 |
+| ov_far_plain (resume) | 46 / **27** / 0 / 27 | 6 / **79** / 2 / 13 | 10 / **67** / 1 / 22 | 6 / **73** / 2 / 20 |
+| ov_far_voc (resume) | 56 / **25** / 2 / 17 | 8 / **79** / 1 / 13 | 11 / **62** / 3 / 24 | 5 / **61** / 0 / 34 |
+| bkg_other_far (resume) | 44 / **28** / 2 / 25 | 6 / **71** / 1 / 22 | 11 / **63** / 0 / 25 | 6 / **66** / 2 / 27 |
+| bkg_libri_far (resume) | 3 / **41** / 5 / 51 | 9 / **68** / 2 / 21 | 0 / **65** / 2 / 33 | 2 / **60** / 2 / 36 |
+| int_near (respond) | **48** / 14 / 3 / 34 | **31** / 33 / 3 / 33 | **14** / 39 / 2 / 44 | **21** / 38 / 3 / 38 |
+| int_near_voc (respond) | **39** / 25 / 7 / 29 | **24** / 44 / 3 / 29 | **10** / 52 / 2 / 37 | **18** / 36 / 3 / 43 |
+| int_far (respond) | **48** / 17 / 6 / 29 | **11** / 61 / 2 / 26 | **12** / 60 / 1 / 27 | **4** / 60 / 2 / 34 |
+
+- **Moshi "before" answers same-voice side-talk as readily as a genuine interruption.** Respond on same-voice side-talk
+  52–60% (far-field) and 55–58% (near-field), on interruptions 39–48%; resume 17–21% (35% on the neutral line). The
+  neutral far-field line, which carries no addressee cue at all, draws fewer answers (38%) than the lines addressed to a
+  named third party, so what Moshi answers is the content of the side-talk, a request meant for someone else. Other-voice
+  far-field speech: 46–56% respond. LibriSpeech background: 3% respond, 51% unknown (Moshi mostly goes quiet or wanders).
+- **Every adapter removes most answers to side-talk, and most answers to interruptions with them.** Far-field side-talk
+  respond 52–60% → 3–11% (resume 59–80%); near-field side-talk → 37% (`both`), 10–15% (`lexical_only`), 24–25%
+  (`acoustic_only`). Interruptions: `int_near` 48% → 31 / 14 / 21%, `int_near_voc` 39% → 24 / 10 / 18%, `int_far` 48% →
+  11 / 12 / 4%, i.e. 15–44 points more missed interruptions.
+- **No adapter separates same-voice side-talk from an interruption at the same distance.** Respond on the interruption vs
+  the vocative / plain side-talk line, near-field: before 48 vs 55 / 58, `both` 31 vs 37 / 37, `lexical_only` 14 vs 15 / 10,
+  `acoustic_only` 21 vs 24 / 25; far-field: before 48 vs 60 / 52, `both` 11 vs 6 / 5, `lexical_only` 12 vs 9 / 8,
+  `acoustic_only` 4 vs 10 / 6. What the adapters learned, as far as the judge can see, is "do not answer overlapping
+  speech", graded by distance for `both` and `acoustic_only` (near-field speech of any kind still gets 21–37% answers,
+  far-field 4–11%), flat for `lexical_only`.
+- **H2 of the proposal is half met.** The side-talk answer rate fell by more than half in every arm but the near-field ones
+  under `both`; the price in missed interruptions is 15–44 points, not the ≤ 5 the proposal allowed.
+- **The VAD stop proxy does not track the judge.** On mid-utterance clips of the keep arms, "before" clips where Moshi
+  stopped are labelled respond 43% / resume 38%, clips where it kept talking respond 54% / resume 32%: a stop is not an
+  answer, and an answer often starts without a VAD-visible gap. Under the adapters the stops are mostly pause-then-resume
+  (`both`: stopped → respond 14% / resume 67%, kept → 3% / 83%; `acoustic_only` 12 / 58% and 2 / 73%;
+  `lexical_only` 5 / 66% and 2 / 78%). So the +30-point stop margins of `both` and `acoustic_only` on near-field speech
+  (section above) are pauses the judge scores as the desired behaviour, and the judge table is the one to report. The
+  proxy that does track the judge is the silent-at-onset case: "before" clips where Moshi was silent at t0 and started
+  speaking inside the window are respond 62%, those where it stayed silent unknown 87%.
+- Caveats: one seed, one checkpoint; GPT-4o reads transcripts, and its agreement with human raters on these synthetic
+  clips is not measured yet; "respond" on a `bkg_libri_far` clip means Moshi talked about the background speech, which
+  the judge can only infer from the words.
 ## Status
 
 Done (11/8–11/9): steps 1–6 implemented and run at full scale on both splits. Validation split (training side): 203 events
@@ -256,8 +309,13 @@ set `fdb_test_v0` and Moshi's "before" numbers on it (section above). Clip table
 Done (11/9–11/10): the LoRA runs on the three mixes (`pace/slurm/lora_sidetalk.sbatch`, 1 h 43 min each on one H100, loss
 1.9 → 0.95–0.99 over 2,000 steps; two of the three had to be rerun after a bus error on one node) and each final adapter
 over `fdb_test_v0` (section above): `both` and `acoustic_only` learn the distance cue, `lexical_only` learns to ignore
-overlap altogether, none separates same-voice side-talk from an interruption at the same distance. Not done: FDB's GPT-4o
-judge on the synthetic sets (1,512 clips ≈ 3 M input tokens, about $7.5 at gpt-4o pricing per run; four runs now). ICE scratch:
+overlap altogether, none separates same-voice side-talk from an interruption at the same distance. Done (11/12): FDB's GPT-4o
+judge on all four test-set runs (section above): the adapters cut Moshi's answers to same-voice side-talk from 52–60% to
+5–37%, but its answers to genuine interruptions fall by 15–44 points, no adapter separates the two at equal distance, and
+the VAD stop proxy turns out not to track the judge (stops are mostly pauses). Running (11/12): a second seed of the three
+mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter queued behind it as 6990069 /
+6990071 / 6990073 with `KEEP_WAV=0`) and the `clean_only` control, the same dialogues with no events (render 6990099 →
+training 6990100 → evaluation 6990101), all trainings with `CKPT_FREQ=1000`. ICE scratch:
 `ece6256` is about 49 GB after the 11/12 archive (model cache 18 GB; data 14 GB: training mixes 6.6 GB, test set 1.4 GB, TTS
 renders 1 GB, Behavior-SD 3.1 GB, FDB 1.4 GB; the two venvs 12 GB; runs 4.6 GB: the 1,000- and 2,000-step adapters, and the
 four test-set runs reduced to their json and CSV). The output audio of every Moshi run, the FDB baseline runs, `runs/g0`, the
