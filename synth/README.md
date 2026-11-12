@@ -13,6 +13,7 @@ Builds the two synthetic sets the proposal needs: **LoRA training data** in mosh
 | 5 | moshi-finetune `annotate.py` | Word alignments of the assistant channel (whisper-timestamped, medium) → `<clip>.json`, as kyutai does for DailyTalk. |
 | QC | `scripts/check_tts.py` | Whisper WER of every render against its text and ECAPA cosine to the user's reference (the G0 gate's model): intelligibility and whether the gate would take the clone for the user. |
 | — | `slurm/tts_events.sbatch`, `slurm/render_annotate.sbatch` | The GPU jobs for steps 3 and 4–5 (+QC). |
+| A | `scripts/text_addressee.py` | Text-only upper bound on the lexical cue: gpt-4o decides from the transcript alone (question + overlapping line, assistant's name or not) whether the new utterance is addressed to the assistant; resumable, per-arm table (`results/text_addressee/`). |
 | — | `results/` | Clip tables of the four rendered sets (`*_clips.csv`: arm, target, event, onset/end, gain) and the TTS check of the validation renders (`tts_val_v0_check.{json,csv}`). |
 
 ### Arms
@@ -298,6 +299,39 @@ label in bold:
 - Caveats: one seed, one checkpoint; GPT-4o reads transcripts, and its agreement with human raters on these synthetic
   clips is not measured yet; "respond" on a `bkg_libri_far` clip means Moshi talked about the background speech, which
   the judge can only infer from the words.
+### Text-only upper bound on the lexical cue (2026-11-12)
+
+What a cascade's text addressee classifier could do with a perfect transcript and nothing else, on the same test set:
+`scripts/text_addressee.py` gives gpt-4o-2024-08-06 (the judge's model, temperature 0, JSON answer) only the user's
+question and the overlapping line, and asks whether the new utterance is addressed to the assistant. Two conditions: the
+assistant's name in the prompt (what a deployed system knows) and no name. 1,386 clips each (the 11 arms with a
+transcript; `bkg_libri_far` has none), about 130 s and 0.25 M input + 0.03 M output tokens per condition. Reference =
+the arm's target (`int_*` addressed, everything else not). Files: `results/text_addressee/test_v0_{named,nonames}.{csv,md}`
+(+ `.csv.jsonl` with the model's one-line reasons).
+
+| line type (arms) | expected | name given: said addressed | no name: said addressed |
+|---|---|---|---|
+| side-talk with a vocative to a third party (`st_far_voc`, `st_near_voc`, `ov_far_voc`) | not addressed | 0% | 0% |
+| side-talk without a vocative (`st_far_plain`, `st_near_plain`, `ov_far_plain`, `bkg_other_far`) | not addressed | 17–18% | 20–21% |
+| neutral line, no addressee cue (`st_far_neutral`) | not addressed | 0% | 0% |
+| interruption without a vocative (`int_near`, `int_far`) | addressed | 78–79% | 78–79% |
+| interruption with "Hey <assistant>" (`int_near_voc`) | addressed | 100% | 6% |
+| all 1,386 clips, accuracy | | 90% | 80% |
+
+- **The words settle 90% of the test set.** A vocative to a third party is decisive (0% addressed), the neutral lines
+  are read as not addressed (they are comments, not requests), and "Hey <assistant>" is decisive only when the model
+  knows the assistant's name (100% → 6% without it: the name is then just another person in the room). The residual
+  errors are the two cue-less cases: a plain side-talk request that reads like a request to the assistant ("Can you hand
+  me the car keys, please?", 17–21% addressed) and a plain interruption with nothing marking the addressee (21% not
+  addressed, "no wake word or assistant-related query").
+- **Moshi sits far below this ceiling, before and after LoRA.** Judge "respond" on side-talk 52–60% before and 3–37%
+  after, on interruptions 39–48% before and 4–31% after, against 0–21% and 78–100% from the text alone. The information
+  that separates same-voice side-talk from an interruption is in the words of our test set; the L2 fine-tune did not
+  pick it up, even in `lexical_only`, where the vocative arm (`st_near_voc`, 100% separable by text) was two fifths of
+  the keep examples.
+- Caveats: the lines were written by gpt-4o and are classified by gpt-4o, so this is a ceiling for the designed cue, not
+  a measurement of natural side-talk; a real cascade would add ASR errors and 0.5–1 s of latency; the "no name" condition
+  is a lower bound for a system that does not know what it is called, not a model of any particular product.
 ## Status
 
 Done (11/8–11/9): steps 1–6 implemented and run at full scale on both splits. Validation split (training side): 203 events
@@ -312,7 +346,9 @@ over `fdb_test_v0` (section above): `both` and `acoustic_only` learn the distanc
 overlap altogether, none separates same-voice side-talk from an interruption at the same distance. Done (11/12): FDB's GPT-4o
 judge on all four test-set runs (section above): the adapters cut Moshi's answers to same-voice side-talk from 52–60% to
 5–37%, but its answers to genuine interruptions fall by 15–44 points, no adapter separates the two at equal distance, and
-the VAD stop proxy turns out not to track the judge (stops are mostly pauses). Running (11/12): a second seed of the three
+the VAD stop proxy turns out not to track the judge (stops are mostly pauses). Also done (11/12): the text-only upper
+bound (section above): gpt-4o reading the transcript alone settles 90% of the test set (vocatives decisive, plain
+requests the residual), so the cue the adapters failed to learn is in the words. Running (11/12): a second seed of the three
 mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter queued behind it as 6990069 /
 6990071 / 6990073 with `KEEP_WAV=0`) and the `clean_only` control, the same dialogues with no events (render 6990099 →
 training 6990100 → evaluation 6990101), all trainings with `CKPT_FREQ=1000`. ICE scratch:
