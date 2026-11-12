@@ -1,0 +1,127 @@
+{
+ "_comment": [
+  "Text judges for synth/scripts/text_addressee_multi.py (design/clarify_once.md section 3.1). Model ids fixed here, not",
+  "in .env, so a run is reproducible; chosen on 2026-11-12 from each platform's /models list. Keys come from the",
+  "environment variable named in key_env (filled in .env / ICE configs/judges.env, never in git). Every judge is called",
+  "through the OpenAI SDK; base_url_env, when set and non-empty in the environment, overrides base_url (SiliconFlow has a",
+  ".cn and a .com endpoint). extra_body enable_thinking=false keeps the Qwen3 hybrid models in direct-answer mode.",
+  "Prices are the platforms' public list prices at the time and are only for the cost note in the README."
+ ],
+ "run_date": "2026-11-12",
+ "judges": [
+  {
+   "name": "gpt4o",
+   "model": "gpt-4o-2024-08-06",
+   "base_url": "https://api.openai.com/v1",
+   "base_url_env": "OPENAI_BASE_URL",
+   "key_env": "OPENAI_API_KEY",
+   "json_mode": true,
+   "workers": 8,
+   "note": "the FDB judge's model; wrote the test lines too"
+  },
+  {
+   "name": "deepseek",
+   "model": "deepseek-flash",
+   "base_url": "https://api.deepseek.com",
+   "base_url_env": "DEEPSEEK_BASE_URL",
+   "key_env": "DEEPSEEK_API_KEY",
+   "json_mode": true,
+   "workers": 8,
+   "max_tokens": 1024,
+   "extra_body": {
+    "thinking": {
+     "type": "disabled"
+    }
+   },
+   "note": "deepseek-flash reasons before answering unless thinking is disabled"
+  },
+  {
+   "name": "claude",
+   "model": "claude-sonnet-5-5",
+   "base_url": "https://api.anthropic.com/v1/",
+   "key_env": "ANTHROPIC_API_KEY",
+   "headers": {
+    "anthropic-version": "2023-06-01"
+   },
+   "json_mode": false,
+   "workers": 4,
+   "note": "Anthropic's OpenAI-compatible endpoint; the model rejects temperature; no JSON mode, answers parsed leniently",
+   "temperature": null,
+   "max_tokens": 120
+  },
+  {
+   "name": "mimo",
+   "model": "mimo-v2.6-flash",
+   "base_url": "https://api.xiaomimimo.com/v1",
+   "base_url_env": "MIMO_BASE_URL",
+   "key_env": "MIMO_API_KEY",
+   "json_mode": false,
+   "workers": 4,
+   "max_tokens": 2048,
+   "extra_body": {
+    "thinking": {
+     "type": "disabled"
+    }
+   },
+   "note": "reasoning model: the thinking goes to reasoning_content and empties the budget unless disabled; large budget as a fallback"
+  },
+  {
+   "name": "sf_qwen3_8b",
+   "model": "Qwen/Qwen3-8B",
+   "base_url": "https://api.siliconflow.cn/v1",
+   "base_url_env": "SILICONFLOW_BASE_URL",
+   "key_env": "SILICONFLOW_API_KEY",
+   "json_mode": false,
+   "extra_body": {
+    "enable_thinking": false
+   },
+   "workers": 4,
+   "note": "8B dense, the size of Moshi's text backbone"
+  },
+  {
+   "name": "sf_qwen25_7b",
+   "model": "Qwen/Qwen2.5-7B-Instruct",
+   "base_url": "https://api.siliconflow.cn/v1",
+   "base_url_env": "SILICONFLOW_BASE_URL",
+   "key_env": "SILICONFLOW_API_KEY",
+   "json_mode": false,
+   "workers": 4,
+   "note": "7B dense, SiliconFlow's free tier"
+  },
+  {
+   "name": "sf_qwen35_9b",
+   "model": "Qwen/Qwen3.5-9B",
+   "base_url": "https://api.siliconflow.cn/v1",
+   "base_url_env": "SILICONFLOW_BASE_URL",
+   "key_env": "SILICONFLOW_API_KEY",
+   "json_mode": false,
+   "extra_body": {
+    "enable_thinking": false
+   },
+   "workers": 4
+  },
+  {
+   "name": "sf_glm4_9b",
+   "model": "THUDM/GLM-4-9B-0414",
+   "base_url": "https://api.siliconflow.cn/v1",
+   "base_url_env": "SILICONFLOW_BASE_URL",
+   "key_env": "SILICONFLOW_API_KEY",
+   "json_mode": false,
+   "workers": 4,
+   "note": "a second 9B family"
+  },
+  {
+   "name": "sf_qwen3_32b",
+   "model": "Qwen/Qwen3-32B",
+   "base_url": "https://api.siliconflow.cn/v1",
+   "base_url_env": "SILICONFLOW_BASE_URL",
+   "key_env": "SILICONFLOW_API_KEY",
+   "json_mode": false,
+   "extra_body": {
+    "enable_thinking": false
+   },
+   "workers": 4,
+   "note": "mid-size open reference"
+  }
+ ]
+}

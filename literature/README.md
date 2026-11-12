@@ -1,0 +1,202 @@
+# 文献库（2026-11-12 建）
+
+为 milestone / 论文的 Background、Related Work、Limitations 和"澄清一次"扩展（见 `../design/clarify_once.md`）准备的带注释文献清单。BibTeX 在 `library.bib`；已经在 `../proposal/proposal.bib` 里的条目不重复收录，直接用原来的 key。
+
+## 怎么读这份清单
+
+**核对等级**（每条末尾）：
+
+| 标记 | 含义 |
+|---|---|
+| ✓✓ | 两次独立抓取原始页面（arXiv / ACL Anthology / ISCA / Crossref / 会议页面），题目与作者一致 |
+| ✓ | 抓取过一次原始页面，题目与作者一致 |
+| P | 已在 `proposal.bib`，11/3 由团队按 arXiv 编号核对过 |
+| ? | 只有搜索摘要，没抓到原始页面；引用前必须自己核对 |
+
+**三条使用规则：**
+
+1. 摘要里的数字可以信；凡是注明"正文表格"的数字，是从 arXiv HTML 表格里读出来的，写进论文前对一遍 PDF。
+2. 2026 年的 arXiv 条目，录用会议以 arXiv comments 为准；清单里没写会议的就是页面上没有。
+3. 本清单是一次检索的结果（四个主题、各约 80–90 次检索/抓取），"没查到"不等于"不存在"。
+
+## 0. 对项目最要紧的八条
+
+1. **"提问确认听话人"没查到先例。** 没有工作把澄清提问作为全双工/流式语音模型应对听话人不确定的动作，也没有人量过一次澄清对后续 side-talk 的影响。最近的三个邻居：FDB v1.5 把简短确认记作可接受的 `Uncertain` 标签，但五个系统的产出率只有 0–2%（`lin2025fdb15`）；Siegert 等让语音助手"承认听话人判断不确定"并据此持续学习，但那是唤醒词时代重训分类器（`siegert2021admitting`）；Rudovic 等证明上一轮上下文能改善后续的"是否对设备说"判断，但用的是独立分类器（`rudovic2024ddsd`）。
+2. **主要风险：Moshi 不太会用上下文里的指令。** Instruct-FD 里 Moshi 对话轮指令的遵循率是 21.1%（正文表格），PersonaPlex 47.0%，人 89.6%（`tang2026instructfd`）；Peng 等发现全双工模型靠"被点名"和"沉默"这类表层触发开口，内容线索几乎不起作用（`peng2026floor`）。所以"拼接版"得到零结果是真实可能，设计里必须有对照让零结果也可报告。
+3. **零结果时的退路在激活层，而且和老师实验室的工作接得上。** 不训练就能改话轮行为的现有办法是 activation steering（`chang2026inertia`、`chen2026styletransfer`）；Latent-IM（Heck 组）从语音 LLM 内部表示里恢复并引导"acknowledge / check / query / explain / reply"这些对话动作的选择（`avsian2026latentim`），其中 check / query 就是澄清类动作。
+4. **Probe 这件事有先例，但没人 probe 过听话人。** Moshi 隐状态能预测话轮结束和 backchannel 时机（`riera2026sync`、`udupa2026turnmoshi`、`zufle2026backchannel`），MinMo / Freeze-Omni 的 L1 预测器本质上就是训练出来的 probe（`chen2025minmo`、`wang2024freezeomni`）。没查到任何对全双工或语音 LLM 隐状态做听话人 / talking-to-others 的 probe，也没查到 Moshi 的线性 probe（现有的是 LSTM、MLP、VAP 头）。
+5. **语调对听话人判断的贡献不小，但人也远没到满分。** 机器侧：2012 年的结果是语调特征比词汇特征强（EER 12.6% 对 23.1%，`shriberg2012listen`），只用开头一两秒的说话风格就能分（`shriberg2013style`）。人侧：只看转写 46%（不高于随机），听音频 58%，音视频 63%（`lunsford2006addressee`）。所以"语调不稳定、不能单独解决"成立，"语调帮助很小"不成立；我们用 TTS 合成的测试集可能抹掉了这条线索，Limitations 要正面写。
+6. **现在的语音 LLM 基本不用语调。** LISTEN、VoxParadox、StressTest 一致指向词汇主导；VoxParadox 还发现线索在编码器里还在、但 LLM 不用（`chen2026listen`、`pang2026voxparadox`、`yosha2025stresstest`）。这支持"信息在但没被用上"这个 probe 假设的合理性。
+7. **有现成的真人录制测试集可以考虑。** HumDial-FDBench 有演员录制的 "speech directed to others" 子任务（dev 200 / test 200，训练集 0 条），Moshi 的拒识总分垫底（`wang2026humdial`）。Duplex-MPE 是多人全双工 benchmark，动作空间只有回答 / 沉默 / 停下，没有"提问"（`ma2026duplexmpe`）。能拿到数据的话，比我们自己录更省事。
+8. **FDB v1.5 论文没有写 talking-to-others 用的是用户本人的声音。** 论文只写了远场处理（−8 dB、4 kHz 以上 −5 dB、两次反射），对打断和 backchannel 写了"same speaker voice"，对背景语音写了"different speaker voice"，对 talking-to-others 没写。我们"同声"的依据是自己的 ECAPA 测量（`pilot_R`），论文里要引自己的测量，不能说成 FDB 论文的说法。
+
+## 1. 澄清提问、确认与 grounding
+
+| key | 文献 | 要点 | 对我们的用处 | 核对 |
+|---|---|---|---|---|
+| `lin2025fdb15` | Lin et al., *Full-Duplex-Bench v1.5*, arXiv:2507.23159, ICASSP 2026 | 四种重叠场景；talking-to-others 的 judge 标签是 Respond / Resume / Uncertain / Unknown。正文表格：Moshi 0.20 / 0.19 / 0.02 / 0.59，GPT-4o Respond 0.91，Gemini Resume 0.99 | `Uncertain`（例："Could you repeat that?"）就是现成的"提问"类别，我们的 judge 表里已经有这一列 | P |
+| `siegert2021admitting` | Siegert et al., *Admitting the addressee detection faultiness of voice assistants…*, Cognitive Systems Research 70, 2021 | 系统主动表达对听话人判断的不确定，并用持续学习适应个人的称呼习惯 | 概念上最近的先例；它是重训分类器，不是对话内的一问一答。具体怎么"表达不确定"要读全文 | ✓（仅书目，摘要来自搜索摘要） |
+| `rudovic2024ddsd` | Rudovic et al., *Device-Directed Speech Detection for Follow-up Conversations Using LLMs*, arXiv:2411.00023 | 把上一句查询和 ASR 不确定性一起给 LLM，10% 误拒下误触发减少 20–40% | "先前上下文改善后续听话人判断"的直接证据，即我们的 carry-over 机制 | ✓✓ |
+| `peng2026proactive` | Peng et al., *Proactive for Uncertainty: Cause-Aware Error Diagnosis and Interactive Clarification for Spoken Dialogue Systems*, arXiv:2605.25404, EMNLP 2026 Findings | 级联系统里按错误成因触发多轮澄清，WER 最多降 31% | "不确定就问"在语音里最近的工作，但不确定的是"说了什么"，不是"对谁说" | ✓ |
+| `huang2026pardon` | Huang et al., *Pardon? Evaluating Conversational Repair in Large Audio-Language Models*, Findings of ACL 2026, pp. 19528–19541 | 可答 / 不可答配对的口语问题；EAR 分数是非补偿式的：该答时答、该问时问都要对 | 配对设计和非补偿式打分可以直接借用到"提问"的评测 | ✓✓ |
+| `zhang2023clarify` | Zhang & Choi, *Clarify When Necessary*, arXiv:2311.09469 | 把澄清拆成三件事：什么时候问、问什么、怎么用答案 | 正好对应我们的三步：触发、问句、之后的行为 | ✓ |
+| `shaikh2024grounding` | Shaikh et al., *Grounding Gaps in Language Model Generations*, NAACL 2024, arXiv:2311.09144 | LLM 的 grounding 行为比人少，偏好优化训练会让它更少 | 解释为什么模型不会自己问 | ✓ |
+| `zhang2024clamber` | Zhang et al., *CLAMBER*, ACL 2024, arXiv:2405.12063 | 约 1.2 万条；LLM 识别歧义差，CoT / few-shot 会让它过度自信 | 文本侧的澄清 benchmark 引用 | ✓ |
+| `gan2024clarqllm` | Gan et al., *ClarQ-LLM*, arXiv:2409.06097 | 任务型对话里的澄清与信息请求 benchmark | 同上 | ✓ |
+| `clark1991grounding` | Clark & Brennan, *Grounding in communication*, 1991 | grounding 判据、最小协作努力、不同媒介的 grounding 代价 | "问一句"是有代价的 grounding 行为，所以只问一次 | ✓（仅书目） |
+| `clark1989contributing` | Clark & Schaefer, *Contributing to Discourse*, Cognitive Science 13(2), 1989 | presentation / acceptance 两阶段 | 同上 | ✓ |
+| `purver2001means` | Purver, Ginzburg & Healey, *On the Means for Clarification in Dialogue*, SIGdial 2001 | 澄清请求的形式与读法的语料研究 | 标准分类引用；"对谁说"的澄清在分类里几乎没有 | ✓ |
+| `williams2007pomdp` | Williams & Young, *POMDPs for spoken dialog systems*, CSL 21(2), 2007 | 信念状态下的确认策略 | "置信度居中时确认"的决策论依据，接第 3 讲 | ✓（仅书目） |
+| `young2013pomdp` | Young et al., *POMDP-Based Statistical Spoken Dialog Systems: A Review*, Proc. IEEE 101(5), 2013 | 综述 | 同上 | ✓（仅书目） |
+| `bohus2005sorry` | Bohus & Rudnicky, *Sorry, I Didn't Catch That!*, SIGdial 2005 | 非理解错误与恢复策略的实证比较 | 恢复策略要实证比较的先例 | ✓ |
+
+## 2. 听话人检测与"是否对设备说"
+
+| key | 文献 | 要点 | 对我们的用处 | 核对 |
+|---|---|---|---|---|
+| `shriberg2012listen` | Shriberg, Stolcke, Hakkani-Tür & Heck, *Learning when to listen*, Interspeech 2012 | 人-人-机对话里判断是否对系统说。19% WER 下 EER：词汇 23.1%，语调 12.6%，合并 11.1% | 同一个人对系统和对旁人说话的经典设定，也是语调有用的最强证据；Heck 是作者之一 | ✓✓ |
+| `shriberg2013style` | Shriberg, Stolcke & Ravuri, *Addressee detection … speaking style*, Interspeech 2013 | 只用节奏和发声力度，不用 ASR、不用说话人归一化，开头一两秒就够 | 说话风格这条线索是流式可用的 | ✓ |
+| `mallidi2018ddud` | Mallidi et al., *Device-directed Utterance Detection*, Interspeech 2018, arXiv:1808.02504 | 声学 + 词汇 + 解码器特征融合，EER 5.2% | 标准 DDSD 基线：模型之外的独立分类器 | ✓ |
+| `wagner2024multimodal` | Wagner et al., *A Multimodal Approach to Device-Directed Speech Detection with LLMs*, arXiv:2403.14438 | 无触发词；多模态相对纯文本 EER 降 39%，相对纯音频降 61% | 只靠文本或只靠音频都不够 | ✓ |
+| `cohn2021alexa` | Cohn & Zellou, *Prosodic Differences in Human- and Alexa-Directed Speech…*, Frontiers in Communication 6, 2021 | 对 Alexa 说话更慢、基频更高、变化更大 | 语调差异真实存在，但依赖"对方是机器"的预设；模型越像人这条线索越弱（这句是我们的推断） | ✓ |
+| `kim2026sas` | Kim et al., *Selective Attention System (SAS)*, arXiv:2604.08412 | 把"是否对设备说"做成基于交互历史的序列决策；去掉历史 F1 从 0.86 掉到 0.57 | 历史上下文对听话人判断很重要 | ✓ |
+| `fukuda2026meetings` | Fukuda et al., *Evaluating LLMs' Abilities for Addressee, Turn-change, and Next Speaker Prediction in Meetings*, Interspeech 2026, arXiv:2606.17542 | AMI 上比较监督模型、文本 LLM、多模态 LLM 和人；多模态 LLM 的听话人检测仍低于人 | 听话人检测对 LLM 仍未解决 | ✓✓ |
+| `jovanovic2006addressee` | Jovanovic, op den Akker & Nijholt, *Addressee Identification in Face-to-Face Meetings*, EACL 2006 | 四人会议；话语 + 上下文 + 视线合起来最好 | 视线是主要贡献者，而语音模型没有 | ✓ |
+| `inoue2025addressee` | Inoue et al., *An LLM Benchmark for Addressee Recognition in Multi-modal Multi-party Dialogue*, IWSDS 2025, arXiv:2501.16643 | 三方对话；约 20% 的话轮有显式听话人 | LLM 听话人识别 benchmark | ✓ |
+| `mori2026address` | Mori et al., *On the Structure of Address in Multi-Party Dialogue: From Discrete Labels to Continuous Levels*, arXiv:2607.15648 | 主张"对谁说"是连续程度而非离散标签 | 支持存在一个"不确定"的中间带 | ✓ |
+
+另有未收入 bib 的：SELMA（arXiv:2501.19377，✓）、Ouchi & Tsuboi 2016（EMNLP，✓）、op den Akker & op den Akker 2009（SIGDIAL，✓）、Wei et al. *Multi-Party Chat*（arXiv:2304.13835，✓）、Al-Ratrout et al. *Who Is Talking to the Agent?*（arXiv:2610.07732，✓）。
+
+## 3. 多人语音交互的 benchmark 与系统
+
+| key | 文献 | 要点 | 对我们的用处 | 核对 |
+|---|---|---|---|---|
+| `wang2026humdial` | Wang et al., HumDial 全双工赛道论文, arXiv:2604.21406 | 演员录制的双声道数据；拒识子场景含 third-party speech（120 / 200 / 600）和 speech directed to others（0 / 200 / 200）。拒识总分：Moshi 22.8 垫底（正文表格） | 真人录制的"转头对别人说"测试集，没有训练数据 | P |
+| `ma2026duplexmpe` | Ma et al., *Duplex-MPE*, arXiv:2609.31948 | 2,000 个三到四人 + 一个助手的场景；显式 / 隐式点名成对。语音系统对两者的响应率没有显著差别，基于转写的 Gemini 3.1 Pro 差 64.3 点。动作空间没有"提问" | 最接近通话 / Discord 场景的 benchmark；可能的第二个测试平台 | ✓✓ |
+| `shih2026mpbench` | Shih et al., *MP-Bench*, EMNLP 2026 Findings, arXiv:2609.13076 | 12 个语音 agent；实时 agent 的多人理解 ≤ 22%，多人话轮接近随机 | "现在该不该我说"在多人音频里接近随机 | ✓✓ |
+| `xiong2026msibench` | Xiong et al., *MSI-Bench*, arXiv:2609.24812 | 过早响应率：Gemini 3.5 Flash 48.2%，GPT Realtime 2.1 28.1%，开源模型都 ≥ 66.1%（正文） | "没被点到就回答"被单独量出来 | P |
+| `zhong2026iraf` | Zhong et al., *IRAF*, arXiv:2606.06559 | 用目标说话人嵌入预测帧级可靠度门控 | 身份门控的干净例子，对同声 side-talk 按构造无效 | P |
+| `chen2025fireredchat` | Chen et al., *FireRedChat*, arXiv:2509.06502 | 个性化 VAD 只让主说话人打断 | 同上 | P |
+| `liu2026lychee` | Liu et al., *Hierarchical Acoustic-Semantic Modeling…*（Lychee-FD）, ACL 2026, pp. 9264–9280 | Limitations 里点名 side-talk 是未解决的失败：任何插话都会停 | 顶会论文承认问题未解决，提的修法都是数据或模型改动 | ✓ |
+
+另有：WearVox（arXiv:2601.02391，✓，含 side-talk 拒识任务）、MTR-DuplexBench（arXiv:2511.10262，Findings of ACL 2026，✓）、*Continue, Adapt, or Yield*（arXiv:2609.13117，✓）、HumDial 总览（arXiv:2601.05564，✓）。
+
+## 4. 全双工模型、话轮预测、训练方法
+
+**综述与模型**
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `lu2026survey` | Lu et al., 全双工综述, arXiv:2606.19453 | L0 模块级（外部调度）；L1 隐状态级（保留模块，但决策模块读 LLM 隐状态；MinMo 是主例，Freeze-Omni 在 L0/L1 边界）；L2 token 级（Moshi 等，取消显式决策模块）；L3 表示级（共享连续隐表示，"尚未实现"）。还指出 Fisher / Switchboard 没有第三方语音 | P |
+| `chen2025survey` | Chen & Yu, *From Turn-Taking to Synchronous Dialogue*, arXiv:2509.14515 | 另一种分法：engineered vs learned synchronization | ✓ |
+| `defossez2024moshi` | Moshi, arXiv:2410.00037 | 双流 + inner monologue | P |
+| `roy2026personaplex` | PersonaPlex, arXiv:2602.06053 | 基于 Moshi，带文本角色提示和声音提示 | P |
+| `nguyen2022dgslm` | Nguyen et al., *Generative Spoken Dialogue Language Modeling*, arXiv:2203.16502 | 2000 小时 Fisher 双声道，无文本双塔 | ✓ |
+| `chen2025minmo` | MinMo, arXiv:2501.06282 | Full Duplex Predictor：单层 Transformer + softmax，约 1800 万参数，输入是 LLM 隐状态 | ✓ |
+| `wang2024freezeomni` | Freeze-Omni, arXiv:2411.00774 | LLM 末层后加分类层，按 chunk 预测三种状态 | P |
+| `yu2025salmonn` | SALMONN-omni, arXiv:2505.17060 | 模型自己决定听说切换 | ✓ |
+
+**话轮预测与人类计时**
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `stivers2009universals` | Stivers et al., PNAS 106(26), 2009 | 十种语言都避免重叠、压缩沉默。注意：摘要说的是各语言均值落在跨语言均值 ±250 ms 内，"约 200 ms"这个数出自下一条 | ✓ |
+| `levinson2015timing` | Levinson & Torreira, Frontiers in Psychology 6, 2015 | 话轮间隔约 200 ms，而产出潜伏期超过 600 ms，所以听者必须预测 | ✓ |
+| `schlangen2011iu` | Schlangen & Skantze, *A General, Abstract Model of Incremental Dialogue Processing*, Dialogue & Discourse 2, 2011（会议版 EACL 2009） | 增量单元模型 | ✓ |
+| `ekstedt2020turngpt` | TurnGPT, Findings of EMNLP 2020 | 文本侧的话轮预测 | ✓ |
+| `ekstedt2022vap` | Voice Activity Projection, arXiv:2205.09812 | 自监督预测双方未来的语音活动 | ✓ |
+| `skantze2025hri` | Skantze & Irfan, *Applying General Turn-taking Models to Conversational HRI*, HRI 2025, arXiv:2501.08946 | Furhat 机器人上 TurnGPT + VAP 对比沉默阈值，39 人被试内实验，延迟和打断都显著减少 | ✓ |
+| `ekstedt2022prosody` | Ekstedt & Skantze, *How Much Does Prosody Help Turn-taking?*, SIGDIAL 2022 | 扰动输入音频去掉特定语调信息，VAP 确实在用语调 | ✓ |
+| `russell2026prosodic` | Russell, Charuau & Harte, ICASSP 2026, arXiv:2601.13835 | 只留语调（听不清词）的输入预测话轮和干净语音差不多 | ✓ |
+
+**训练全双工行为**
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `ohashi2026alignment` | Ohashi et al., arXiv:2606.11167, EMNLP 2026 | GRPO，每个行为轴一个奖励（停顿、话轮、backchannel、打断）加 LLM 质量奖励；Moshi 和 PersonaPlex。四个行为里没有 side-talk。在 Fisher 上做 RL 降低了 PersonaPlex 的 Safety 分 | P |
+| `kim2026duplexgen` | Kim et al., *DuplexGen*, EMNLP 2026, arXiv:2607.26178 | 课上说的那篇。用 slot 级人类偏好标注校准 LLM 的话轮预测，再合成场景自适应对话；只用 Switchboard 的预测器和人类偏好对不上 | ✓✓ |
+| `li2026duplexpo` | Li et al., *Decoupling Conversational Dynamics…*（DuplexPO）, arXiv:2607.07148 | 把"何时说"和"说什么"分开给奖励。正文：加 Fisher / Seamless 对话做 SFT 会让所有动态指标退步 | ✓ |
+| `hsiao2026aspirin` | Hsiao et al., *ASPIRin*, arXiv:2604.10065 | 把词表投影成说 / 不说的二元动作再做 GRPO | ✓ |
+| `arora2026rlaif` | Arora et al., arXiv:2601.19063 | 多奖励 DPO；单奖励只改善自己那个指标 | ✓ |
+| `arora2025talkingturns` | Arora et al., *Talking Turns*, ICLR 2025, arXiv:2503.01174 | 系统接话时机不对、打断太急、很少 backchannel | ✓ |
+
+另有：SteerDuplex（NeurIPS 2026 workshop，✓，报告了 reward hacking）、SteerablePlex（arXiv:2610.12201，✓）、Dual-Axis Generative Reward Model（arXiv:2604.14920，✓）、ORISE（?，没找到原始页面）。
+
+**"Fisher 微调导致闯过停顿"没有查到直接的对照实验。** 最接近的间接证据是上面 DuplexPO 的 SFT 退步、Ohashi 的 Safety 下降，以及 FDB v1 里 Moshi 在约 98% 的用户停顿处接话（相关性）。写"风格漂移"时引这三条，不要写成已被证明的因果。
+
+## 5. Probing 与内部表示
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `riera2026sync` | Riera et al., *Synchronization and Turn-Taking in Full-Duplex Speech Dialogue Models*, arXiv:2605.20356 | Moshi 对 Moshi 的模拟对话；用因果 LSTM probe 从末层激活预测话轮。没有线性 probe，没有逐层分析 | ✓✓ |
+| `udupa2026turnmoshi` | Udupa et al., *TurnMoshi*, NeurIPS 2026 workshop | 用 VAP 目标 probe Moshi 的中间层，再剪枝蒸馏；话轮结束召回 0.908 对 VAP 的 0.836 | ✓✓ |
+| `zufle2026backchannel` | Züfle et al., *Controlling Backchannels in Streamable Full-duplex Models*, arXiv:2609.29418 | 在 PersonaPlex / F-Actor 隐状态上加 MLP 头预测 backchannel 起点，超过阈值就强制解码 | ✓✓ |
+| `avsian2026latentim` | Avsian, Dokme, Woo & Heck, *Latent-IM: Latent Interaction Management for Speech LLMs*, arXiv:2607.26928 | 从内部表示选择并实现对话动作（acknowledge / check / query / explain / reply），端到端动作准确率比不引导的骨干高 12.5 点，和微调相当 | ✓✓ |
+| `chang2026inertia` | Chang et al., *Overcoming State Inertia in Full-Duplex Spoken Language Models via Activation Steering*, arXiv:2606.11386 | 不微调，加一个 perception vector，PersonaPlex 在突然打断后的正确率 28% → 45% | ✓ |
+| `chen2026styletransfer` | Chen et al., *Reference-Guided Turn-Taking Style Transfer…*, arXiv:2610.20763 | 后层的 initiative vector 能提前 800 ms 预测开口；缩放它可以把说话占比从 6–12% 调到 42–61% | ✓（第六作者姓名页面上被截断，引用前补全） |
+| `kuzmin2026privacy` | Kuzmin et al., *Privacy-Preserving End-to-End Full-Duplex Speech Dialogue Models*, arXiv:2603.08179 | Moshi 各层隐状态都泄露说话人身份 | ✓ |
+
+`zufle2026backchannel` 的做法（读隐状态 → 过阈值 → 强制解码一个短语）就是"probe 触发提问"的现成模板。
+
+## 6. Prosody 与副语言
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `chen2026listen` | Chen et al., *Do Audio LLMs Really LISTEN, or Just Transcribe?*, EACL 2026, arXiv:2510.10444 | 四种条件分离词汇和声学情绪线索；六个模型都是词汇主导，纯副语言条件接近随机 | ✓ |
+| `pang2026voxparadox` | Pang, Chaubey & Soleymani, *VoxParadox*, ICML 2026, arXiv:2605.27772 | 转写说的和语气相反；模型常跟着转写走。线索在深层和编码器-LLM 接口处变弱，LLM 不用还在的线索 | ✓✓ |
+| `yosha2025stresstest` | Yosha, Maimon & Adi, *StressTest*, arXiv:2505.22765 | 同一句话重音不同意思不同，主流模型分不出；合成的 Stress-17k 上微调能迁移到真实录音 | ✓ |
+| `chen2026sarcasm` | Chen et al., *When Models Hear What They Expect*, EMNLP 2026 Findings, arXiv:2608.30204 | 加音频只增加误报；模型按"夸张语调"的刻板印象判断讽刺 | ✓ |
+| `yadavalli2025prosodytext` | Yadavalli et al., *What Do Prosody and Text Convey?*, arXiv:2512.16832 | 讽刺和情绪上音频的信息量比文本高一个数量级；"是不是问句"上语调增益很小 | ✓ |
+| `lunsford2006addressee` | Lunsford & Oviatt, *Human perception of intended addressee during computer-assisted meetings*, ICMI 2006 | 16 名判断者：转写 46%、音频 58%、视觉 57%、音视频 63% | ✓✓ |
+| `shriberg1998prosody` | Shriberg et al., *Can Prosody Aid the Automatic Classification of Dialog Acts…*, Language and Speech 41(3–4), 1998 | 含"先按转写标、再听音频重标"的研究：5,857 个标签里改了 114 个 | ✓ |
+
+`yadavalli2025prosodytext` 正好支持"语调的作用取决于要判断的是什么"；`lunsford2006addressee` 和 `shriberg1998prosody` 是"转写标一遍、音频标一遍"这个两遍标注设计的先例。
+
+另有：de Ruiter et al. 2006（Language 82(3)，✓）与 Bögels & Torreira 2015（J. Phonetics 52，✓）是关于语调对预测话轮结束是否必要的一对相反结论；EchoMind（ICLR 2026，arXiv:2510.22758，✓）；MMSU（ICLR 2026，arXiv:2506.04779，✓）；DEBATE（arXiv:2506.07502，✓）。
+
+## 7. 合成语音的真实性；文本与语音的差距
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `turetzky2026cast` | Turetzky et al., *Knowing What to Stress*（CAST）, arXiv:2604.10580 | 文本 LLM 能从上下文判断该重读哪个词，TTS 经常读不出来 | ✓ |
+| `lau2023tts` | Lau et al., *Synthesizing Speech Test Cases with TTS?*, ISSTA 2023, arXiv:2305.17445 | TTS 测试用例上的 ASR 失败有 21–34% 在真人录音上不出现 | ✓ |
+| `gosai2025multichallenge` | Gosai et al., *Audio MultiChallenge*, arXiv:2512.14865 | 同样内容的 TTS 版和真人版：文本输出模型在 TTS 上分数更高（正文表格） | ✓ |
+| `quintas2024synthetic` | Quintas et al., arXiv:2409.12745 | 声音克隆 TTS 的输出在 WavLM 特征里和真实语音很容易分开 | ✓ |
+| `bigbenchaudio2024` | Artificial Analysis, *Big Bench Audio*, 2024-12-20 | GPT-4o 文本 92%，GPT-4o Realtime 语音到语音 66% | ✓ |
+| `chen2024voicebench` | Chen et al., *VoiceBench*, TACL 14, 2026, arXiv:2410.17196 | 真实 + 合成口语指令 | ✓ |
+| `cuervo2025gap` | Cuervo et al., *Closing the Gap Between Text and Speech Understanding in LLMs*, arXiv:2510.13632 | 差距来自语音适配时遗忘文本能力和语音-文本不对齐 | ✓ |
+
+`lau2023tts` 和 `gosai2025multichallenge` 是"用真人录音校验合成测试集"的先例。没有查到任何专门评测 Chatterbox 语调的论文；它的 README 页面显示项目在 2026 年 8 月停止维护。
+
+## 8. 没有视线的多人对话
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `sellen1995remote` | Sellen, *Remote Conversations*, Human-Computer Interaction 10(4), 1995 | 纯音频条件下话轮结构基本不变，但出现了"you 指谁"的歧义崩溃；有视线的条件下没有。旁支对话只出现在同室和保留视线的系统里 | ✓✓ |
+| `vertegaal2001gaze` | Vertegaal et al., CHI 2001 | 四人对话里，被看的人有 77% 的时间是被说话的对象 | ✓ |
+| `aoki2006party` | Aoki et al., *Where's the "Party" in "Multi-Party"?*, CSCW 2006 | 153 个新话题里只有 27 个以显式指向（名字、代词、视线）开头 | ✓ |
+| `lerner2003selecting` | Lerner, *Selecting next speaker*, Language in Society 32(2), 2003 | 三类指向方式：视线、称呼语、依赖情境和内容的"默会"指向 | ✓ |
+
+这一节是"语音助手永远处在打电话的条件下"这个论点的依据。没有查到专门研究 Discord 式语音频道里听话人歧义的同行评审论文；`sellen1995remote` 里的歧义是"偶发但有代表性"，引用时不要夸大频率。Thunderwire（CSCW 1996）只核对了书目，没读到内容（?）。
+
+## 9. 课堂数字核对（11/12 讲座）
+
+| 课上的说法（转写） | 查到的 | 来源 |
+|---|---|---|
+| ElevenLabs Realtime，约 570 ms，Big Bench Audio 98.8，FDB 94% | Eleven Realtime v1 Max：首音频 0.57 s，Big Bench Audio 98.8%，Full-Duplex-Bench 94.1%（未写版本） | ElevenLabs 官方博客 2026-10-20，Artificial Analysis 排行榜 |
+| GPT-4o 语音 66 对文本 92 | 一致（2024-12 发布时） | `bigbenchaudio2024` |
+| GPT-Realtime-2 是 96.6 | Artificial Analysis 排行榜上 GPT-Realtime-2 (High) 96.6%；OpenAI 官方页面抓不到（403） | 第三方排行榜 |
+| FDB v3：GPT-Realtime 60%，级联 45% | 摘要里 GPT-Realtime Pass@1 0.600；级联的 45% 没核到 | arXiv:2604.04847 |
+| 人的话轮间隔约 200 ms，规划 600 ms | 两个数都出自 `levinson2015timing` | — |
+| 机器人上用预测代替沉默阈值，打断大幅减少 | `skantze2025hri`；摘要没给具体降幅 | — |
+| "duplex gen"，UIUC | `kim2026duplexgen`，确有其文 | — |
+
+FDB 各版本：v1 `lin2025fdb`（arXiv:2503.04721，ASRU 2025），v1.5 `lin2025fdb15`（arXiv:2507.23159，在 `proposal.bib`），v2 `lin2025fdb2`（arXiv:2510.07838，ACL 2026），v3 `lin2026fdb3`（arXiv:2604.04847）。四条都是 ✓。
+
+## 10. 待核对与没查到
+
+- `siegert2021admitting`：出版社页面 403，只有 Crossref 书目，摘要内容来自搜索摘要。引用前读全文。
+- `tang2026instructfd`：arXiv 编号是 2607 而页面显示 v1 日期为 2026-05-15，两者不一致；各模型的遵循率（含 Moshi 21.1%）来自正文，摘要只有最好模型的 64.4%。
+- `chen2026styletransfer`：第六作者姓名缺。
+- ORISE、Thunderwire、Wagner et al. arXiv:2312.03632、CB-Prosody 原文：未核对。
+- 没查到：对同声 side-talk 专门微调 Moshi 或其他开源全双工模型的工作；对听话人做 probe 的工作；"陈述句对疑问句语调"的语音 LLM benchmark。
