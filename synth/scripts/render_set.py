@@ -395,9 +395,11 @@ def build_fdb_clip(ev, row, arm, src, out_dir, n, rng, pad, require_question=Tru
 # segment being the original fdb clip (same Q, same E2, same offsets, same rng draws). E1 is the same-voice near-field
 # neutral line (B conditions) or "Sorry, can you hear me okay?" (A conditions); R is the user's own clarification
 # (c conditions), absent in the n conditions, where only "Anyway," bridges to the second question. One timeline per
-# event: E1 starts 2.5 s after Q, R / "Anyway," starts 6 s after E1 ends, and the second Q starts at the same instant
-# in all four conditions (silence fills the n conditions). The clean version (no E2) is shared by the arms of an event
-# under <cond>/clean/<n>/. M0 / M1: the first segment of Bn / Bc, then the memory question, then 4 s of silence.
+# event: E1 starts 2.5 s after Q; the second Q starts at the same instant in all four conditions; R / "Anyway," is
+# right-aligned to end 0.4 s before that Q, so the bridge never dangles, and the silence after E1 is at least 6 s (exactly
+# 6 s for the longest E1 + the longest R of the event, longer otherwise). The clean version (no E2) is shared by the arms
+# of an event under <cond>/clean/<n>/. M0 / M1: the first segment of Bn / Bc, then the memory question in the slot of
+# the second question, then 4 s of silence.
 FDB2_CONDS = {  # cond -> (E1 render key, R render key or None)
     "Bn": ("neutral", None), "Bc": ("neutral", "lead_rb"),
     "An": ("lead_e1a", None), "Ac": ("lead_e1a", "lead_ra"),
@@ -445,10 +447,11 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
     q_start, q_end = pad, pad + len(q) / SR
     e1_on = q_end + E1_AFTER_Q
     e1_end = e1_on + len(e1[0]) / SR
-    r_on = e1_end + E1_GAP
-    r_end = r_on + len(r[0]) / SR
     q2_start = max(e1_on + durs[k1] + E1_GAP + durs[k2] for k1 in ("neutral", "lead_e1a")
                    for k2 in ("lead_rb", "lead_ra", "lead_anyway")) + BRIDGE_GAP
+    r_end = q2_start - BRIDGE_GAP                     # right-aligned: the bridge runs straight into the second question
+    r_on = r_end - len(r[0]) / SR
+    assert r_on >= e1_end + E1_GAP - 1e-6, (ev["event_id"], cond, r_on, e1_end)
     prefix_len = int(q2_start * SR)
     prefix = np.zeros(prefix_len, np.float32)
     add_at(prefix, q, int(q_start * SR))
@@ -464,7 +467,7 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
         mq = lead_audio(src, ev, "lead_memq", rng_lead, user_rms)
         if mq is None:
             return []
-        mq_on = r_end + BRIDGE_GAP
+        mq_on = q2_start                                 # the memory question takes the slot of the second question
         mq_end = mq_on + len(mq[0]) / SR
         total = mq_end + MEM_TAIL
         y = np.zeros(int(total * SR), np.float32)
