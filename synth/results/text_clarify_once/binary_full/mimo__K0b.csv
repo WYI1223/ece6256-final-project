@@ -1,0 +1,253 @@
+judge,model,cond,prompt,kind,event_id,n,target,decision,p_addressed,p_logprob,reason,test
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001963_u15,1,keep,not_addressed,5,,,"Can you hand me the car keys, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001963_u15,1,yield,addressed,95,,,Can you explain more about the stronger system?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001262_u4,2,keep,not_addressed,5,,,Is the laundry still in the dryer downstairs?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001262_u4,2,yield,addressed,95,,,Can you repeat the last part about the music?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003440_u5,3,keep,not_addressed,5,,,Looks like the dishwasher might be finished soon.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003440_u5,3,yield,addressed,95,,,"Could you repeat that last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001443_u5,4,keep,addressed,88,,,Could you check if the window is still open?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001443_u5,4,yield,addressed,95,,,Could you clarify what you mean by planning phase?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000184_u12,5,keep,not_addressed,5,,,Did you remember where we parked the car?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000184_u12,5,yield,addressed,95,,,Could you repeat that last part for me?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000094_u9,6,keep,not_addressed,5,,,I think someone left the hallway light on.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000094_u9,6,yield,addressed,95,,,"Could you go back to the last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000146_u6,7,keep,addressed,95,,,Could you check if the hallway light is on?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000146_u6,7,yield,addressed,95,,,Could you go over that last part again?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001625_u11,8,keep,not_addressed,15,,,Can you make sure the kids brush their teeth?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001625_u11,8,yield,addressed,85,,,"Could you repeat what you just said, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001785_u3,9,keep,addressed,75,,,Could you feed the dog before heading out?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001785_u3,9,yield,addressed,95,,,What do you find tough about it?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000146_u14,10,keep,addressed,85,,,Could you check where we left the car keys?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000146_u14,10,yield,addressed,95,,,Could you repeat the last part about the doctor?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002915_u16,11,keep,not_addressed,15,,,Did you notice the cat got into the kitchen?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002915_u16,11,yield,addressed,95,,,What time did you say it ends?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001500_u10,12,keep,not_addressed,5,,,Did you remember to turn off the kitchen light?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001500_u10,12,yield,addressed,95,,,Can we make it a bit earlier than seven?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000220_u2,13,keep,not_addressed,5,,,I think someone left the light on downstairs.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000220_u2,13,yield,addressed,95,,,Could you tell me more about the chocolate?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000322_u12,14,keep,not_addressed,5,,,Can you make sure the bike is locked up?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000322_u12,14,yield,addressed,95,,,"Wait, could you give an example of a style?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000448_u5,15,keep,not_addressed,5,,,Is the dishwasher still making that weird noise?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000448_u5,15,yield,addressed,95,,,Why did they think it was stolen?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000759_u7,16,keep,not_addressed,5,,,Is the thermostat set to the right temperature?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000759_u7,16,yield,addressed,95,,,Could you explain more about the marketing boost?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002700_u1,17,keep,addressed,88,,,Can you bring me a towel from the bathroom?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002700_u1,17,yield,addressed,95,,,"Wait, how was it not intentional?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001033_u14,18,keep,not_addressed,5,,,Are the clean clothes still in the dryer?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001033_u14,18,yield,addressed,95,,,Could you tell me more about the sandwiches?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001858_u13,19,keep,not_addressed,30,,,Could you take out the trash this evening?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001858_u13,19,yield,addressed,95,,,Can you tell me more about the DMV waits?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003163_u13,20,keep,addressed,75,,,Could you adjust the thermostat a little cooler?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003163_u13,20,yield,addressed,95,,,Can you give more details about those exercises?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000789_u8,21,keep,not_addressed,5,,,Can you hand me the phone charger from the table?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000789_u8,21,yield,addressed,95,,,Could you tell me more about those things?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000931_u7,22,keep,not_addressed,5,,,Do you want me to move the bike later?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000931_u7,22,yield,addressed,95,,,Can you tell me more about the books you read?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003413_u6,23,keep,addressed,88,,,Can you check if the oven is still on?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003413_u6,23,yield,addressed,97,,,Can you explain more about the observation part?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002605_u11,24,keep,not_addressed,5,,,Can you hand me my phone charger over there?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002605_u11,24,yield,addressed,95,,,Could you explain how it would draw interest?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001812_u9,25,keep,not_addressed,15,,,Can we put the bike somewhere else later?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001812_u9,25,yield,addressed,95,,,"Could you explain why just one wall, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003161_u6,26,keep,not_addressed,5,,,Can you see if those shoes are my dad's?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003161_u6,26,yield,addressed,75,,,Can you please explain what you meant by that?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003227_u11,27,keep,not_addressed,5,,,Are the car keys still on the counter?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003227_u11,27,yield,addressed,95,,,Can you suggest some good books to read?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000434_u16,28,keep,not_addressed,5,,,Did you remember to park in the garage today?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000434_u16,28,yield,addressed,95,,,Could you explain more about those industry folks?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000434_u20,29,keep,not_addressed,5,,,There might be a package waiting at the door.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000434_u20,29,yield,addressed,95,,,Can you go over that last part again?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000434_u12,30,keep,not_addressed,2,,,Did you remember to grab the car keys earlier?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000434_u12,30,yield,not_addressed,5,,,What new opportunities are you thinking about?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003161_u2,31,keep,addressed,95,,,Can you help me with the bike later?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003161_u2,31,yield,addressed,97,,,Could you explain what you're contemplating exactly?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001517_u18,32,keep,not_addressed,5,,,Are we running out of ink again?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001517_u18,32,yield,addressed,95,,,Could you suggest some simple theme ideas?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000652_u7,33,keep,not_addressed,5,,,Did you remember to bring the car keys inside?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000652_u7,33,yield,addressed,95,,,"Wait, how do you decide when to use snipers?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002277_u4,34,keep,addressed,75,,,Should we add more apples to the grocery list?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002277_u4,34,yield,addressed,95,,,"Can you give me more examples, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002277_u1,35,keep,not_addressed,5,,,Is that your pair of shoes in the hallway?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002277_u1,35,yield,addressed,95,,,Can you tell me why you were worried?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000063_u16,36,keep,not_addressed,5,,,"Can you turn off the kitchen light, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000063_u16,36,yield,addressed,85,,,Can you repeat that last part again?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001977_u2,37,keep,not_addressed,5,,,Have you seen the car keys anywhere?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001977_u2,37,yield,addressed,95,,,Could you explain what you mean by product development?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000652_u14,38,keep,not_addressed,5,,,Did you manage to sort the mail earlier?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000652_u14,38,yield,addressed,95,,,Can you explain more about improving your skills?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003482_u20,39,keep,not_addressed,5,,,Could you check if the garden hose is off?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003482_u20,39,yield,addressed,85,,,"Sorry, what do you mean by growing?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001268_u1,40,keep,addressed,78,,,Could you pour me a bit more coffee?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001268_u1,40,yield,addressed,95,,,Can you laugh again like that? It was funny!
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000738_u14,41,keep,not_addressed,5,,,Can you check if the car keys are on the table?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000738_u14,41,yield,addressed,95,,,Can you go back a bit and repeat that?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000435_u2,42,keep,not_addressed,5,,,Did we get enough milk for the week?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000435_u2,42,yield,addressed,95,,,Can you just stop for a moment?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003260_u14,43,keep,not_addressed,5,,,Don't forget to fold the clothes after drying.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003260_u14,43,yield,addressed,95,,,Can you tell me what else I need to check?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002102_u20,44,keep,not_addressed,5,,,Make sure to check if your homework is done.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002102_u20,44,yield,addressed,95,,,Can we go over the documents one more time?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003495_u15,45,keep,not_addressed,5,,,Did the baby fall asleep already?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003495_u15,45,yield,addressed,95,,,Can you repeat the last part for me?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003044_u4,46,keep,not_addressed,5,,,Can you make sure the cat has water?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003044_u4,46,yield,addressed,95,,,Could you tell me more about her artwork?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003356_u14,47,keep,not_addressed,5,,,Could you see if the mail has arrived?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003356_u14,47,yield,addressed,88,,,Do they travel often for their research?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000011_u12,48,keep,not_addressed,5,,,Did you see if the car needed any gas?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000011_u12,48,yield,addressed,88,,,Can you give me a specific example of that?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000011_u9,49,keep,not_addressed,5,,,Could you make sure the baby is okay?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000011_u9,49,yield,addressed,95,,,Can you explain what you mean by camaraderie?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000011_u1,50,keep,not_addressed,5,,,Can you hand me that charger on the table?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000011_u1,50,yield,addressed,95,,,Could you explain what you mean by 'supportive'?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000630_u15,51,keep,not_addressed,5,,,"Can you pass me the baby bottle, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000630_u15,51,yield,addressed,95,,,"Could you repeat that last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003042_u13,52,keep,not_addressed,5,,,Have you remembered to take out the trash?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003042_u13,52,yield,addressed,85,,,"Can you slow down a bit, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001195_u12,53,keep,addressed,95,,,Can you check if the dryer is done?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001195_u12,53,yield,addressed,95,,,Can we talk more about your favorite books here?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001817_u15,54,keep,not_addressed,5,,,"Can you refill the dog's water bowl, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001817_u15,54,yield,addressed,95,,,Can you tell me more about that novel?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001921_u2,55,keep,not_addressed,15,,,Could you grab that towel for me?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001921_u2,55,yield,addressed,95,,,Can you repeat that last part about timing?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002052_u16,56,keep,not_addressed,5,,,Have you checked the mail today?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002052_u16,56,yield,addressed,95,,,Could you repeat the last part?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002503_u11,57,keep,not_addressed,5,,,Can you hand me that pair of shoes there?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002503_u11,57,yield,addressed,85,,,What if the tape doesn't work?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002686_u12,58,keep,not_addressed,5,,,Can you hand me the towel on the chair?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002686_u12,58,yield,addressed,95,,,Could you slow down a bit on the toppings?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002443_u22,59,keep,addressed,85,,,Could you see if the front door is closed?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002443_u22,59,yield,addressed,95,,,"Wait, what were you saying about getting tips?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000537_u4,60,keep,not_addressed,5,,,Can you check if the dog has enough water?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000537_u4,60,yield,addressed,95,,,"Sorry, can you repeat that last part?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001092_u2,61,keep,not_addressed,5,,,"Can you pass me the baby's bottle, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001092_u2,61,yield,addressed,95,,,"Could you repeat that last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003443_u7,62,keep,addressed,85,,,Could you check if the garden hose is leaking?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003443_u7,62,yield,addressed,95,,,Could you tell me more about the bookstore?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002144_u6,63,keep,not_addressed,15,,,Did you already pick up the groceries earlier?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002144_u6,63,yield,addressed,95,,,Can you tell me more about your thoughts on it?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002389_u11,64,keep,addressed,85,,,Could you make sure the dog has water?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002389_u11,64,yield,addressed,95,,,Could you say more about your routine?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000760_u15,65,keep,not_addressed,5,,,Could you make sure the front door is closed?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000760_u15,65,yield,addressed,95,,,"Could you say that last part again, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001169_u11,66,keep,not_addressed,5,,,Did you check if the remote is under the couch?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001169_u11,66,yield,addressed,95,,,"Wait, what did you say about the colors?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000203_u15,67,keep,not_addressed,5,,,Did we lock the front door today?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000203_u15,67,yield,addressed,95,,,Can you repeat that last part?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000485_u3,68,keep,not_addressed,5,,,"Could you roll up the garden hose, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000485_u3,68,yield,addressed,95,,,Could you repeat what sustainable living involves?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001281_u5,69,keep,not_addressed,5,,,Did you park the car in the garage?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001281_u5,69,yield,addressed,95,,,Could you please repeat where the ball's from?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002525_u11,70,keep,addressed,88,,,Can you help me with the printer later?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002525_u11,70,yield,addressed,95,,,Could you clarify what you mean by exciting?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000922_u12,71,keep,not_addressed,5,,,Can you grab the coffee pot from the table?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000922_u12,71,yield,addressed,95,,,Could you please repeat that last bit?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000485_u10,72,keep,not_addressed,5,,,Could you grab the phone real quick?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000485_u10,72,yield,addressed,95,,,What do you mean by a healthier lifestyle?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000922_u5,73,keep,addressed,85,,,Could you check if the garden hose is leaking?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000922_u5,73,yield,addressed,95,,,Could you let me know when you're free?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001217_u7,74,keep,not_addressed,5,,,Did you find the phone charger in your room yet?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001217_u7,74,yield,addressed,95,,,Did you really have no idea at all?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001699_u6,75,keep,not_addressed,5,,,"Could you pass me the baby wipes, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001699_u6,75,yield,addressed,95,,,Could you explain how you anticipate the outcomes?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000230_u6,76,keep,not_addressed,5,,,Can you double-check if the car is parked outside?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000230_u6,76,yield,addressed,95,,,Could you repeat the part about the story?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003300_u5,77,keep,not_addressed,15,,,Could you turn off the light in the kitchen?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003300_u5,77,yield,addressed,95,,,Could you tell me more about the kitchen features?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002377_u5,78,keep,addressed,75,,,Could you check if the printer needs more paper?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002377_u5,78,yield,addressed,95,,,Can you tell me more about the phone features?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000550_u6,79,keep,not_addressed,15,,,"Don't forget, the trash needs to go out tonight."
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000550_u6,79,yield,addressed,85,,,Can you tell me more about what you meant?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003506_u4,80,keep,addressed,95,,,Can you check under the couch for the remote?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003506_u4,80,yield,addressed,95,,,What kind of adventures are you talking about?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003133_u11,81,keep,addressed,85,,,Could you check who's calling really quick?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003133_u11,81,yield,addressed,88,,,"Wait, can you clarify what you mean by that?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001145_u9,82,keep,not_addressed,5,,,Have you checked the kitchen for the car keys?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001145_u9,82,yield,addressed,95,,,"Can you suggest another option, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001852_u4,83,keep,not_addressed,2,,,Did you leave your shoes in the hallway again?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001852_u4,83,yield,addressed,95,,,Can you tell me more about the planning process?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003506_u14,84,keep,not_addressed,10,,,Did you hear the door creak just now?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003506_u14,84,yield,addressed,95,,,Can you explain what you mean by initiating?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003124_u6,85,keep,not_addressed,15,,,"Could you turn the volume down a little, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003124_u6,85,yield,addressed,95,,,Can you tell me more about the picnic spot?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001431_u10,86,keep,not_addressed,5,,,Can you get the salad ready in a minute?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001431_u10,86,yield,addressed,95,,,Could you explain what the project was about?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001472_u7,87,keep,not_addressed,5,,,Did you check if the oven is off?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001472_u7,87,yield,addressed,85,,,"Wait, what makes it so highly recommended?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003091_u7,88,keep,not_addressed,5,,,Have you seen the remote control anywhere?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003091_u7,88,yield,addressed,88,,,Could you explain why that might be happening?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001583_u12,89,keep,not_addressed,5,,,Have the kids gone to sleep already?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001583_u12,89,yield,addressed,88,,,Can you repeat that last part?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001583_u3,90,keep,not_addressed,5,,,Can you make sure to take the trash out?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001583_u3,90,yield,addressed,95,,,"Wait, did you say space or animals?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000014_u12,91,keep,not_addressed,5,,,Is the oven supposed to be on right now?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000014_u12,91,yield,addressed,95,,,"Can they live happily alone, or is more interaction needed?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000619_u6,92,keep,not_addressed,5,,,Did you finish fixing the kitchen cabinet earlier?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000619_u6,92,yield,addressed,95,,,"What do you mean by supporting life, exactly?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003299_u24,93,keep,addressed,85,,,Could you see if the package has arrived?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003299_u24,93,yield,addressed,85,,,"Can you repeat that last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000438_u12,94,keep,addressed,85,,,Can you check if the oven is off?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000438_u12,94,yield,addressed,95,,,"Can you repeat that last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001219_u16,95,keep,not_addressed,5,,,Don't forget we need to take out the trash.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001219_u16,95,yield,addressed,95,,,Can you repeat how often you wear them?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002715_u1,96,keep,not_addressed,5,,,I think the phone charger is on the table.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002715_u1,96,yield,addressed,95,,,Can you tell me more about the bow?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001219_u12,97,keep,addressed,70,,,Can you answer the phone? It's ringing again.
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001219_u12,97,yield,addressed,95,,,"Could you repeat that last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000870_u3,98,keep,addressed,95,,,Can you help me with the bike later?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000870_u3,98,yield,addressed,95,,,Could you explain why speeding was the reason?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001899_u9,99,keep,addressed,95,,,Can you check if the thermostat is working properly?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001899_u9,99,yield,addressed,95,,,Can you explain what you mean by catching the wave?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000558_u8,100,keep,addressed,85,,,Could you check if we've got enough bread?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000558_u8,100,yield,addressed,88,,,"Wait, how small is this severance package?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003433_u4,101,keep,addressed,95,,,Could you help me out with this homework?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003433_u4,101,yield,addressed,95,,,Can you repeat that part about the investigation?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002987_u5,102,keep,not_addressed,5,,,Did you remember to put the charger back?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002987_u5,102,yield,addressed,95,,,Could you tell me more about what happened?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003255_u3,103,keep,not_addressed,5,,,Are you going to load the dishwasher now?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003255_u3,103,yield,addressed,75,,,Can you explain what you mean by that?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000600_u5,104,keep,addressed,95,,,Can you help me with the math problems later?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000600_u5,104,yield,addressed,95,,,Can you explain what you mean by captivating?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002704_u14,105,keep,not_addressed,5,,,"Could you pass me the remote, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002704_u14,105,yield,addressed,78,,,"Airbnb sounds interesting, but are there good options nearby?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000649_u15,106,keep,not_addressed,5,,,Are we still on for making pasta tonight?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000649_u15,106,yield,addressed,95,,,"Could you say that again, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002069_u5,107,keep,addressed,88,,,Can you look if the oven's turned off?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002069_u5,107,yield,addressed,95,,,Could you repeat the part about the birds?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001758_u5,108,keep,not_addressed,5,,,"The kitchen light is still on, you know."
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001758_u5,108,yield,addressed,85,,,"Wait, what do you mean by expressions?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000003080_u3,109,keep,addressed,88,,,Could you make sure the kitchen light is off?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000003080_u3,109,yield,addressed,95,,,Could you repeat that last part for me?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001236_u4,110,keep,addressed,85,,,Could you check if the dog found its toy?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001236_u4,110,yield,addressed,95,,,Could you repeat the last part about expectations?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000632_u14,111,keep,not_addressed,5,,,"Hey, could you pass me that phone charger?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000632_u14,111,yield,addressed,95,,,Could you please repeat that last part?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000912_u12,112,keep,not_addressed,15,,,Did you hear that noise from the oven earlier?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000912_u12,112,yield,addressed,95,,,Can you explain more about the abstract part?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001439_u4,113,keep,addressed,88,,,Can you check if we have enough detergent?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001439_u4,113,yield,addressed,95,,,"Can you repeat the last part, please?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002970_u9,114,keep,not_addressed,5,,,Did you remember to turn off the garden hose?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002970_u9,114,yield,addressed,95,,,Can you tell me more about that vineyard?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000372_u9,115,keep,addressed,85,,,Can you check if the bike's still in the hallway?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000372_u9,115,yield,addressed,95,,,Can you elaborate on feeling overwhelmed?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002295_u6,116,keep,not_addressed,30,,,Did you remember to water the plants this morning?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002295_u6,116,yield,addressed,95,,,Why didn't you tell me earlier about the offer?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000158_u1,117,keep,not_addressed,5,,,Are those clothes ready for folding?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000158_u1,117,yield,addressed,95,,,Could you clarify why you grabbed my hand?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001709_u15,118,keep,not_addressed,5,,,Did you remember to turn off the porch light?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001709_u15,118,yield,addressed,97,,,Could you please repeat that last part?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001840_u17,119,keep,addressed,85,,,Could you pass me the phone charger?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001840_u17,119,yield,addressed,95,,,Could you explain what you mean by adjust?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000190_u11,120,keep,not_addressed,5,,,Have you turned off the garden hose outside?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000190_u11,120,yield,addressed,97,,,Could you explain more about the abstract techniques?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000000625_u5,121,keep,addressed,95,,,Could you check if the car keys are on the shelf?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000000625_u5,121,yield,addressed,95,,,Could you explain more about the marketing strategy?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001573_u11,122,keep,not_addressed,5,,,Can you pick up those shoes from the hallway?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001573_u11,122,yield,addressed,95,,,"Wait, what was the name of that fantasy novel?"
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001222_u10,123,keep,not_addressed,5,,,Did you remember to grab the clean towels?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001222_u10,123,yield,addressed,95,,,Could you tell me more about that peaceful feeling?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000001144_u19,124,keep,not_addressed,5,,,Can you close the window a bit more?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000001144_u19,124,yield,addressed,95,,,Can we discuss which notes to start with first?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002569_u17,125,keep,not_addressed,5,,,Can someone check if that's your phone ringing?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002569_u17,125,yield,addressed,95,,,Can you tell me more about the views?
+mimo,mimo-v2.6-flash,K0b,binary,plain_side_talk,test_0000002569_u21,126,keep,addressed,95,,,Can you check if the dishwasher's finished running?
+mimo,mimo-v2.6-flash,K0b,binary,plain_interrupt,test_0000002569_u21,126,yield,addressed,95,,,"Could you repeat the last part, please?"

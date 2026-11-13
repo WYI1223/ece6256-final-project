@@ -470,6 +470,23 @@ def aggregate_binary(out_dir: Path, md_out: Path | None, lo=30, hi=70):
                 cells.append(dfmt(sum(vs) / len(vs)) if vs else "-")
             lines.append(f"| {glabel} ({', '.join(gj)}) | " + " | ".join(cells) + " |")
         lines.append("")
+    # K2's first event ("Sorry, could you say that again?") resembles the 36 interruption lines that are themselves repeat
+    # requests; report the interruption side of every condition split by that type so the overlap can be seen
+    import re
+    rep = re.compile(r"\b(repeat|again|say that|rephrase|didn't catch|missed that|once more|come again)\b", re.I)
+    lines += ["## Interruption items by type: repeat requests vs the rest (addressed %)", "",
+              "A repeat-type interruption shares its wording with K2's first event, so the K2 column of that row is the cell to watch.", "",
+              "| judge | " + " | ".join(f"{c} repeat / other" for c in conds) + " |", "|---|" + "---|" * len(conds)]
+    for jn in judges:
+        cells = []
+        for cond in conds:
+            sub = [r for r in rows if r["judge"] == jn and r["cond"] == cond and r["kind"] == "plain_interrupt"]
+            a = [r for r in sub if rep.search(r["test"])]
+            b = [r for r in sub if not rep.search(r["test"])]
+            f = lambda rs: f"{100 * sum(r['decision'] == 'addressed' for r in rs) / len(rs):.0f}" if rs else "-"
+            cells.append(f"{f(a)} / {f(b)} (n {len(a)} / {len(b)})")
+        lines.append(f"| {jn} | " + " | ".join(cells) + " |")
+    lines.append("")
     text = "\n".join(lines) + "\n"
     print(text)
     if md_out:

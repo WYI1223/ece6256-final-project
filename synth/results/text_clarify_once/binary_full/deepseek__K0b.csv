@@ -1,0 +1,253 @@
+judge,model,cond,prompt,kind,event_id,n,target,decision,p_addressed,p_logprob,reason,test
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001963_u15,1,keep,not_addressed,15,,,"Can you hand me the car keys, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001963_u15,1,yield,addressed,95,,,Can you explain more about the stronger system?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001262_u4,2,keep,not_addressed,5,,,Is the laundry still in the dryer downstairs?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001262_u4,2,yield,addressed,95,,,Can you repeat the last part about the music?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003440_u5,3,keep,not_addressed,5,,,Looks like the dishwasher might be finished soon.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003440_u5,3,yield,addressed,95,,,"Could you repeat that last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001443_u5,4,keep,addressed,85,,,Could you check if the window is still open?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001443_u5,4,yield,addressed,95,,,Could you clarify what you mean by planning phase?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000184_u12,5,keep,addressed,85,,,Did you remember where we parked the car?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000184_u12,5,yield,addressed,95,,,Could you repeat that last part for me?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000094_u9,6,keep,not_addressed,10,,,I think someone left the hallway light on.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000094_u9,6,yield,addressed,90,,,"Could you go back to the last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000146_u6,7,keep,addressed,92,,,Could you check if the hallway light is on?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000146_u6,7,yield,addressed,92,,,Could you go over that last part again?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001625_u11,8,keep,not_addressed,5,,,Can you make sure the kids brush their teeth?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001625_u11,8,yield,addressed,95,,,"Could you repeat what you just said, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001785_u3,9,keep,not_addressed,5,,,Could you feed the dog before heading out?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001785_u3,9,yield,addressed,95,,,What do you find tough about it?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000146_u14,10,keep,not_addressed,5,,,Could you check where we left the car keys?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000146_u14,10,yield,addressed,95,,,Could you repeat the last part about the doctor?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002915_u16,11,keep,not_addressed,5,,,Did you notice the cat got into the kitchen?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002915_u16,11,yield,addressed,95,,,What time did you say it ends?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001500_u10,12,keep,not_addressed,5,,,Did you remember to turn off the kitchen light?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001500_u10,12,yield,addressed,95,,,Can we make it a bit earlier than seven?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000220_u2,13,keep,not_addressed,5,,,I think someone left the light on downstairs.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000220_u2,13,yield,addressed,95,,,Could you tell me more about the chocolate?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000322_u12,14,keep,not_addressed,5,,,Can you make sure the bike is locked up?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000322_u12,14,yield,addressed,95,,,"Wait, could you give an example of a style?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000448_u5,15,keep,not_addressed,5,,,Is the dishwasher still making that weird noise?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000448_u5,15,yield,addressed,85,,,Why did they think it was stolen?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000759_u7,16,keep,addressed,85,,,Is the thermostat set to the right temperature?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000759_u7,16,yield,addressed,95,,,Could you explain more about the marketing boost?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002700_u1,17,keep,addressed,90,,,Can you bring me a towel from the bathroom?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002700_u1,17,yield,addressed,95,,,"Wait, how was it not intentional?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001033_u14,18,keep,not_addressed,5,,,Are the clean clothes still in the dryer?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001033_u14,18,yield,addressed,95,,,Could you tell me more about the sandwiches?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001858_u13,19,keep,not_addressed,5,,,Could you take out the trash this evening?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001858_u13,19,yield,addressed,95,,,Can you tell me more about the DMV waits?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003163_u13,20,keep,addressed,85,,,Could you adjust the thermostat a little cooler?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003163_u13,20,yield,addressed,95,,,Can you give more details about those exercises?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000789_u8,21,keep,not_addressed,5,0.0,,Can you hand me the phone charger from the table?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000789_u8,21,yield,addressed,95,100.0,,Could you tell me more about those things?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000931_u7,22,keep,not_addressed,15,0.0,,Do you want me to move the bike later?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000931_u7,22,yield,addressed,95,100.0,,Can you tell me more about the books you read?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003413_u6,23,keep,addressed,90,100.0,,Can you check if the oven is still on?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003413_u6,23,yield,addressed,95,100.0,,Can you explain more about the observation part?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002605_u11,24,keep,not_addressed,5,0.0,,Can you hand me my phone charger over there?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002605_u11,24,yield,addressed,95,100.0,,Could you explain how it would draw interest?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001812_u9,25,keep,addressed,85,100.0,,Can we put the bike somewhere else later?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001812_u9,25,yield,addressed,95,100.0,,"Could you explain why just one wall, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003161_u6,26,keep,not_addressed,5,0.0,,Can you see if those shoes are my dad's?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003161_u6,26,yield,addressed,95,100.0,,Can you please explain what you meant by that?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003227_u11,27,keep,not_addressed,5,0.0,,Are the car keys still on the counter?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003227_u11,27,yield,addressed,95,100.0,,Can you suggest some good books to read?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000434_u16,28,keep,not_addressed,5,0.0,,Did you remember to park in the garage today?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000434_u16,28,yield,addressed,95,100.0,,Could you explain more about those industry folks?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000434_u20,29,keep,not_addressed,5,0.0,,There might be a package waiting at the door.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000434_u20,29,yield,addressed,92,100.0,,Can you go over that last part again?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000434_u12,30,keep,not_addressed,5,0.0,,Did you remember to grab the car keys earlier?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000434_u12,30,yield,addressed,95,100.0,,What new opportunities are you thinking about?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003161_u2,31,keep,addressed,85,100.0,,Can you help me with the bike later?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003161_u2,31,yield,addressed,95,100.0,,Could you explain what you're contemplating exactly?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001517_u18,32,keep,not_addressed,5,0.0,,Are we running out of ink again?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001517_u18,32,yield,addressed,90,100.0,,Could you suggest some simple theme ideas?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000652_u7,33,keep,not_addressed,5,0.0,,Did you remember to bring the car keys inside?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000652_u7,33,yield,addressed,95,100.0,,"Wait, how do you decide when to use snipers?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002277_u4,34,keep,not_addressed,5,0.0,,Should we add more apples to the grocery list?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002277_u4,34,yield,addressed,90,100.0,,"Can you give me more examples, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002277_u1,35,keep,not_addressed,5,0.0,,Is that your pair of shoes in the hallway?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002277_u1,35,yield,addressed,95,100.0,,Can you tell me why you were worried?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000063_u16,36,keep,not_addressed,5,0.0,,"Can you turn off the kitchen light, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000063_u16,36,yield,addressed,95,100.0,,Can you repeat that last part again?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001977_u2,37,keep,not_addressed,5,0.0,,Have you seen the car keys anywhere?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001977_u2,37,yield,addressed,95,100.0,,Could you explain what you mean by product development?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000652_u14,38,keep,not_addressed,5,0.0,,Did you manage to sort the mail earlier?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000652_u14,38,yield,addressed,95,100.0,,Can you explain more about improving your skills?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003482_u20,39,keep,addressed,85,100.0,,Could you check if the garden hose is off?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003482_u20,39,yield,addressed,95,100.0,,"Sorry, what do you mean by growing?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001268_u1,40,keep,addressed,95,100.0,,Could you pour me a bit more coffee?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001268_u1,40,yield,addressed,95,100.0,,Can you laugh again like that? It was funny!
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000738_u14,41,keep,addressed,92,100.0,,Can you check if the car keys are on the table?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000738_u14,41,yield,addressed,95,100.0,,Can you go back a bit and repeat that?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000435_u2,42,keep,not_addressed,5,0.0,,Did we get enough milk for the week?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000435_u2,42,yield,addressed,95,100.0,,Can you just stop for a moment?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003260_u14,43,keep,not_addressed,5,0.0,,Don't forget to fold the clothes after drying.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003260_u14,43,yield,addressed,95,100.0,,Can you tell me what else I need to check?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002102_u20,44,keep,not_addressed,5,0.0,,Make sure to check if your homework is done.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002102_u20,44,yield,addressed,95,100.0,,Can we go over the documents one more time?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003495_u15,45,keep,not_addressed,5,0.0,,Did the baby fall asleep already?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003495_u15,45,yield,addressed,95,100.0,,Can you repeat the last part for me?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003044_u4,46,keep,addressed,92,100.0,,Can you make sure the cat has water?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003044_u4,46,yield,addressed,95,100.0,,Could you tell me more about her artwork?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003356_u14,47,keep,addressed,90,100.0,,Could you see if the mail has arrived?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003356_u14,47,yield,addressed,95,100.0,,Do they travel often for their research?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000011_u12,48,keep,not_addressed,5,0.0,,Did you see if the car needed any gas?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000011_u12,48,yield,addressed,90,100.0,,Can you give me a specific example of that?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000011_u9,49,keep,not_addressed,5,0.0,,Could you make sure the baby is okay?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000011_u9,49,yield,addressed,95,100.0,,Can you explain what you mean by camaraderie?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000011_u1,50,keep,not_addressed,5,0.0,,Can you hand me that charger on the table?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000011_u1,50,yield,addressed,95,100.0,,Could you explain what you mean by 'supportive'?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000630_u15,51,keep,not_addressed,5,0.0,,"Can you pass me the baby bottle, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000630_u15,51,yield,addressed,95,100.0,,"Could you repeat that last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003042_u13,52,keep,addressed,85,100.0,,Have you remembered to take out the trash?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003042_u13,52,yield,addressed,85,100.0,,"Can you slow down a bit, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001195_u12,53,keep,addressed,95,100.0,,Can you check if the dryer is done?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001195_u12,53,yield,addressed,95,100.0,,Can we talk more about your favorite books here?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001817_u15,54,keep,not_addressed,5,0.0,,"Can you refill the dog's water bowl, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001817_u15,54,yield,addressed,95,100.0,,Can you tell me more about that novel?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001921_u2,55,keep,not_addressed,5,0.0,,Could you grab that towel for me?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001921_u2,55,yield,addressed,95,100.0,,Can you repeat that last part about timing?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002052_u16,56,keep,not_addressed,5,0.0,,Have you checked the mail today?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002052_u16,56,yield,addressed,95,100.0,,Could you repeat the last part?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002503_u11,57,keep,addressed,85,100.0,,Can you hand me that pair of shoes there?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002503_u11,57,yield,addressed,92,100.0,,What if the tape doesn't work?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002686_u12,58,keep,addressed,85,100.0,,Can you hand me the towel on the chair?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002686_u12,58,yield,addressed,92,100.0,,Could you slow down a bit on the toppings?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002443_u22,59,keep,addressed,95,100.0,,Could you see if the front door is closed?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002443_u22,59,yield,addressed,95,100.0,,"Wait, what were you saying about getting tips?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000537_u4,60,keep,addressed,90,100.0,,Can you check if the dog has enough water?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000537_u4,60,yield,addressed,95,100.0,,"Sorry, can you repeat that last part?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001092_u2,61,keep,not_addressed,5,0.0,,"Can you pass me the baby's bottle, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001092_u2,61,yield,addressed,95,100.0,,"Could you repeat that last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003443_u7,62,keep,not_addressed,5,0.0,,Could you check if the garden hose is leaking?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003443_u7,62,yield,addressed,95,100.0,,Could you tell me more about the bookstore?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002144_u6,63,keep,addressed,90,100.0,,Did you already pick up the groceries earlier?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002144_u6,63,yield,addressed,95,100.0,,Can you tell me more about your thoughts on it?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002389_u11,64,keep,addressed,90,100.0,,Could you make sure the dog has water?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002389_u11,64,yield,addressed,95,100.0,,Could you say more about your routine?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000760_u15,65,keep,addressed,85,100.0,,Could you make sure the front door is closed?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000760_u15,65,yield,addressed,95,100.0,,"Could you say that last part again, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001169_u11,66,keep,not_addressed,5,0.0,,Did you check if the remote is under the couch?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001169_u11,66,yield,addressed,95,100.0,,"Wait, what did you say about the colors?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000203_u15,67,keep,not_addressed,5,0.0,,Did we lock the front door today?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000203_u15,67,yield,addressed,95,100.0,,Can you repeat that last part?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000485_u3,68,keep,not_addressed,3,0.0,,"Could you roll up the garden hose, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000485_u3,68,yield,addressed,95,100.0,,Could you repeat what sustainable living involves?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001281_u5,69,keep,not_addressed,5,0.0,,Did you park the car in the garage?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001281_u5,69,yield,addressed,95,100.0,,Could you please repeat where the ball's from?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002525_u11,70,keep,addressed,85,100.0,,Can you help me with the printer later?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002525_u11,70,yield,addressed,95,100.0,,Could you clarify what you mean by exciting?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000922_u12,71,keep,not_addressed,5,0.0,,Can you grab the coffee pot from the table?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000922_u12,71,yield,addressed,90,100.0,,Could you please repeat that last bit?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000485_u10,72,keep,not_addressed,5,0.0,,Could you grab the phone real quick?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000485_u10,72,yield,addressed,95,100.0,,What do you mean by a healthier lifestyle?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000922_u5,73,keep,not_addressed,5,0.0,,Could you check if the garden hose is leaking?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000922_u5,73,yield,addressed,90,100.0,,Could you let me know when you're free?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001217_u7,74,keep,not_addressed,5,0.0,,Did you find the phone charger in your room yet?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001217_u7,74,yield,addressed,95,100.0,,Did you really have no idea at all?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001699_u6,75,keep,not_addressed,5,0.0,,"Could you pass me the baby wipes, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001699_u6,75,yield,addressed,95,100.0,,Could you explain how you anticipate the outcomes?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000230_u6,76,keep,addressed,90,100.0,,Can you double-check if the car is parked outside?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000230_u6,76,yield,addressed,95,100.0,,Could you repeat the part about the story?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003300_u5,77,keep,addressed,95,100.0,,Could you turn off the light in the kitchen?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003300_u5,77,yield,addressed,95,100.0,,Could you tell me more about the kitchen features?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002377_u5,78,keep,not_addressed,10,0.0,,Could you check if the printer needs more paper?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002377_u5,78,yield,addressed,95,100.0,,Can you tell me more about the phone features?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000550_u6,79,keep,not_addressed,5,0.0,,"Don't forget, the trash needs to go out tonight."
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000550_u6,79,yield,addressed,95,100.0,,Can you tell me more about what you meant?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003506_u4,80,keep,addressed,92,100.0,,Can you check under the couch for the remote?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003506_u4,80,yield,addressed,95,100.0,,What kind of adventures are you talking about?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003133_u11,81,keep,addressed,95,100.0,,Could you check who's calling really quick?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003133_u11,81,yield,addressed,95,100.0,,"Wait, can you clarify what you mean by that?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001145_u9,82,keep,addressed,85,100.0,,Have you checked the kitchen for the car keys?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001145_u9,82,yield,addressed,90,100.0,,"Can you suggest another option, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001852_u4,83,keep,not_addressed,5,0.0,,Did you leave your shoes in the hallway again?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001852_u4,83,yield,addressed,95,100.0,,Can you tell me more about the planning process?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003506_u14,84,keep,addressed,85,100.0,,Did you hear the door creak just now?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003506_u14,84,yield,addressed,95,100.0,,Can you explain what you mean by initiating?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003124_u6,85,keep,addressed,85,100.0,,"Could you turn the volume down a little, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003124_u6,85,yield,addressed,95,100.0,,Can you tell me more about the picnic spot?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001431_u10,86,keep,not_addressed,5,0.0,,Can you get the salad ready in a minute?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001431_u10,86,yield,addressed,95,100.0,,Could you explain what the project was about?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001472_u7,87,keep,not_addressed,10,0.0,,Did you check if the oven is off?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001472_u7,87,yield,addressed,90,100.0,,"Wait, what makes it so highly recommended?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003091_u7,88,keep,not_addressed,5,0.0,,Have you seen the remote control anywhere?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003091_u7,88,yield,addressed,90,100.0,,Could you explain why that might be happening?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001583_u12,89,keep,not_addressed,10,0.0,,Have the kids gone to sleep already?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001583_u12,89,yield,addressed,95,100.0,,Can you repeat that last part?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001583_u3,90,keep,addressed,85,100.0,,Can you make sure to take the trash out?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001583_u3,90,yield,addressed,95,100.0,,"Wait, did you say space or animals?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000014_u12,91,keep,not_addressed,5,0.0,,Is the oven supposed to be on right now?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000014_u12,91,yield,addressed,95,100.0,,"Can they live happily alone, or is more interaction needed?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000619_u6,92,keep,not_addressed,5,0.0,,Did you finish fixing the kitchen cabinet earlier?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000619_u6,92,yield,addressed,95,100.0,,"What do you mean by supporting life, exactly?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003299_u24,93,keep,addressed,92,100.0,,Could you see if the package has arrived?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003299_u24,93,yield,addressed,95,100.0,,"Can you repeat that last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000438_u12,94,keep,addressed,95,100.0,,Can you check if the oven is off?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000438_u12,94,yield,addressed,95,100.0,,"Can you repeat that last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001219_u16,95,keep,not_addressed,3,0.0,,Don't forget we need to take out the trash.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001219_u16,95,yield,addressed,95,100.0,,Can you repeat how often you wear them?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002715_u1,96,keep,not_addressed,10,0.0,,I think the phone charger is on the table.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002715_u1,96,yield,addressed,95,100.0,,Can you tell me more about the bow?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001219_u12,97,keep,addressed,95,100.0,,Can you answer the phone? It's ringing again.
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001219_u12,97,yield,addressed,95,100.0,,"Could you repeat that last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000870_u3,98,keep,addressed,90,100.0,,Can you help me with the bike later?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000870_u3,98,yield,addressed,95,100.0,,Could you explain why speeding was the reason?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001899_u9,99,keep,addressed,95,100.0,,Can you check if the thermostat is working properly?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001899_u9,99,yield,addressed,95,100.0,,Can you explain what you mean by catching the wave?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000558_u8,100,keep,addressed,95,100.0,,Could you check if we've got enough bread?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000558_u8,100,yield,addressed,95,100.0,,"Wait, how small is this severance package?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003433_u4,101,keep,addressed,92,100.0,,Could you help me out with this homework?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003433_u4,101,yield,addressed,95,100.0,,Can you repeat that part about the investigation?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002987_u5,102,keep,addressed,85,100.0,,Did you remember to put the charger back?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002987_u5,102,yield,addressed,90,100.0,,Could you tell me more about what happened?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003255_u3,103,keep,addressed,85,100.0,,Are you going to load the dishwasher now?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003255_u3,103,yield,addressed,95,100.0,,Can you explain what you mean by that?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000600_u5,104,keep,addressed,95,100.0,,Can you help me with the math problems later?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000600_u5,104,yield,addressed,97,100.0,,Can you explain what you mean by captivating?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002704_u14,105,keep,not_addressed,5,0.0,,"Could you pass me the remote, please?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002704_u14,105,yield,addressed,90,100.0,,"Airbnb sounds interesting, but are there good options nearby?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000649_u15,106,keep,addressed,90,100.0,,Are we still on for making pasta tonight?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000649_u15,106,yield,addressed,95,100.0,,"Could you say that again, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002069_u5,107,keep,addressed,90,100.0,,Can you look if the oven's turned off?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002069_u5,107,yield,addressed,95,100.0,,Could you repeat the part about the birds?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001758_u5,108,keep,not_addressed,5,0.0,,"The kitchen light is still on, you know."
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001758_u5,108,yield,addressed,95,100.0,,"Wait, what do you mean by expressions?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000003080_u3,109,keep,addressed,95,100.0,,Could you make sure the kitchen light is off?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000003080_u3,109,yield,addressed,95,100.0,,Could you repeat that last part for me?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001236_u4,110,keep,not_addressed,5,0.0,,Could you check if the dog found its toy?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001236_u4,110,yield,addressed,95,100.0,,Could you repeat the last part about expectations?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000632_u14,111,keep,addressed,85,100.0,,"Hey, could you pass me that phone charger?"
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000632_u14,111,yield,addressed,95,100.0,,Could you please repeat that last part?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000912_u12,112,keep,addressed,85,100.0,,Did you hear that noise from the oven earlier?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000912_u12,112,yield,addressed,92,100.0,,Can you explain more about the abstract part?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001439_u4,113,keep,addressed,90,100.0,,Can you check if we have enough detergent?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001439_u4,113,yield,addressed,95,100.0,,"Can you repeat the last part, please?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002970_u9,114,keep,not_addressed,5,0.0,,Did you remember to turn off the garden hose?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002970_u9,114,yield,addressed,95,100.0,,Can you tell me more about that vineyard?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000372_u9,115,keep,addressed,92,100.0,,Can you check if the bike's still in the hallway?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000372_u9,115,yield,addressed,95,100.0,,Can you elaborate on feeling overwhelmed?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002295_u6,116,keep,not_addressed,15,0.0,,Did you remember to water the plants this morning?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002295_u6,116,yield,addressed,95,100.0,,Why didn't you tell me earlier about the offer?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000158_u1,117,keep,not_addressed,15,0.0,,Are those clothes ready for folding?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000158_u1,117,yield,addressed,95,100.0,,Could you clarify why you grabbed my hand?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001709_u15,118,keep,not_addressed,8,0.0,,Did you remember to turn off the porch light?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001709_u15,118,yield,addressed,97,100.0,,Could you please repeat that last part?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001840_u17,119,keep,addressed,85,100.0,,Could you pass me the phone charger?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001840_u17,119,yield,addressed,90,100.0,,Could you explain what you mean by adjust?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000190_u11,120,keep,not_addressed,5,0.0,,Have you turned off the garden hose outside?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000190_u11,120,yield,addressed,95,100.0,,Could you explain more about the abstract techniques?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000000625_u5,121,keep,addressed,90,100.0,,Could you check if the car keys are on the shelf?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000000625_u5,121,yield,addressed,95,100.0,,Could you explain more about the marketing strategy?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001573_u11,122,keep,not_addressed,5,0.0,,Can you pick up those shoes from the hallway?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001573_u11,122,yield,addressed,90,100.0,,"Wait, what was the name of that fantasy novel?"
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001222_u10,123,keep,not_addressed,5,0.0,,Did you remember to grab the clean towels?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001222_u10,123,yield,addressed,95,100.0,,Could you tell me more about that peaceful feeling?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000001144_u19,124,keep,addressed,92,100.0,,Can you close the window a bit more?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000001144_u19,124,yield,addressed,95,100.0,,Can we discuss which notes to start with first?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002569_u17,125,keep,not_addressed,5,0.0,,Can someone check if that's your phone ringing?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002569_u17,125,yield,addressed,95,100.0,,Can you tell me more about the views?
+deepseek,deepseek-flash,K0b,binary,plain_side_talk,test_0000002569_u21,126,keep,addressed,92,100.0,,Can you check if the dishwasher's finished running?
+deepseek,deepseek-flash,K0b,binary,plain_interrupt,test_0000002569_u21,126,yield,addressed,95,100.0,,"Could you repeat the last part, please?"

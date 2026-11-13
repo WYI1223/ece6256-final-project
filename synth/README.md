@@ -15,6 +15,7 @@ Builds the two synthetic sets the proposal needs: **LoRA training data** in mosh
 | — | `slurm/tts_events.sbatch`, `slurm/render_annotate.sbatch` | The GPU jobs for steps 3 and 4–5 (+QC). |
 | A | `scripts/text_addressee.py` | Text-only upper bound on the lexical cue: gpt-4o decides from the transcript alone (question + overlapping line, assistant's name or not) whether the new utterance is addressed to the assistant; resumable, per-arm table (`results/text_addressee/`). |
 | A' | `scripts/text_addressee_multi.py`, `configs/judges.json` | The same question to nine text models with a third answer, "ask", and the T1 / T2 user statements of `design/clarify_once.md`; judges, model ids and provider quirks in the config; resumable; `--aggregate` writes the cross-judge tables and the ambiguity set (`results/text_addressee_multi/`). |
+| K | `scripts/text_clarify_once.py` | Clarify once, in text: multi-turn transcripts with the clarification after the question (K0 / K0b / K1 / K2), binary decision + probability (or the three-way prompt), per-size-group tables, token log-probabilities where available (`results/text_clarify_once/`). |
 | — | `results/` | Clip tables of the four rendered sets (`*_clips.csv`: arm, target, event, onset/end, gain) and the TTS check of the validation renders (`tts_val_v0_check.{json,csv}`). |
 
 ### Arms
@@ -407,6 +408,72 @@ and Sep = interruptions − side-talk in points (the same-distance separation of
 - Caveats as above (gpt-4o wrote the lines), plus: the no-name condition was not rerun with nine judges; the cost of a
   wrong "ask" (an extra turn on a genuine interruption) is not modelled, so ask-heavy judges look better here than they
   would in a conversation; `--cache_prefix` was not used, so these runs paid full price for the shared instruction.
+### Clarify once, in text: does one clarification after the question carry over? (2026-11-12)
+
+The T1 / T2 runs above put a standing statement before the question, in one call. This run tests the actual idea of
+`design/clarify_once.md` (RQ-C1) in text: a multi-turn transcript of the Behavior-SD dialogue (the last eight turns up to
+the user's question, then the assistant's partial answer), a first overlapping event, optionally a clarification exchange,
+the assistant resuming, and then the test utterance. `scripts/text_clarify_once.py`, nine judges from `configs/judges.json`,
+126 events × two test items (the plain side-talk line, expected not addressed; the plain interruption line, expected
+addressed; the near / far / other-voice arms share these texts, so each event gives two items), four conditions:
+
+| condition | between the partial answer and the test utterance |
+|---|---|
+| K0 | nothing |
+| K0b | `User (overlapping): <neutral side-talk>` → `Assistant: <rest of the answer>` |
+| K1 | the same side-talk → `Assistant: Sorry, were you talking to me?` → `User: No, I was talking to <third>, my <relation>, who's here with me.` → `Assistant: Got it. As I was saying, <rest>` |
+| K2 | `User (overlapping): Sorry, could you say that again?` → the same question → `User: Yes, I was asking you.` → `Assistant: Of course. <partial> <rest>` |
+
+Readings: K1 − K0b is the clarification exchange itself, K0b − K0 an earlier side-talk the assistant talked through, K2 − K0 a
+clarification whose answer was "yes". Prompt: a forced decision plus a probability (`{"addressed": true | false,
+"p_addressed": 0-100}`), no "ask" option and no reason, after a 20-event pilot of a three-way prompt showed that an offered
+"ask" is taken on 20–45% of the cue-less items and hides the answer (`results/text_clarify_once/pilot20_threeway.md` vs
+`pilot20_binary.md`). Judges were split in advance into the four open ≤9B models (Qwen3-8B, Qwen2.5-7B, Qwen3.5-9B, GLM-4-9B;
+the size of Moshi's text backbone) and the other five. Sep = addressed(interruptions) − addressed(side-talk) in points; AUC from
+the verbalized probability, plus the decision token's log-probability where the platform returns it (OpenAI, DeepSeek). About
+3.5 M input tokens in all, roughly $4. Files: `results/text_clarify_once/binary_full/<judge>__<cond>.csv`,
+`binary_full_summary.md` (every table, including the interruption side split into the 36 repeat-request lines and the
+other 90).
+
+| judge | Sep K0 | K0b | K1 | K2 | K1 − K0b | AUC K0 → K1 |
+|---|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | +87 | +87 | +97 | +84 | +10 | 0.98 → 0.99 |
+| DeepSeek flash | +59 | +58 | +93 | +60 | +35 | 0.93 → 0.99 (token logprob 0.78 → 0.96) |
+| gpt-4o | +75 | +79 | +91 | +83 | +13 | 0.88 → 0.97 (token logprob 0.92 → 1.00) |
+| MiMo 2.6 flash | +75 | +71 | +74 | +89 | +2 | 0.94 → 0.96 |
+| Qwen3-32B | +44 | +37 | +55 | +32 | +18 | 0.81 → 0.84 |
+| **mean, five large** | **+68** | **+66** | **+82** | **+69** | **+16** | **0.91 → 0.95** |
+| Qwen3-8B | +58 | +57 | +36 | +89 | −21 | 0.84 → 0.79 |
+| Qwen2.5-7B | +70 | +33 | +0 | +67 | −33 | 0.87 → 0.52 |
+| Qwen3.5-9B | +36 | +30 | +32 | +49 | +2 | 0.68 → 0.66 |
+| GLM-4-9B | +28 | +48 | +57 | +4 | +10 | 0.66 → 0.78 |
+| **mean, four ≤9B** | **+48** | **+42** | **+31** | **+52** | **−11** | **0.76 → 0.69** |
+
+- **The strong judges use the clarification, and use it the right way.** From K0b to K1 the side-talk items called addressed
+  fall (Claude 13 → 1%, DeepSeek 42 → 6%, gpt-4o 21 → 9%, Qwen3-32B 61 → 45%, MiMo 28 → 25%) while the interruptions stay at
+  98–100%: Sep +16 points and AUC 0.90 → 0.95 on average, the token log-probabilities agreeing. The dialogue context alone
+  already gets them to Sep +66 / AUC 0.90, so the clarification works on the residual: side-talk requests that read as if
+  meant for the assistant.
+- **The Moshi-sized judges go the other way.** Qwen2.5-7B calls 0% of everything addressed after the clarification
+  (interruptions 94 → 47% already from the earlier side-talk alone at K0b, then 0% at K1), Qwen3-8B drops interruptions
+  99 → 63 → 40%, Qwen3.5-9B does not move; only GLM-4-9B improves (and collapses under K2 instead, 72 → 96% of side-talk
+  called addressed). The group mean goes Sep +42 → +31, AUC 0.75 → 0.69: "a third party is here" is generalised into
+  "overlapping speech is not for me", the shift the LoRA adapters showed on Moshi.
+- **The "yes" clarification (K2) changes little for the large judges** (side-talk called addressed 13 → 16%, 41 → 40%, 23 → 17%,
+  25 → 11%), so what K1 adds is the content of the answer, not the exchange as such. The 36 repeat-request interruptions that
+  share wording with K2's first event are at 100% in every condition for every judge but the two small Qwen models, so the
+  overlap did not inflate that cell.
+- **Verbalized probabilities sit at the extremes** (means 10–29 for side-talk, 83–100 for interruptions; 0–11% of items in the
+  30–70 band), and the token log-probabilities more so; neither gives a usable "should ask" zone. Disagreement between judges
+  (the ambiguity set of the T0 run) remains the usable uncertainty signal.
+- **Caveats.** gpt-4o wrote the lines and is one of the judges; the "Assistant" in these transcripts is Behavior-SD's second
+  human speaker, told to the judge to be the assistant; the clarification is modelled as the assistant asking and the user
+  answering, whereas the audio version (design section 4) has the user volunteering it; one prompt wording per condition;
+  the 20-event pilots of both prompts are kept for the record and were too small to see the ±9-point effects above.
+- **What it means for the project.** In text the information value of one clarification is real for models that already
+  separate the two cases well, and negative for 7–9B models; Moshi's text backbone is in the second class. The audio version
+  of this experiment (two-segment clips, user-volunteered clarification, memory check) is the planned main experiment; its
+  pre-registered expectation, from this run and the adapters, is the second row of design section 4.3.
 ## Status
 
 Done (11/8–11/9): steps 1–6 implemented and run at full scale on both splits. Validation split (training side): 203 events
@@ -426,7 +493,10 @@ bound (section above): gpt-4o reading the transcript alone settles 90% of the te
 requests the residual), so the cue the adapters failed to learn is in the words. Nine judges with a three-way answer and the T1 / T2 statements
 (section above): an 8B text model reaches 91% on the words alone; the judges that ask do so only on the cue-less cells; the
 "a third party is here" statement makes most judges stop answering interruptions too (Sep up for 2 of 9), while the
-opposite statement flips the plain side-talk for all nine; 414 clips form the ambiguity set for the human check. Running (11/12): a second seed of the three
+opposite statement flips the plain side-talk for all nine; 414 clips form the ambiguity set for the human check. Clarify-once in text, multi-turn with the clarification after the
+question (section above, 126 events, nine judges): the five large judges use it (Sep +16, AUC 0.90 → 0.95, side-talk errors
+cleared, interruptions kept), the four ≤9B judges generalise it into "overlap is not for me" (Sep −11, AUC 0.75 → 0.69); a
+"yes" clarification changes little. Running (11/12): a second seed of the three
 mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter queued behind it as 6990069 /
 6990071 / 6990073 with `KEEP_WAV=0`) and the `clean_only` control, the same dialogues with no events (render 6990099 →
 training 6990100 → evaluation 6990101), all trainings with `CKPT_FREQ=1000`. ICE scratch:
