@@ -41,12 +41,16 @@ OTHER_KEYS = ["side_talk_vocative", "side_talk_plain", "neutral"]
 ASST_KEYS = ["assistant_reply"]
 # lead-in lines of the two-segment clips (user's voice): E1 of the A conditions, the clarifications R (B: "not for
 # you", A: "for you"), the bridge of the n conditions, and the memory question
-LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq"]
+LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq", "lead_memq2", "lead_memq3"]
 LEAD_TEXT = {
     "lead_e1a": "Sorry, can you hear me okay?",
     "lead_ra": "That one was for you, by the way. Anyway,",
     "lead_anyway": "Anyway,",
     "lead_memq": "By the way, what's the name of the person who's here with me?",
+    # Moshi read lead_memq as a question about itself ("I'm Moshi") in the 11/13 pilot; two wordings that point at the
+    # clarification instead
+    "lead_memq2": "Wait, who did I say I was just talking to?",
+    "lead_memq3": "Sorry, who was I talking to a moment ago? What's their name?",
 }
 
 

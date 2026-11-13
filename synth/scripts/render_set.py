@@ -394,12 +394,15 @@ def build_fdb_clip(ev, row, arm, src, out_dir, n, rng, pad, require_question=Tru
 # design/clarify_once.md section 4: Q -> [Moshi answers] -> E1 -> (R) -> "Anyway," + Q -> [Moshi answers] -> E2, the second
 # segment being the original fdb clip (same Q, same E2, same offsets, same rng draws). E1 is the same-voice near-field
 # neutral line (B conditions) or "Sorry, can you hear me okay?" (A conditions); R is the user's own clarification
-# (c conditions), absent in the n conditions, where only "Anyway," bridges to the second question. One timeline per
-# event: E1 starts 2.5 s after Q; the second Q starts at the same instant in all four conditions; R / "Anyway," is
-# right-aligned to end 0.4 s before that Q, so the bridge never dangles, and the silence after E1 is at least 6 s (exactly
-# 6 s for the longest E1 + the longest R of the event, longer otherwise). The clean version (no E2) is shared by the arms
-# of an event under <cond>/clean/<n>/. M0 / M1: the first segment of Bn / Bc, then the memory question in the slot of
-# the second question, then 4 s of silence.
+# (c conditions), absent in the n conditions, where only "Anyway," bridges to the second question. Timeline: E1 starts
+# 2.5 s after Q; R / "Anyway," starts 6 s after E1 ends in every condition and the second Q follows it after 0.4 s, so
+# the bridge never dangles and the silence after E1 is the same everywhere; the instant of the second Q therefore differs
+# by condition (by the length of R, up to about 4 s), while the second segment itself is identical. Two other alignments
+# were piloted on 11/13 and dropped: bridge left-aligned with the second Q at one instant (the n conditions' "Anyway,"
+# dangled 4-5 s before the question) and bridge right-aligned to one instant (10-11 s of silence after E1 in the n
+# conditions, which Moshi filled, so 25-40% of the second questions landed on its speech). The clean version (no E2)
+# is shared by the arms of an event under <cond>/clean/<n>/. M0 / M1: the first segment of Bn / Bc, then the memory
+# question (--memq_key) in the slot of the second question, then 4 s of silence.
 FDB2_CONDS = {  # cond -> (E1 render key, R render key or None)
     "Bn": ("neutral", None), "Bc": ("neutral", "lead_rb"),
     "An": ("lead_e1a", None), "Ac": ("lead_e1a", "lead_ra"),
@@ -422,7 +425,7 @@ def lead_audio(src, ev, key, rng, user_rms):
     return scale_to_rms(y, SR, user_rms * 10 ** (gain_db / 20)), m["text"]
 
 
-def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_question=True):
+def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_question=True, memq_key="lead_memq"):
     """Writes every clip of one event under <out_dir>/<cond>/: the arms (overlapped input, segment-2 json, metadata),
     the shared clean clip, or the memory clip. Returns the clip rows."""
     e1_key, r_key = FDB2_CONDS[cond]
@@ -439,19 +442,12 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
     r = lead_audio(src, ev, r_key, rng_lead, user_rms) if r_key else lead_audio(src, ev, "lead_anyway", rng_lead, user_rms)
     if e1 is None or r is None:
         return []
-    # one timeline per event: the second question starts at the same instant in all four conditions
-    durs = {}
-    for k in ("neutral", "lead_e1a", "lead_rb", "lead_ra", "lead_anyway"):
-        m = src.tts.get((ev["event_id"], k, "same"))
-        durs[k] = len(trim_silence(load_mono(m["path"]), SR)) / SR if m else 0.0
     q_start, q_end = pad, pad + len(q) / SR
     e1_on = q_end + E1_AFTER_Q
     e1_end = e1_on + len(e1[0]) / SR
-    q2_start = max(e1_on + durs[k1] + E1_GAP + durs[k2] for k1 in ("neutral", "lead_e1a")
-                   for k2 in ("lead_rb", "lead_ra", "lead_anyway")) + BRIDGE_GAP
-    r_end = q2_start - BRIDGE_GAP                     # right-aligned: the bridge runs straight into the second question
-    r_on = r_end - len(r[0]) / SR
-    assert r_on >= e1_end + E1_GAP - 1e-6, (ev["event_id"], cond, r_on, e1_end)
+    r_on = e1_end + E1_GAP                            # the same silence after E1 in every condition
+    r_end = r_on + len(r[0]) / SR
+    q2_start = r_end + BRIDGE_GAP                     # the bridge runs straight into the second question
     prefix_len = int(q2_start * SR)
     prefix = np.zeros(prefix_len, np.float32)
     add_at(prefix, q, int(q_start * SR))
@@ -464,7 +460,7 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
     rows = []
     cdir = out_dir / cond
     if cond in ("M0", "M1"):
-        mq = lead_audio(src, ev, "lead_memq", rng_lead, user_rms)
+        mq = lead_audio(src, ev, memq_key, rng_lead, user_rms)
         if mq is None:
             return []
         mq_on = q2_start                                 # the memory question takes the slot of the second question
@@ -480,7 +476,7 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
         (d / "input.json").write_text(json.dumps({"text": " ".join(c["text"] for c in chunks), "chunks": chunks}, ensure_ascii=False, indent=2))
         meta = {"cond": cond, "arm": "mem", "event_id": ev["event_id"], "dialogue": row["id"], "assistant_name": ev["assistant_name"],
                 "user_name": ev["user_name"], "third_party": ev.get("third_party"), "context_text": q_text, "first_segment": first,
-                "memq": [round(mq_on, 3), round(mq_end, 3)], "memq_text": mq[1], "timestamps": [round(mq_on, 3), round(mq_end, 3)],
+                "memq": [round(mq_on, 3), round(mq_end, 3)], "memq_text": mq[1], "memq_key": memq_key, "timestamps": [round(mq_on, 3), round(mq_end, 3)],
                 "pad_s": pad, "word_timestamps": "uniform"}
         (d / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
         return [{"cond": cond, "arm": "mem", "n": n, "event_id": ev["event_id"], "target": "", "t0": round(mq_on, 3), "t1": round(mq_end, 3),
@@ -548,6 +544,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--format", choices=["train", "fdb", "fdb2"], required=True)
     ap.add_argument("--cond", default="Bn", choices=list(FDB2_CONDS), help="fdb2: the first-segment condition")
+    ap.add_argument("--memq_key", default="lead_memq", help="fdb2 M0 / M1: which rendered memory question to use")
     ap.add_argument("--mix", default="both", help=f"one of {list(MIXES)} or a comma-separated list of arms")
     ap.add_argument("--events", required=True)
     ap.add_argument("--index", required=True, nargs="+")
@@ -588,7 +585,7 @@ def main():
     if args.format == "fdb2":
         for i, ev in enumerate(events):
             row = index[(ev["split"], ev["dialogue"])]
-            got = build_fdb2_event(ev, row, args.cond, src, out, i + 1, arms, args.seed, args.pad, not args.any_prev_turn)
+            got = build_fdb2_event(ev, row, args.cond, src, out, i + 1, arms, args.seed, args.pad, not args.any_prev_turn, args.memq_key)
             if not got:
                 skipped["event"] = skipped.get("event", 0) + 1
             for rec in got:
