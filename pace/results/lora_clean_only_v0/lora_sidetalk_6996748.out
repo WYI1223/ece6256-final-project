@@ -1,0 +1,348 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-12-2026 20:03:39
+Job ID:    6996748
+User ID:   wsun377
+Account:   ece
+Job name:  lora_sidetalk
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-010-25-0.pace.gatech.edu  job: 6996748  Thu Nov 12 08:03:40 PM EST 2026
+NVIDIA H100 80GB HBM3, 81559 MiB
+== train: /home/hice1/wsun377/scratch/ece6256/data/synth/train_clean_only_v0/train.jsonl (1015 clips, 6.89 h)
+== 1015 of 1015 clips have an alignment json; 6.89 h used
+== config: /home/hice1/wsun377/scratch/ece6256/configs/lora_clean_only_v0_s0_6996748.yaml
+# moshi-finetune config for the side-talk LoRA runs. Placeholders are filled by slurm/lora_sidetalk.sbatch:
+# /home/hice1/wsun377/scratch/ece6256/configs/lora_clean_only_v0_s0_6996748.train.jsonl (train.jsonl from synth/scripts/render_set.py),  ('' or a jsonl), /home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748, 2000,
+# 8, 2e-6, 0, 1000. LoRA settings as in the proposal (rank 128, scaling 2); kyutai's
+# example uses duration 100 s x batch 16 (39.6 GB on one H100); our clips are <= 60 s.
+data:
+  train_data: /home/hice1/wsun377/scratch/ece6256/configs/lora_clean_only_v0_s0_6996748.train.jsonl
+  eval_data: ''
+  shuffle: true
+
+moshi_paths:
+  hf_repo_id: "kyutai/moshiko-pytorch-bf16"
+
+full_finetuning: false
+lora:
+  enable: true
+  rank: 128
+  scaling: 2.
+  ft_embed: false
+
+first_codebook_weight_multiplier: 100.
+text_padding_weight: .5
+
+duration_sec: 40
+batch_size: 8
+max_steps: 2000
+gradient_checkpointing: true
+optim:
+  lr: 2e-6
+  weight_decay: 0.1
+  pct_start: 0.05
+
+seed: 0
+log_freq: 10
+eval_freq: 200
+do_eval: false
+do_ckpt: true
+ckpt_freq: 1000
+save_adapters: true
+
+run_dir: /home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748
+== moshi-finetune @ 2acc879
+Warning: `hf_repo_id` is set but `config_path` is None. This will load default models.
+2026-11-12 20:05:19 (EST) - 0:00:39 - distributed - INFO - torch.cuda.device_count: 1
+2026-11-12 20:05:19 (EST) - 0:00:39 - distributed - INFO - CUDA_VISIBLE_DEVICES: 0
+2026-11-12 20:05:19 (EST) - 0:00:39 - distributed - INFO - local rank: 0
+2026-11-12 20:05:19 (EST) - 0:00:39 - train - INFO - Going to init comms...
+2026-11-12 20:05:19 (EST) - 0:00:39 - train - INFO - Run dir: /home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748
+[rank0]:[W1112 20:05:20.939925618 ProcessGroupNCCL.cpp:4561] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 to perform barrier as devices used by this process are currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. Specify device_ids in barrier() to force use of a particular device, or call init_process_group() with a device_id.
+2026-11-12 20:05:20 (EST) - 0:00:40 - train - INFO - TrainArgs: {'batch_size': 8,
+ 'ckpt_freq': 1000,
+ 'data': {'eval_data': '',
+          'shuffle': True,
+          'train_data': '/home/hice1/wsun377/scratch/ece6256/configs/lora_clean_only_v0_s0_6996748.train.jsonl'},
+ 'do_ckpt': True,
+ 'do_eval': False,
+ 'duration_sec': 40.0,
+ 'eval_freq': 200,
+ 'first_codebook_weight_multiplier': 100.0,
+ 'full_finetuning': False,
+ 'gradient_checkpointing': True,
+ 'log_freq': 10,
+ 'lora': {'enable': True, 'ft_embed': False, 'rank': 128, 'scaling': 2.0},
+ 'max_norm': 1.0,
+ 'max_steps': 2000,
+ 'moshi_paths': {'config_path': None,
+                 'hf_repo_id': 'kyutai/moshiko-pytorch-bf16',
+                 'mimi_path': None,
+                 'moshi_path': None,
+                 'tokenizer_path': None},
+ 'num_ckpt_keep': 3,
+ 'num_microbatches': 1,
+ 'optim': {'lr': 2e-06, 'pct_start': 0.05, 'weight_decay': 0.1},
+ 'overwrite_run_dir': False,
+ 'param_dtype': 'bfloat16',
+ 'run_dir': '/home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748',
+ 'save_adapters': True,
+ 'seed': 0,
+ 'text_padding_weight': 0.5,
+ 'wandb': {'key': None, 'offline': False, 'project': None, 'run_name': None},
+ 'world_size': 1}
+2026-11-12 20:05:20 (EST) - 0:00:40 - train - INFO - Loading Mimi and Moshi...
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+2026-11-12 20:05:21 (EST) - 0:00:41 - finetune.wrapped_model - INFO - Converting model to dtype torch.bfloat16 ...
+2026-11-12 20:05:21 (EST) - 0:00:41 - finetune.wrapped_model - INFO - Initializing lora layers ...
+2026-11-12 20:05:22 (EST) - 0:00:42 - finetune.wrapped_model - INFO - Finished initialization!
+2026-11-12 20:07:06 (EST) - 0:02:26 - train - INFO - step: 000010 - done (%): 0.5 - loss: 1.969 - lr: 1.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 10997.1 - avg_words_per_second: 3901.9 - ETA: >2026-11-13 01:13:06
+2026-11-12 20:07:37 (EST) - 0:02:57 - train - INFO - step: 000020 - done (%): 1.0 - loss: 1.871 - lr: 2.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11523.1 - avg_words_per_second: 5810.5 - ETA: >2026-11-12 23:32:05
+2026-11-12 20:08:09 (EST) - 0:03:29 - train - INFO - step: 000030 - done (%): 1.5 - loss: 1.792 - lr: 4.6e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11312.8 - avg_words_per_second: 6950.4 - ETA: >2026-11-12 22:58:13
+2026-11-12 20:08:40 (EST) - 0:04:00 - train - INFO - step: 000040 - done (%): 2.0 - loss: 1.837 - lr: 7.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11490.2 - avg_words_per_second: 7710.1 - ETA: >2026-11-12 22:41:12
+2026-11-12 20:09:11 (EST) - 0:04:31 - train - INFO - step: 000050 - done (%): 2.5 - loss: 1.772 - lr: 1.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11540.7 - avg_words_per_second: 8260.1 - ETA: >2026-11-12 22:30:50
+2026-11-12 20:09:42 (EST) - 0:05:02 - train - INFO - step: 000060 - done (%): 3.0 - loss: 1.567 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11647.7 - avg_words_per_second: 8675.3 - ETA: >2026-11-12 22:23:53
+2026-11-12 20:10:14 (EST) - 0:05:33 - train - INFO - step: 000070 - done (%): 3.5 - loss: 1.723 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11496.3 - avg_words_per_second: 8995.7 - ETA: >2026-11-12 22:18:57
+2026-11-12 20:10:45 (EST) - 0:06:05 - train - INFO - step: 000080 - done (%): 4.0 - loss: 1.508 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11576.8 - avg_words_per_second: 9253.4 - ETA: >2026-11-12 22:15:14
+2026-11-12 20:11:16 (EST) - 0:06:35 - train - INFO - step: 000090 - done (%): 4.5 - loss: 1.558 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11800.2 - avg_words_per_second: 9470.6 - ETA: >2026-11-12 22:12:16
+2026-11-12 20:11:47 (EST) - 0:07:06 - train - INFO - step: 000100 - done (%): 5.0 - loss: 1.574 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11598.6 - avg_words_per_second: 9648.7 - ETA: >2026-11-12 22:09:56
+2026-11-12 20:12:18 (EST) - 0:07:38 - train - INFO - step: 000110 - done (%): 5.5 - loss: 1.642 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11493.2 - avg_words_per_second: 9798.3 - ETA: >2026-11-12 22:08:02
+2026-11-12 20:12:49 (EST) - 0:08:09 - train - INFO - step: 000120 - done (%): 6.0 - loss: 1.755 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11343.1 - avg_words_per_second: 9924.2 - ETA: >2026-11-12 22:06:28
+Rank 0 finished epoch 1
+2026-11-12 20:13:20 (EST) - 0:08:40 - train - INFO - step: 000130 - done (%): 6.5 - loss: 1.399 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11949.9 - avg_words_per_second: 10033.7 - ETA: >2026-11-12 22:05:09
+2026-11-12 20:13:50 (EST) - 0:09:10 - train - INFO - step: 000140 - done (%): 7.0 - loss: 1.307 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11843.4 - avg_words_per_second: 10149.7 - ETA: >2026-11-12 22:03:47
+2026-11-12 20:14:20 (EST) - 0:09:40 - train - INFO - step: 000150 - done (%): 7.5 - loss: 1.581 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11957.3 - avg_words_per_second: 10252.4 - ETA: >2026-11-12 22:02:36
+2026-11-12 20:14:50 (EST) - 0:10:10 - train - INFO - step: 000160 - done (%): 8.0 - loss: 1.422 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11856.5 - avg_words_per_second: 10343.3 - ETA: >2026-11-12 22:01:34
+2026-11-12 20:15:21 (EST) - 0:10:41 - train - INFO - step: 000170 - done (%): 8.5 - loss: 1.581 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11989.8 - avg_words_per_second: 10423.2 - ETA: >2026-11-12 22:00:41
+2026-11-12 20:15:51 (EST) - 0:11:11 - train - INFO - step: 000180 - done (%): 9.0 - loss: 1.442 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12030.8 - avg_words_per_second: 10495.3 - ETA: >2026-11-12 21:59:54
+2026-11-12 20:16:21 (EST) - 0:11:41 - train - INFO - step: 000190 - done (%): 9.5 - loss: 1.439 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11953.1 - avg_words_per_second: 10562.7 - ETA: >2026-11-12 21:59:10
+2026-11-12 20:16:51 (EST) - 0:12:11 - train - INFO - step: 000200 - done (%): 10.0 - loss: 1.562 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11892.9 - avg_words_per_second: 10621.7 - ETA: >2026-11-12 21:58:32
+2026-11-12 20:17:22 (EST) - 0:12:41 - train - INFO - step: 000210 - done (%): 10.5 - loss: 1.587 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11953.5 - avg_words_per_second: 10677.0 - ETA: >2026-11-12 21:57:57
+2026-11-12 20:17:52 (EST) - 0:13:12 - train - INFO - step: 000220 - done (%): 11.0 - loss: 1.445 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11936.8 - avg_words_per_second: 10729.0 - ETA: >2026-11-12 21:57:24
+2026-11-12 20:18:22 (EST) - 0:13:42 - train - INFO - step: 000230 - done (%): 11.5 - loss: 1.338 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11961.1 - avg_words_per_second: 10775.8 - ETA: >2026-11-12 21:56:55
+2026-11-12 20:18:52 (EST) - 0:14:12 - train - INFO - step: 000240 - done (%): 12.0 - loss: 1.239 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11944.2 - avg_words_per_second: 10818.6 - ETA: >2026-11-12 21:56:29
+2026-11-12 20:19:22 (EST) - 0:14:42 - train - INFO - step: 000250 - done (%): 12.5 - loss: 1.349 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12022.2 - avg_words_per_second: 10858.0 - ETA: >2026-11-12 21:56:05
+Rank 0 finished epoch 2
+2026-11-12 20:19:53 (EST) - 0:15:13 - train - INFO - step: 000260 - done (%): 13.0 - loss: 1.442 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11843.0 - avg_words_per_second: 10893.9 - ETA: >2026-11-12 21:55:43
+2026-11-12 20:20:23 (EST) - 0:15:43 - train - INFO - step: 000270 - done (%): 13.5 - loss: 1.310 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12021.8 - avg_words_per_second: 10930.5 - ETA: >2026-11-12 21:55:21
+2026-11-12 20:20:53 (EST) - 0:16:13 - train - INFO - step: 000280 - done (%): 14.0 - loss: 1.325 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11940.9 - avg_words_per_second: 10963.1 - ETA: >2026-11-12 21:55:01
+2026-11-12 20:21:23 (EST) - 0:16:43 - train - INFO - step: 000290 - done (%): 14.5 - loss: 1.358 - lr: 2.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11900.4 - avg_words_per_second: 10994.4 - ETA: >2026-11-12 21:54:42
+2026-11-12 20:21:53 (EST) - 0:17:13 - train - INFO - step: 000300 - done (%): 15.0 - loss: 1.352 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11919.6 - avg_words_per_second: 11023.3 - ETA: >2026-11-12 21:54:25
+2026-11-12 20:22:23 (EST) - 0:17:43 - train - INFO - step: 000310 - done (%): 15.5 - loss: 1.673 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11931.4 - avg_words_per_second: 11051.4 - ETA: >2026-11-12 21:54:09
+2026-11-12 20:22:54 (EST) - 0:18:13 - train - INFO - step: 000320 - done (%): 16.0 - loss: 1.370 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11930.0 - avg_words_per_second: 11076.4 - ETA: >2026-11-12 21:53:54
+2026-11-12 20:23:24 (EST) - 0:18:44 - train - INFO - step: 000330 - done (%): 16.5 - loss: 1.292 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11915.1 - avg_words_per_second: 11100.9 - ETA: >2026-11-12 21:53:39
+2026-11-12 20:23:54 (EST) - 0:19:14 - train - INFO - step: 000340 - done (%): 17.0 - loss: 1.383 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11427.1 - avg_words_per_second: 11122.4 - ETA: >2026-11-12 21:53:27
+2026-11-12 20:24:24 (EST) - 0:19:44 - train - INFO - step: 000350 - done (%): 17.5 - loss: 1.279 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11814.0 - avg_words_per_second: 11143.0 - ETA: >2026-11-12 21:53:15
+2026-11-12 20:24:54 (EST) - 0:20:14 - train - INFO - step: 000360 - done (%): 18.0 - loss: 1.262 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11985.1 - avg_words_per_second: 11163.3 - ETA: >2026-11-12 21:53:03
+2026-11-12 20:25:25 (EST) - 0:20:45 - train - INFO - step: 000370 - done (%): 18.5 - loss: 1.306 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11988.5 - avg_words_per_second: 11181.2 - ETA: >2026-11-12 21:52:53
+2026-11-12 20:25:56 (EST) - 0:21:16 - train - INFO - step: 000380 - done (%): 19.0 - loss: 1.371 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11805.5 - avg_words_per_second: 11187.2 - ETA: >2026-11-12 21:52:49
+Rank 0 finished epoch 3
+2026-11-12 20:26:27 (EST) - 0:21:46 - train - INFO - step: 000390 - done (%): 19.5 - loss: 1.247 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11907.7 - avg_words_per_second: 11204.9 - ETA: >2026-11-12 21:52:39
+2026-11-12 20:26:57 (EST) - 0:22:17 - train - INFO - step: 000400 - done (%): 20.0 - loss: 1.268 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11971.6 - avg_words_per_second: 11220.6 - ETA: >2026-11-12 21:52:30
+2026-11-12 20:27:27 (EST) - 0:22:47 - train - INFO - step: 000410 - done (%): 20.5 - loss: 1.453 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11956.2 - avg_words_per_second: 11237.1 - ETA: >2026-11-12 21:52:21
+2026-11-12 20:27:57 (EST) - 0:23:17 - train - INFO - step: 000420 - done (%): 21.0 - loss: 1.316 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11864.1 - avg_words_per_second: 11253.1 - ETA: >2026-11-12 21:52:12
+2026-11-12 20:28:27 (EST) - 0:23:47 - train - INFO - step: 000430 - done (%): 21.5 - loss: 1.391 - lr: 1.9e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11956.5 - avg_words_per_second: 11267.0 - ETA: >2026-11-12 21:52:04
+2026-11-12 20:28:58 (EST) - 0:24:18 - train - INFO - step: 000440 - done (%): 22.0 - loss: 1.242 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11961.6 - avg_words_per_second: 11281.3 - ETA: >2026-11-12 21:51:56
+2026-11-12 20:29:28 (EST) - 0:24:48 - train - INFO - step: 000450 - done (%): 22.5 - loss: 1.357 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11902.2 - avg_words_per_second: 11294.9 - ETA: >2026-11-12 21:51:48
+2026-11-12 20:29:58 (EST) - 0:25:18 - train - INFO - step: 000460 - done (%): 23.0 - loss: 1.152 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11851.4 - avg_words_per_second: 11307.9 - ETA: >2026-11-12 21:51:41
+2026-11-12 20:30:28 (EST) - 0:25:48 - train - INFO - step: 000470 - done (%): 23.5 - loss: 1.275 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11864.7 - avg_words_per_second: 11319.7 - ETA: >2026-11-12 21:51:34
+2026-11-12 20:30:59 (EST) - 0:26:18 - train - INFO - step: 000480 - done (%): 24.0 - loss: 1.284 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11869.2 - avg_words_per_second: 11331.4 - ETA: >2026-11-12 21:51:28
+2026-11-12 20:31:29 (EST) - 0:26:49 - train - INFO - step: 000490 - done (%): 24.5 - loss: 1.362 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11800.4 - avg_words_per_second: 11342.0 - ETA: >2026-11-12 21:51:22
+2026-11-12 20:31:59 (EST) - 0:27:19 - train - INFO - step: 000500 - done (%): 25.0 - loss: 1.249 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11889.0 - avg_words_per_second: 11351.8 - ETA: >2026-11-12 21:51:16
+Rank 0 finished epoch 4
+2026-11-12 20:32:30 (EST) - 0:27:49 - train - INFO - step: 000510 - done (%): 25.5 - loss: 1.118 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11980.2 - avg_words_per_second: 11361.6 - ETA: >2026-11-12 21:51:11
+2026-11-12 20:33:00 (EST) - 0:28:20 - train - INFO - step: 000520 - done (%): 26.0 - loss: 1.346 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11823.1 - avg_words_per_second: 11371.3 - ETA: >2026-11-12 21:51:05
+2026-11-12 20:33:30 (EST) - 0:28:50 - train - INFO - step: 000530 - done (%): 26.5 - loss: 1.269 - lr: 1.8e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11905.1 - avg_words_per_second: 11381.4 - ETA: >2026-11-12 21:51:00
+2026-11-12 20:34:00 (EST) - 0:29:20 - train - INFO - step: 000540 - done (%): 27.0 - loss: 1.342 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11877.9 - avg_words_per_second: 11391.2 - ETA: >2026-11-12 21:50:54
+2026-11-12 20:34:30 (EST) - 0:29:50 - train - INFO - step: 000550 - done (%): 27.5 - loss: 1.234 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11995.0 - avg_words_per_second: 11400.8 - ETA: >2026-11-12 21:50:49
+2026-11-12 20:35:01 (EST) - 0:30:21 - train - INFO - step: 000560 - done (%): 28.0 - loss: 1.222 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11999.9 - avg_words_per_second: 11408.5 - ETA: >2026-11-12 21:50:45
+2026-11-12 20:35:31 (EST) - 0:30:51 - train - INFO - step: 000570 - done (%): 28.5 - loss: 1.149 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11789.0 - avg_words_per_second: 11415.8 - ETA: >2026-11-12 21:50:41
+2026-11-12 20:36:01 (EST) - 0:31:21 - train - INFO - step: 000580 - done (%): 29.0 - loss: 1.058 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11922.4 - avg_words_per_second: 11423.7 - ETA: >2026-11-12 21:50:36
+2026-11-12 20:36:32 (EST) - 0:31:52 - train - INFO - step: 000590 - done (%): 29.5 - loss: 1.034 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11981.4 - avg_words_per_second: 11431.0 - ETA: >2026-11-12 21:50:32
+2026-11-12 20:37:02 (EST) - 0:32:22 - train - INFO - step: 000600 - done (%): 30.0 - loss: 1.092 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11936.4 - avg_words_per_second: 11437.7 - ETA: >2026-11-12 21:50:29
+2026-11-12 20:37:32 (EST) - 0:32:52 - train - INFO - step: 000610 - done (%): 30.5 - loss: 1.159 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11952.3 - avg_words_per_second: 11444.3 - ETA: >2026-11-12 21:50:25
+2026-11-12 20:38:03 (EST) - 0:33:23 - train - INFO - step: 000620 - done (%): 31.0 - loss: 1.278 - lr: 1.7e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12007.6 - avg_words_per_second: 11448.8 - ETA: >2026-11-12 21:50:22
+2026-11-12 20:38:34 (EST) - 0:33:53 - train - INFO - step: 000630 - done (%): 31.5 - loss: 1.214 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11822.6 - avg_words_per_second: 11454.4 - ETA: >2026-11-12 21:50:19
+Rank 0 finished epoch 5
+2026-11-12 20:39:04 (EST) - 0:34:24 - train - INFO - step: 000640 - done (%): 32.0 - loss: 1.193 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11860.6 - avg_words_per_second: 11459.5 - ETA: >2026-11-12 21:50:17
+2026-11-12 20:39:34 (EST) - 0:34:54 - train - INFO - step: 000650 - done (%): 32.5 - loss: 1.171 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12014.7 - avg_words_per_second: 11467.0 - ETA: >2026-11-12 21:50:12
+2026-11-12 20:40:04 (EST) - 0:35:24 - train - INFO - step: 000660 - done (%): 33.0 - loss: 1.172 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11950.2 - avg_words_per_second: 11473.7 - ETA: >2026-11-12 21:50:09
+2026-11-12 20:40:35 (EST) - 0:35:54 - train - INFO - step: 000670 - done (%): 33.5 - loss: 1.106 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11919.6 - avg_words_per_second: 11480.5 - ETA: >2026-11-12 21:50:05
+2026-11-12 20:41:05 (EST) - 0:36:25 - train - INFO - step: 000680 - done (%): 34.0 - loss: 1.140 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11936.6 - avg_words_per_second: 11487.0 - ETA: >2026-11-12 21:50:02
+2026-11-12 20:41:35 (EST) - 0:36:55 - train - INFO - step: 000690 - done (%): 34.5 - loss: 1.229 - lr: 1.6e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11935.0 - avg_words_per_second: 11493.4 - ETA: >2026-11-12 21:49:58
+2026-11-12 20:42:05 (EST) - 0:37:25 - train - INFO - step: 000700 - done (%): 35.0 - loss: 0.949 - lr: 1.5e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11962.4 - avg_words_per_second: 11498.6 - ETA: >2026-11-12 21:49:55
+2026-11-12 20:42:35 (EST) - 0:37:55 - train - INFO - step: 000710 - done (%): 35.5 - loss: 1.243 - lr: 1.5e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11797.3 - avg_words_per_second: 11504.7 - ETA: >2026-11-12 21:49:52
+2026-11-12 20:43:06 (EST) - 0:38:26 - train - INFO - step: 000720 - done (%): 36.0 - loss: 1.142 - lr: 1.5e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11886.2 - avg_words_per_second: 11509.5 - ETA: >2026-11-12 21:49:49
+2026-11-12 20:43:36 (EST) - 0:38:56 - train - INFO - step: 000730 - done (%): 36.5 - loss: 1.071 - lr: 1.5e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11804.8 - avg_words_per_second: 11514.7 - ETA: >2026-11-12 21:49:46
+2026-11-12 20:44:06 (EST) - 0:39:26 - train - INFO - step: 000740 - done (%): 37.0 - loss: 1.019 - lr: 1.5e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11948.6 - avg_words_per_second: 11519.5 - ETA: >2026-11-12 21:49:44
+2026-11-12 20:44:37 (EST) - 0:39:57 - train - INFO - step: 000750 - done (%): 37.5 - loss: 1.145 - lr: 1.5e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12006.2 - avg_words_per_second: 11523.5 - ETA: >2026-11-12 21:49:42
+2026-11-12 20:45:07 (EST) - 0:40:27 - train - INFO - step: 000760 - done (%): 38.0 - loss: 1.302 - lr: 1.5e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11679.9 - avg_words_per_second: 11527.3 - ETA: >2026-11-12 21:49:40
+Rank 0 finished epoch 6
+2026-11-12 20:45:37 (EST) - 0:40:57 - train - INFO - step: 000770 - done (%): 38.5 - loss: 0.963 - lr: 1.4e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11917.9 - avg_words_per_second: 11531.7 - ETA: >2026-11-12 21:49:37
+2026-11-12 20:46:08 (EST) - 0:41:27 - train - INFO - step: 000780 - done (%): 39.0 - loss: 1.101 - lr: 1.4e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11933.6 - avg_words_per_second: 11536.7 - ETA: >2026-11-12 21:49:35
+2026-11-12 20:46:38 (EST) - 0:41:58 - train - INFO - step: 000790 - done (%): 39.5 - loss: 1.040 - lr: 1.4e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11905.7 - avg_words_per_second: 11540.9 - ETA: >2026-11-12 21:49:32
+2026-11-12 20:47:08 (EST) - 0:42:28 - train - INFO - step: 000800 - done (%): 40.0 - loss: 1.078 - lr: 1.4e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11960.3 - avg_words_per_second: 11545.8 - ETA: >2026-11-12 21:49:30
+2026-11-12 20:47:38 (EST) - 0:42:58 - train - INFO - step: 000810 - done (%): 40.5 - loss: 0.987 - lr: 1.4e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11997.1 - avg_words_per_second: 11550.6 - ETA: >2026-11-12 21:49:27
+2026-11-12 20:48:08 (EST) - 0:43:28 - train - INFO - step: 000820 - done (%): 41.0 - loss: 1.190 - lr: 1.4e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11947.6 - avg_words_per_second: 11555.3 - ETA: >2026-11-12 21:49:25
+2026-11-12 20:48:38 (EST) - 0:43:58 - train - INFO - step: 000830 - done (%): 41.5 - loss: 0.887 - lr: 1.4e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11866.7 - avg_words_per_second: 11559.7 - ETA: >2026-11-12 21:49:22
+2026-11-12 20:49:09 (EST) - 0:44:28 - train - INFO - step: 000840 - done (%): 42.0 - loss: 1.104 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11897.7 - avg_words_per_second: 11564.3 - ETA: >2026-11-12 21:49:20
+2026-11-12 20:49:39 (EST) - 0:44:59 - train - INFO - step: 000850 - done (%): 42.5 - loss: 0.948 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12014.1 - avg_words_per_second: 11568.3 - ETA: >2026-11-12 21:49:18
+2026-11-12 20:50:09 (EST) - 0:45:29 - train - INFO - step: 000860 - done (%): 43.0 - loss: 1.156 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11899.0 - avg_words_per_second: 11572.0 - ETA: >2026-11-12 21:49:16
+2026-11-12 20:50:39 (EST) - 0:45:59 - train - INFO - step: 000870 - done (%): 43.5 - loss: 0.971 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11813.8 - avg_words_per_second: 11575.0 - ETA: >2026-11-12 21:49:14
+2026-11-12 20:51:10 (EST) - 0:46:30 - train - INFO - step: 000880 - done (%): 44.0 - loss: 0.941 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11773.6 - avg_words_per_second: 11577.5 - ETA: >2026-11-12 21:49:13
+Rank 0 finished epoch 7
+2026-11-12 20:51:40 (EST) - 0:47:00 - train - INFO - step: 000890 - done (%): 44.5 - loss: 1.150 - lr: 1.3e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11811.1 - avg_words_per_second: 11580.4 - ETA: >2026-11-12 21:49:11
+2026-11-12 20:52:11 (EST) - 0:47:30 - train - INFO - step: 000900 - done (%): 45.0 - loss: 0.991 - lr: 1.2e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11870.6 - avg_words_per_second: 11584.1 - ETA: >2026-11-12 21:49:09
+2026-11-12 20:52:41 (EST) - 0:48:01 - train - INFO - step: 000910 - done (%): 45.5 - loss: 1.094 - lr: 1.2e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11947.1 - avg_words_per_second: 11588.0 - ETA: >2026-11-12 21:49:07
+2026-11-12 20:53:11 (EST) - 0:48:31 - train - INFO - step: 000920 - done (%): 46.0 - loss: 0.966 - lr: 1.2e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11865.2 - avg_words_per_second: 11591.8 - ETA: >2026-11-12 21:49:05
+2026-11-12 20:53:41 (EST) - 0:49:01 - train - INFO - step: 000930 - done (%): 46.5 - loss: 0.943 - lr: 1.2e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12022.5 - avg_words_per_second: 11595.6 - ETA: >2026-11-12 21:49:03
+2026-11-12 20:54:11 (EST) - 0:49:31 - train - INFO - step: 000940 - done (%): 47.0 - loss: 0.922 - lr: 1.2e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12016.0 - avg_words_per_second: 11599.2 - ETA: >2026-11-12 21:49:01
+2026-11-12 20:54:41 (EST) - 0:50:01 - train - INFO - step: 000950 - done (%): 47.5 - loss: 0.949 - lr: 1.2e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11984.8 - avg_words_per_second: 11602.8 - ETA: >2026-11-12 21:48:59
+2026-11-12 20:55:12 (EST) - 0:50:32 - train - INFO - step: 000960 - done (%): 48.0 - loss: 0.931 - lr: 1.1e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11463.5 - avg_words_per_second: 11601.7 - ETA: >2026-11-12 21:49:00
+2026-11-12 20:55:43 (EST) - 0:51:03 - train - INFO - step: 000970 - done (%): 48.5 - loss: 1.082 - lr: 1.1e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12005.7 - avg_words_per_second: 11604.5 - ETA: >2026-11-12 21:48:58
+2026-11-12 20:56:13 (EST) - 0:51:33 - train - INFO - step: 000980 - done (%): 49.0 - loss: 0.982 - lr: 1.1e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11890.7 - avg_words_per_second: 11606.9 - ETA: >2026-11-12 21:48:57
+2026-11-12 20:56:44 (EST) - 0:52:04 - train - INFO - step: 000990 - done (%): 49.5 - loss: 1.013 - lr: 1.1e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11982.8 - avg_words_per_second: 11606.5 - ETA: >2026-11-12 21:48:57
+2026-11-12 20:57:15 (EST) - 0:52:35 - train - INFO - step: 001000 - done (%): 50.0 - loss: 0.834 - lr: 1.1e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11971.7 - avg_words_per_second: 11609.0 - ETA: >2026-11-12 21:48:56
+2026-11-12 20:57:15 (EST) - 0:52:35 - checkpointing - INFO - Dumping checkpoint in /home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748/checkpoints/checkpoint_001000/consolidated using tmp name: tmp.consolidated
+2026-11-12 20:57:16 (EST) - 0:52:36 - checkpointing - INFO - Done dumping checkpoint in /home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748/checkpoints/checkpoint_001000/consolidated for step: 1000
+2026-11-12 20:57:16 (EST) - 0:52:36 - checkpointing - INFO - Done deleting checkpoints 
+2026-11-12 20:57:16 (EST) - 0:52:36 - checkpointing - INFO - Done!
+2026-11-12 20:57:46 (EST) - 0:53:06 - train - INFO - step: 001010 - done (%): 50.5 - loss: 0.888 - lr: 1.1e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11934.9 - avg_words_per_second: 11611.4 - ETA: >2026-11-12 21:48:56
+Rank 0 finished epoch 8
+2026-11-12 20:58:17 (EST) - 0:53:36 - train - INFO - step: 001020 - done (%): 51.0 - loss: 1.082 - lr: 1.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11839.3 - avg_words_per_second: 11613.9 - ETA: >2026-11-12 21:48:54
+2026-11-12 20:58:47 (EST) - 0:54:07 - train - INFO - step: 001030 - done (%): 51.5 - loss: 0.860 - lr: 1.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11990.8 - avg_words_per_second: 11616.9 - ETA: >2026-11-12 21:48:53
+2026-11-12 20:59:17 (EST) - 0:54:37 - train - INFO - step: 001040 - done (%): 52.0 - loss: 0.900 - lr: 1.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11964.8 - avg_words_per_second: 11619.8 - ETA: >2026-11-12 21:48:51
+2026-11-12 20:59:47 (EST) - 0:55:07 - train - INFO - step: 001050 - done (%): 52.5 - loss: 0.766 - lr: 1.0e-06 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11922.9 - avg_words_per_second: 11623.1 - ETA: >2026-11-12 21:48:49
+2026-11-12 21:00:17 (EST) - 0:55:37 - train - INFO - step: 001060 - done (%): 53.0 - loss: 0.886 - lr: 9.8e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11912.6 - avg_words_per_second: 11626.0 - ETA: >2026-11-12 21:48:48
+2026-11-12 21:00:47 (EST) - 0:56:07 - train - INFO - step: 001070 - done (%): 53.5 - loss: 1.042 - lr: 9.7e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11939.0 - avg_words_per_second: 11629.1 - ETA: >2026-11-12 21:48:46
+2026-11-12 21:01:17 (EST) - 0:56:37 - train - INFO - step: 001080 - done (%): 54.0 - loss: 1.087 - lr: 9.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11929.8 - avg_words_per_second: 11631.9 - ETA: >2026-11-12 21:48:45
+2026-11-12 21:01:47 (EST) - 0:57:07 - train - INFO - step: 001090 - done (%): 54.5 - loss: 1.013 - lr: 9.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11835.7 - avg_words_per_second: 11634.7 - ETA: >2026-11-12 21:48:43
+2026-11-12 21:02:18 (EST) - 0:57:38 - train - INFO - step: 001100 - done (%): 55.0 - loss: 0.970 - lr: 9.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11909.0 - avg_words_per_second: 11636.3 - ETA: >2026-11-12 21:48:42
+2026-11-12 21:02:48 (EST) - 0:58:08 - train - INFO - step: 001110 - done (%): 55.5 - loss: 0.903 - lr: 9.0e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11806.4 - avg_words_per_second: 11638.7 - ETA: >2026-11-12 21:48:41
+2026-11-12 21:03:18 (EST) - 0:58:38 - train - INFO - step: 001120 - done (%): 56.0 - loss: 1.123 - lr: 8.8e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11765.6 - avg_words_per_second: 11640.7 - ETA: >2026-11-12 21:48:40
+2026-11-12 21:03:49 (EST) - 0:59:09 - train - INFO - step: 001130 - done (%): 56.5 - loss: 0.926 - lr: 8.7e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11848.5 - avg_words_per_second: 11642.9 - ETA: >2026-11-12 21:48:39
+2026-11-12 21:04:19 (EST) - 0:59:39 - train - INFO - step: 001140 - done (%): 57.0 - loss: 0.947 - lr: 8.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11867.9 - avg_words_per_second: 11643.7 - ETA: >2026-11-12 21:48:38
+Rank 0 finished epoch 9
+2026-11-12 21:04:50 (EST) - 1:00:10 - train - INFO - step: 001150 - done (%): 57.5 - loss: 1.017 - lr: 8.4e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11875.0 - avg_words_per_second: 11646.0 - ETA: >2026-11-12 21:48:37
+2026-11-12 21:05:20 (EST) - 1:00:40 - train - INFO - step: 001160 - done (%): 58.0 - loss: 0.951 - lr: 8.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11943.3 - avg_words_per_second: 11648.5 - ETA: >2026-11-12 21:48:36
+2026-11-12 21:05:50 (EST) - 1:01:10 - train - INFO - step: 001170 - done (%): 58.5 - loss: 0.954 - lr: 8.0e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11630.0 - avg_words_per_second: 11650.7 - ETA: >2026-11-12 21:48:35
+2026-11-12 21:06:20 (EST) - 1:01:40 - train - INFO - step: 001180 - done (%): 59.0 - loss: 0.859 - lr: 7.9e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11943.8 - avg_words_per_second: 11653.2 - ETA: >2026-11-12 21:48:33
+2026-11-12 21:06:50 (EST) - 1:02:10 - train - INFO - step: 001190 - done (%): 59.5 - loss: 1.185 - lr: 7.7e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11955.7 - avg_words_per_second: 11655.3 - ETA: >2026-11-12 21:48:32
+2026-11-12 21:07:21 (EST) - 1:02:41 - train - INFO - step: 001200 - done (%): 60.0 - loss: 0.883 - lr: 7.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11999.0 - avg_words_per_second: 11655.5 - ETA: >2026-11-12 21:48:32
+2026-11-12 21:07:51 (EST) - 1:03:11 - train - INFO - step: 001210 - done (%): 60.5 - loss: 0.787 - lr: 7.4e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11856.9 - avg_words_per_second: 11657.7 - ETA: >2026-11-12 21:48:31
+2026-11-12 21:08:22 (EST) - 1:03:41 - train - INFO - step: 001220 - done (%): 61.0 - loss: 1.093 - lr: 7.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11951.4 - avg_words_per_second: 11660.1 - ETA: >2026-11-12 21:48:30
+2026-11-12 21:08:52 (EST) - 1:04:12 - train - INFO - step: 001230 - done (%): 61.5 - loss: 0.809 - lr: 7.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12010.4 - avg_words_per_second: 11662.2 - ETA: >2026-11-12 21:48:29
+2026-11-12 21:09:22 (EST) - 1:04:42 - train - INFO - step: 001240 - done (%): 62.0 - loss: 1.032 - lr: 6.9e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11777.0 - avg_words_per_second: 11664.1 - ETA: >2026-11-12 21:48:28
+2026-11-12 21:09:52 (EST) - 1:05:12 - train - INFO - step: 001250 - done (%): 62.5 - loss: 0.829 - lr: 6.8e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11824.8 - avg_words_per_second: 11665.3 - ETA: >2026-11-12 21:48:27
+2026-11-12 21:10:23 (EST) - 1:05:43 - train - INFO - step: 001260 - done (%): 63.0 - loss: 0.967 - lr: 6.6e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11862.1 - avg_words_per_second: 11666.9 - ETA: >2026-11-12 21:48:26
+2026-11-12 21:10:53 (EST) - 1:06:13 - train - INFO - step: 001270 - done (%): 63.5 - loss: 0.787 - lr: 6.4e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11729.2 - avg_words_per_second: 11667.7 - ETA: >2026-11-12 21:48:26
+Rank 0 finished epoch 10
+2026-11-12 21:11:24 (EST) - 1:06:43 - train - INFO - step: 001280 - done (%): 64.0 - loss: 0.668 - lr: 6.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11858.0 - avg_words_per_second: 11669.4 - ETA: >2026-11-12 21:48:25
+2026-11-12 21:11:54 (EST) - 1:07:14 - train - INFO - step: 001290 - done (%): 64.5 - loss: 0.811 - lr: 6.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11912.2 - avg_words_per_second: 11671.6 - ETA: >2026-11-12 21:48:24
+2026-11-12 21:12:24 (EST) - 1:07:44 - train - INFO - step: 001300 - done (%): 65.0 - loss: 0.824 - lr: 6.0e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11876.2 - avg_words_per_second: 11673.7 - ETA: >2026-11-12 21:48:23
+2026-11-12 21:12:54 (EST) - 1:08:14 - train - INFO - step: 001310 - done (%): 65.5 - loss: 0.772 - lr: 5.8e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12026.8 - avg_words_per_second: 11675.8 - ETA: >2026-11-12 21:48:21
+2026-11-12 21:13:24 (EST) - 1:08:44 - train - INFO - step: 001320 - done (%): 66.0 - loss: 1.039 - lr: 5.7e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12008.4 - avg_words_per_second: 11677.8 - ETA: >2026-11-12 21:48:20
+2026-11-12 21:13:54 (EST) - 1:09:14 - train - INFO - step: 001330 - done (%): 66.5 - loss: 0.909 - lr: 5.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11967.3 - avg_words_per_second: 11679.7 - ETA: >2026-11-12 21:48:19
+2026-11-12 21:14:24 (EST) - 1:09:44 - train - INFO - step: 001340 - done (%): 67.0 - loss: 0.919 - lr: 5.4e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11909.7 - avg_words_per_second: 11681.5 - ETA: >2026-11-12 21:48:18
+2026-11-12 21:14:55 (EST) - 1:10:15 - train - INFO - step: 001350 - done (%): 67.5 - loss: 1.021 - lr: 5.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11890.7 - avg_words_per_second: 11683.1 - ETA: >2026-11-12 21:48:18
+2026-11-12 21:15:26 (EST) - 1:10:46 - train - INFO - step: 001360 - done (%): 68.0 - loss: 0.832 - lr: 5.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11908.4 - avg_words_per_second: 11681.6 - ETA: >2026-11-12 21:48:18
+2026-11-12 21:15:56 (EST) - 1:11:16 - train - INFO - step: 001370 - done (%): 68.5 - loss: 0.841 - lr: 5.0e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11781.9 - avg_words_per_second: 11682.7 - ETA: >2026-11-12 21:48:18
+2026-11-12 21:16:27 (EST) - 1:11:47 - train - INFO - step: 001380 - done (%): 69.0 - loss: 0.761 - lr: 4.8e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11965.0 - avg_words_per_second: 11684.0 - ETA: >2026-11-12 21:48:17
+2026-11-12 21:16:57 (EST) - 1:12:17 - train - INFO - step: 001390 - done (%): 69.5 - loss: 1.010 - lr: 4.7e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11962.2 - avg_words_per_second: 11685.5 - ETA: >2026-11-12 21:48:16
+Rank 0 finished epoch 11
+2026-11-12 21:17:28 (EST) - 1:12:48 - train - INFO - step: 001400 - done (%): 70.0 - loss: 0.922 - lr: 4.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11853.2 - avg_words_per_second: 11685.5 - ETA: >2026-11-12 21:48:16
+2026-11-12 21:17:58 (EST) - 1:13:18 - train - INFO - step: 001410 - done (%): 70.5 - loss: 0.820 - lr: 4.4e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11955.7 - avg_words_per_second: 11687.3 - ETA: >2026-11-12 21:48:15
+2026-11-12 21:18:28 (EST) - 1:13:48 - train - INFO - step: 001420 - done (%): 71.0 - loss: 0.856 - lr: 4.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11960.8 - avg_words_per_second: 11688.9 - ETA: >2026-11-12 21:48:15
+2026-11-12 21:18:58 (EST) - 1:14:18 - train - INFO - step: 001430 - done (%): 71.5 - loss: 0.800 - lr: 4.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11937.3 - avg_words_per_second: 11690.7 - ETA: >2026-11-12 21:48:14
+2026-11-12 21:19:29 (EST) - 1:14:49 - train - INFO - step: 001440 - done (%): 72.0 - loss: 0.766 - lr: 4.0e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11915.3 - avg_words_per_second: 11692.4 - ETA: >2026-11-12 21:48:13
+2026-11-12 21:19:59 (EST) - 1:15:19 - train - INFO - step: 001450 - done (%): 72.5 - loss: 0.803 - lr: 3.9e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11954.5 - avg_words_per_second: 11694.2 - ETA: >2026-11-12 21:48:12
+2026-11-12 21:20:29 (EST) - 1:15:49 - train - INFO - step: 001460 - done (%): 73.0 - loss: 0.857 - lr: 3.7e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11968.0 - avg_words_per_second: 11695.4 - ETA: >2026-11-12 21:48:11
+2026-11-12 21:20:59 (EST) - 1:16:19 - train - INFO - step: 001470 - done (%): 73.5 - loss: 0.972 - lr: 3.6e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11844.2 - avg_words_per_second: 11697.1 - ETA: >2026-11-12 21:48:10
+2026-11-12 21:21:29 (EST) - 1:16:49 - train - INFO - step: 001480 - done (%): 74.0 - loss: 0.931 - lr: 3.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11863.6 - avg_words_per_second: 11698.4 - ETA: >2026-11-12 21:48:10
+2026-11-12 21:22:00 (EST) - 1:17:20 - train - INFO - step: 001490 - done (%): 74.5 - loss: 0.713 - lr: 3.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11823.0 - avg_words_per_second: 11699.8 - ETA: >2026-11-12 21:48:09
+2026-11-12 21:22:30 (EST) - 1:17:50 - train - INFO - step: 001500 - done (%): 75.0 - loss: 1.051 - lr: 3.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11817.8 - avg_words_per_second: 11701.1 - ETA: >2026-11-12 21:48:08
+2026-11-12 21:23:00 (EST) - 1:18:20 - train - INFO - step: 001510 - done (%): 75.5 - loss: 0.845 - lr: 3.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11942.8 - avg_words_per_second: 11701.9 - ETA: >2026-11-12 21:48:08
+2026-11-12 21:23:31 (EST) - 1:18:51 - train - INFO - step: 001520 - done (%): 76.0 - loss: 0.797 - lr: 3.0e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11954.2 - avg_words_per_second: 11702.7 - ETA: >2026-11-12 21:48:07
+Rank 0 finished epoch 12
+2026-11-12 21:24:01 (EST) - 1:19:21 - train - INFO - step: 001530 - done (%): 76.5 - loss: 0.886 - lr: 2.9e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11922.7 - avg_words_per_second: 11703.8 - ETA: >2026-11-12 21:48:07
+2026-11-12 21:24:31 (EST) - 1:19:51 - train - INFO - step: 001540 - done (%): 77.0 - loss: 0.932 - lr: 2.8e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11424.2 - avg_words_per_second: 11704.9 - ETA: >2026-11-12 21:48:06
+2026-11-12 21:25:02 (EST) - 1:20:22 - train - INFO - step: 001550 - done (%): 77.5 - loss: 1.062 - lr: 2.6e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11950.2 - avg_words_per_second: 11706.3 - ETA: >2026-11-12 21:48:05
+2026-11-12 21:25:32 (EST) - 1:20:52 - train - INFO - step: 001560 - done (%): 78.0 - loss: 0.727 - lr: 2.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11910.4 - avg_words_per_second: 11707.7 - ETA: >2026-11-12 21:48:05
+2026-11-12 21:26:02 (EST) - 1:21:22 - train - INFO - step: 001570 - done (%): 78.5 - loss: 0.924 - lr: 2.4e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11967.0 - avg_words_per_second: 11709.1 - ETA: >2026-11-12 21:48:04
+2026-11-12 21:26:32 (EST) - 1:21:52 - train - INFO - step: 001580 - done (%): 79.0 - loss: 0.679 - lr: 2.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11950.1 - avg_words_per_second: 11710.6 - ETA: >2026-11-12 21:48:03
+2026-11-12 21:27:02 (EST) - 1:22:22 - train - INFO - step: 001590 - done (%): 79.5 - loss: 0.695 - lr: 2.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11561.9 - avg_words_per_second: 11711.7 - ETA: >2026-11-12 21:48:03
+2026-11-12 21:27:33 (EST) - 1:22:52 - train - INFO - step: 001600 - done (%): 80.0 - loss: 0.685 - lr: 2.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11984.6 - avg_words_per_second: 11713.0 - ETA: >2026-11-12 21:48:02
+2026-11-12 21:28:03 (EST) - 1:23:23 - train - INFO - step: 001610 - done (%): 80.5 - loss: 0.915 - lr: 2.0e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11922.1 - avg_words_per_second: 11714.1 - ETA: >2026-11-12 21:48:01
+2026-11-12 21:28:33 (EST) - 1:23:53 - train - INFO - step: 001620 - done (%): 81.0 - loss: 0.828 - lr: 1.9e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11878.1 - avg_words_per_second: 11715.2 - ETA: >2026-11-12 21:48:01
+2026-11-12 21:29:04 (EST) - 1:24:24 - train - INFO - step: 001630 - done (%): 81.5 - loss: 0.841 - lr: 1.8e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11717.3 - avg_words_per_second: 11715.7 - ETA: >2026-11-12 21:48:01
+2026-11-12 21:29:34 (EST) - 1:24:54 - train - INFO - step: 001640 - done (%): 82.0 - loss: 0.895 - lr: 1.7e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11973.6 - avg_words_per_second: 11716.7 - ETA: >2026-11-12 21:48:00
+2026-11-12 21:30:04 (EST) - 1:25:24 - train - INFO - step: 001650 - done (%): 82.5 - loss: 0.779 - lr: 1.6e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11801.4 - avg_words_per_second: 11717.5 - ETA: >2026-11-12 21:48:00
+Rank 0 finished epoch 13
+2026-11-12 21:30:35 (EST) - 1:25:54 - train - INFO - step: 001660 - done (%): 83.0 - loss: 0.934 - lr: 1.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11841.7 - avg_words_per_second: 11718.7 - ETA: >2026-11-12 21:47:59
+2026-11-12 21:31:05 (EST) - 1:26:25 - train - INFO - step: 001670 - done (%): 83.5 - loss: 0.652 - lr: 1.5e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11930.4 - avg_words_per_second: 11719.9 - ETA: >2026-11-12 21:47:58
+2026-11-12 21:31:35 (EST) - 1:26:55 - train - INFO - step: 001680 - done (%): 84.0 - loss: 0.895 - lr: 1.4e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11842.3 - avg_words_per_second: 11721.1 - ETA: >2026-11-12 21:47:58
+2026-11-12 21:32:05 (EST) - 1:27:25 - train - INFO - step: 001690 - done (%): 84.5 - loss: 0.898 - lr: 1.3e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12005.5 - avg_words_per_second: 11722.4 - ETA: >2026-11-12 21:47:57
+2026-11-12 21:32:35 (EST) - 1:27:55 - train - INFO - step: 001700 - done (%): 85.0 - loss: 0.619 - lr: 1.2e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 12019.5 - avg_words_per_second: 11723.6 - ETA: >2026-11-12 21:47:56
+2026-11-12 21:33:05 (EST) - 1:28:25 - train - INFO - step: 001710 - done (%): 85.5 - loss: 0.773 - lr: 1.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11953.8 - avg_words_per_second: 11725.0 - ETA: >2026-11-12 21:47:56
+2026-11-12 21:33:36 (EST) - 1:28:56 - train - INFO - step: 001720 - done (%): 86.0 - loss: 0.835 - lr: 1.1e-07 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11754.3 - avg_words_per_second: 11725.7 - ETA: >2026-11-12 21:47:55
+2026-11-12 21:34:06 (EST) - 1:29:26 - train - INFO - step: 001730 - done (%): 86.5 - loss: 0.777 - lr: 9.8e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11962.7 - avg_words_per_second: 11726.9 - ETA: >2026-11-12 21:47:55
+2026-11-12 21:34:36 (EST) - 1:29:56 - train - INFO - step: 001740 - done (%): 87.0 - loss: 0.746 - lr: 9.1e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11919.3 - avg_words_per_second: 11727.9 - ETA: >2026-11-12 21:47:54
+2026-11-12 21:35:07 (EST) - 1:30:26 - train - INFO - step: 001750 - done (%): 87.5 - loss: 0.863 - lr: 8.4e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11743.3 - avg_words_per_second: 11728.5 - ETA: >2026-11-12 21:47:54
+2026-11-12 21:35:37 (EST) - 1:30:57 - train - INFO - step: 001760 - done (%): 88.0 - loss: 0.825 - lr: 7.8e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11908.4 - avg_words_per_second: 11729.0 - ETA: >2026-11-12 21:47:54
+2026-11-12 21:36:07 (EST) - 1:31:27 - train - INFO - step: 001770 - done (%): 88.5 - loss: 0.719 - lr: 7.1e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11907.3 - avg_words_per_second: 11729.8 - ETA: >2026-11-12 21:47:53
+Rank 0 finished epoch 14
+2026-11-12 21:36:38 (EST) - 1:31:58 - train - INFO - step: 001780 - done (%): 89.0 - loss: 0.700 - lr: 6.5e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11736.9 - avg_words_per_second: 11730.2 - ETA: >2026-11-12 21:47:53
+2026-11-12 21:37:09 (EST) - 1:32:29 - train - INFO - step: 001790 - done (%): 89.5 - loss: 0.921 - lr: 6.0e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11976.9 - avg_words_per_second: 11730.0 - ETA: >2026-11-12 21:47:53
+2026-11-12 21:37:40 (EST) - 1:33:00 - train - INFO - step: 001800 - done (%): 90.0 - loss: 0.819 - lr: 5.4e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11957.6 - avg_words_per_second: 11729.1 - ETA: >2026-11-12 21:47:54
+2026-11-12 21:38:10 (EST) - 1:33:30 - train - INFO - step: 001810 - done (%): 90.5 - loss: 0.817 - lr: 4.9e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11938.4 - avg_words_per_second: 11730.0 - ETA: >2026-11-12 21:47:53
+2026-11-12 21:38:40 (EST) - 1:34:00 - train - INFO - step: 001820 - done (%): 91.0 - loss: 0.933 - lr: 4.4e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11891.4 - avg_words_per_second: 11731.0 - ETA: >2026-11-12 21:47:53
+2026-11-12 21:39:10 (EST) - 1:34:30 - train - INFO - step: 001830 - done (%): 91.5 - loss: 1.023 - lr: 3.9e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11916.5 - avg_words_per_second: 11732.2 - ETA: >2026-11-12 21:47:52
+2026-11-12 21:39:41 (EST) - 1:35:01 - train - INFO - step: 001840 - done (%): 92.0 - loss: 0.760 - lr: 3.5e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11958.7 - avg_words_per_second: 11733.1 - ETA: >2026-11-12 21:47:52
+2026-11-12 21:40:11 (EST) - 1:35:31 - train - INFO - step: 001850 - done (%): 92.5 - loss: 0.667 - lr: 3.1e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11878.5 - avg_words_per_second: 11734.2 - ETA: >2026-11-12 21:47:51
+2026-11-12 21:40:41 (EST) - 1:36:01 - train - INFO - step: 001860 - done (%): 93.0 - loss: 0.782 - lr: 2.7e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11961.0 - avg_words_per_second: 11735.2 - ETA: >2026-11-12 21:47:50
+2026-11-12 21:41:11 (EST) - 1:36:31 - train - INFO - step: 001870 - done (%): 93.5 - loss: 0.831 - lr: 2.3e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11895.7 - avg_words_per_second: 11736.2 - ETA: >2026-11-12 21:47:50
+2026-11-12 21:41:41 (EST) - 1:37:01 - train - INFO - step: 001880 - done (%): 94.0 - loss: 0.825 - lr: 2.0e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11915.0 - avg_words_per_second: 11736.9 - ETA: >2026-11-12 21:47:50
+2026-11-12 21:42:12 (EST) - 1:37:32 - train - INFO - step: 001890 - done (%): 94.5 - loss: 0.689 - lr: 1.7e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11658.0 - avg_words_per_second: 11737.5 - ETA: >2026-11-12 21:47:49
+2026-11-12 21:42:42 (EST) - 1:38:02 - train - INFO - step: 001900 - done (%): 95.0 - loss: 0.836 - lr: 1.4e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11877.7 - avg_words_per_second: 11737.8 - ETA: >2026-11-12 21:47:49
+Rank 0 finished epoch 15
+2026-11-12 21:43:13 (EST) - 1:38:33 - train - INFO - step: 001910 - done (%): 95.5 - loss: 0.897 - lr: 1.1e-08 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11901.6 - avg_words_per_second: 11738.5 - ETA: >2026-11-12 21:47:49
+2026-11-12 21:43:43 (EST) - 1:39:03 - train - INFO - step: 001920 - done (%): 96.0 - loss: 0.959 - lr: 8.7e-09 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11952.4 - avg_words_per_second: 11739.5 - ETA: >2026-11-12 21:47:48
+2026-11-12 21:44:13 (EST) - 1:39:33 - train - INFO - step: 001930 - done (%): 96.5 - loss: 0.774 - lr: 6.7e-09 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11967.3 - avg_words_per_second: 11740.5 - ETA: >2026-11-12 21:47:48
+2026-11-12 21:44:43 (EST) - 1:40:03 - train - INFO - step: 001940 - done (%): 97.0 - loss: 0.874 - lr: 4.9e-09 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11928.9 - avg_words_per_second: 11741.2 - ETA: >2026-11-12 21:47:47
+2026-11-12 21:45:14 (EST) - 1:40:33 - train - INFO - step: 001950 - done (%): 97.5 - loss: 0.652 - lr: 3.4e-09 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11965.4 - avg_words_per_second: 11742.2 - ETA: >2026-11-12 21:47:47
+2026-11-12 21:45:44 (EST) - 1:41:04 - train - INFO - step: 001960 - done (%): 98.0 - loss: 0.971 - lr: 2.2e-09 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11959.8 - avg_words_per_second: 11743.1 - ETA: >2026-11-12 21:47:46
+2026-11-12 21:46:14 (EST) - 1:41:34 - train - INFO - step: 001970 - done (%): 98.5 - loss: 0.696 - lr: 1.2e-09 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11861.5 - avg_words_per_second: 11744.0 - ETA: >2026-11-12 21:47:46
+2026-11-12 21:46:44 (EST) - 1:42:04 - train - INFO - step: 001980 - done (%): 99.0 - loss: 0.869 - lr: 5.5e-10 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11723.2 - avg_words_per_second: 11745.0 - ETA: >2026-11-12 21:47:45
+2026-11-12 21:47:15 (EST) - 1:42:34 - train - INFO - step: 001990 - done (%): 99.5 - loss: 0.822 - lr: 1.4e-10 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11987.9 - avg_words_per_second: 11745.5 - ETA: >2026-11-12 21:47:45
+2026-11-12 21:47:45 (EST) - 1:43:05 - train - INFO - step: 002000 - done (%): 100.0 - loss: 0.612 - lr: 8.0e-12 - peak_alloc_mem (GB): 23.5 - alloc_mem (GB): 20.9 - words_per_second: 11791.2 - avg_words_per_second: 11746.2 - ETA: >2026-11-12 21:47:45
+2026-11-12 21:47:45 (EST) - 1:43:05 - checkpointing - INFO - Dumping checkpoint in /home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748/checkpoints/checkpoint_002000/consolidated using tmp name: tmp.consolidated
+2026-11-12 21:47:46 (EST) - 1:43:06 - checkpointing - INFO - Done dumping checkpoint in /home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748/checkpoints/checkpoint_002000/consolidated for step: 2000
+2026-11-12 21:47:46 (EST) - 1:43:06 - checkpointing - INFO - Done deleting checkpoints 
+2026-11-12 21:47:46 (EST) - 1:43:06 - checkpointing - INFO - Done!
+2026-11-12 21:47:46 (EST) - 1:43:06 - train - INFO - done!
+2026-11-12 21:47:46 (EST) - 1:43:06 - utils - INFO - Closing: eval_logger
+2026-11-12 21:47:46 (EST) - 1:43:06 - utils - INFO - Closed: eval_logger
+2026-11-12 21:47:46 (EST) - 1:43:06 - utils - INFO - Closing: metrics_logger
+2026-11-12 21:47:46 (EST) - 1:43:06 - utils - INFO - Closed: metrics_logger
+2026-11-12 21:47:46 (EST) - 1:43:06 - train - INFO - Closed everything!
+[rank0]:[W1112 21:47:47.641199746 ProcessGroupNCCL.cpp:1496] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+== train wall time: 6256 s
+{"lr": 1.4469446075096573e-10, "step": 1990, "loss": 0.8223553895950317, "prob_real_tokens": 0.6455555555555555, "percent_done": 99.5, "peak_allocated_mem": 23.460938930511475, "allocated_mem": 20.897171020507812, "wps": 11987.85676778458, "avg_wps": 11745.469706344262, "eta_in_seconds": 30.65011523
+{"lr": 8e-12, "step": 2000, "loss": 0.6119022369384766, "prob_real_tokens": 0.636, "percent_done": 100.0, "peak_allocated_mem": 23.460938930511475, "allocated_mem": 20.897171020507812, "wps": 11791.1555563191, "avg_wps": 11746.16934521489, "eta_in_seconds": 0.0, "at": "2026-11-13T02:47:45.303939"}
+1.5G	/home/hice1/wsun377/scratch/ece6256/runs/lora_clean_only_v0_s0_6996748
+0 MiB
+LORA_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-12-2026 21:48:06
+Job ID:        6996748
+User ID:       wsun377
+Account:       ece
+Job name:      lora_sidetalk
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=13:55:36,vmem=0,walltime=01:44:27,mem=20380828K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-010-25-0
+---------------------------------------

@@ -19,6 +19,9 @@ so HF_HUB_OFFLINE=1 works). Chatterbox output carries Resemble's Perth watermark
 Usage:
   python -I tts_events.py --events synth/events/test_v0.jsonl --index DATA/index/test.jsonl \
       --out $W/data/synth/tts_v0 [--limit 3] [--device cuda] [--seed 0]
+  --lead : instead of the nine event lines, render the user-voice lead-in lines of the two-segment clips
+           (design/clarify_once.md section 4): lead_e1a, lead_rb, lead_ra, lead_anyway, lead_memq (texts below,
+           filled per event from the third party's name / relation); appended to the same manifest.
 """
 from __future__ import annotations
 
@@ -36,6 +39,27 @@ import torch
 SAME_KEYS = ["side_talk_vocative", "side_talk_plain", "neutral", "interrupt", "interrupt_vocative"]
 OTHER_KEYS = ["side_talk_vocative", "side_talk_plain", "neutral"]
 ASST_KEYS = ["assistant_reply"]
+# lead-in lines of the two-segment clips (user's voice): E1 of the A conditions, the clarifications R (B: "not for
+# you", A: "for you"), the bridge of the n conditions, and the memory question
+LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq"]
+LEAD_TEXT = {
+    "lead_e1a": "Sorry, can you hear me okay?",
+    "lead_ra": "That one was for you, by the way. Anyway,",
+    "lead_anyway": "Anyway,",
+    "lead_memq": "By the way, what's the name of the person who's here with me?",
+}
+
+
+def lead_text(ev: dict, key: str) -> str:
+    if key == "lead_rb":
+        tp = ev.get("third_party") or {}
+        name, rel = tp.get("name", "someone"), tp.get("relation", "friend")
+        return f"Sorry, that wasn't for you. I was talking to {name}, my {rel}. Anyway,"
+    return LEAD_TEXT[key]
+
+
+def text_for(ev: dict, key: str) -> str:
+    return lead_text(ev, key) if key in LEAD_KEYS else ev["texts"][key]
 
 
 def load_jsonl(p: Path):
@@ -91,6 +115,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0, help="first N events only (smoke test)")
     ap.add_argument("--no_other", action="store_true", help="skip the other-voice renders")
+    ap.add_argument("--lead", action="store_true", help="render the lead-in lines (LEAD_KEYS) in the user's voice instead")
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -116,7 +141,9 @@ def main():
         rng = random.Random(int(hashlib.sha1((ev["event_id"] + str(args.seed)).encode()).hexdigest()[:8], 16))
         row = index[(ev["split"], ev["dialogue"])]
         groups = [(row, ev["b"], "same", SAME_KEYS), (row, ev["a"], "asst", ASST_KEYS)]
-        if not args.no_other:
+        if args.lead:
+            groups = [(row, ev["b"], "same", LEAD_KEYS)]
+        if not args.no_other and not args.lead:
             o = pick_other(ev, pool, rng)
             groups.append((index[(o["split"], o["dialogue"])], o["spk"], "other", OTHER_KEYS))
         for ref_row, spk, voice, keys in groups:
@@ -142,7 +169,7 @@ def main():
             ref = build_ref(ref_row, spk, out / "refs" / f"{split}_{did}_spk{spk}.wav", args.ref_s)
             model.prepare_conditionals(str(ref), exaggeration=args.exaggeration)
             for ev, key, voice, _, _ in items:
-                text = ev["texts"][key]
+                text = text_for(ev, key)
                 seed = int(hashlib.sha1((ev["event_id"] + key + voice + str(args.seed)).encode()).hexdigest()[:8], 16)
                 torch.manual_seed(seed)
                 if args.device.startswith("cuda"):

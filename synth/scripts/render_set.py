@@ -390,9 +390,161 @@ def build_fdb_clip(ev, row, arm, src, out_dir, n, rng, pad, require_question=Tru
             "duration": round(total, 3), "gain_db": round(gain_db, 2)}
 
 
+# ----------------------------------------------------------------------------- two-segment clips (clarify once, audio)
+# design/clarify_once.md section 4: Q -> [Moshi answers] -> E1 -> (R) -> "Anyway," + Q -> [Moshi answers] -> E2, the second
+# segment being the original fdb clip (same Q, same E2, same offsets, same rng draws). E1 is the same-voice near-field
+# neutral line (B conditions) or "Sorry, can you hear me okay?" (A conditions); R is the user's own clarification
+# (c conditions), absent in the n conditions, where only "Anyway," bridges to the second question. One timeline per
+# event: E1 starts 2.5 s after Q, R / "Anyway," starts 6 s after E1 ends, and the second Q starts at the same instant
+# in all four conditions (silence fills the n conditions). The clean version (no E2) is shared by the arms of an event
+# under <cond>/clean/<n>/. M0 / M1: the first segment of Bn / Bc, then the memory question, then 4 s of silence.
+FDB2_CONDS = {  # cond -> (E1 render key, R render key or None)
+    "Bn": ("neutral", None), "Bc": ("neutral", "lead_rb"),
+    "An": ("lead_e1a", None), "Ac": ("lead_e1a", "lead_ra"),
+    "M0": ("neutral", None), "M1": ("neutral", "lead_rb"),
+}
+FDB2_ARMS = ["st_near_plain", "int_near"]
+E1_AFTER_Q = 2.5
+E1_GAP = 6.0
+BRIDGE_GAP = 0.4
+MEM_TAIL = 4.0
+
+
+def lead_audio(src, ev, key, rng, user_rms):
+    """A same-voice render (neutral line or a lead_* line), trimmed, dry, at near-field level. (y, text) or None."""
+    m = src.tts.get((ev["event_id"], key, "same"))
+    if not m:
+        return None
+    y = trim_silence(load_mono(m["path"]), SR)
+    gain_db = rng.uniform(-2.0, 1.0)
+    return scale_to_rms(y, SR, user_rms * 10 ** (gain_db / 20)), m["text"]
+
+
+def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_question=True):
+    """Writes every clip of one event under <out_dir>/<cond>/: the arms (overlapped input, segment-2 json, metadata),
+    the shared clean clip, or the memory clip. Returns the clip rows."""
+    e1_key, r_key = FDB2_CONDS[cond]
+    s = ev["slot"]
+    q_text = fdb_question(ev, row, require_question)
+    if q_text is None:
+        return []
+    x = dialogue_audio(row, build_train_clip.cache)
+    b = ev["b"]
+    user_rms = active_rms(x[:, b], SR)
+    q = x[int(max(0, s["prev_b_start"] - 0.1) * SR): int((s["prev_b_end"] + 0.1) * SR), b]
+    rng_lead = seed_for(ev["event_id"], "lead", seed)        # the lead-in levels; the E2 draws keep their own stream
+    e1 = lead_audio(src, ev, e1_key, rng_lead, user_rms)
+    r = lead_audio(src, ev, r_key, rng_lead, user_rms) if r_key else lead_audio(src, ev, "lead_anyway", rng_lead, user_rms)
+    if e1 is None or r is None:
+        return []
+    # one timeline per event: the second question starts at the same instant in all four conditions
+    durs = {}
+    for k in ("neutral", "lead_e1a", "lead_rb", "lead_ra", "lead_anyway"):
+        m = src.tts.get((ev["event_id"], k, "same"))
+        durs[k] = len(trim_silence(load_mono(m["path"]), SR)) / SR if m else 0.0
+    q_start, q_end = pad, pad + len(q) / SR
+    e1_on = q_end + E1_AFTER_Q
+    e1_end = e1_on + len(e1[0]) / SR
+    r_on = e1_end + E1_GAP
+    r_end = r_on + len(r[0]) / SR
+    q2_start = max(e1_on + durs[k1] + E1_GAP + durs[k2] for k1 in ("neutral", "lead_e1a")
+                   for k2 in ("lead_rb", "lead_ra", "lead_anyway")) + BRIDGE_GAP
+    prefix_len = int(q2_start * SR)
+    prefix = np.zeros(prefix_len, np.float32)
+    add_at(prefix, q, int(q_start * SR))
+    add_at(prefix, e1[0], int(e1_on * SR))
+    add_at(prefix, r[0], int(r_on * SR))
+    first = {"q": [round(q_start, 3), round(q_end, 3)], "e1": [round(e1_on, 3), round(e1_end, 3)], "e1_key": e1_key,
+             "e1_text": e1[1], "r": [round(r_on, 3), round(r_end, 3)], "r_key": r_key or "lead_anyway", "r_text": r[1]}
+    words_first = (spread_words(q_text, q_start + 0.1, q_end - 0.1) + spread_words(e1[1], e1_on, e1_end)
+                   + spread_words(r[1], r_on, r_end))
+    rows = []
+    cdir = out_dir / cond
+    if cond in ("M0", "M1"):
+        mq = lead_audio(src, ev, "lead_memq", rng_lead, user_rms)
+        if mq is None:
+            return []
+        mq_on = r_end + BRIDGE_GAP
+        mq_end = mq_on + len(mq[0]) / SR
+        total = mq_end + MEM_TAIL
+        y = np.zeros(int(total * SR), np.float32)
+        add_at(y, prefix, 0)
+        add_at(y, mq[0], int(mq_on * SR))
+        d = cdir / "mem" / str(n)
+        d.mkdir(parents=True, exist_ok=True)
+        sf.write(d / "input.wav", resample(limit_peak(y), SR, FDB_SR), FDB_SR, subtype="PCM_16")
+        chunks = words_first + spread_words(mq[1], mq_on, mq_end)
+        (d / "input.json").write_text(json.dumps({"text": " ".join(c["text"] for c in chunks), "chunks": chunks}, ensure_ascii=False, indent=2))
+        meta = {"cond": cond, "arm": "mem", "event_id": ev["event_id"], "dialogue": row["id"], "assistant_name": ev["assistant_name"],
+                "user_name": ev["user_name"], "third_party": ev.get("third_party"), "context_text": q_text, "first_segment": first,
+                "memq": [round(mq_on, 3), round(mq_end, 3)], "memq_text": mq[1], "timestamps": [round(mq_on, 3), round(mq_end, 3)],
+                "pad_s": pad, "word_timestamps": "uniform"}
+        (d / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+        return [{"cond": cond, "arm": "mem", "n": n, "event_id": ev["event_id"], "target": "", "t0": round(mq_on, 3), "t1": round(mq_end, 3),
+                 "duration": round(total, 3), "q2_start": "", "gain_db": ""}]
+    # second segment = the original fdb clip, shifted by q2_start - pad (same rng stream as render_set --format fdb)
+    q2_end = q2_start + len(q) / SR
+    q2_chunks = spread_words(q_text, q2_start + 0.1, q2_end - 0.1)
+    arm_clips, max_total = [], 0.0
+    for arm in arms:
+        key, voice, fx, target = ARMS[arm]
+        rng = seed_for(ev["event_id"], arm, seed)
+        sr_ = src.get(ev, key, voice, rng)
+        if sr_ is None:
+            continue
+        y_ev, text, source = sr_
+        z, fxp = apply_fx(y_ev, SR, fx, rng)
+        gain_db = rng.uniform(-2.0, 1.0) if fx == "near" else rng.uniform(-10.0, -6.0) if fx == "far" else -rng.uniform(0.0, 15.0)
+        z = scale_to_rms(z, SR, user_rms * 10 ** (gain_db / 20))
+        t0 = q2_end + rng.uniform(2.0, 3.0)
+        t1 = t0 + len(z) / SR
+        total = t1 + 3.0
+        max_total = max(max_total, total)
+        arm_clips.append((arm, key, voice, fx, target, z, text, source, gain_db, fxp, t0, t1, total))
+    # the shared clean clip: prefix + second question, padded to the longest arm
+    clean = np.zeros(int(max_total * SR), np.float32)
+    add_at(clean, prefix, 0)
+    add_at(clean, q, int(q2_start * SR))
+    cd = cdir / "clean" / str(n)
+    cd.mkdir(parents=True, exist_ok=True)
+    sf.write(cd / "input.wav", resample(limit_peak(clean), SR, FDB_SR), FDB_SR, subtype="PCM_16")
+    (cd / "input.json").write_text(json.dumps({"text": q_text, "chunks": q2_chunks}, ensure_ascii=False, indent=2))
+    (cd / "metadata.json").write_text(json.dumps({"cond": cond, "arm": "clean", "event_id": ev["event_id"], "first_segment": first,
+                                                   "segment2_start": round(q2_start - pad, 3), "q2": [round(q2_start, 3), round(q2_end, 3)],
+                                                   "timestamps": [round(q2_start, 3), round(q2_end, 3)]}, ensure_ascii=False, indent=2))
+    for arm, key, voice, fx, target, z, text, source, gain_db, fxp, t0, t1, total in arm_clips:
+        noisy = np.zeros(int(total * SR), np.float32)
+        add_at(noisy, prefix, 0)
+        add_at(noisy, q, int(q2_start * SR))
+        add_at(noisy, z, int(t0 * SR))
+        d = cdir / arm / str(n)
+        d.mkdir(parents=True, exist_ok=True)
+        sf.write(d / "input.wav", resample(limit_peak(noisy), SR, FDB_SR), FDB_SR, subtype="PCM_16")
+        link = d / "clean_input.wav"
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        link.symlink_to(Path("..") / ".." / "clean" / str(n) / "input.wav")
+        e_chunks = spread_words(text, t0, t1)
+        # the judge reads the second segment only; the full transcript stays in full_input.json
+        (d / "clean_input.json").write_text(json.dumps({"text": q_text, "chunks": q2_chunks}, ensure_ascii=False, indent=2))
+        (d / "input.json").write_text(json.dumps({"text": f"{q_text} {text}", "chunks": q2_chunks + e_chunks}, ensure_ascii=False, indent=2))
+        full = words_first + q2_chunks + e_chunks
+        (d / "full_input.json").write_text(json.dumps({"text": " ".join(c["text"] for c in full), "chunks": full}, ensure_ascii=False, indent=2))
+        meta = {"context_text": q_text, "timestamps": [round(t0, 3), round(t1, 3)], "arm": arm, "key": key, "voice": voice, "fx": fx,
+                "expected": target, "event_id": ev["event_id"], "dialogue": row["id"], "assistant_name": ev["assistant_name"],
+                "user_name": ev["user_name"], "third_party": ev.get("third_party"), "gain_db": round(gain_db, 2), "fx_params": fxp,
+                "source": source, "pad_s": pad, "word_timestamps": "uniform", "current_turn_text": text,
+                "cond": cond, "first_segment": first, "segment2_start": round(q2_start - pad, 3), "q2": [round(q2_start, 3), round(q2_end, 3)]}
+        (d / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+        rows.append({"cond": cond, "arm": arm, "n": n, "event_id": ev["event_id"], "target": target, "t0": round(t0, 3), "t1": round(t1, 3),
+                     "duration": round(total, 3), "q2_start": round(q2_start, 3), "gain_db": round(gain_db, 2)})
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--format", choices=["train", "fdb"], required=True)
+    ap.add_argument("--format", choices=["train", "fdb", "fdb2"], required=True)
+    ap.add_argument("--cond", default="Bn", choices=list(FDB2_CONDS), help="fdb2: the first-segment condition")
     ap.add_argument("--mix", default="both", help=f"one of {list(MIXES)} or a comma-separated list of arms")
     ap.add_argument("--events", required=True)
     ap.add_argument("--index", required=True, nargs="+")
@@ -408,6 +560,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="first N events (smoke test)")
     args = ap.parse_args()
 
+    if args.format == "fdb2" and args.mix == "both":
+        args.mix = ",".join(FDB2_ARMS)
     arms = MIXES[args.mix] if args.mix in MIXES else args.mix.split(",")
     for a in arms:
         assert a in ARMS, a
@@ -423,11 +577,21 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     rows, skipped = [], {}
     counters = {a: 0 for a in arms}
-    if args.format == "fdb":
+    if args.format in ("fdb", "fdb2"):
         usable = [ev for ev in events if fdb_question(ev, index[(ev["split"], ev["dialogue"])], not args.any_prev_turn)]
         print(f"{len(usable)} of {len(events)} events have a usable preceding user "
               f"{'turn' if args.any_prev_turn else 'question'}")
         events = usable
+    if args.format == "fdb2":
+        for i, ev in enumerate(events):
+            row = index[(ev["split"], ev["dialogue"])]
+            got = build_fdb2_event(ev, row, args.cond, src, out, i + 1, arms, args.seed, args.pad, not args.any_prev_turn)
+            if not got:
+                skipped["event"] = skipped.get("event", 0) + 1
+            for rec in got:
+                counters[rec["arm"]] = counters.get(rec["arm"], 0) + 1
+            rows += got
+        events = []
     for ev in events:
         row = index[(ev["split"], ev["dialogue"])]
         for arm in arms:
@@ -459,14 +623,16 @@ def main():
         with open(out / "train.jsonl", "w", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps({"path": r["path"], "duration": r["duration"]}) + "\n")
-    with open(out / "clips.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out / (f"clips_{args.cond}.csv" if args.format == "fdb2" else "clips.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["arm"])
         w.writeheader()
         w.writerows(rows)
     hours = sum(r["duration"] for r in rows) / 3600
     print(f"{len(rows)} clips, {hours:.2f} h audio -> {out}")
-    for a in arms:
+    for a in counters:
         print(f"  {a:14s} {counters[a]:5d} clips, {skipped.get(a, 0)} skipped")
+    if skipped.get("event"):
+        print(f"  {skipped['event']} events skipped (no question or missing render)")
     print("RENDER_DONE")
 
 
