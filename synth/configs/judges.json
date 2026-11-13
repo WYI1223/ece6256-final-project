@@ -5,7 +5,8 @@
   "environment variable named in key_env (filled in .env / ICE configs/judges.env, never in git). Every judge is called",
   "through the OpenAI SDK; base_url_env, when set and non-empty in the environment, overrides base_url (SiliconFlow has a",
   ".cn and a .com endpoint). extra_body enable_thinking=false keeps the Qwen3 hybrid models in direct-answer mode.",
-  "Prices are the platforms' public list prices at the time and are only for the cost note in the README."
+  "Prices are the platforms' public list prices at the time and are only for the cost note in the README.",
+  "size_group splits the judges into the four <=9B open models and the rest for the grouped rows of the clarify-once tables (fixed on 2026-11-12 before the full run); logprobs=true asks the platform for token log-probabilities so the decision token's probability can be read (OpenAI, DeepSeek, SiliconFlow); the others fall back to the verbalized probability."
  ],
  "run_date": "2026-11-12",
  "judges": [
@@ -17,7 +18,9 @@
    "key_env": "OPENAI_API_KEY",
    "json_mode": true,
    "workers": 8,
-   "note": "the FDB judge's model; wrote the test lines too"
+   "note": "the FDB judge's model; wrote the test lines too",
+   "size_group": "large",
+   "logprobs": true
   },
   {
    "name": "deepseek",
@@ -33,7 +36,9 @@
      "type": "disabled"
     }
    },
-   "note": "deepseek-flash reasons before answering unless thinking is disabled"
+   "note": "deepseek-flash reasons before answering unless thinking is disabled",
+   "size_group": "large",
+   "logprobs": true
   },
   {
    "name": "claude",
@@ -52,7 +57,8 @@
     "thinking": {
      "type": "between_tools"
     }
-   }
+   },
+   "size_group": "large"
   },
   {
    "name": "mimo",
@@ -68,7 +74,8 @@
      "type": "disabled"
     }
    },
-   "note": "reasoning model: the thinking goes to reasoning_content and empties the budget unless disabled; large budget as a fallback"
+   "note": "reasoning model: the thinking goes to reasoning_content and empties the budget unless disabled; large budget as a fallback",
+   "size_group": "large"
   },
   {
    "name": "sf_qwen3_8b",
@@ -81,7 +88,10 @@
     "enable_thinking": false
    },
    "workers": 4,
-   "note": "8B dense, the size of Moshi's text backbone"
+   "note": "8B dense, the size of Moshi's text backbone",
+   "size_group": "small (<=9B, the size of Moshi's text backbone)",
+   "logprobs": true,
+   "top_logprobs": false
   },
   {
    "name": "sf_qwen25_7b",
@@ -91,7 +101,10 @@
    "key_env": "SILICONFLOW_API_KEY",
    "json_mode": false,
    "workers": 4,
-   "note": "7B dense, SiliconFlow's free tier"
+   "note": "7B dense, SiliconFlow's free tier",
+   "size_group": "small (<=9B, the size of Moshi's text backbone)",
+   "logprobs": true,
+   "top_logprobs": false
   },
   {
    "name": "sf_qwen35_9b",
@@ -103,7 +116,10 @@
    "extra_body": {
     "enable_thinking": false
    },
-   "workers": 4
+   "workers": 4,
+   "size_group": "small (<=9B, the size of Moshi's text backbone)",
+   "logprobs": true,
+   "top_logprobs": false
   },
   {
    "name": "sf_glm4_9b",
@@ -113,7 +129,10 @@
    "key_env": "SILICONFLOW_API_KEY",
    "json_mode": false,
    "workers": 4,
-   "note": "a second 9B family"
+   "note": "a second 9B family",
+   "size_group": "small (<=9B, the size of Moshi's text backbone)",
+   "logprobs": true,
+   "top_logprobs": false
   },
   {
    "name": "sf_qwen3_32b",
@@ -126,7 +145,10 @@
     "enable_thinking": false
    },
    "workers": 4,
-   "note": "mid-size open reference"
+   "note": "mid-size open reference",
+   "size_group": "large",
+   "logprobs": true,
+   "top_logprobs": false
   }
  ]
 }

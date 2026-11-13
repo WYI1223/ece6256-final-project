@@ -208,6 +208,10 @@ def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run, prompt="thre
             kw["response_format"] = {"type": "json_object"}
         if j.get("extra_body"):
             kw["extra_body"] = j["extra_body"]
+        if j.get("logprobs") and prompt == "binary":
+            kw["logprobs"] = True
+            if j.get("top_logprobs", True):
+                kw["top_logprobs"] = 5
         lock = threading.Lock()
         t0 = time.time()
         errors = []
@@ -216,20 +220,25 @@ def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run, prompt="thre
             try:
                 resp = client.chat.completions.create(model=model, max_tokens=int(j.get("max_tokens", 300)), messages=messages(it, cond, prompt), **kw)
                 txt = (resp.choices[0].message.content or "").strip()
+                p_lp = None
                 if prompt == "binary":
                     decision, p = parse_binary(txt)
                     reason = "" if decision else "unparsed: " + txt[:120]
+                    try:
+                        p_lp = decision_token_prob(resp.choices[0].logprobs)
+                    except Exception:  # noqa: BLE001
+                        p_lp = None
                 else:
                     decision, reason = parse_decision(txt)
                     p = None
                 usage = [resp.usage.prompt_tokens, resp.usage.completion_tokens] if resp.usage else None
                 err = ""
             except Exception as e:  # noqa: BLE001
-                decision, reason, usage, p = None, "", None, None
+                decision, reason, usage, p, p_lp = None, "", None, None, None
                 err = f"{type(e).__name__}: {str(e).replace(key, '<KEY>')[:160]}"
             r = {k: it[k] for k in ("event_id", "n", "kind", "target", "test")}
             r.update({"judge": name, "model": model, "cond": cond, "prompt": prompt, "decision": decision, "p_addressed": p,
-                      "reason": reason, "usage": usage, "error": err})
+                      "p_logprob": p_lp, "reason": reason, "usage": usage, "error": err})
             return r
 
         with cf.ThreadPoolExecutor(int(j.get("workers", 4))) as ex, open(cache, "a", encoding="utf-8") as f:
@@ -248,7 +257,7 @@ def run_judge(j, cond, items, out_dir: Path, limit_events, dry_run, prompt="thre
     rows = [done[(it["event_id"], it["kind"])] for it in sel if (it["event_id"], it["kind"]) in done and done[(it["event_id"], it["kind"])]["decision"]]
     if rows:
         with open(out_dir / f"{name}__{cond}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["judge", "model", "cond", "prompt", "kind", "event_id", "n", "target", "decision", "p_addressed", "reason", "test"])
+            w = csv.DictWriter(f, fieldnames=["judge", "model", "cond", "prompt", "kind", "event_id", "n", "target", "decision", "p_addressed", "p_logprob", "reason", "test"])
             w.writeheader()
             for r in rows:
                 w.writerow({k: r.get(k, "") for k in w.fieldnames})
@@ -328,6 +337,30 @@ def aggregate(out_dir: Path, md_out: Path | None):
         md_out.write_text(text, encoding="utf-8")
 
 
+def decision_token_prob(lp):
+    """P(addressed) from the log-probabilities of the token that carries the JSON value of "addressed" (true / false):
+    softmax over the two alternatives when both are in the top-5; with only the chosen token's probability (no top_logprobs),
+    P(true) = p(token) if it is "true", else 1 - p(token). Percent, or None."""
+    import math
+    if lp is None or not getattr(lp, "content", None):
+        return None
+    toks = lp.content
+    for i, t in enumerate(toks):
+        tok = (t.token or "").strip().strip('"').lower()
+        if tok in ("true", "false"):
+            alts = {}
+            for a in (t.top_logprobs or []):
+                at = (a.token or "").strip().strip('"').lower()
+                if at in ("true", "false") and at not in alts:
+                    alts[at] = a.logprob
+            if "true" in alts and "false" in alts:
+                pt, pf = math.exp(alts["true"]), math.exp(alts["false"])
+                return round(100 * pt / (pt + pf), 1)
+            p_tok = math.exp(t.logprob)   # only the chosen token's probability is known
+            return round(100 * (p_tok if tok == "true" else 1 - p_tok), 1)
+    return None
+
+
 def auc(pos, neg):
     """P(score of a positive > score of a negative), ties half; None when a side is empty."""
     if not pos or not neg:
@@ -347,11 +380,17 @@ def aggregate_binary(out_dir: Path, md_out: Path | None, lo=30, hi=70):
     conds = [c for c in CONDS if any(r["cond"] == c for r in rows)]
     n_ev = len({r["event_id"] for r in rows})
 
-    def P(r):
+    def P(r, col="p_addressed"):
         try:
-            return float(r["p_addressed"])
+            return float(r[col])
         except Exception:
             return None
+
+    cfg_path = Path(__file__).resolve().parents[1] / "configs" / "judges.json"
+    groups = {}
+    if cfg_path.exists():
+        for j in json.loads(cfg_path.read_text(encoding="utf-8"))["judges"]:
+            groups[j["name"]] = "small" if str(j.get("size_group", "")).startswith("small") else "large"
 
     stats = {}
     for jn in judges:
@@ -365,23 +404,30 @@ def aggregate_binary(out_dir: Path, md_out: Path | None, lo=30, hi=70):
             pst = [P(r) for r in st if P(r) is not None]
             pit = [P(r) for r in it if P(r) is not None]
             zone = lambda ps: 100 * sum(lo <= v <= hi for v in ps) / max(1, len(ps))
+            lst = [P(r, "p_logprob") for r in st if P(r, "p_logprob") is not None]
+            lit = [P(r, "p_logprob") for r in it if P(r, "p_logprob") is not None]
             stats[(jn, cond)] = {"st": f(st), "it": f(it), "sep": f(it) - f(st), "auc": auc(pit, pst),
                                  "p_st": sum(pst) / max(1, len(pst)), "p_it": sum(pit) / max(1, len(pit)),
-                                 "zone_st": zone(pst), "zone_it": zone(pit), "n_p": len(pst) + len(pit), "n": len(sub)}
+                                 "zone_st": zone(pst), "zone_it": zone(pit), "n_p": len(pst) + len(pit), "n": len(sub),
+                                 "auc_lp": auc(lit, lst) if lst and lit else None,
+                                 "zone_lp": (zone(lst + lit) if lst or lit else None)}
     lines = ["# Clarify once, in text (binary decision + probability): K0 / K0b / K1 / K2", "",
              f"{n_ev} events, two test items each (plain side-talk, expected not addressed; plain interruption, expected addressed). "
              "No ask option: the judge must decide and gives p = its probability (0-100) that the utterance is addressed. "
              "Sep = addressed(interruptions) − addressed(side-talk) in points; AUC = P(p_interruption > p_side-talk); "
              f"ask zone = share of items with {lo} ≤ p ≤ {hi}, i.e. where a threshold policy would ask.", ""]
     for cond in conds:
-        lines += [f"## {cond}", "", "| judge | side-talk addressed % | interruption addressed % | Sep | AUC | mean p side-talk / interruption | ask zone side-talk / interruption % |",
-                  "|---|---|---|---|---|---|---|"]
+        lines += [f"## {cond}", "", "| judge | side-talk addressed % | interruption addressed % | Sep | AUC (verbalized p) | mean p side-talk / interruption | "
+                  "ask zone side-talk / interruption % | AUC (token logprob) | ask zone (logprob) % |", "|---|---|---|---|---|---|---|---|---|"]
         for jn in judges:
             if (jn, cond) not in stats:
                 continue
             d = stats[(jn, cond)]
             a = f"{d['auc']:.2f}" if d["auc"] is not None else "-"
-            lines.append(f"| {jn} | {d['st']:.0f} | {d['it']:.0f} | {d['sep']:+.0f} | {a} | {d['p_st']:.0f} / {d['p_it']:.0f} | {d['zone_st']:.0f} / {d['zone_it']:.0f} |")
+            al = f"{d['auc_lp']:.2f}" if d.get("auc_lp") is not None else "-"
+            zl = f"{d['zone_lp']:.0f}" if d.get("zone_lp") is not None else "-"
+            lines.append(f"| {jn} | {d['st']:.0f} | {d['it']:.0f} | {d['sep']:+.0f} | {a} | {d['p_st']:.0f} / {d['p_it']:.0f} | "
+                         f"{d['zone_st']:.0f} / {d['zone_it']:.0f} | {al} | {zl} |")
         lines.append("")
     diffs = [("K1", "K0b", "clarification itself"), ("K0b", "K0", "earlier side-talk, talked through"), ("K2", "K0", "a \"yes\" clarification")]
     diffs = [d for d in diffs if d[0] in conds and d[1] in conds]
@@ -409,7 +455,21 @@ def aggregate_binary(out_dir: Path, md_out: Path | None, lo=30, hi=70):
             lines.append(f"| {jn} | " + " | ".join(cells) + " |")
         cells = [fmt(sum(means[c]) / len(means[c])) if means[c] else "-" for c in conds]
         cells += [dfmt(sum(means[(a, b)]) / len(means[(a, b)])) if means[(a, b)] else "-" for a, b, _ in diffs]
-        lines += [f"| mean of judges | " + " | ".join(cells) + " |", ""]
+        lines += [f"| mean of judges | " + " | ".join(cells) + " |"]
+        for gname, glabel in (("large", "mean, large judges"), ("small", "mean, <=9B judges")):
+            gj = [jn for jn in judges if groups.get(jn) == gname]
+            if not gj:
+                continue
+            cells = []
+            for c in conds:
+                vs = [stats[(jn, c)][key] for jn in gj if (jn, c) in stats and stats[(jn, c)][key] is not None]
+                cells.append(fmt(sum(vs) / len(vs)) if vs else "-")
+            for a, b, _ in diffs:
+                vs = [stats[(jn, a)][key] - stats[(jn, b)][key] for jn in gj
+                      if (jn, a) in stats and (jn, b) in stats and stats[(jn, a)][key] is not None and stats[(jn, b)][key] is not None]
+                cells.append(dfmt(sum(vs) / len(vs)) if vs else "-")
+            lines.append(f"| {glabel} ({', '.join(gj)}) | " + " | ".join(cells) + " |")
+        lines.append("")
     text = "\n".join(lines) + "\n"
     print(text)
     if md_out:
