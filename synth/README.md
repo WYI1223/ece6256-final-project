@@ -459,10 +459,11 @@ other 90).
   99 → 63 → 40%, Qwen3.5-9B does not move; only GLM-4-9B improves (and collapses under K2 instead, 72 → 96% of side-talk
   called addressed). The group mean goes Sep +42 → +31, AUC 0.75 → 0.69: "a third party is here" is generalised into
   "overlapping speech is not for me", the shift the LoRA adapters showed on Moshi.
-- **The "yes" clarification (K2) changes little for the large judges** (side-talk called addressed 13 → 16%, 41 → 40%, 23 → 17%,
-  25 → 11%), so what K1 adds is the content of the answer, not the exchange as such. The 36 repeat-request interruptions that
-  share wording with K2's first event are at 100% in every condition for every judge but the two small Qwen models, so the
-  overlap did not inflate that cell.
+- **The "yes" clarification (K2) changes little for Claude, DeepSeek, gpt-4o and MiMo** (side-talk called addressed 13 → 16%,
+  41 → 40%, 23 → 17%, 25 → 11% from K0), so what K1 adds for them is the content of the answer, not the exchange as such.
+  Qwen3-32B (54 → 68%) and GLM-4-9B (72 → 96%) instead follow the label of the clarified event, calling more side-talk
+  addressed after a "yes". The 36 repeat-request interruptions that share wording with K2's first event are at 100% in every
+  condition for every judge but the two small Qwen models, so the overlap did not inflate that cell.
 - **Verbalized probabilities sit at the extremes** (means 10–29 for side-talk, 83–100 for interruptions; 0–11% of items in the
   30–70 band), and the token log-probabilities more so; neither gives a usable "should ask" zone. Disagreement between judges
   (the ambiguity set of the T0 run) remains the usable uncertainty signal.

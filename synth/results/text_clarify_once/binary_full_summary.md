@@ -62,7 +62,7 @@
 
 | judge | Sep K0 | Sep K0b | Sep K1 | Sep K2 | K1−K0b (clarification itself) | K0b−K0 (earlier side-talk, talked through) | K2−K0 (a "yes" clarification) |
 |---|---|---|---|---|---|---|---|
-| claude | +87 | +87 | +97 | +84 | +10 | +0 | -3 |
+| claude | +87 | +87 | +97 | +84 | +10 | +0 | -2 |
 | deepseek | +59 | +58 | +93 | +60 | +35 | -1 | +1 |
 | gpt4o | +75 | +79 | +91 | +83 | +13 | +4 | +8 |
 | mimo | +75 | +71 | +74 | +89 | +2 | -3 | +14 |
