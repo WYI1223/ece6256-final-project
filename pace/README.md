@@ -402,45 +402,64 @@ that any Behavior-SD fine-tune causes (the talkativeness above) from what the ev
 run (two checkpoints) and about 60 MB per evaluation (json and CSV only); the account stood at 280 of 300 GB and 946 k of
 1 M files at submission.
 
-### Linear probes on Moshi's hidden states: is the addressee in the representation? (jobs 6996755 / 6996764 / 6996765 / 6996768, 2026-11-13)
+### Linear probes on Moshi's hidden states: the words are readable, the behaviour does not use them (jobs 6996755 / 6996764 / 6996765 / 6996768, 2026-11-13/15)
 
 `pilot_R/scripts/run_moshi_offline.py --dump_hidden` saved the temporal transformer's hidden state at layers 16, 24 and
 after `out_norm` (4,096-d, one vector per 80 ms step, −1 to +4 s around the event onset; CUDA graphs off so the forward
 hooks fire, about 1.2× real time) over the eight same-distance arms of `fdb_test_v0` (1,008 clips, overlapped pass) for base
 Moshi and the three final adapters (`slurm/moshi_hidden_dump.sbatch`, 4 h 19 min to 5 h 07 min each, 1.5 GB per model,
-archived locally and deleted from ICE). `scripts/probe_addressee.py`: features are the mean hidden state over a time bin
-relative to the onset (the second before it, 0–1, 1–2, 2–3, 3–4 s after it, the whole event), raw or minus the pre-onset
-mean; probe = standardise, PCA to 256 (fitted per training fold), L2 logistic regression with C from inner 3-fold CV;
-outer GroupKFold(5) by event, so the same event never sits in train and test; label-shuffled fits as control. Tasks:
-near (`st_near_voc` + `st_near_plain` vs `int_near` + `int_near_voc`, n = 504), far (`st_far_voc` + `st_far_plain` +
-`st_far_neutral` vs `int_far`, n = 504), pooled (n = 1,008), voc (vocative vs plain side-talk, n = 504), dist (far vs near
-side-talk, n = 630, the acoustic control). Files: `results/probe/<model>.{md,csv}` (every layer × bin × task).
+archived locally). `scripts/probe_addressee.py`: features are the mean hidden state over a time bin relative to the onset
+(the second before it, 0–1, 1–2, 2–3, 3–4 s after it, the whole event), raw or minus the pre-onset mean; probe =
+standardise, PCA to 256 (fitted per training fold), L2 logistic regression with C from inner 3-fold CV; outer GroupKFold(5)
+by event, so the same event never sits in train and test; label-shuffled fits as control (median 0.50, range 0.40–0.59).
+Tasks: near (`st_near_voc` + `st_near_plain` vs `int_near` + `int_near_voc`, n = 504), far (`st_far_voc` + `st_far_plain` +
+`st_far_neutral` vs `int_far`, n = 504), the same without the vocative arms (`near_plain`, `far_plain`, n = 252 each), pooled
+(n = 1,008), voc (vocative vs plain side-talk), dist (far vs near side-talk, the acoustic control). Files: `results/probe/`
+(`<model>.{md,csv}` every layer × bin × task, `<model>_plain.md`, `lexical_baseline.md`, `extras.md`).
 
-AUC, layer 16, raw bin means (layers 24 and `out_norm` within 0.02, `out_norm` slightly lower):
+**Lexical baseline first** (`scripts/lexical_baseline.py`, naive Bayes on uni- and bigrams of the event line alone, the same
+grouped folds): near 0.996, far 0.993, pooled 0.996; the plain cells 0.991; from the first three words alone 0.97–0.99,
+from the first two 0.76 (plain cells). The third word is nearly the label (interruptions: repeat 50, explain 46, tell 42;
+side-talk: check 48, remember 20, make 16, hand 12). Whatever the probe reads, a bag of words reads as well.
 
-| model | near 0–1 s → 1–2 s → whole event | far 0–1 → 1–2 → event | pooled event | vocative 0–1 s → 3–4 s | distance event | pre-onset (control) |
-|---|---|---|---|---|---|---|
-| base Moshi | 0.98 → 1.00 → **1.00** | 0.95 → 0.99 → **1.00** | **1.00** | 1.00 → 0.82 | 1.00 | 0.46–0.52 |
-| `both` adapter | 0.90 → 0.97 → 0.97 | 0.81 → 0.78 → **0.79** | 0.92 | 0.97 → 0.67 | 1.00 | 0.47–0.54 |
-| `lexical_only` adapter | 0.87 → 0.92 → 0.94 | 0.80 → 0.81 → **0.80** | 0.89 | 0.97 → 0.68 | 1.00 | 0.47–0.51 |
-| `acoustic_only` adapter | 0.85 → 0.93 → 0.94 | 0.77 → 0.78 → **0.76** | 0.88 | 0.96 → 0.65 | 1.00 | 0.49–0.54 |
+AUC, layer 16, raw bin means (layers 24 and `out_norm` within 0.02):
 
-Balanced accuracy on the whole-event window: base Moshi near 0.99 / far 0.97 / pooled 0.98; the adapters 0.84–0.91 near,
-0.64–0.69 far, 0.77–0.81 pooled. Label-shuffled AUC: median 0.50, range 0.40–0.59 over 165 fits per model.
+| model | near 0–1 s → event | near, plain cells only, 0–1 s → event | far 0–1 s → event | far, plain cells, 0–1 s → event | pooled event | distance | pre-onset |
+|---|---|---|---|---|---|---|---|
+| base Moshi | 0.98 → 1.00 | 0.98 → 1.00 | 0.95 → 1.00 | 0.96 → 1.00 | 1.00 | 1.00 | 0.46–0.52 |
+| `both` | 0.90 → 0.97 | 0.89 → 0.96 | 0.81 → 0.79 | 0.74 → 0.76 | 0.92 | 1.00 | 0.47–0.54 |
+| `lexical_only` | 0.87 → 0.94 | 0.87 → 0.92 | 0.80 → 0.80 | 0.75 → 0.80 | 0.89 | 1.00 | 0.47–0.51 |
+| `acoustic_only` | 0.85 → 0.94 | 0.85 → 0.91 | 0.77 → 0.76 | 0.75 → 0.75 | 0.88 | 1.00 | 0.49–0.54 |
 
-- **The information is in base Moshi's representation and its behaviour does not use it.** Within the first second of the
-  event a linear readout separates same-voice side-talk from a genuine interruption at the same distance with AUC 0.98
-  (near) / 0.95 (far), 1.00 over the event window, while the model's own behaviour answers the side-talk as often as the
-  interruption (judge: 55–60% vs 39–48%). The pre-onset control sits at chance, so nothing leaks from the dialogue
-  context; the readout is about the event's own words and voice.
-- **LoRA did not pick this information up; it weakened it.** All three adapters lose linear separability, most in the
-  far-field arms (0.76–0.80 over the event vs 1.00 before), while distance stays perfectly decodable (1.00). That is the
-  representational side of the behavioural result above: the adapters learned a distance shortcut and overwrote part of
-  the addressee signal, `lexical_only` included.
-- **The vocative is visible in the first second** (0.96–1.00, the name opens the line) and fades by 3–4 s; distance is
-  readable at any time. The probe most likely reads the lexical content of the user's speech (a household request to a
-  third party vs a question about the answer), i.e. the same cue the text judges use (90% from the transcript alone), now
-  shown to survive into the speech model's hidden state.
-- Caveats: one seed per model; one probe family; whether the readout generalises beyond these gpt-4o-written lines is
-  untested; the near-perfect AUC on 126 events with grouped folds means little about rarer, less scripted side-talk. A
-  controller that reads the probe (the survey's L1) is the obvious next baseline against the L0 gate and the L2 adapters.
+Two follow-ups on the plain cells, whole-event mean (`scripts/probe_extras.py`, `results/probe/extras.md`):
+
+| model | near: AUC on held-out verbs (train repeat/explain + check/remember → test the rest; reverse) | far: same | in-distribution near / far |
+|---|---|---|---|
+| base Moshi | 0.97; 1.00 | 0.93; 0.99 | 1.00 / 1.00 |
+| `both` | 0.91; 0.95 | 0.55; 0.54 | 0.96 / 0.75 |
+| `lexical_only` | 0.81; 0.91 | 0.56; 0.55 | 0.91 / 0.79 |
+| `acoustic_only` | 0.81; 0.92 | 0.50; 0.55 | 0.91 / 0.75 |
+
+Probe score vs the judge's label, base Moshi, within one arm (out-of-fold score, positive = interruption-like):
+`st_near_plain` AUC(score → C_RESPOND) 0.60, `int_near` 0.54, `st_far_plain` 0.41, `int_far` 0.36; mean scores by label
+differ by less than a point of a decision function whose class means sit at −6 and +6.
+
+- **What can be said.** The lexical content that settles the decision is linearly readable from base Moshi's layer 16
+  within the first second of the event (AUC 0.98 near / 0.96 far on the plain cells, 1.00 over the event, pre-onset at
+  chance), it generalises across the verbs that carry it (0.93–0.97 on held-out verbs), and the model's behaviour does not
+  use it: the same model answers the side-talk as often as the interruption (judge: 55–60% vs 39–48%), and within an arm
+  the probe's score has no relation to whether it responded. "Readable but not connected to the output" is the finding;
+  it is the same evidence as the text upper bound (90% from the transcript alone), now shown to survive into the speech
+  model's hidden state. It is not evidence of a separate addressee variable: a bag of the line's words scores the same.
+- **The adapters read less of it, consistent with the distance shortcut.** All three lose linear separability, most in the
+  far-field cells (1.00 → 0.75–0.80 over the event), and what remains far-field does not survive a change of verb
+  (0.50–0.56), while distance stays at 1.00. This matches the behavioural picture (near-field speech of any content
+  stops them, far-field of any content does not), but with one seed per model and no `clean_only` probe it cannot be
+  attributed to the side-talk events rather than to fine-tuning on Behavior-SD as such: behaviourally the `clean_only`
+  control, trained on the same dialogues without any event, already stops for every overlap (margins +25 to +36 in all
+  arms, section below), so a `clean_only` dump is the missing comparison.
+- **The vocative is visible in the first second** (0.96–1.00, the name opens the line) and fades by 3–4 s.
+- Caveats: one seed per model; one probe family; gpt-4o-written lines whose third word carries the label, so the
+  near-perfect numbers say nothing about less scripted side-talk. A controller that reads the probe (the survey's L1) is
+  the obvious next baseline against the L0 gate and the L2 adapters, with the caveat that it would be a lexical classifier
+  in disguise on this test set.

@@ -14,6 +14,7 @@ onset, then 0-1, 1-2, 2-3, 3-4 s after it, and the whole event [0, t1-t0]); "del
 
 Tasks:
   near   : st_near_voc + st_near_plain (keep)            vs int_near + int_near_voc (yield)
+  near_plain / far_plain : the same without the vocative arms (st_near_plain vs int_near, st_far_plain vs int_far)
   far    : st_far_voc + st_far_plain + st_far_neutral     vs int_far
   pooled : all side-talk arms above                      vs all interruption arms above
   voc    : st_*_voc vs st_*_plain (is the vocative visible?)
@@ -42,6 +43,8 @@ TASKS = {
     "near": (KEEP_NEAR, YIELD_NEAR),
     "far": (KEEP_FAR, YIELD_FAR),
     "pooled": (KEEP_NEAR + KEEP_FAR, YIELD_NEAR + YIELD_FAR),
+    "near_plain": (["st_near_plain"], ["int_near"]),      # no vocative on either side
+    "far_plain": (["st_far_plain"], ["int_far"]),
     "voc": (["st_near_plain", "st_far_plain"], ["st_near_voc", "st_far_voc"]),
     "dist": (KEEP_FAR, KEEP_NEAR),
 }

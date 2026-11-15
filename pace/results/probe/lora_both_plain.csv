@@ -1,0 +1,7 @@
+model,task,n,pos,layer,bin,delta,auc,auc_sd,bal_acc
+lora_both,near_plain,252,126,16,0-1,0,0.888,0.029,0.79
+lora_both,near_plain,252,126,16,1-2,0,0.966,0.026,0.885
+lora_both,near_plain,252,126,16,event,0,0.962,0.025,0.889
+lora_both,far_plain,252,126,16,0-1,0,0.743,0.064,0.67
+lora_both,far_plain,252,126,16,1-2,0,0.728,0.076,0.65
+lora_both,far_plain,252,126,16,event,0,0.755,0.081,0.682
