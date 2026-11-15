@@ -25,3 +25,12 @@ Out-of-fold probe score (positive = interruption-like) of each clip, grouped 5-f
 | int_near | 126 | 48% | 0.54 | +6.11 / +5.37 / +5.76 |
 | st_far_plain | 126 | 52% | 0.41 | -5.70 / -4.69 / -5.03 |
 | int_far | 126 | 48% | 0.36 | +5.03 / +6.04 / +6.93 |
+
+## Bag-of-words baseline under the same verb hold-out (plain cells; near and far share the texts)
+
+| split | features | n train / test | AUC |
+|---|---|---|---|
+| train repeat/explain + check/remember -> test other verbs | whole line | 82 / 170 | 0.90 |
+| train repeat/explain + check/remember -> test other verbs | line without the third word | 82 / 170 | 0.89 |
+| reverse | whole line | 170 / 82 | 1.00 |
+| reverse | line without the third word | 170 / 82 | 1.00 |

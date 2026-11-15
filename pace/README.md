@@ -439,18 +439,23 @@ Two follow-ups on the plain cells, whole-event mean (`scripts/probe_extras.py`, 
 | `both` | 0.91; 0.95 | 0.55; 0.54 | 0.96 / 0.75 |
 | `lexical_only` | 0.81; 0.91 | 0.56; 0.55 | 0.91 / 0.79 |
 | `acoustic_only` | 0.81; 0.92 | 0.50; 0.55 | 0.91 / 0.75 |
+| bag of words on the same split (naive Bayes; near and far share the texts) | 0.90; 1.00 | 0.90; 1.00 | 0.99 |
 
 Probe score vs the judge's label, base Moshi, within one arm (out-of-fold score, positive = interruption-like):
-`st_near_plain` AUC(score → C_RESPOND) 0.60, `int_near` 0.54, `st_far_plain` 0.41, `int_far` 0.36; mean scores by label
-differ by less than a point of a decision function whose class means sit at −6 and +6.
+`st_near_plain` AUC(score → C_RESPOND) 0.60, `int_near` 0.54, `st_far_plain` 0.41, `int_far` 0.36 (n = 126 each, Respond
+near one half, standard error about 0.05, no correction for the four comparisons); mean scores by label differ by less
+than a point of a decision function whose class means sit at −6 and +6.
 
 - **What can be said.** The lexical content that settles the decision is linearly readable from base Moshi's layer 16
   within the first second of the event (AUC 0.98 near / 0.96 far on the plain cells, 1.00 over the event, pre-onset at
-  chance), it generalises across the verbs that carry it (0.93–0.97 on held-out verbs), and the model's behaviour does not
-  use it: the same model answers the side-talk as often as the interruption (judge: 55–60% vs 39–48%), and within an arm
-  the probe's score has no relation to whether it responded. "Readable but not connected to the output" is the finding;
-  it is the same evidence as the text upper bound (90% from the transcript alone), now shown to survive into the speech
-  model's hidden state. It is not evidence of a separate addressee variable: a bag of the line's words scores the same.
+  chance). It is not tied to the third word alone (0.93–0.97 on held-out verbs), but a bag of the line's other words
+  generalises just as well on the same split (0.90 / 1.00), so what is readable is lexical content, not a separate
+  addressee variable. The model's behaviour does not use it: the same model answers the side-talk as often as the
+  interruption (judge: 55–60% vs 39–48%), and within an arm the probe's score bears no consistent relation to whether
+  it responded (near-field slightly positive, far-field negative, only `int_far` nominally significant, uncorrected; the
+  far-field sign may be a by-product of the lower signal-to-noise ratio and is not read further). "Readable but not
+  connected to the output" is the finding; it is the same evidence as the text upper bound (90% from the transcript
+  alone), now shown to survive into the speech model's hidden state.
 - **The adapters read less of it, consistent with the distance shortcut.** All three lose linear separability, most in the
   far-field cells (1.00 → 0.75–0.80 over the event), and what remains far-field does not survive a change of verb
   (0.50–0.56), while distance stays at 1.00. This matches the behavioural picture (near-field speech of any content
