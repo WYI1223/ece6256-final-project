@@ -6,7 +6,8 @@
 #SBATCH -t 4:00:00
 # Step 3 of the side-talk synthesis pipeline: Chatterbox voice-cloned rendering of the event lines.
 # Submit from $W/logs:  sbatch --export=ALL,EVENTS=$W/synth/events/val_v0.jsonl,OUT=$W/data/synth/tts_val_v0 $W/synth/slurm/tts_events.sbatch
-# Optional env: LIMIT (first N events), INDEX (default: both index files), NO_OTHER=1 (skip other-voice renders), SEED (0)
+# Optional env: LIMIT (first N events), INDEX (default: both index files), NO_OTHER=1 (skip other-voice renders), SEED (0),
+#               LEAD=1 (render the lead-in lines of design/clarify_once.md section 4 instead; appends to the same manifest)
 set -euo pipefail
 source /etc/profile.d/z00_lmod_pace.sh
 module load python/3.11.9
@@ -19,6 +20,7 @@ INDEX=${INDEX:-"$W/data/behavior_sd/index/test.jsonl $W/data/behavior_sd/index/v
 EXTRA=""
 [ -n "${LIMIT:-}" ] && EXTRA="$EXTRA --limit $LIMIT"
 [ -n "${NO_OTHER:-}" ] && EXTRA="$EXTRA --no_other"
+[ -n "${LEAD:-}" ] && EXTRA="$EXTRA --lead"            # the lead-in lines of the two-segment clips (user voice only)
 echo "== $(date) node $(hostname) gpu $(nvidia-smi --query-gpu=name --format=csv,noheader)"
 echo "== events $EVENTS -> $OUT ($EXTRA)"
 t0=$(date +%s)

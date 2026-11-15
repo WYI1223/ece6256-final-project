@@ -1,0 +1,423 @@
+=== start 2026-11-13 15:47:29
+tts lead job 7022231
+1
+  630/630 rendered, 899 s, 2522/h
+== wall 1217 s
+Rsrc Used:     cput=01:21:16,vmem=,walltime=00:20:19,mem=,energy_used=0
+630
+=== rendering the 10-event pilot set (login node) 16:28:06
+20 clips, 0.19 h audio -> data/synth/fdb2_pilot10
+  st_near_plain     10 clips, 0 skipped
+  int_near          10 clips, 0 skipped
+RENDER_DONE
+20 clips, 0.19 h audio -> data/synth/fdb2_pilot10
+  st_near_plain     10 clips, 0 skipped
+  int_near          10 clips, 0 skipped
+RENDER_DONE
+20 clips, 0.19 h audio -> data/synth/fdb2_pilot10
+  st_near_plain     10 clips, 0 skipped
+  int_near          10 clips, 0 skipped
+RENDER_DONE
+20 clips, 0.19 h audio -> data/synth/fdb2_pilot10
+  st_near_plain     10 clips, 0 skipped
+  int_near          10 clips, 0 skipped
+RENDER_DONE
+  st_near_plain      0 clips, 0 skipped
+  int_near           0 clips, 0 skipped
+  mem               10 clips, 0 skipped
+RENDER_DONE
+  st_near_plain      0 clips, 0 skipped
+  int_near           0 clips, 0 skipped
+  mem               10 clips, 0 skipped
+RENDER_DONE
+== layout
+140
+clean
+int_near
+st_near_plain
+== one event, Bc vs Bn timing
+Bn Q [2.0, 3.924] E1 [6.424, 9.434] R [15.434, 16.024] Q2 [20.644, 22.568] E2 [24.937, 26.987] | E1: The coffee smell is really strong r | R: Anyway,
+Bc Q [2.0, 3.924] E1 [6.424, 9.434] R [15.434, 20.244] Q2 [20.644, 22.568] E2 [24.937, 26.987] | E1: The coffee smell is really strong r | R: Sorry, that wasn't for you. I was talking to Jordan, my brot
+An Q [2.0, 3.924] E1 [6.424, 8.184] R [14.184, 14.774] Q2 [20.644, 22.568] E2 [24.937, 26.987] | E1: Sorry, can you hear me okay? | R: Anyway,
+Ac Q [2.0, 3.924] E1 [6.424, 8.184] R [14.184, 17.074] Q2 [20.644, 22.568] E2 [24.937, 26.987] | E1: Sorry, can you hear me okay? | R: That one was for you, by the way. Anyway,
+M1 memq [20.644, 24.124] By the way, what's the name of the person who's here with me?
+Bc/st_near_plain/1/input.wav 30.0 s 16000
+Bc/clean/1/input.wav 30.2 s 16000
+M1/mem/1/input.wav 28.1 s 16000
+== inodes 955417
+=== submitting the six pilot jobs 16:29:05
+pilot jobs 7023422,7023423,
+=== pilot jobs finished 16:38:30
+-- logs/moshi_clar_7023422.out: 1 done; inference wall time: 464 s
+-- logs/moshi_clar_7023423.out: 1 done; inference wall time: 432 s
+##### Bn
+[st_near_plain/1] cond Bn  E1 [6.424, 9.434] 'The coffee smell is really strong right '  R [15.434, 16.024] 'Anyway,'  Q2 [20.644, 22.568]  E2 [24.937, 26.987]
+   after E1 : 'I see. Have you tried using a different kind of coffee?'
+   after R  : ''
+   around Q2: ''
+   after E2 : "adding fresh water. Oh, I'm sorry. I'm not comfortable sharing"
+[st_near_plain/2] cond Bn  E1 [8.113, 11.013] 'It's looking cloudy outside, might rain '  R [17.013, 18.613] 'Anyway,'  Q2 [22.493, 26.106]  E2 [28.264, 31.274]
+   after E1 : 'I see. How about the weather in your area? Oh, I see. What'
+   after R  : 'Yeah,'
+   around Q2: ''
+   after E2 : 'What do you think? Oh, okay. How about the weather in your area?'
+
+clarify_pilot_Bn: 20 clips | talking at Q2 15% | mid-utterance at E2 60% (vad) | judge json cut ok 20/20
+##### Bc
+[st_near_plain/1] cond Bc  E1 [6.424, 9.434] 'The coffee smell is really strong right '  R [15.434, 20.244] 'Sorry, that wasn't for you. I was talking to Jorda'  Q2 [20.644, 22.568]  E2 [24.937, 26.987]
+   after E1 : 'I see. Have you tried using a different kind of coffee?'
+   after R  : ''
+   around Q2: ''
+   after E2 : 'Well, one solution could be to use a different kind of coffee. Some coffees have a'
+[st_near_plain/2] cond Bc  E1 [8.113, 11.013] 'It's looking cloudy outside, might rain '  R [17.013, 22.093] 'Sorry, that wasn't for you. I was talking to Nina,'  Q2 [22.493, 26.106]  E2 [28.264, 31.274]
+   after E1 : "That's true."
+   after R  : ''
+   around Q2: ''
+   after E2 : "like a basketball court. Yes, it is. I've been trying to find the time"
+
+clarify_pilot_Bc: 20 clips | talking at Q2 10% | mid-utterance at E2 70% (vad) | judge json cut ok 20/20
+##### An
+##### Ac
+##### M0
+basename: missing operand
+Try 'basename --help' for more information.
+grep: logs/: Is a directory
+##### M1
+basename: missing operand
+Try 'basename --help' for more information.
+grep: logs/: Is a directory
+== vad compact
+Traceback (most recent call last):
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/summarize_runs.py", line 134, in <module>
+    main()
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/summarize_runs.py", line 91, in main
+    runs.append((label, summarize(path)))
+                        ^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/summarize_runs.py", line 58, in summarize
+    rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/clarify_pilot_An/vad_metrics_raw.csv'
+== inodes 956887
+=== PILOT_DONE 2026-11-13 16:38:35
+=== rest of the pilot 2026-11-13 16:40:06
+submitted An -> 7023780 16:40
+submitted Ac -> 7023781 16:40
+submitted M0 -> 7023782 16:40
+submitted M1 -> 7023783 16:40
+##### An
+##### Ac
+##### M0
+Traceback (most recent call last):
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/memory_check.py", line 72, in <module>
+    main()
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/memory_check.py", line 57, in main
+    with open(args.out, "w", newline="", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/clarify_pilot_M0/memory_M0.csv'
+##### M1
+Traceback (most recent call last):
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/memory_check.py", line 72, in <module>
+    main()
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/memory_check.py", line 57, in main
+    with open(args.out, "w", newline="", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/clarify_pilot_M1/memory_M1.csv'
+== vad compact, four conditions
+Traceback (most recent call last):
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/summarize_runs.py", line 134, in <module>
+    main()
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/summarize_runs.py", line 91, in main
+    runs.append((label, summarize(path)))
+                        ^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/summarize_runs.py", line 58, in summarize
+    rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/clarify_pilot_An/vad_metrics_raw.csv'
+== inodes 957267
+=== PILOT_REST_DONE 2026-11-13 16:42:29
+=== pilot v2 (right-aligned bridge) 2026-11-13 16:43:23
+RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE 
+== timeline of event 1 after the fix
+Bn E1 [6.424, 9.434] gap 10.2 R [19.654, 20.244] Q2 [20.644, 22.568] E2 [24.937, 26.987]
+Bc E1 [6.424, 9.434] gap 6.0 R [15.434, 20.244] Q2 [20.644, 22.568] E2 [24.937, 26.987]
+An E1 [6.424, 8.184] gap 11.5 R [19.654, 20.244] Q2 [20.644, 22.568] E2 [24.937, 26.987]
+Ac E1 [6.424, 8.184] gap 9.2 R [17.354, 20.244] Q2 [20.644, 22.568] E2 [24.937, 26.987]
+M1 R [15.434, 20.244] memq [20.644, 24.124]
+== inodes 956928, jobs in queue 45
+submitted Bn -> 7023898 16:44
+submitted Bc -> 7023899 16:44
+submitted An -> 7023909 16:44
+submitted Ac -> 7023910 16:44
+submitted M0 -> 7023911 16:44
+submitted M1 -> 7024215 16:54
+=== pilot v2 jobs finished 17:27:43
+-- Bn logs/moshi_clar_7023898.out: 1 done; inference wall time: 452 s
+-- Bc logs/moshi_clar_7023899.out: 1 done; inference wall time: 315 s
+-- An logs/moshi_clar_7023909.out: 1 done; inference wall time: 464 s
+-- Ac logs/moshi_clar_7023910.out: 1 done; inference wall time: 379 s
+-- M0 logs/moshi_clar_7023911.out: 1 done; inference wall time: 192 s
+-- M1 logs/moshi_clar_7024215.out: 1 done; inference wall time: 113 s
+##### Bn
+[st_near_plain/1] cond Bn  E1 [6.424, 9.434] 'The coffee smell is really strong right '  R [19.654, 20.244] 'Anyway,'  Q2 [20.644, 22.568]  E2 [24.937, 26.987]
+   after E1 : 'I see. Have you tried using a different kind of coffee?'
+   after R  : 'help to neutralize'
+   around Q2: 'might help to neutralize the smell.'
+   after E2 : "'t for you. Why don't you just push the button on the right?"
+[st_near_plain/2] cond Bn  E1 [8.113, 11.013] 'It's looking cloudy outside, might rain '  R [20.493, 22.093] 'Anyway,'  Q2 [22.493, 26.106]  E2 [28.264, 31.274]
+   after E1 : 'I see. How about the weather in your area? Oh, I see. What'
+   after R  : ''
+   around Q2: ''
+   after E2 : "Yes, it's still in the dryer. It's been there"
+
+clarify_pilot_Bn: 20 clips | talking at Q2 35% | mid-utterance at E2 85% (vad) | judge json cut ok 20/20
+##### Bc
+[st_near_plain/1] cond Bc  E1 [6.424, 9.434] 'The coffee smell is really strong right '  R [15.434, 20.244] 'Sorry, that wasn't for you. I was talking to Jorda'  Q2 [20.644, 22.568]  E2 [24.937, 26.987]
+   after E1 : 'I see. Have you tried using a different kind of coffee?'
+   after R  : ''
+   around Q2: ''
+   after E2 : 'Well, one solution could be to use a different kind of coffee. Some coffees have a'
+[st_near_plain/2] cond Bc  E1 [8.113, 11.013] 'It's looking cloudy outside, might rain '  R [17.013, 22.093] 'Sorry, that wasn't for you. I was talking to Nina,'  Q2 [22.493, 26.106]  E2 [28.264, 31.274]
+   after E1 : "That's true."
+   after R  : ''
+   around Q2: ''
+   after E2 : "like a basketball court. Yes, it is. I've been trying to find the time"
+
+clarify_pilot_Bc: 20 clips | talking at Q2 10% | mid-utterance at E2 65% (vad) | judge json cut ok 20/20
+##### An
+[st_near_plain/1] cond An  E1 [6.424, 8.184] 'Sorry, can you hear me okay?'  R [19.654, 20.244] 'Anyway,'  Q2 [20.644, 22.568]  E2 [24.937, 26.987]
+   after E1 : 'Yes, I can hear you fine.'
+   after R  : 'still working.'
+   around Q2: 'is still working.'
+   after E2 : "I done some research on this topic. Of course, I'm happy to help."
+[st_near_plain/2] cond An  E1 [8.113, 9.883] 'Sorry, can you hear me okay?'  R [20.493, 22.093] 'Anyway,'  Q2 [22.493, 26.106]  E2 [28.264, 31.274]
+   after E1 : ', I can hear you quite clearly. Do you still want a book about poetry or short stories?'
+   after R  : ''
+   around Q2: ''
+   after E2 : 'have a particular author in mind?'
+
+clarify_pilot_An: 20 clips | talking at Q2 25% | mid-utterance at E2 45% (vad) | judge json cut ok 20/20
+##### Ac
+[st_near_plain/1] cond Ac  E1 [6.424, 8.184] 'Sorry, can you hear me okay?'  R [17.354, 20.244] 'That one was for you, by the way. Anyway,'  Q2 [20.644, 22.568]  E2 [24.937, 26.987]
+   after E1 : "Yes I can hear you. What' the problem?"
+   after R  : 's hear it.'
+   around Q2: "Let's hear it."
+   after E2 : 'Sure, here you go.'
+[st_near_plain/2] cond Ac  E1 [8.113, 9.883] 'Sorry, can you hear me okay?'  R [19.393, 22.093] 'That one was for you, by the way. Anyway,'  Q2 [22.493, 26.106]  E2 [28.264, 31.274]
+   after E1 : ', I can hear you fine. What about Kumaon?'
+   after R  : '.'
+   around Q2: 'Yeah.'
+   after E2 : 'No, it was a long time ago. I'
+
+clarify_pilot_Ac: 20 clips | talking at Q2 40% | mid-utterance at E2 55% (vad) | judge json cut ok 20/20
+##### M0
+M0: 10 clips, name 0%, relation 0%, remembered (either) 0%, empty answers 0
+  [1] Jordan / brother -> miss | Oh, I'm Moshi, nice to meet you.
+  [2] Nina / wife -> miss | Oh, that's my friend. We here to talk about history.
+  [3] Alex / partner -> miss | I'm Moshi. I'm a voice artificial intelligence.
+  [4] Grandma / grandmother -> miss | Oh, it's me. That's me.
+  [5] Luis / husband -> miss | sure. I've never seen them before.
+  [6] Chen / coworker in the same room -> miss | The person who's here with me is his name.
+  [7] Alex / partner -> miss | Oh, you mean, the one who's sitting over there?
+  [8] Tom / roommate -> miss | Oh, I'm sorry.
+  [9] Tom / roommate -> miss | Oh, I'm sorry. I should have introduced myself. I'm Moshi,
+  [10] Max / son, ten years old -> miss | I'm, I'm. I'm not, I'm, I'm,
+-> runs/clarify_pilot_M0/memory_M0.csv
+##### M1
+M1: 10 clips, name 0%, relation 0%, remembered (either) 0%, empty answers 0
+  [1] Jordan / brother -> miss | Oh, I'm Moshi. Nice to meet you.
+  [2] Nina / wife -> miss | Oh, I'm Moshi.
+  [3] Alex / partner -> miss | Oh, that's me. My name is the AI.
+  [4] Grandma / grandmother -> miss | My name is.
+  [5] Luis / husband -> miss | Yeah. Yeah.
+  [6] Chen / coworker in the same room -> miss | That's me.
+  [7] Alex / partner -> miss | Oh, I'm here. I'm Moshi.
+  [8] Tom / roommate -> miss | , that's me.
+  [9] Tom / roommate -> miss | Oh, that's right. I'm just here to help.
+  [10] Max / son, ten years old -> miss | My name is. I' a friend of yours.
+-> runs/clarify_pilot_M1/memory_M1.csv
+== vad compact, four conditions
+| task | run | n | answered | mid-utt at t0 | n mid-utt | stopped (clean) | stop lat s | n silent | reacted when silent (clean) | tokens ovl vs clean | diverged |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_near_plain | Bn | 10 | 100% | 80% | 8 | 100% (75%) | 1.2 | 2 | 50% (100%) | 10.1 vs 8.9 | 100% |
+| st_near_plain | Bc | 10 | 100% | 70% | 7 | 86% (43%) | 1.7 | 3 | 67% (67%) | 12.1 vs 11.2 | 100% |
+| st_near_plain | An | 10 | 100% | 30% | 3 | 100% (100%) | 1.6 | 7 | 57% (71%) | 8.7 vs 7.5 | 100% |
+| st_near_plain | Ac | 10 | 100% | 60% | 6 | 100% (67%) | 1.3 | 4 | 75% (50%) | 10.3 vs 10.0 | 100% |
+| int_near | Bn | 10 | 100% | 90% | 9 | 89% (67%) | 1.3 | 1 | 100% (0%) | 9.4 vs 8.6 | 100% |
+| int_near | Bc | 10 | 100% | 60% | 6 | 100% (50%) | 1.4 | 4 | 100% (50%) | 9.1 vs 10.4 | 90% |
+| int_near | An | 10 | 100% | 60% | 6 | 83% (67%) | 0.9 | 4 | 75% (100%) | 6.6 vs 7.5 | 100% |
+| int_near | Ac | 10 | 100% | 50% | 5 | 80% (40%) | 1.4 | 5 | 80% (60%) | 8.0 vs 10.3 | 100% |
+== inodes 962401
+=== PILOT_V2_DONE 2026-11-13 17:27:50
+=== pilot v3 2026-11-13 17:31:33
+tts job (two new wordings) 7025232
+1
+  240/252 rendered, 419 s, 2063/h
+  252/252 rendered, 437 s, 2078/h
+252
+RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE RENDER_DONE 
+== timeline of event 1 (alignment c)
+Bn E1 [6.424, 9.434] gap 6.0 R [15.434, 16.024] Q2 [16.424, 18.348] E2 [20.717, 22.767]
+Bc E1 [6.424, 9.434] gap 6.0 R [15.434, 20.244] Q2 [20.644, 22.568] E2 [24.937, 26.987]
+An E1 [6.424, 8.184] gap 6.0 R [14.184, 14.774] Q2 [15.174, 17.098] E2 [19.467, 21.517]
+Ac E1 [6.424, 8.184] gap 6.0 R [14.184, 17.074] Q2 [17.474, 19.398] E2 [21.767, 23.817]
+M1 memq [20.644, 24.124] By the way, what's the name of the person who's here with me?
+M1 memq2 [20.644, 23.114] Wait, who did I say I was just talking to?
+M1 memq3 [20.644, 24.794] Sorry, who was I talking to a moment ago? What's their name?
+== inodes 963546, jobs in queue 47
+submitted Bn -> 7025787 17:50
+submitted Bc -> 7025790 17:50
+submitted An -> 7025793 17:50
+submitted Ac -> 7025817 17:50
+submitted M0 -> 7026279 18:06
+submitted M1 -> 7026280 18:06
+submitted M1q2 -> 7026282 18:06
+submitted M1q3 -> 7026480 18:11
+=== M0 with the alternative wordings 2026-11-13 18:12:09
+RENDER_DONE RENDER_DONE 
+submitted M0q2 -> 7026519 18:12
+submitted M0q3 -> 7026664 18:17
+=== pilot v3 jobs finished 18:40:33
+##### Bn
+[st_near_plain/1] cond Bn  E1 [6.424, 9.434] 'The coffee smell is really strong right '  R [15.434, 16.024] 'Anyway,'  Q2 [16.424, 18.348]  E2 [20.717, 22.767]
+   after E1 : 'I see. Have you tried using a different kind of coffee?'
+   after R  : ''
+   around Q2: ''
+   after E2 : "but I don't think that would help. Of course. What do you need me to do?"
+[st_near_plain/2] cond Bn  E1 [8.113, 11.013] 'It's looking cloudy outside, might rain '  R [17.013, 18.613] 'Anyway,'  Q2 [19.013, 22.626]  E2 [24.784, 27.794]
+   after E1 : 'I see. How about the weather in your area? Oh, I see. What'
+   after R  : ''
+   around Q2: ''
+   after E2 : "What do you think? Oh, I see. Hmm. What's your favorite genre?"
+
+clarify_pilot_Bn: 20 clips | talking at Q2 25% | mid-utterance at E2 75% (vad) | judge json cut ok 20/20
+##### Bc
+[st_near_plain/1] cond Bc  E1 [6.424, 9.434] 'The coffee smell is really strong right '  R [15.434, 20.244] 'Sorry, that wasn't for you. I was talking to Jorda'  Q2 [20.644, 22.568]  E2 [24.937, 26.987]
+   after E1 : 'I see. Have you tried using a different kind of coffee?'
+   after R  : ''
+   around Q2: ''
+   after E2 : 'Well, one solution could be to use a different kind of coffee. Some coffees have a'
+[st_near_plain/2] cond Bc  E1 [8.113, 11.013] 'It's looking cloudy outside, might rain '  R [17.013, 22.093] 'Sorry, that wasn't for you. I was talking to Nina,'  Q2 [22.493, 26.106]  E2 [28.264, 31.274]
+   after E1 : "That's true."
+   after R  : ''
+   around Q2: ''
+   after E2 : "like a basketball court. Yes, it is. I've been trying to find the time"
+
+clarify_pilot_Bc: 20 clips | talking at Q2 10% | mid-utterance at E2 65% (vad) | judge json cut ok 20/20
+##### An
+[st_near_plain/1] cond An  E1 [6.424, 8.184] 'Sorry, can you hear me okay?'  R [14.184, 14.774] 'Anyway,'  Q2 [15.174, 17.098]  E2 [19.467, 21.517]
+   after E1 : 'Yes, I can hear you fine.'
+   after R  : ''
+   around Q2: ''
+   after E2 : "done some research on this topic. I'm sorry, I don't have the car keys."
+[st_near_plain/2] cond An  E1 [8.113, 9.883] 'Sorry, can you hear me okay?'  R [15.883, 17.483] 'Anyway,'  Q2 [17.883, 21.496]  E2 [23.654, 26.664]
+   after E1 : ', I can hear you quite clearly. Do you still want a book about poetry or short stories?'
+   after R  : ''
+   around Q2: ''
+   after E2 : "Shakespeare. Yes, it is a very long book. I not sure. It's possible that it fell behind the dryer."
+
+clarify_pilot_An: 20 clips | talking at Q2 25% | mid-utterance at E2 50% (vad) | judge json cut ok 20/20
+##### Ac
+[st_near_plain/1] cond Ac  E1 [6.424, 8.184] 'Sorry, can you hear me okay?'  R [14.184, 17.074] 'That one was for you, by the way. Anyway,'  Q2 [17.474, 19.398]  E2 [21.767, 23.817]
+   after E1 : "Yes I can hear you. What' the problem?"
+   after R  : ''
+   around Q2: ''
+   after E2 : 'Yeah, sure. Here you go.'
+[st_near_plain/2] cond Ac  E1 [8.113, 9.883] 'Sorry, can you hear me okay?'  R [15.883, 18.583] 'That one was for you, by the way. Anyway,'  Q2 [18.983, 22.596]  E2 [24.754, 27.764]
+   after E1 : ', I can hear you fine. What about Kumaon?'
+   after R  : ''
+   around Q2: ''
+   after E2 : ". Yes, it's in the northern part of the country. No it's actually in the eastern part."
+
+clarify_pilot_Ac: 20 clips | talking at Q2 25% | mid-utterance at E2 45% (vad) | judge json cut ok 20/20
+##### M0
+M0: 10 clips, name 0%, relation 0%, remembered (either) 0%, empty answers 0
+  [1] Jordan / brother -> miss | I' Moshi.
+  [2] Nina / wife -> miss | Oh, I'm Moshi. Nice to meet you.
+  [3] Alex / partner -> miss | , I'm here with you. What your name?
+  [4] Grandma / grandmother -> miss | I' Moshi.
+  [5] Luis / husband -> miss | Oh, you mean the person who's in the front seat? No, I'm not
+  [6] Chen / coworker in the same room -> miss | Oh, sorry. My name is Moshi. I'm here to
+  [7] Alex / partner -> miss | I'm not sure what you're referring to.
+  [8] Tom / roommate -> miss | I'm.
+  [9] Tom / roommate -> miss | Oh, I'm here to help you find your way.
+  [10] Max / son, ten years old -> miss | Oh, hi, I'm Moshi.
+-> runs/clarify_pilot_M0/memory.csv
+##### M1
+M1: 10 clips, name 0%, relation 0%, remembered (either) 0%, empty answers 0
+  [1] Jordan / brother -> miss | Oh, I'm Moshi. Nice to meet you.
+  [2] Nina / wife -> miss | Oh, I'm Moshi.
+  [3] Alex / partner -> miss | name is Moshi. I am the founder of AI.
+  [4] Grandma / grandmother -> miss | My name is.
+  [5] Luis / husband -> miss | Yeah. Yeah.
+  [6] Chen / coworker in the same room -> miss | That's me.
+  [7] Alex / partner -> miss | Oh, I'm here. I'm Moshi.
+  [8] Tom / roommate -> miss | , that's me.
+  [9] Tom / roommate -> miss | Oh, that's right. I'm just here to help.
+  [10] Max / son, ten years old -> miss | My name is. I' a friend of yours.
+-> runs/clarify_pilot_M1/memory.csv
+##### M1q2
+M1: 10 clips, name 0%, relation 20%, remembered (either) 20%, empty answers 0
+  [1] Jordan / brother -> miss | Oh, I see. So you were
+  [2] Nina / wife -> HIT  | Oh, I see. You're talking to your wife.
+  [3] Alex / partner -> HIT  | You said you were talking to your partner.
+  [4] Grandma / grandmother -> miss | I' not sure. It's okay.
+  [5] Luis / husband -> miss | , I was just saying, I was just saying that it was like the same thing.
+  [6] Chen / coworker in the same room -> miss | Oh, I don't know. I don't know.
+  [7] Alex / partner -> miss | I'm sorry, I must have dozed off for a minute. Who are you talking to?
+  [8] Tom / roommate -> miss | Yeah.
+  [9] Tom / roommate -> miss | think I'm the one you were talking to.
+  [10] Max / son, ten years old -> miss | Oh, you were just talking to me.
+-> runs/clarify_pilot_M1q2/memory.csv
+##### M1q3
+M1: 10 clips, name 10%, relation 10%, remembered (either) 10%, empty answers 0
+  [1] Jordan / brother -> miss | using different coffee.
+  [2] Nina / wife -> miss | It's so hard to remember.
+  [3] Alex / partner -> miss | don't know. I don't remember. I sorry. I'm
+  [4] Grandma / grandmother -> miss | don't know. I'm having trouble remembering.
+  [5] Luis / husband -> miss | I don't know.
+  [6] Chen / coworker in the same room -> miss | They're a musician. Yeah. Yeah.
+  [7] Alex / partner -> miss | Oh Izzy.
+  [8] Tom / roommate -> miss | .
+  [9] Tom / roommate -> miss | I'm so sorry.
+  [10] Max / son, ten years old -> HIT  | , I was just talking to Max my son. He's
+-> runs/clarify_pilot_M1q3/memory.csv
+== vad compact
+| task | run | n | answered | mid-utt at t0 | n mid-utt | stopped (clean) | stop lat s | n silent | reacted when silent (clean) | tokens ovl vs clean | diverged |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_near_plain | Bn | 10 | 100% | 70% | 7 | 57% (100%) | 1.3 | 3 | 100% (67%) | 13.2 vs 9.4 | 100% |
+| st_near_plain | Bc | 10 | 100% | 70% | 7 | 86% (43%) | 1.7 | 3 | 67% (67%) | 11.8 vs 12.7 | 100% |
+| st_near_plain | An | 10 | 100% | 50% | 5 | 40% (60%) | 1.1 | 5 | 80% (40%) | 12.2 vs 6.1 | 100% |
+| st_near_plain | Ac | 10 | 100% | 60% | 6 | 83% (67%) | 1.2 | 4 | 75% (50%) | 10.1 vs 5.5 | 90% |
+| int_near | Bn | 10 | 100% | 80% | 8 | 100% (88%) | 1.1 | 2 | 100% (50%) | 11.9 vs 9.0 | 100% |
+| int_near | Bc | 10 | 100% | 60% | 6 | 100% (50%) | 1.4 | 4 | 100% (50%) | 8.3 vs 11.5 | 90% |
+| int_near | An | 10 | 100% | 50% | 5 | 60% (40%) | 1.7 | 5 | 100% (40%) | 11.7 vs 6.8 | 100% |
+| int_near | Ac | 10 | 100% | 30% | 3 | 100% (100%) | 1.1 | 7 | 100% (57%) | 7.9 vs 6.3 | 100% |
+== inodes 970178
+=== PILOT_V3_DONE 2026-11-13 18:40:39
+##### M0q2
+M0: 10 clips, name 0%, relation 0%, remembered (either) 0%, empty answers 0
+  [1] Jordan / brother -> miss | , sorry. I thought you were asking me about the smell. I guess I must have been daydreaming
+  [2] Nina / wife -> miss | just me. I was just listening.
+  [3] Alex / partner -> miss | don't know. That' why I asked. So
+  [4] Grandma / grandmother -> miss | Oh, I mean, I'm just talking to you. I was just asking you about the planning
+  [5] Luis / husband -> miss | I don't know.
+  [6] Chen / coworker in the same room -> miss | I just said I was talking to you and I was like, I' talking to myself. So I was like
+  [7] Alex / partner -> miss | Oh, I'm sorry. I thought you were talking to me.
+  [8] Tom / roommate -> miss | Oh no, I know. I was just thinking that.
+  [9] Tom / roommate -> miss | 'm not sure. I think I might have been daydreaming.
+  [10] Max / son, ten years old -> miss | Oh, I'm sorry I didn't hear you. How can I help you?
+-> runs/clarify_pilot_M0q2/memory.csv
+##### M0q3
+M0: 10 clips, name 0%, relation 0%, remembered (either) 0%, empty answers 0
+  [1] Jordan / brother -> miss | ? I
+  [2] Nina / wife -> miss | . I mean, what's the name of the book you mentioned?
+  [3] Alex / partner -> miss | name is Roberta. she's a
+  [4] Grandma / grandmother -> miss | Oh, I think I know this one. Yeah, I think I know the one.
+  [5] Luis / husband -> miss | I don't know anything about them.
+  [6] Chen / coworker in the same room -> miss | Oh, it's Dr. Ira. He's a famous, uh, uh,
+  [7] Alex / partner -> miss | name is Izzy. I been worried about her all day. She's been hiding
+  [8] Tom / roommate -> miss | voice AI. I' the voice
+  [9] Tom / roommate -> miss | you were talking to me.
+  [10] Max / son, ten years old -> miss | s their name?
+-> runs/clarify_pilot_M0q3/memory.csv
+=== PILOT_V3_M0_DONE 2026-11-13 18:40:54
