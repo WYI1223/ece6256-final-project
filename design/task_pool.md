@@ -8,7 +8,7 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 
 ## A. 把问题做成普遍的
 
-### A1. Gemini Live 跑我们的测试集　状态：可领（脚本在 `gemini/`，需要自己申请免费 key）
+### A1. Gemini Live 跑我们的测试集　状态：可领（脚本在 `gemini/`，冒烟已通，key 已有；全量待定）
 
 - **目标**：Gemini Live 有 proactive audio（只在被叫到时回应）。FDB v1.5 上它的旁白 Resume 是 0.99，但那个数据集的旁白比用户的话小 8 dB。我们的近场格子（同声、同音量）它没被测过。
 - **为什么不花钱**：官方价格页（11/16 查）写 Live 模型免费层 "Free of charge"；代价是免费层的数据会被 Google 用于改进产品。我们的片段全是合成语音，没有真人数据。即使走付费，504 条 × 约 30 秒也只有 1–2 美元。免费层的限速没查到，跑的时候看。
@@ -22,7 +22,10 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **要注意**：事件的时间点是按 Moshi 的节奏定的，Gemini 回答问题的起止时间不同，"事件到来时它正在说话"的比例要报，并按此分层。
 - **交付**：每条片段一行的 csv、一张 8–12 格的表、30 条人工核对的记录。
 - **key**：自己在 Google AI Studio 申请，写进本地 `.env` 的 `GEMINI_API_KEY`，不要贴到群里、README 或提交里。
-- **脚本（11/16 就位）**：`gemini/scripts/gemini_live_run.py`（每条片段一个会话，按实时速度发 16 kHz PCM，记录每条服务端消息的到达时间、`interrupted`、转写、音频；输出音频按播放时间线对齐成 `output.wav`；`--dry_run` 不用 key 先验音频流程，`--limit 5` 冒烟，`--parallel` 并发）、`gemini_live_summary.py`（按 arm 的表和人工核对表）、`gemini/README.md`（安装、key、数据解包、三种条件的命令）。实时流式，126 条一个 arm 约 42 分钟，4 个 arm × 3 个条件约 8.5 小时串行、`--parallel 4` 约 2 小时。模型名和接口字段按 11/16 的官方文档写，连不上先用 `--list_models` 看 key 能见到的模型。
+- **脚本（11/16 就位，冒烟已通）**：`gemini/scripts/gemini_live_run.py`（每条片段一个会话，按实时速度发 16 kHz PCM，记录每条服务端消息的到达时间、`interrupted`、转写、音频；输出音频按播放时间线对齐成 `output.wav`；`--dry_run` 不用 key 先验音频流程，`--limit 5` 冒烟，`--parallel` 并发，可断点续跑，错误文本里的 key 会被抹掉）、`gemini_live_summary.py`（按 arm 的表和人工核对表）、`gemini/README.md`（安装、key、数据解包、条件表和命令）。本机环境 `F:/Learn/ece6256finalproject/venv-gemini`，测试集已解包在 `F:/Learn/ece6256finalproject/data/`。
+- **事件时刻用自适应协议（11/16 定）**：`--event_after_onset 2.0`——先发问题段，等 Gemini 的第一段音频到了再过 2 s 才发事件段，t0 / t1 记实际发送时刻（8 s 没开口就照发并标记）。固定时刻（FDB 式）的事件落在 Moshi 答题的位置，对 Gemini 不公平：2.5 Flash 在问题结束后约 1.5–2.5 s 才开口，固定时刻下事件到来时它在说话的只有 1–3/10；自适应下 5/6。
+- **条件（四个，每个 4 arm × 126 条）**：`gemini-3.8-live`（proactive 常开，主结果）；同模型加 system instruction "The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."（对它最有利的设定）；`gemini-2.5-flash-native-audio-preview-12-2025` proactive 开 / 关（唯一能开关的模型）。每个 arm 约 55 分钟实时，4 × 4 约 15 小时串行、`--parallel 4` 约 4 小时，免费层。
+- **冒烟结果（11/16，两个会话共 46 个 session，免费层无拒绝无限速；每格 5 条只说明量法成立）**：3.8 Live 事件到来时在说话 10/10、被打断 10/10，5 条同声旁白全部回应了旁白内容（"I'm sorry, but I can't physically hand you the keys since I'm an AI."、"I can't check on the dryer for you."、"I can't recall where the car is parked"）；2.5 Flash 开 / 关都是旁白 4–5/5 回应、打断 5/5，开关在这 10 条上看不出差别；自适应协议下 2.5 Flash 仍答旁白（"Are the keys somewhere nearby?"、"Are you thinking about unloading it then?"）。初步迹象：同声、同音量的旁白，带 proactive audio 的 Gemini 也照答；全量之前不下结论。另注：我们的"问题"是对话中段的一句、没有前文，Gemini 对它的回答多是反问"你指什么"，被打断的是反问而不是 Moshi 那样的内容回答，写作时要说明。
 
 ### A2. `both` adapter 跑 FDB v1.5 原数据　状态：待定（GPU 约 1.5 小时，judge 几美元）
 

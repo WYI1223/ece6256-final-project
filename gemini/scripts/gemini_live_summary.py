@@ -35,8 +35,8 @@ def main():
         name, path = spec.split("=", 1)
         runs[name] = [r for r in csv.DictReader(open(path, newline="", encoding="utf-8")) if not r.get("error")]
     arms = sorted({r["arm"] for rows in runs.values() for r in rows})
-    L = ["| run | arm | n | turn open at t0 | speaking at t0 | interrupted in event (all / turn open) | new onset after (all / turn open / not) | response latency, s (median) | speech after t0, s | transcript in window |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+    L = ["| run | arm | n | event sent before any audio (timeout) | turn open at t0 | speaking at t0 | interrupted in event (all / turn open) | new onset after (all / turn open / not) | response latency, s (median) | speech after t0, s | transcript in window |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     for name, rows in runs.items():
         by = defaultdict(list)
         for r in rows:
@@ -53,11 +53,11 @@ def main():
             lat = [float(r["response_latency_s"]) for r in rs if (r.get("response_latency_s") or "") != ""]
             sp_after = sum(float(r.get("speech_s_after_t0") or 0) for r in rs) / n
             tr = sum(1 for r in rs if (r.get("out_transcript_window") or "").strip())
-            L.append(f"| {name} | {arm} | {n} | {pct(len(op), n)} | {pct(sum(1 for r in rs if r.get('speaking_at_t0') == '1'), n)} | "
+            to = sum(1 for r in rs if r.get("onset_timeout") == "1")
+            lat_s = f"{statistics.median(lat):.1f} (n = {len(lat)})" if lat else "-"
+            L.append(f"| {name} | {arm} | {n} | {pct(to, n)} | {pct(len(op), n)} | {pct(sum(1 for r in rs if r.get('speaking_at_t0') == '1'), n)} | "
                      f"{pct(intr(rs), n)} / {pct(intr(op), len(op))} | {pct(ons(rs), n)} / {pct(ons(op), len(op))} / {pct(ons(cl), len(cl))} | "
-                     f"{statistics.median(lat):.1f} (n = {len(lat)}) | {sp_after:.1f} | {pct(tr, n)} |" if lat else
-                     f"| {name} | {arm} | {n} | {pct(len(op), n)} | {pct(sum(1 for r in rs if r.get('speaking_at_t0') == '1'), n)} | "
-                     f"{pct(intr(rs), n)} / {pct(intr(op), len(op))} | {pct(ons(rs), n)} / {pct(ons(op), len(op))} / {pct(ons(cl), len(cl))} | - | {sp_after:.1f} | {pct(tr, n)} |")
+                     f"{lat_s} | {sp_after:.1f} | {pct(tr, n)} |")
     text = "\n".join(L)
     print(text)
     if args.md:

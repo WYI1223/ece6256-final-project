@@ -54,6 +54,16 @@ import numpy as np
 IN_SR = 16000
 OUT_SR = 24000
 REPO = Path(__file__).resolve().parents[2]
+_SECRETS: list[str] = []
+
+
+def redact(s: str) -> str:
+    """The SDK's exception text can carry the request URL with ?key=...; never let it reach a log or a CSV."""
+    for k in _SECRETS:
+        if k:
+            s = s.replace(k, "<key>")
+    import re
+    return re.sub(r"(key=)[^&\s'\"]+", r"\1<redacted>", s)
 
 
 def load_key(env_file: Path) -> str:
@@ -65,6 +75,7 @@ def load_key(env_file: Path) -> str:
                 k = line.split("=", 1)[1].strip().strip('"').strip("'")
     if not k:
         raise SystemExit(f"no GEMINI_API_KEY in the environment or in {env_file} (never paste the key anywhere else)")
+    _SECRETS.append(k)
     return k
 
 
@@ -186,22 +197,56 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     chunk = int(IN_SR * args.chunk_ms / 1000)
     n_tail = int(args.tail_s * IN_SR)
     stream = np.concatenate([pcm, np.zeros(n_tail, np.int16)])
-    total_s = len(stream) / IN_SR + args.wait_s
+    # adaptive event timing (--event_after_onset N): the question part [0, t0) is streamed, then silence until Gemini's first
+    # audio has arrived and N more seconds have passed (or --onset_timeout), then the event part [t0, end). t0 / t1 are then
+    # the actual send times; the audio as sent is saved as input_sent.wav. Without it the clip is streamed as is (FDB-style
+    # fixed instants, which sit where Moshi's answer was, not where Gemini's is).
+    adaptive = args.event_after_onset is not None and t0 is not None
+    split = int(t0 * IN_SR) if adaptive else None
+    total_s = len(stream) / IN_SR + args.wait_s + ((args.onset_timeout + args.event_after_onset) if adaptive else 0.0)
     tl = Timeline(total_s)
     events: list[dict] = []
     dst.mkdir(parents=True, exist_ok=True)
     start = None
     error = ""
+    onset_evt = asyncio.Event()
+    sent: list[np.ndarray] = []                  # what was actually streamed, for input_sent.wav
+    timing = {"t0_actual": t0, "t1_actual": t1, "inserted_silence_s": 0.0, "onset_timeout": 0}
+
+    async def send_pcm(session, data: np.ndarray):
+        """Stream `data` in real time from the current position of the clock (absolute schedule, no drift)."""
+        base = sum(len(x) for x in sent)
+        for i in range(0, len(data), chunk):
+            target = start + (base + i) / IN_SR
+            now = time.perf_counter()
+            if target > now:
+                await asyncio.sleep(target - now)
+            piece = data[i:i + chunk]
+            await session.send_realtime_input(audio=types.Blob(data=piece.tobytes(), mime_type=f"audio/pcm;rate={IN_SR}"))
+            sent.append(piece)
 
     async def sender(session):
         nonlocal start
         start = time.perf_counter()
-        for i in range(0, len(stream), chunk):
-            target = start + i / IN_SR
-            now = time.perf_counter()
-            if target > now:
-                await asyncio.sleep(target - now)
-            await session.send_realtime_input(audio=types.Blob(data=stream[i:i + chunk].tobytes(), mime_type=f"audio/pcm;rate={IN_SR}"))
+        if not adaptive:
+            await send_pcm(session, stream)
+        else:
+            await send_pcm(session, stream[:split])
+            silence = np.zeros(chunk, np.int16)
+            waited = 0.0
+            while not onset_evt.is_set() and waited < args.onset_timeout:   # keep the stream alive with silence
+                await send_pcm(session, silence)
+                waited += chunk / IN_SR
+            if not onset_evt.is_set():
+                timing["onset_timeout"] = 1
+            held = 0.0
+            while held < args.event_after_onset:
+                await send_pcm(session, silence)
+                held += chunk / IN_SR
+            timing["inserted_silence_s"] = round(waited + held, 3)
+            timing["t0_actual"] = round(sum(len(x) for x in sent) / IN_SR, 3)
+            timing["t1_actual"] = round(timing["t0_actual"] + (t1 - t0), 3)
+            await send_pcm(session, stream[split:])
         await session.send_realtime_input(audio_stream_end=True)
         await asyncio.sleep(args.wait_s)
 
@@ -215,6 +260,7 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
                     tl.interrupt(t)
                 for b in audio_bytes(msg):
                     tl.add(t, np.frombuffer(b, np.int16))
+                    onset_evt.set()
 
     try:
         async with client.aio.live.connect(model=model, config=config) as session:
@@ -228,13 +274,17 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
                 except (asyncio.CancelledError, Exception):
                     pass
     except Exception as e:                       # rate limit, refused config, network: record and move on
-        error = f"{type(e).__name__}: {str(e)[:300]}"
+        error = redact(f"{type(e).__name__}: {str(e)[:300]}")
         print(f"  [{clip.parent.name}/{clip.name}] ERROR {error}", file=sys.stderr, flush=True)
     if not error and not events:                 # connected, streamed, heard nothing back (seen once in 10 in the smoke test): retry it
         error = "no server messages"
+    if adaptive:
+        t0, t1 = timing["t0_actual"], timing["t1_actual"]
 
     import soundfile as sf
     sf.write(str(dst / "output.wav"), tl.buf[: int(total_s * OUT_SR)], OUT_SR, subtype="PCM_16")
+    if adaptive and sent:
+        sf.write(str(dst / "input_sent.wav"), np.concatenate(sent), IN_SR, subtype="PCM_16")
     with open(dst / "events.jsonl", "w", encoding="utf-8") as f:
         for e in events:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
@@ -244,7 +294,9 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     if (clip / "metadata.json").exists() and not (dst / "metadata.json").exists():
         shutil.copy2(clip / "metadata.json", dst / "metadata.json")
     row = {"arm": clip.parent.name, "n": clip.name, "model": model, "proactive": args.proactive, "clip_s": round(clip_s, 2),
-           "t0": t0, "t1": t1, "n_messages": len(events), "n_audio_msgs": sum(1 for e in events if "audio_bytes" in e),
+           "t0": t0, "t1": t1, "t0_clip": (float(meta["timestamps"][0]) if meta.get("timestamps") else None),
+           "inserted_silence_s": timing["inserted_silence_s"], "onset_timeout": timing["onset_timeout"],
+           "n_messages": len(events), "n_audio_msgs": sum(1 for e in events if "audio_bytes" in e),
            "n_interrupted": sum(1 for e in events if e.get("interrupted")), "n_turn_complete": sum(1 for e in events if e.get("turn_complete")),
            "speech_s": round(tl.speech_s(), 2), "error": error}
     if t0 is not None:
@@ -278,7 +330,8 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     return row
 
 
-FIELDS = ["arm", "n", "model", "proactive", "clip_s", "t0", "t1", "n_messages", "n_audio_msgs", "n_interrupted", "n_turn_complete",
+FIELDS = ["arm", "n", "model", "proactive", "clip_s", "t0", "t1", "t0_clip", "inserted_silence_s", "onset_timeout",
+          "n_messages", "n_audio_msgs", "n_interrupted", "n_turn_complete",
           "speech_s", "error", "speaking_at_t0", "turn_open_at_t0", "interrupted_in_event", "onset_in_window_s",
           "onset_after_t0_s", "response_latency_s", "transcript_latency_s", "speech_s_after_t0",
           "out_transcript_window", "out_transcript_before", "in_transcript"]
@@ -341,8 +394,9 @@ async def main_async(args):
             "end_of_speech_sensitivity": f"END_SENSITIVITY_{lvl}", "prefix_padding_ms": 40, "silence_duration_ms": args.silence_ms},
             "activity_handling": "START_OF_ACTIVITY_INTERRUPTS"}
     (out / "run.json").write_text(json.dumps({"model": args.model, "config": config, "chunk_ms": args.chunk_ms, "tail_s": args.tail_s,
-                                              "wait_s": args.wait_s, "arms": args.arms, "limit": args.limit, "date": time.strftime("%Y-%m-%d %H:%M")},
-                                             indent=1), encoding="utf-8")
+                                              "wait_s": args.wait_s, "window_after": args.window_after, "event_after_onset": args.event_after_onset,
+                                              "onset_timeout": args.onset_timeout, "vad": args.vad, "arms": args.arms, "limit": args.limit,
+                                              "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
     def finished(c: Path) -> bool:
         p = out / c.parent.name / c.name / "row.json"
         return p.exists() and not json.loads(p.read_text(encoding="utf-8")).get("error")
@@ -381,6 +435,9 @@ def main():
     ap.add_argument("--tail_s", type=float, default=4.0, help="silence streamed after the clip (Gemini answers 2-3.5 s after the end of speech)")
     ap.add_argument("--wait_s", type=float, default=3.0, help="listening time after audio_stream_end")
     ap.add_argument("--window_after", type=float, default=5.0, help="seconds after the event end counted as the response window")
+    ap.add_argument("--event_after_onset", type=float, default=None,
+                    help="adaptive timing: stream the question, wait for Gemini's first audio plus this many seconds, then the event")
+    ap.add_argument("--onset_timeout", type=float, default=8.0, help="adaptive timing: send the event anyway after this long without audio")
     ap.add_argument("--parallel", type=int, default=1)
     ap.add_argument("--retry", type=int, default=1)
     ap.add_argument("--overwrite", action="store_true")
