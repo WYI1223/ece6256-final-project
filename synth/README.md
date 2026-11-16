@@ -480,8 +480,8 @@ other 90).
 **Audio result (11/15, `pace/README.md`, "Clarify once, in audio"):** negative. On the same 126 events Moshi answers the plain
 same-voice side-talk 60–63% of the time in every condition (single-segment clip 58%) and the interruption 41–48%; the
 clarification moves Sep from −13 to −21 (ΔSep −9 [−24, +6]); asked 0.4 s after the clarification who the user was talking to,
-Moshi reproduces the name or relation in 12–16% of the clips (0–1% without it): the first row of design section 4.3, the
-clarification is not available to it 0.4 s later in most clips. The positive control (11/16: the same name and relation said
+Moshi reproduces the name or relation in 12–16% of the clips (0–1% without it): the
+clarification is not available to it on request 0.4 s later in most clips. The positive control (11/16: the same name and relation said
 to Moshi directly, no side-talk before it, same timing) comes back in 24% / 13% (W2 / W3), so 12–16% is Moshi's general
 ceiling on saying back what it was just told, not the clarification being specially hard to catch; the memory check cannot
 tell whether the clarification was taken in, and the behavioural null stands on its own.

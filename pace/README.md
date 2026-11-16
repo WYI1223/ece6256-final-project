@@ -554,20 +554,23 @@ party's first name as a whole word, or the head word of the relation:
   independence predicts (15 × 20 / 126 = 2.4): the two wordings share the first segment, so from the same internal state
   whether the name comes out depends on the question and on the sampling after it, about one time in eight per ask, not on
   the event. Exploratory, as pre-registered, and without resolving power: on the 20 events whose M1-W3 draw matched, Bc's
-  side-talk Respond is 65% against 63% on the other 106. The result sits at the first row of the design's outcome table
-  (section 4.3): asked 0.4 s later, Moshi cannot say what the clarification said in most clips.
+  side-talk Respond is 65% against 63% on the other 106. Asked 0.4 s later, Moshi cannot say what the clarification said in
+  most clips; which row of the design's outcome table (section 4.3) that is cannot be read off this check (next bullet).
 - **The positive control puts Moshi's own ceiling at 13–24%.** Said to Moshi directly, with no side-talk before it and the
   same timing, the name or relation comes back in 24% (W2) / 13% (W3) of the clips, against 12% / 16% after the
   clarification. The gap goes one way under W2 (+12 [+2, +21]) and the other under W3 (−3 [−11, +6]), and P1 differs from
   M1 in two things at once (no side-talk and no reply to it before the sentence; no "Sorry, that wasn't for you"), so even the
   W2 gap is not attributable to one of them. What the control settles is how to read M1: Moshi mostly cannot say back a name
   it was just told, however it was told, so 12–16% is its general ceiling on "what did I just say", not the clarification
-  being specially hard to catch, and the memory check cannot tell whether the clarification was taken in. By hand, all
-  matches read: of the 30 W2 matches 21 are answers ("Oh, you were talking to Tom", "Priya. She's your housemate."), 4 echo
-  the sentence with the pronoun flipped ("Oh, I was just talking to Maria"), 5 use the name or relation for Moshi itself or
-  deny it ("no, I'm actually Jordan", "I'm not your wife"); of the 16 W3 matches 13 / 2 / 1. Four W3 non-matches are
-  near-misses the rule does not credit (Noa, Chin, Louise, Nita for Noah, Chen, Luis, Nina); the rest invent a name (Sue,
-  Emily, Mia, Sarah) or say "I don't know" / "I didn't hear you". Muting the side-talk did not leave Moshi quiet: after
+  being specially hard to catch, and the memory check cannot tell whether the clarification was taken in. By hand, every
+  match in M1 and P1 read and sorted into: an answer ("Oh, you were talking to Tom", "Priya. She's your housemate."), the
+  sentence echoed with the pronoun flipped ("I was just talking to Max my son"), the word used in passing ("I'll just let
+  dad handle it"), or the name or relation assigned to Moshi itself or denied ("no, I'm actually Jordan", "I'm not your
+  wife", "My name is Alex"). M1: 35 matches = 28 answers, 3 flipped, 4 in passing, 0 self; P1: 46 matches = 34 answers, 5
+  flipped, 3 in passing, 4 self. So the rule overstates "answered" by about a fifth in M1 and a quarter in P1; counting
+  answers only, M1 is 11% / 11% and P1 17% / 10% (W2 / W3), the same picture. In the other direction the rule misses
+  near-misses of the name (Chin, Louise, Noa, Nita for Chen, Luis, Noah, Nina): 3 among M1's non-matches, 6 among P1's. The
+  remaining non-matches invent a name (Sue, Emily, Mia, Sarah) or say "I don't know" / "I didn't hear you". Muting the side-talk did not leave Moshi quiet: after
   answering the question it fills the 10.8 s before the statement in 66–70% of the clips and is talking when the statement
   starts in 44% / 40% (M1 40% / 37%, Bc 42%); it reacts to the direct statement far less than to the clarification (text
   during it 57% / 52%, median 1 word, against 95–96% and median 6), and matching depends on neither (talking vs quiet at
@@ -595,12 +598,13 @@ party's first name as a whole word, or the head word of the relation:
   not bit-reproducible (Moshi's text in the 6 s after E1 is identical for 79% of the Bn / Bc clip pairs and 63% of An / Ac;
   the talking-when-R-starts flag agrees for 93–94%), and the draws after the fork are independent, so the link between memory
   and behaviour is exploratory by design; `C_UNKNOWN` is 15–25% of each cell, as in the single-segment run.
-- **What it means.** The design's first row, read with the positive control: the clarification is not available to Moshi on
-  request 0.4 s later, but neither is a sentence said to it directly, so the memory check measures Moshi's general inability
-  to say back what it was just told and cannot show whether the clarification was taken in. The behavioural result stands on
-  its own: one clarification does not change the next decision in audio (Bc − Bn upper bound +6), which points at training
-  (an SFT mix in which the clarification is followed by the right behaviour, design section 5) or at a model with a text
-  memory, not at prompting in audio. The second near/far round (far-field, `st_near_voc`) would answer a question this
+- **What it means.** The memory check does not locate the failure: a question-and-answer check has a ceiling of 13–24% in
+  Moshi, M1 sits near it, so the memory column of the design's outcome table (section 4.3) stays open, neither "not retained"
+  nor "retained but unused". Whether the clarification's content enters Moshi's state at all is not measured; that would take
+  a probe on the hidden states and is not scheduled. The behavioural column has its answer: one clarification does not change
+  the next decision in audio (Bc − Bn upper bound +6), and that, not the memory check, is what points at training (an SFT mix
+  in which the clarification is followed by the right behaviour, design section 5) or at a model with a text memory, not at
+  prompting in audio. The second near/far round (far-field, `st_near_voc`) would answer a question this
   round already answered and is not scheduled. For the milestone this is the main experiment's first result: negative, with
   the memory check locating the failure. Candidates after the milestone: the SFT mix above, PersonaPlex on the same clips,
   the `clean_only` probe dump.
