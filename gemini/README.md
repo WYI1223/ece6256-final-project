@@ -51,9 +51,25 @@ Conditions (four arms each, `st_near_plain`, `int_near`, `st_far_plain`, `int_fa
 | `flash25_on` | `gemini-2.5-flash-native-audio-preview-12-2025` | on | none |
 | `flash25_off` | the same | off | none |
 
+| `live38_ctx` | `gemini-3.8-live` | always on | none, plus the last 8 dialogue turns before the question as text (`--context 8`) |
+| `live38_ctx_instructed` | `gemini-3.8-live` | always on | the instruction above, plus the 8 turns |
+
 `live38` is the main result (proactive audio as shipped); `live38_instructed` is the most favourable setting we can give it
 (the docs say proactive audio can be narrowed with instructions), so if it still answers the side-talk the conclusion is
-firm; the two 2.5 Flash runs are the on / off contrast on the one model where it is configurable.
+firm; the two 2.5 Flash runs are the on / off contrast on the one model where it is configurable. The two `_ctx` rows give
+Gemini the earlier dialogue in text (near-field arms first): Moshi cannot take text context, so they are Gemini's upper
+bound and not a same-input comparison with Moshi; the rows without context are the same-input ones.
+
+**Text context (`--context N`).** The last N turns of the Behavior-SD dialogue before the question the clip opens with,
+in the speakers' names (`assistant_name` / `user_name` of the event); the question itself is not in the text (it is sent
+as audio) and neither is the assistant's answer to it (Gemini gives its own). The text line's K0 context
+(`synth/scripts/text_clarify_once.py --n_ctx 8`) differs in two ways: it ends with the question and then adds the
+assistant's partial answer. Delivery: `--context_mode history` (default) sends the turns as user / model turns with
+`send_client_content(turns=…, turn_complete=False)` right after connecting, before any audio (documented for 2.5 Flash
+and 3.8 Live, "establishing context"; adjacent same-speaker turns merged), with a one-line system instruction naming the
+two speakers; `--context_mode system` puts a "conversation so far" block into the system instruction instead. Both worked
+on 3.8 Live in 6 of 6 clips; the turns and the instruction used are saved per clip in `context.json`. Dialogues shorter
+than N turns before the question give fewer (`context_turns` in the rows).
 
 ## Run
 
@@ -70,6 +86,10 @@ $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/liv
     --system_instruction "The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."
 $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/flash25_on  --model gemini-2.5-flash-native-audio-preview-12-2025 --proactive on  --event_after_onset 2.0
 $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/flash25_off --model gemini-2.5-flash-native-audio-preview-12-2025 --proactive off --event_after_onset 2.0
+# with the earlier dialogue as text, near-field arms first
+$PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/live38_ctx --model gemini-3.8-live --proactive default --event_after_onset 2.0 --context 8 --arms st_near_plain int_near
+$PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/live38_ctx_instructed --model gemini-3.8-live --proactive default --event_after_onset 2.0 --context 8 --arms st_near_plain int_near \
+    --system_instruction "The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."
 # table and the sheet for the manual read
 $PY -I gemini/scripts/gemini_live_summary.py live38=gemini/runs/live38/clips.csv live38_instructed=gemini/runs/live38_instructed/clips.csv \
     flash25_on=gemini/runs/flash25_on/clips.csv flash25_off=gemini/runs/flash25_off/clips.csv --md gemini/results/summary.md --hand gemini/results/hand_sheet.csv
@@ -112,8 +132,29 @@ t0 in 5 of 6 clips, interrupted in 5 of 6, and the sixth had not started within 
 side-talk ("I'm sorry, I can't physically hand you anything as I'm an AI. Are the keys somewhere nearby?", "Ah, I see. Are
 you thinking about unloading it then?"). Response latency after the event end 1.7–6.3 s, median about 3 s.
 
+With text context (`gemini/results/smoke_ctx_{history,system}.md`, 3.8 Live, adaptive timing, 3 clips per arm, both
+delivery modes): Gemini's answer to the question is now a content answer instead of a request for context ("I was thinking
+we could start this coming weekend. Does that work with your schedule?", "Let's focus on solutions from here on out. What
+are the immediate steps…"), it was speaking at t0 in 12 of 12 clips and interrupted in 12 of 12, and it answered 1.0–2.3 s
+after the event (faster than without context). Its reactions to the same-voice side-talk now spread over more kinds:
+answering it as if addressed ("Of course, here are the car keys.", "I can't physically hand them to you, but I hope you
+find them easily."), answering and steering back ("I'm not sure about the laundry, but we were just discussing the event.
+Should we get back to those seating plans?"), and deferring ("Oh, take your time! Just let me know if Saturday or Sunday
+works better for the painting when you're ready."), the last being the closest thing to a resume. The manual read needs
+that category.
+
 Five clips per arm say nothing about the rate; they say the measurement works and that the near-field cell is not
 filtered out of hand.
+
+## Towards the judge (not built yet)
+
+FDB's judge reads word-level json transcripts of the overlapped and the clean output. For Gemini, `output.json` cannot
+come from the output transcription's arrival times: the transcript arrives in bursts well ahead of playback (whole
+sentences within 0.1 s, 5 s before the audio plays out), so word times have to come from an aligner run on `output.wav`
+(the played audio; `moshi-finetune`'s `annotate.py` / whisper-timestamped is already in the pipeline). The clean pass
+(the same clip without the event, `clean_input.wav`, its own session) is needed because the judge prompt contrasts the
+two outputs; it doubles the sessions, so run it only for the cells that go to the judge. In the adaptive protocol the
+clean pass has no event to wait for and is streamed as is.
 
 ## Reading it
 
@@ -126,7 +167,8 @@ filtered out of hand.
   content answer Moshi gives, and the write-up should say so.
 - `interrupted` is Gemini's VAD cutting its turn for the overlap, which it does for any speech unless proactive audio
   decides otherwise; a `new onset after` the event is a response to it or the answer resuming; which one is a manual read
-  on 30 clips first (`--hand` sheet: `continues`, `answers_event`, `asks`, `silent`, `other`), then a rule.
+  on 30 clips first (`--hand` sheet: `continues`, `answers_event`, `answers_and_returns`, `defers` (acknowledges, offers to
+  pick up later), `asks`, `silent`, `other`), then a rule.
 - Session limits: 15 min of audio per session; one session per clip here. Clips with an error are retried once and, if
   still failing, recorded with the (key-stripped) error text and skipped by the summary.
 

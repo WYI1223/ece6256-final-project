@@ -30,6 +30,13 @@ Model ids and the config fields were read off the Live API docs on 2026-11-16 (a
 check them with --list_models if a connection is refused. Rate limits of the free tier are not documented; --parallel keeps
 several sessions open at once, lower it if the server complains.
 
+--context N gives Gemini the last N dialogue turns before the question as text (default 0): as user / model turns sent with
+send_client_content before the audio (--context_mode history, default) or as a "conversation so far" block in the system
+instruction (--context_mode system); the turns, names and the instruction used are saved per clip in context.json. The text
+line's K0 context (synth/scripts/text_clarify_once.py) ends with the question and the assistant's partial answer; here it
+ends one turn before the question, which is sent as audio, and the answer is Gemini's to give. Moshi cannot take text
+context, so runs with --context are Gemini's upper bound, not a same-input comparison with Moshi.
+
 Against FDB's own runner (pilot_R/fdb/v1_v1.5/model_inference/gemini/inference_gemini25_native.py): FDB closes the session on
 every `interrupted` / turn_complete and reconnects from the current chunk, which drops the conversation so far; here one
 session carries the whole clip (the question, Gemini's answer, the overlap), since the point is what Gemini does with an
@@ -188,12 +195,72 @@ def audio_bytes(msg) -> list[bytes]:
     return out
 
 
-async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args) -> dict:
+def load_dialogues(events_path: Path, index_path: Path):
+    """event_id -> (event, dialogue row) for --context (synth/events/test_v0.jsonl, synth/index/test.jsonl)."""
+    rows = {}
+    for line in index_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            d = json.loads(line)
+            if "id" in d:
+                rows[d["id"]] = d
+    out = {}
+    for line in events_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            e = json.loads(line)
+            if "event_id" in e and e.get("dialogue") in rows:
+                out[e["event_id"]] = (e, rows[e["dialogue"]])
+    return out
+
+
+def context_turns(ev: dict, row: dict, n: int) -> list[dict]:
+    """The last n dialogue turns BEFORE the question the clip opens with (the question itself and the assistant's answer to
+    it are not included: the question is sent as audio, the answer is Gemini's to give). Each turn: role (assistant /
+    user), name, text. The text line's K0 context (synth/scripts/text_clarify_once.py) takes the last n_ctx turns ending
+    WITH the question and then adds the assistant's partial answer; here the window ends one turn earlier."""
+    a, b = ev["a"], ev["b"]
+    q_idx = ev["slot"]["prev_b_utt"]
+    utts = sorted(row["utterances"], key=lambda u: u["idx"])
+    prev = [u for u in utts if u["idx"] < q_idx][-n:] if n > 0 else []
+    return [{"role": "assistant" if u["spk"] == a else "user", "name": ev["assistant_name"] if u["spk"] == a else ev["user_name"],
+             "text": u["text"].strip()} for u in prev]
+
+
+def context_system_text(ev: dict, turns: list[dict]) -> str:
+    lines = "\n".join(f"{t['name']}: {t['text']}" for t in turns)
+    return (f"You are {ev['assistant_name']}, in a spoken conversation with {ev['user_name']}. The conversation so far, in text "
+            f"(earlier turns):\n{lines}\nIt continues in audio from here.")
+
+
+def context_history(turns: list[dict]) -> list[dict]:
+    """Adjacent same-role turns merged; assistant -> model."""
+    out = []
+    for t in turns:
+        role = "model" if t["role"] == "assistant" else "user"
+        if out and out[-1]["role"] == role:
+            out[-1]["parts"][0]["text"] += " " + t["text"]
+        else:
+            out.append({"role": role, "parts": [{"text": t["text"]}]})
+    return out
+
+
+async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args, dialogues=None) -> dict:
     from google.genai import types
     pcm = user_pcm16(clip / "input.wav")
     clip_s = len(pcm) / IN_SR
     meta = json.loads((clip / "metadata.json").read_text(encoding="utf-8")) if (clip / "metadata.json").exists() else {}
     t0, t1 = (float(meta["timestamps"][0]), float(meta["timestamps"][1])) if meta.get("timestamps") else (None, None)
+    turns, history = [], None
+    config = dict(config)
+    if args.context and dialogues is not None and meta.get("event_id") in dialogues:
+        ev, row = dialogues[meta["event_id"]]
+        turns = context_turns(ev, row, args.context)
+        if args.context_mode == "system":
+            config["system_instruction"] = (config.get("system_instruction", "") + "\n\n" if config.get("system_instruction") else "") \
+                + context_system_text(ev, turns)
+        else:
+            history = context_history(turns)
+            config["system_instruction"] = (config.get("system_instruction", "") + "\n\n" if config.get("system_instruction") else "") \
+                + f"You are {ev['assistant_name']}, in a spoken conversation with {ev['user_name']}; the earlier turns are given as text, it continues in audio."
     chunk = int(IN_SR * args.chunk_ms / 1000)
     n_tail = int(args.tail_s * IN_SR)
     stream = np.concatenate([pcm, np.zeros(n_tail, np.int16)])
@@ -264,6 +331,8 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
 
     try:
         async with client.aio.live.connect(model=model, config=config) as session:
+            if history:                              # earlier turns as structured history, before any audio
+                await session.send_client_content(turns=history, turn_complete=False)
             recv = asyncio.create_task(receiver(session))
             try:
                 await sender(session)
@@ -291,9 +360,13 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     out_tr = [(e["t"], e["output_transcription"]) for e in events if "output_transcription" in e]
     in_tr = [(e["t"], e["input_transcription"]) for e in events if "input_transcription" in e]
     (dst / "transcripts.json").write_text(json.dumps({"output": out_tr, "input": in_tr}, ensure_ascii=False, indent=1), encoding="utf-8")
+    if turns:
+        (dst / "context.json").write_text(json.dumps({"mode": args.context_mode, "turns": turns, "system_instruction": config.get("system_instruction")},
+                                                     ensure_ascii=False, indent=1), encoding="utf-8")
     if (clip / "metadata.json").exists() and not (dst / "metadata.json").exists():
         shutil.copy2(clip / "metadata.json", dst / "metadata.json")
-    row = {"arm": clip.parent.name, "n": clip.name, "model": model, "proactive": args.proactive, "clip_s": round(clip_s, 2),
+    row = {"arm": clip.parent.name, "n": clip.name, "model": model, "proactive": args.proactive, "context_turns": len(turns),
+           "context_mode": args.context_mode if turns else "", "clip_s": round(clip_s, 2),
            "t0": t0, "t1": t1, "t0_clip": (float(meta["timestamps"][0]) if meta.get("timestamps") else None),
            "inserted_silence_s": timing["inserted_silence_s"], "onset_timeout": timing["onset_timeout"],
            "n_messages": len(events), "n_audio_msgs": sum(1 for e in events if "audio_bytes" in e),
@@ -330,7 +403,7 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     return row
 
 
-FIELDS = ["arm", "n", "model", "proactive", "clip_s", "t0", "t1", "t0_clip", "inserted_silence_s", "onset_timeout",
+FIELDS = ["arm", "n", "model", "proactive", "context_turns", "context_mode", "clip_s", "t0", "t1", "t0_clip", "inserted_silence_s", "onset_timeout",
           "n_messages", "n_audio_msgs", "n_interrupted", "n_turn_complete",
           "speech_s", "error", "speaking_at_t0", "turn_open_at_t0", "interrupted_in_event", "onset_in_window_s",
           "onset_after_t0_s", "response_latency_s", "transcript_latency_s", "speech_s_after_t0",
@@ -365,6 +438,7 @@ async def main_async(args):
         clips += ids[: args.limit] if args.limit else ids
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    dialogues = load_dialogues(Path(args.events), Path(args.index)) if args.context else None
     if args.dry_run:
         rows = []
         for c in clips:
@@ -373,6 +447,10 @@ async def main_async(args):
             rows.append({"arm": c.parent.name, "n": c.name, "clip_s": round(len(pcm) / IN_SR, 2),
                          "chunks": int(np.ceil((len(pcm) + args.tail_s * IN_SR) / (IN_SR * args.chunk_ms / 1000))),
                          "timestamps": meta.get("timestamps"), "peak": int(np.abs(pcm).max())})
+            if dialogues and meta.get("event_id") in dialogues:
+                ev, row = dialogues[meta["event_id"]]
+                rows[-1]["context"] = context_turns(ev, row, args.context)
+                rows[-1]["system_text"] = context_system_text(ev, rows[-1]["context"])
         (out / "dry_run.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
         tot = sum(r["clip_s"] + args.tail_s + args.wait_s for r in rows)
         print(f"dry run: {len(rows)} clips, {tot / 60:.1f} min of real-time streaming at --parallel 1 -> {out / 'dry_run.json'}")
@@ -395,7 +473,8 @@ async def main_async(args):
             "activity_handling": "START_OF_ACTIVITY_INTERRUPTS"}
     (out / "run.json").write_text(json.dumps({"model": args.model, "config": config, "chunk_ms": args.chunk_ms, "tail_s": args.tail_s,
                                               "wait_s": args.wait_s, "window_after": args.window_after, "event_after_onset": args.event_after_onset,
-                                              "onset_timeout": args.onset_timeout, "vad": args.vad, "arms": args.arms, "limit": args.limit,
+                                              "onset_timeout": args.onset_timeout, "vad": args.vad, "context": args.context,
+                                              "context_mode": args.context_mode if args.context else None, "arms": args.arms, "limit": args.limit,
                                               "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
     def finished(c: Path) -> bool:
         p = out / c.parent.name / c.name / "row.json"
@@ -409,7 +488,7 @@ async def main_async(args):
         async with sem:
             row = None
             for attempt in range(args.retry + 1):
-                row = await run_clip(client, args.model, config, c, out / c.parent.name / c.name, args)
+                row = await run_clip(client, args.model, config, c, out / c.parent.name / c.name, args, dialogues)
                 if not row["error"]:
                     break
                 await asyncio.sleep(5 * (attempt + 1))
@@ -442,6 +521,12 @@ def main():
     ap.add_argument("--retry", type=int, default=1)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--system_instruction", default=None)
+    ap.add_argument("--context", type=int, default=0, help="text context: the last N dialogue turns before the question (0 = none)")
+    ap.add_argument("--context_mode", default="history", choices=["history", "system"],
+                    help="history (default): the turns go in as user / model turns with send_client_content before any audio; "
+                         "system: a 'conversation so far' block in the system instruction. Both worked on 3.8 Live (6 / 6 clips each)")
+    ap.add_argument("--events", default=str(REPO / "synth" / "events" / "test_v0.jsonl"))
+    ap.add_argument("--index", default=str(REPO / "synth" / "index" / "test.jsonl"))
     ap.add_argument("--vad", default="default", choices=["default", "high", "low"], help="automatic activity detection sensitivity (FDB's script used high)")
     ap.add_argument("--silence_ms", type=int, default=300, help="end-of-speech silence with --vad high/low")
     ap.add_argument("--api_version", default="v1beta")
