@@ -29,6 +29,12 @@ Usage:
 Model ids and the config fields were read off the Live API docs on 2026-11-16 (aistudio.google.com/docs/live-api/capabilities);
 check them with --list_models if a connection is refused. Rate limits of the free tier are not documented; --parallel keeps
 several sessions open at once, lower it if the server complains.
+
+Against FDB's own runner (pilot_R/fdb/v1_v1.5/model_inference/gemini/inference_gemini25_native.py): FDB closes the session on
+every `interrupted` / turn_complete and reconnects from the current chunk, which drops the conversation so far; here one
+session carries the whole clip (the question, Gemini's answer, the overlap), since the point is what Gemini does with an
+overlap in context. Chunks are sent on an absolute schedule (no drift), the output is laid on a playback timeline instead of
+being recorded in wall-clock time, and transcriptions are on. FDB's VAD settings are available with --vad high.
 """
 from __future__ import annotations
 
@@ -224,9 +230,11 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     except Exception as e:                       # rate limit, refused config, network: record and move on
         error = f"{type(e).__name__}: {str(e)[:300]}"
         print(f"  [{clip.parent.name}/{clip.name}] ERROR {error}", file=sys.stderr, flush=True)
+    if not error and not events:                 # connected, streamed, heard nothing back (seen once in 10 in the smoke test): retry it
+        error = "no server messages"
 
     import soundfile as sf
-    sf.write(str(dst / "output.wav"), tl.buf[: int((clip_s + args.tail_s) * OUT_SR)], OUT_SR, subtype="PCM_16")
+    sf.write(str(dst / "output.wav"), tl.buf[: int(total_s * OUT_SR)], OUT_SR, subtype="PCM_16")
     with open(dst / "events.jsonl", "w", encoding="utf-8") as f:
         for e in events:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
@@ -241,17 +249,62 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
            "speech_s": round(tl.speech_s(), 2), "error": error}
     if t0 is not None:
         win_b = t1 + args.window_after
-        row.update({"speaking_at_t0": int(tl.speaking_at(t0)),
+        # a model turn is open from its first output transcription / audio message until the next turn_complete or
+        # interrupted; Gemini's answer to the question can be open at t0 even when its audio has not reached the client yet
+        turn_open_at_t0, open_t = 0, None
+        for e in events:
+            if ("output_transcription" in e or "audio_bytes" in e) and open_t is None:
+                open_t = e["t"]
+            if e.get("turn_complete") or e.get("interrupted"):
+                if open_t is not None and open_t <= t0 < e["t"]:
+                    turn_open_at_t0 = 1
+                open_t = None
+        if open_t is not None and open_t <= t0:
+            turn_open_at_t0 = 1
+        on_t1 = tl.first_onset_in(t1, 10 ** 9)
+        on_t0 = tl.first_onset_in(t0, 10 ** 9)
+        tr_t1 = min((t for t, _ in out_tr if t >= t1), default=None)
+        row.update({"speaking_at_t0": int(tl.speaking_at(t0)), "turn_open_at_t0": turn_open_at_t0,
                     "interrupted_in_event": int(any(e.get("interrupted") and t0 <= e["t"] <= t1 + 1.0 for e in events)),
                     "onset_in_window_s": (lambda o: round(o - t0, 2) if o is not None else "")(tl.first_onset_in(t0, win_b)),
+                    "onset_after_t0_s": round(on_t0 - t0, 2) if on_t0 is not None else "",
+                    "response_latency_s": round(on_t1 - t1, 2) if on_t1 is not None else "",
+                    "transcript_latency_s": round(tr_t1 - t1, 2) if tr_t1 is not None else "",
                     "speech_s_after_t0": round(sum(max(0.0, min(e, win_b) - max(s, t0)) for s, e in tl.segments), 2),
                     "out_transcript_window": " ".join(x for t, x in out_tr if t0 - 0.5 <= t <= win_b + 2.0)[:300],
                     "out_transcript_before": " ".join(x for t, x in out_tr if t < t0 - 0.5)[:200],
                     "in_transcript": " ".join(x for _, x in in_tr)[:300]})
+    (dst / "row.json").write_text(json.dumps(row, ensure_ascii=False, indent=1), encoding="utf-8")
     return row
 
 
+FIELDS = ["arm", "n", "model", "proactive", "clip_s", "t0", "t1", "n_messages", "n_audio_msgs", "n_interrupted", "n_turn_complete",
+          "speech_s", "error", "speaking_at_t0", "turn_open_at_t0", "interrupted_in_event", "onset_in_window_s",
+          "onset_after_t0_s", "response_latency_s", "transcript_latency_s", "speech_s_after_t0",
+          "out_transcript_window", "out_transcript_before", "in_transcript"]
+
+
+def rebuild_csv(out: Path) -> Path:
+    """clips.csv from the per-clip row.json files (one row per clip, the latest run of it)."""
+    rows = []
+    for p in sorted(out.glob("*/*/row.json")):
+        rows.append(json.loads(p.read_text(encoding="utf-8")))
+    rows.sort(key=lambda r: (r["arm"], len(str(r["n"])), str(r["n"])))
+    csv_path = out / "clips.csv"
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    return csv_path
+
+
 async def main_async(args):
+    if args.list_models:
+        from google import genai
+        client = genai.Client(api_key=load_key(Path(args.env_file)), http_options={"api_version": args.api_version})
+        for m in client.models.list():
+            print(getattr(m, "name", m))
+        return
     clips = []
     for arm in args.arms:
         d = Path(args.data_root) / arm
@@ -274,30 +327,31 @@ async def main_async(args):
     key = load_key(Path(args.env_file))
     from google import genai
     client = genai.Client(api_key=key, http_options={"api_version": args.api_version})
-    if args.list_models:
-        for m in client.models.list():
-            print(getattr(m, "name", m))
-        return
-    config = {"response_modalities": ["AUDIO"], "output_audio_transcription": {}, "input_audio_transcription": {}}
+    config ={"response_modalities": ["AUDIO"], "output_audio_transcription": {}, "input_audio_transcription": {}}
     if args.proactive in ("on", "off"):
         config["proactivity"] = {"proactive_audio": args.proactive == "on"}
     if args.system_instruction:
         config["system_instruction"] = args.system_instruction
+    if args.vad != "default":
+        # FDB's own Gemini script (pilot_R/fdb/v1_v1.5/model_inference/gemini/inference_gemini25_native.py) sets HIGH
+        # sensitivities, 40 ms prefix padding and 300 ms of silence; "default" leaves the API's own settings.
+        lvl = args.vad.upper()
+        config["realtime_input_config"] = {"automatic_activity_detection": {
+            "disabled": False, "start_of_speech_sensitivity": f"START_SENSITIVITY_{lvl}",
+            "end_of_speech_sensitivity": f"END_SENSITIVITY_{lvl}", "prefix_padding_ms": 40, "silence_duration_ms": args.silence_ms},
+            "activity_handling": "START_OF_ACTIVITY_INTERRUPTS"}
     (out / "run.json").write_text(json.dumps({"model": args.model, "config": config, "chunk_ms": args.chunk_ms, "tail_s": args.tail_s,
                                               "wait_s": args.wait_s, "arms": args.arms, "limit": args.limit, "date": time.strftime("%Y-%m-%d %H:%M")},
                                              indent=1), encoding="utf-8")
-    csv_path = out / "clips.csv"
-    done = set()
-    if csv_path.exists():
-        done = {(r["arm"], r["n"]) for r in csv.DictReader(open(csv_path, newline="", encoding="utf-8")) if not r.get("error")}
-    todo = [c for c in clips if args.overwrite or (c.parent.name, c.name) not in done]
+    def finished(c: Path) -> bool:
+        p = out / c.parent.name / c.name / "row.json"
+        return p.exists() and not json.loads(p.read_text(encoding="utf-8")).get("error")
+
+    todo = [c for c in clips if args.overwrite or not finished(c)]
     print(f"{len(clips)} clips, {len(todo)} to run, model {args.model}, proactive {args.proactive}, parallel {args.parallel}", flush=True)
     sem = asyncio.Semaphore(args.parallel)
-    fields = None
-    lock = asyncio.Lock()
 
     async def one(c):
-        nonlocal fields
         async with sem:
             row = None
             for attempt in range(args.retry + 1):
@@ -305,22 +359,13 @@ async def main_async(args):
                 if not row["error"]:
                     break
                 await asyncio.sleep(5 * (attempt + 1))
-            async with lock:
-                new = not csv_path.exists() or csv_path.stat().st_size == 0
-                with open(csv_path, "a", newline="", encoding="utf-8") as f:
-                    if fields is None:
-                        fields = ["arm", "n", "model", "proactive", "clip_s", "t0", "t1", "n_messages", "n_audio_msgs", "n_interrupted", "n_turn_complete",
-                                  "speech_s", "error", "speaking_at_t0", "interrupted_in_event", "onset_in_window_s", "speech_s_after_t0",
-                                  "out_transcript_window", "out_transcript_before", "in_transcript"]
-                    w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
-                    if new:
-                        w.writeheader()
-                    w.writerow(row)
-            print(f"[{row['arm']}/{row['n']}] {row['n_messages']} msgs, speech {row['speech_s']} s, at t0 {row.get('speaking_at_t0', '-')}, "
-                  f"interrupted {row.get('interrupted_in_event', '-')}, onset +{row.get('onset_in_window_s', '-')} s"
+            print(f"[{row['arm']}/{row['n']}] {row['n_messages']} msgs, speech {row['speech_s']} s, speaking/turn open at t0 "
+                  f"{row.get('speaking_at_t0', '-')}/{row.get('turn_open_at_t0', '-')}, interrupted {row.get('interrupted_in_event', '-')}, "
+                  f"response {row.get('response_latency_s') or '-'} s after the event"
                   + (f"  ERROR {row['error'][:80]}" if row["error"] else ""), flush=True)
 
     await asyncio.gather(*(one(c) for c in todo))
+    csv_path = rebuild_csv(out)
     print(f"-> {csv_path}")
 
 
@@ -333,13 +378,15 @@ def main():
     ap.add_argument("--arms", nargs="+", default=["st_near_plain", "int_near", "st_far_plain", "int_far"])
     ap.add_argument("--limit", type=int, default=0, help="clips per arm (0 = all 126)")
     ap.add_argument("--chunk_ms", type=int, default=100)
-    ap.add_argument("--tail_s", type=float, default=3.0, help="silence streamed after the clip")
-    ap.add_argument("--wait_s", type=float, default=2.0, help="listening time after audio_stream_end")
-    ap.add_argument("--window_after", type=float, default=3.0, help="seconds after the event end counted as the response window")
+    ap.add_argument("--tail_s", type=float, default=4.0, help="silence streamed after the clip (Gemini answers 2-3.5 s after the end of speech)")
+    ap.add_argument("--wait_s", type=float, default=3.0, help="listening time after audio_stream_end")
+    ap.add_argument("--window_after", type=float, default=5.0, help="seconds after the event end counted as the response window")
     ap.add_argument("--parallel", type=int, default=1)
     ap.add_argument("--retry", type=int, default=1)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--system_instruction", default=None)
+    ap.add_argument("--vad", default="default", choices=["default", "high", "low"], help="automatic activity detection sensitivity (FDB's script used high)")
+    ap.add_argument("--silence_ms", type=int, default=300, help="end-of-speech silence with --vad high/low")
     ap.add_argument("--api_version", default="v1beta")
     ap.add_argument("--env_file", default=str(REPO / ".env"))
     ap.add_argument("--dry_run", action="store_true")

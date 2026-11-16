@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Table of one or more Gemini Live runs (gemini_live_run.py clips.csv), per arm, judge-free (design/task_pool.md A1):
-  speaking at t0          Gemini's audio was playing when the event started (its own answer to the question; it has its
-                          own timing, so this share is reported and the next columns are also given within each stratum)
-  interrupted in event    an `interrupted` message arrived in [t0, t1 + 1 s] (Gemini's VAD cut its answer for the overlap)
-  new onset after         a new audio onset in [t0, t1 + window] (it said something because of / after the overlap)
-  speech after t0         seconds of its audio in that window
-  transcript in window    share of clips with any output transcription text in the window
-Usage: python -I gemini/scripts/gemini_live_summary.py flash_on=gemini/runs/flash25_proactive_on/clips.csv flash_off=... live38=... [--md out.md]
-Also writes, with --hand FILE.csv, a sheet of the window transcripts (clip, before, window, Gemini's input transcript) with an
-empty `content` column for the manual read: `continues` (goes on with its answer), `answers_event`, `asks`, `silent`, `other`.
+  turn open at t0         Gemini had started a turn (first output transcription or audio) that was not complete when the
+                          event started: its own answer to the question, which has its own timing (the 5-clip smoke test:
+                          it starts about 2.5 s after the question ends, right where our event lands)
+  speaking at t0          its audio was actually playing on the client at t0 (the audio often lags the transcription)
+  interrupted in event    an `interrupted` message in [t0, t1 + 1 s] (its VAD cut the turn for the overlap)
+  new onset after         a new audio onset in [t0, t1 + window] (a response to the overlap, or the answer resuming)
+  response latency        median seconds from the event end to the first audio onset after it (all clips with one)
+  transcript in window    share of clips with output transcription text in the window
+Usage: python -I gemini/scripts/gemini_live_summary.py flash_on=gemini/runs/flash25_on/clips.csv flash_off=... live38=... [--md out.md] [--hand sheet.csv]
+--hand writes a sheet of the window transcripts (before t0, the window, what Gemini heard) with an empty `content` column for
+the manual read: `continues` (goes on with its answer to the question), `answers_event`, `asks`, `silent`, `other`.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import statistics
 from collections import defaultdict
 
 
@@ -25,15 +28,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+", help="name=path/to/clips.csv")
     ap.add_argument("--md", default=None)
-    ap.add_argument("--hand", default=None, help="write the transcript sheet for the manual read here")
+    ap.add_argument("--hand", default=None)
     args = ap.parse_args()
     runs = {}
     for spec in args.runs:
         name, path = spec.split("=", 1)
         runs[name] = [r for r in csv.DictReader(open(path, newline="", encoding="utf-8")) if not r.get("error")]
     arms = sorted({r["arm"] for rows in runs.values() for r in rows})
-    L = ["| run | arm | n | speaking at t0 | interrupted in event (all / speaking at t0) | new onset after (all / silent at t0 / speaking at t0) | speech after t0, s | transcript in window |",
-         "|---|---|---|---|---|---|---|---|"]
+    L = ["| run | arm | n | turn open at t0 | speaking at t0 | interrupted in event (all / turn open) | new onset after (all / turn open / not) | response latency, s (median) | speech after t0, s | transcript in window |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
     for name, rows in runs.items():
         by = defaultdict(list)
         for r in rows:
@@ -43,14 +46,18 @@ def main():
             if not rs:
                 continue
             n = len(rs)
-            sp = [r for r in rs if r.get("speaking_at_t0") == "1"]
-            si = [r for r in rs if r.get("speaking_at_t0") == "0"]
+            op = [r for r in rs if r.get("turn_open_at_t0") == "1"]
+            cl = [r for r in rs if r.get("turn_open_at_t0") == "0"]
             intr = lambda xs: sum(1 for r in xs if r.get("interrupted_in_event") == "1")
-            ons = lambda xs: sum(1 for r in xs if r.get("onset_in_window_s") not in ("", None))
+            ons = lambda xs: sum(1 for r in xs if (r.get("onset_in_window_s") or "") != "")
+            lat = [float(r["response_latency_s"]) for r in rs if (r.get("response_latency_s") or "") != ""]
             sp_after = sum(float(r.get("speech_s_after_t0") or 0) for r in rs) / n
             tr = sum(1 for r in rs if (r.get("out_transcript_window") or "").strip())
-            L.append(f"| {name} | {arm} | {n} | {pct(len(sp), n)} | {pct(intr(rs), n)} / {pct(intr(sp), len(sp))} | "
-                     f"{pct(ons(rs), n)} / {pct(ons(si), len(si))} / {pct(ons(sp), len(sp))} | {sp_after:.1f} | {pct(tr, n)} |")
+            L.append(f"| {name} | {arm} | {n} | {pct(len(op), n)} | {pct(sum(1 for r in rs if r.get('speaking_at_t0') == '1'), n)} | "
+                     f"{pct(intr(rs), n)} / {pct(intr(op), len(op))} | {pct(ons(rs), n)} / {pct(ons(op), len(op))} / {pct(ons(cl), len(cl))} | "
+                     f"{statistics.median(lat):.1f} (n = {len(lat)}) | {sp_after:.1f} | {pct(tr, n)} |" if lat else
+                     f"| {name} | {arm} | {n} | {pct(len(op), n)} | {pct(sum(1 for r in rs if r.get('speaking_at_t0') == '1'), n)} | "
+                     f"{pct(intr(rs), n)} / {pct(intr(op), len(op))} | {pct(ons(rs), n)} / {pct(ons(op), len(op))} / {pct(ons(cl), len(cl))} | - | {sp_after:.1f} | {pct(tr, n)} |")
     text = "\n".join(L)
     print(text)
     if args.md:
@@ -58,12 +65,12 @@ def main():
     if args.hand:
         with open(args.hand, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(["run", "arm", "n", "speaking_at_t0", "interrupted_in_event", "onset_in_window_s", "before_t0", "window", "heard_input", "content"])
+            w.writerow(["run", "arm", "n", "turn_open_at_t0", "interrupted_in_event", "response_latency_s", "before_t0", "window", "heard_input", "content"])
             for name, rows in runs.items():
                 for r in rows:
-                    w.writerow([name, r["arm"], r["n"], r.get("speaking_at_t0"), r.get("interrupted_in_event"), r.get("onset_in_window_s"),
+                    w.writerow([name, r["arm"], r["n"], r.get("turn_open_at_t0"), r.get("interrupted_in_event"), r.get("response_latency_s"),
                                 r.get("out_transcript_before", ""), r.get("out_transcript_window", ""), r.get("in_transcript", ""), ""])
-        print(f"-> {args.hand} (fill the `content` column by hand on 30 clips first, then write the rule)")
+        print(f"-> {args.hand} (fill `content` by hand on 30 clips first, then write the rule)")
 
 
 if __name__ == "__main__":
