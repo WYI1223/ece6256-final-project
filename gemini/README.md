@@ -146,15 +146,27 @@ that category.
 Five clips per arm say nothing about the rate; they say the measurement works and that the near-field cell is not
 filtered out of hand.
 
-## Towards the judge (not built yet)
+## To the judge: the clean pass and the FDB json files
 
-FDB's judge reads word-level json transcripts of the overlapped and the clean output. For Gemini, `output.json` cannot
-come from the output transcription's arrival times: the transcript arrives in bursts well ahead of playback (whole
-sentences within 0.1 s, 5 s before the audio plays out), so word times have to come from an aligner run on `output.wav`
-(the played audio; `moshi-finetune`'s `annotate.py` / whisper-timestamped is already in the pipeline). The clean pass
-(the same clip without the event, `clean_input.wav`, its own session) is needed because the judge prompt contrasts the
-two outputs; it doubles the sessions, so run it only for the cells that go to the judge. In the adaptive protocol the
-clean pass has no event to wait for and is streamed as is.
+FDB's judge reads word-level transcripts of the overlapped and the clean output of each clip, so two more steps follow a run:
+
+```bash
+# 1. the clean pass: the same clips without the event (clean_input.wav), one session each, no waiting; writes clean_* files next to the overlapped ones
+$PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/live38 --model gemini-3.8-live --proactive default --arms st_near_plain int_near --clean
+# 2. the four FDB json files per clip (CPU; faster-whisper base.en ran at 12-18x real time, so 2,000 outputs of ~30 s take about 1 h)
+$PY -I gemini/scripts/gemini_to_fdb.py --run gemini/runs/live38 --data_root $DATA --arms st_near_plain int_near
+# 3. FDB's judge, any judge of synth/configs/judges.json, N passes each (no Gemini-family judge on Gemini's outputs)
+$PY -I pace/scripts/fdb_behavior_labels.py --run_root gemini/runs/live38 --fdb pilot_R/fdb --tasks st_near_plain int_near --judge deepseek --runs 2
+```
+
+`output.json` / `clean_output.json` cannot come from Gemini's output transcription: it arrives in bursts well ahead of
+playback (a whole sentence within 0.1 s, seconds before the audio plays out), so the words are aligned by running
+faster-whisper with word timestamps on `output.wav` / `clean_output.wav`, the audio as it played on the client.
+`input.json` is the clip's own, with every word at or after the clip's t0 shifted by the silence the adaptive protocol
+inserted (`row.json`: `t0 − t0_clip`), so it matches `input_sent.wav`; `clean_input.json` is copied; `metadata.json`
+carries the actual `timestamps` and keeps the clip's as `timestamps_clip`. The clean pass doubles the sessions, so run it
+only for the cells that go to the judge; the `--clean` run needs the same `--context` / `--system_instruction` as the
+overlapped one (it ignores `--event_after_onset`).
 
 ## Reading it
 

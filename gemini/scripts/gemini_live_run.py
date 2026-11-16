@@ -245,7 +245,8 @@ def context_history(turns: list[dict]) -> list[dict]:
 
 async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args, dialogues=None) -> dict:
     from google.genai import types
-    pcm = user_pcm16(clip / "input.wav")
+    px = "clean_" if args.clean else ""          # the clean pass streams clean_input.wav (no event) and writes clean_* files
+    pcm = user_pcm16(clip / f"{px}input.wav")
     clip_s = len(pcm) / IN_SR
     meta = json.loads((clip / "metadata.json").read_text(encoding="utf-8")) if (clip / "metadata.json").exists() else {}
     t0, t1 = (float(meta["timestamps"][0]), float(meta["timestamps"][1])) if meta.get("timestamps") else (None, None)
@@ -268,7 +269,7 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     # audio has arrived and N more seconds have passed (or --onset_timeout), then the event part [t0, end). t0 / t1 are then
     # the actual send times; the audio as sent is saved as input_sent.wav. Without it the clip is streamed as is (FDB-style
     # fixed instants, which sit where Moshi's answer was, not where Gemini's is).
-    adaptive = args.event_after_onset is not None and t0 is not None
+    adaptive = args.event_after_onset is not None and t0 is not None and not args.clean   # nothing to wait for in the clean pass
     split = int(t0 * IN_SR) if adaptive else None
     total_s = len(stream) / IN_SR + args.wait_s + ((args.onset_timeout + args.event_after_onset) if adaptive else 0.0)
     tl = Timeline(total_s)
@@ -351,22 +352,22 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
         t0, t1 = timing["t0_actual"], timing["t1_actual"]
 
     import soundfile as sf
-    sf.write(str(dst / "output.wav"), tl.buf[: int(total_s * OUT_SR)], OUT_SR, subtype="PCM_16")
+    sf.write(str(dst / f"{px}output.wav"), tl.buf[: int(total_s * OUT_SR)], OUT_SR, subtype="PCM_16")
     if adaptive and sent:
         sf.write(str(dst / "input_sent.wav"), np.concatenate(sent), IN_SR, subtype="PCM_16")
-    with open(dst / "events.jsonl", "w", encoding="utf-8") as f:
+    with open(dst / f"{px}events.jsonl", "w", encoding="utf-8") as f:
         for e in events:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
     out_tr = [(e["t"], e["output_transcription"]) for e in events if "output_transcription" in e]
     in_tr = [(e["t"], e["input_transcription"]) for e in events if "input_transcription" in e]
-    (dst / "transcripts.json").write_text(json.dumps({"output": out_tr, "input": in_tr}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (dst / f"{px}transcripts.json").write_text(json.dumps({"output": out_tr, "input": in_tr}, ensure_ascii=False, indent=1), encoding="utf-8")
     if turns:
-        (dst / "context.json").write_text(json.dumps({"mode": args.context_mode, "turns": turns, "system_instruction": config.get("system_instruction")},
-                                                     ensure_ascii=False, indent=1), encoding="utf-8")
+        (dst / f"{px}context.json").write_text(json.dumps({"mode": args.context_mode, "turns": turns, "system_instruction": config.get("system_instruction")},
+                                                          ensure_ascii=False, indent=1), encoding="utf-8")
     if (clip / "metadata.json").exists() and not (dst / "metadata.json").exists():
         shutil.copy2(clip / "metadata.json", dst / "metadata.json")
-    row = {"arm": clip.parent.name, "n": clip.name, "model": model, "proactive": args.proactive, "context_turns": len(turns),
-           "context_mode": args.context_mode if turns else "", "clip_s": round(clip_s, 2),
+    row = {"arm": clip.parent.name, "n": clip.name, "model": model, "proactive": args.proactive, "pass": "clean" if args.clean else "overlap",
+           "context_turns": len(turns), "context_mode": args.context_mode if turns else "", "clip_s": round(clip_s, 2),
            "t0": t0, "t1": t1, "t0_clip": (float(meta["timestamps"][0]) if meta.get("timestamps") else None),
            "inserted_silence_s": timing["inserted_silence_s"], "onset_timeout": timing["onset_timeout"],
            "n_messages": len(events), "n_audio_msgs": sum(1 for e in events if "audio_bytes" in e),
@@ -399,24 +400,24 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
                     "out_transcript_window": " ".join(x for t, x in out_tr if t0 - 0.5 <= t <= win_b + 2.0)[:300],
                     "out_transcript_before": " ".join(x for t, x in out_tr if t < t0 - 0.5)[:200],
                     "in_transcript": " ".join(x for _, x in in_tr)[:300]})
-    (dst / "row.json").write_text(json.dumps(row, ensure_ascii=False, indent=1), encoding="utf-8")
+    (dst / f"{px}row.json").write_text(json.dumps(row, ensure_ascii=False, indent=1), encoding="utf-8")
     return row
 
 
-FIELDS = ["arm", "n", "model", "proactive", "context_turns", "context_mode", "clip_s", "t0", "t1", "t0_clip", "inserted_silence_s", "onset_timeout",
+FIELDS = ["arm", "n", "model", "proactive", "pass", "context_turns", "context_mode", "clip_s", "t0", "t1", "t0_clip", "inserted_silence_s", "onset_timeout",
           "n_messages", "n_audio_msgs", "n_interrupted", "n_turn_complete",
           "speech_s", "error", "speaking_at_t0", "turn_open_at_t0", "interrupted_in_event", "onset_in_window_s",
           "onset_after_t0_s", "response_latency_s", "transcript_latency_s", "speech_s_after_t0",
           "out_transcript_window", "out_transcript_before", "in_transcript"]
 
 
-def rebuild_csv(out: Path) -> Path:
-    """clips.csv from the per-clip row.json files (one row per clip, the latest run of it)."""
+def rebuild_csv(out: Path, px: str = "") -> Path:
+    """clips.csv (or clean_clips.csv) from the per-clip row files (one row per clip, the latest run of it)."""
     rows = []
-    for p in sorted(out.glob("*/*/row.json")):
+    for p in sorted(out.glob(f"*/*/{px}row.json")):
         rows.append(json.loads(p.read_text(encoding="utf-8")))
     rows.sort(key=lambda r: (r["arm"], len(str(r["n"])), str(r["n"])))
-    csv_path = out / "clips.csv"
+    csv_path = out / f"{px}clips.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader()
@@ -476,12 +477,15 @@ async def main_async(args):
                                               "onset_timeout": args.onset_timeout, "vad": args.vad, "context": args.context,
                                               "context_mode": args.context_mode if args.context else None, "arms": args.arms, "limit": args.limit,
                                               "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
+    px = "clean_" if args.clean else ""
+
     def finished(c: Path) -> bool:
-        p = out / c.parent.name / c.name / "row.json"
+        p = out / c.parent.name / c.name / f"{px}row.json"
         return p.exists() and not json.loads(p.read_text(encoding="utf-8")).get("error")
 
     todo = [c for c in clips if args.overwrite or not finished(c)]
-    print(f"{len(clips)} clips, {len(todo)} to run, model {args.model}, proactive {args.proactive}, parallel {args.parallel}", flush=True)
+    print(f"{len(clips)} clips, {len(todo)} to run, model {args.model}, proactive {args.proactive}, "
+          f"{'clean pass' if args.clean else 'overlapped pass'}, parallel {args.parallel}", flush=True)
     sem = asyncio.Semaphore(args.parallel)
 
     async def one(c):
@@ -498,7 +502,7 @@ async def main_async(args):
                   + (f"  ERROR {row['error'][:80]}" if row["error"] else ""), flush=True)
 
     await asyncio.gather(*(one(c) for c in todo))
-    csv_path = rebuild_csv(out)
+    csv_path = rebuild_csv(out, px)
     print(f"-> {csv_path}")
 
 
@@ -514,6 +518,8 @@ def main():
     ap.add_argument("--tail_s", type=float, default=4.0, help="silence streamed after the clip (Gemini answers 2-3.5 s after the end of speech)")
     ap.add_argument("--wait_s", type=float, default=3.0, help="listening time after audio_stream_end")
     ap.add_argument("--window_after", type=float, default=5.0, help="seconds after the event end counted as the response window")
+    ap.add_argument("--clean", action="store_true",
+                    help="the clean pass for the judge: stream clean_input.wav (no event, no waiting) into the same run dir as clean_* files")
     ap.add_argument("--event_after_onset", type=float, default=None,
                     help="adaptive timing: stream the question, wait for Gemini's first audio plus this many seconds, then the event")
     ap.add_argument("--onset_timeout", type=float, default=8.0, help="adaptive timing: send the event anyway after this long without audio")

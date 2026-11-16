@@ -91,7 +91,9 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **需要**：片段在本地存档 `data_synth_fdb_test_v0.tar` 里；取片段和做标注表可以找我（协调会话）准备。
 - **交付**：一张 csv（片段、只看转写的判断、听音频的判断、把握程度）。
 
-### C3. 人工核对 judge 标签　状态：可领
+### C3. 人工核对 judge 标签　状态：可领（评审团脚本已就位，先跑哪几个 judge 等用户定）
+
+- **评审团（11/16 用户定的方向：多模型多遍取 κ，争议和低置信的片段人工标）**：`pace/scripts/fdb_behavior_labels.py --judge <judges.json 里的名字> --runs N`（每遍单独存 `content_tag.<judge>.<run>.json`，GPT-4o 原标签算 gpt4o 第 1 遍）；`pace/scripts/judge_panel.py`（每个 judge 自己 N 遍的原始一致率、Krippendorff α、Fleiss κ；judge 之间的原始一致率和 Cohen κ，四类和"回应 / 其余"都报；评审团多数标签对 GPT-4o 的一致率；每格用评审团标签的 Respond 和 Sep；导出 `disputed.csv` 和 `agreed_sample.csv` 两张人工表，带事件句、事件前后的转写、音频路径、空的 human_label 列）。已用 GPT-4o 一遍 + DeepSeek 两遍在 Moshi 近场 252 条上跑通（`pace/results/judge_panel/`）：DeepSeek 自洽 α 0.59（四类）/ 0.70（二类），和 GPT-4o 的 κ 0.52 / 0.62，两个 judge 时平票 76 条。成员先按 DeepSeek、Qwen3-32B、MiMo 加 GPT-4o 旧标签准备；判 Gemini 的输出时评审团里不放 Gemini 系模型。
 
 - **目标**：GPT-4o judge 的四类标签（Respond / Resume / Uncertain / Unknown）准不准。每类抽 25 条，对着 Moshi 的输出转写和音频看。`Uncertain` 一类全看（每格只有 0–12%）。
 - **交付**：一致率和典型的错判例子。
