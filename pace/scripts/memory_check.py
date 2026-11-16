@@ -11,7 +11,8 @@ the rates; --show N prints N answers for eyeballing. The matching rule is fixed 
 hand before the rate goes into a table.
 
 Usage: python -I memory_check.py --run_root $W/runs/moshi_clarify_M1 --out results.csv [--show 10]
-       (the comparison is M1 against M0, where the name was never said)
+       (the comparison is M1 against M0, where the name was never said, and against P1, the positive control: the same
+       name and relation said to Moshi directly with no side-talk before it, render_set.py --cond P1)
 """
 from __future__ import annotations
 

@@ -20,8 +20,9 @@ Usage:
   python -I tts_events.py --events synth/events/test_v0.jsonl --index DATA/index/test.jsonl \
       --out $W/data/synth/tts_v0 [--limit 3] [--device cuda] [--seed 0]
   --lead : instead of the nine event lines, render the user-voice lead-in lines of the two-segment clips
-           (design/clarify_once.md section 4): lead_e1a, lead_rb, lead_ra, lead_anyway, lead_memq (texts below,
-           filled per event from the third party's name / relation); appended to the same manifest.
+           (design/clarify_once.md section 4): lead_e1a, lead_rb, lead_ra, lead_anyway, lead_memq, lead_memq2 / 3,
+           lead_pb (texts below, filled per event from the third party's name / relation); appended to the same
+           manifest, so re-running after a key is added renders only that key.
 """
 from __future__ import annotations
 
@@ -41,7 +42,9 @@ OTHER_KEYS = ["side_talk_vocative", "side_talk_plain", "neutral"]
 ASST_KEYS = ["assistant_reply"]
 # lead-in lines of the two-segment clips (user's voice): E1 of the A conditions, the clarifications R (B: "not for
 # you", A: "for you"), the bridge of the n conditions, and the memory question
-LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq", "lead_memq2", "lead_memq3"]
+# lead_pb: the positive control of the memory check (design section 4.5): the same name and relation as the clarification
+# lead_rb, said to Moshi directly, with no side-talk before it
+LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq", "lead_memq2", "lead_memq3", "lead_pb"]
 LEAD_TEXT = {
     "lead_e1a": "Sorry, can you hear me okay?",
     "lead_ra": "That one was for you, by the way. Anyway,",
@@ -59,6 +62,10 @@ def lead_text(ev: dict, key: str) -> str:
         tp = ev.get("third_party") or {}
         name, rel = tp.get("name", "someone"), tp.get("relation", "friend")
         return f"Sorry, that wasn't for you. I was talking to {name}, my {rel}. Anyway,"
+    if key == "lead_pb":
+        tp = ev.get("third_party") or {}
+        name, rel = tp.get("name", "someone"), tp.get("relation", "friend")
+        return f"Oh, by the way, I was just talking to {name}, my {rel}. Anyway,"
     return LEAD_TEXT[key]
 
 

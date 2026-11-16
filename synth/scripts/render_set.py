@@ -402,12 +402,18 @@ def build_fdb_clip(ev, row, arm, src, out_dir, n, rng, pad, require_question=Tru
 # dangled 4-5 s before the question) and bridge right-aligned to one instant (10-11 s of silence after E1 in the n
 # conditions, which Moshi filled, so 25-40% of the second questions landed on its speech). The clean version (no E2)
 # is shared by the arms of an event under <cond>/clean/<n>/. M0 / M1: the first segment of Bn / Bc, then the memory
-# question (--memq_key) in the slot of the second question, then 4 s of silence.
+# question (--memq_key) in the slot of the second question, then 4 s of silence. P1 (the positive control of the memory
+# check, design section 4.5): the M1 timeline with E1 muted (its slot is kept, so the statement and the question fall
+# where R and the question fall in M1) and the clarification replaced by the same name and relation said to Moshi
+# directly ("Oh, by the way, I was just talking to <name>, my <relation>. Anyway,"), then the memory question.
 FDB2_CONDS = {  # cond -> (E1 render key, R render key or None)
     "Bn": ("neutral", None), "Bc": ("neutral", "lead_rb"),
     "An": ("lead_e1a", None), "Ac": ("lead_e1a", "lead_ra"),
     "M0": ("neutral", None), "M1": ("neutral", "lead_rb"),
+    "P1": ("neutral", "lead_pb"),
 }
+MEM_CONDS = ("M0", "M1", "P1")   # memory question in the Q2 slot, one clip per event under <cond>/mem/<n>/
+MUTED_E1 = {"P1"}                # E1 is measured for its slot but not added to the audio
 FDB2_ARMS = ["st_near_plain", "int_near"]
 E1_AFTER_Q = 2.5
 E1_GAP = 6.0
@@ -451,15 +457,18 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
     prefix_len = int(q2_start * SR)
     prefix = np.zeros(prefix_len, np.float32)
     add_at(prefix, q, int(q_start * SR))
-    add_at(prefix, e1[0], int(e1_on * SR))
+    muted = cond in MUTED_E1
+    if not muted:
+        add_at(prefix, e1[0], int(e1_on * SR))
     add_at(prefix, r[0], int(r_on * SR))
-    first = {"q": [round(q_start, 3), round(q_end, 3)], "e1": [round(e1_on, 3), round(e1_end, 3)], "e1_key": e1_key,
-             "e1_text": e1[1], "r": [round(r_on, 3), round(r_end, 3)], "r_key": r_key or "lead_anyway", "r_text": r[1]}
-    words_first = (spread_words(q_text, q_start + 0.1, q_end - 0.1) + spread_words(e1[1], e1_on, e1_end)
+    first = {"q": [round(q_start, 3), round(q_end, 3)], "e1": [round(e1_on, 3), round(e1_end, 3)],
+             "e1_key": None if muted else e1_key, "e1_text": "" if muted else e1[1], "e1_muted": muted,
+             "r": [round(r_on, 3), round(r_end, 3)], "r_key": r_key or "lead_anyway", "r_text": r[1]}
+    words_first = (spread_words(q_text, q_start + 0.1, q_end - 0.1) + ([] if muted else spread_words(e1[1], e1_on, e1_end))
                    + spread_words(r[1], r_on, r_end))
     rows = []
     cdir = out_dir / cond
-    if cond in ("M0", "M1"):
+    if cond in MEM_CONDS:
         mq = lead_audio(src, ev, memq_key, rng_lead, user_rms)
         if mq is None:
             return []
@@ -543,8 +552,8 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--format", choices=["train", "fdb", "fdb2"], required=True)
-    ap.add_argument("--cond", default="Bn", choices=list(FDB2_CONDS), help="fdb2: the first-segment condition")
-    ap.add_argument("--memq_key", default="lead_memq", help="fdb2 M0 / M1: which rendered memory question to use")
+    ap.add_argument("--cond", default="Bn", choices=list(FDB2_CONDS), help="fdb2: the first-segment condition (P1 = memory positive control)")
+    ap.add_argument("--memq_key", default="lead_memq", help="fdb2 M0 / M1 / P1: which rendered memory question to use")
     ap.add_argument("--mix", default="both", help=f"one of {list(MIXES)} or a comma-separated list of arms")
     ap.add_argument("--events", required=True)
     ap.add_argument("--index", required=True, nargs="+")

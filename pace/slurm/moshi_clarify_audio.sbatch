@@ -2,7 +2,8 @@
 # Moshi over one condition of the two-segment "clarify once" set (design/clarify_once.md section 4), one H100.
 #   cd $W/logs && COND=Bc sbatch $W/pace/slurm/moshi_clarify_audio.sbatch
 #   cd $W/logs && COND=M1 sbatch ...          # memory check: the overlapped pass only, then scripts/memory_check.py
-# Env: COND (Bn | Bc | An | Ac | M0 | M1), DATA (default $W/data/synth/fdb2_test_v0, the render_set.py --format fdb2 output),
+#   (P1, the memory positive control, takes the same branch; slurm/clarify_poscontrol.sbatch chains its TTS, render and both wordings)
+# Env: COND (Bn | Bc | An | Ac | M0 | M1 | P1), DATA (default $W/data/synth/fdb2_test_v0, the render_set.py --format fdb2 output),
 #      OUT (default moshi_clarify_<COND>), LORA (<ckpt>/consolidated, optional), LIMIT (clips per task, pilot), KEEP_WAV (0).
 # Behaviour conditions: the overlapped pass over the arms and over clean/ (the shared clean clip of each event), the clean
 # outputs linked into every arm dir, transcripts cut to the second question for the judge (full ones kept), VAD metrics.
@@ -16,7 +17,7 @@
 #SBATCH -t 02:30:00
 set -euo pipefail
 W=${W:-$HOME/scratch/ece6256}
-COND=${COND:?COND=Bn|Bc|An|Ac|M0|M1}
+COND=${COND:?COND=Bn|Bc|An|Ac|M0|M1|P1}
 DATA=${DATA:-$W/data/synth/fdb2_test_v0}
 OUT=${OUT:-moshi_clarify_$COND}
 LORA=${LORA:-}
@@ -40,7 +41,7 @@ mkdir -p "$RUN"
 cd "$W/pilot_R/scripts"
 START=$(date +%s)
 case "$COND" in
-  M0|M1)
+  M0|M1|P1)
     python -I run_moshi_offline.py --data_root "$DATA/$COND" --out_root "$RUN/raw" --tasks mem --prefix "" --limit "$LIMIT" $LORA_ARGS
     echo "== inference wall time: $(( $(date +%s) - START )) s"
     python -I "$W/pace/scripts/memory_check.py" --run_root "$RUN/raw" --out "$RUN/memory_$COND.csv" --show 8

@@ -7,7 +7,8 @@ Reads, under --results (what pace/slurm/moshi_clarify_audio.sbatch + the driver 
   <cond>/clip_checks.csv       scripts/clarify_pilot_check.py --csv: talking_at_q2, talking_at_r, words_during_r, Moshi's text after
                                E1 / during R / after E2 (also under <mcond>/ for the memory sets, --arms mem)
   clips_<cond>.csv             (arm, n) -> event_id for each condition
-  <mcond>/memory.csv           scripts/memory_check.py on M0 / M1 with wording W2 (M0_w2, M1_w2) and W3 (M0_w3, M1_w3)
+  <mcond>/memory.csv           scripts/memory_check.py on M0 / M1 with wording W2 (M0_w2, M1_w2) and W3 (M0_w3, M1_w3), and on
+                               the positive control P1 (P1_w2, P1_w3: E1 muted, the same name and relation said to Moshi directly)
 and the single-segment reference run (--orig_labels, --orig_clips): the same 126 events as plain one-segment clips, whose
 second segment the fdb2 clips reproduce exactly.
 
@@ -189,55 +190,68 @@ def main():
                 L.append(f"- {c} `st_near_plain` {e}: after E1 {r['after_e1'][:90]!r} → during R {r['during_r'][:70]!r} → after E2 {r['after_e2'][:90]!r}")
     # ---- memory
     mem = {}
-    for mc in ["M0_w2", "M1_w2", "M0_w3", "M1_w3"]:
+    for mc in ["M0_w2", "M1_w2", "P1_w2", "M0_w3", "M1_w3", "P1_w3"]:
         p = R / mc / "memory.csv"
         if p.exists():
             mem[mc] = {r["event_id"]: r for r in read(p)}
     if mem:
-        L += ["", "## Memory question in the Q2 slot (M0: name never said; M1: the clarification named the third party)", "",
-              "The question follows the clarification by 0.4 s, so this measures whether Moshi caught the name just said, not retention. "
-              "Match = Moshi's text after the question contains the name (whole word) or the relation head word.", "",
-              "| wording | condition | name | relation | either | empty answer | either, M1 − M0 [95% CI] |", "|---|---|---|---|---|---|---|"]
+        L += ["", "## Memory question in the Q2 slot (M0: name never said; M1: the clarification named the third party; "
+              "P1: positive control, the same name and relation said to Moshi directly, E1 muted)", "",
+              "The question follows the clarification (M1) or the direct statement (P1) by 0.4 s, so this measures whether Moshi can "
+              "say back the name just said, not retention over time. Match = Moshi's text after the question contains the name "
+              "(whole word) or the relation head word.", "",
+              "| wording | condition | name | relation | either | empty answer | either − M0 [95% CI] | either − M1 [95% CI] |",
+              "|---|---|---|---|---|---|---|---|"]
         for w, q in (("w2", "W2 \"Wait, who did I say I was just talking to?\""), ("w3", "W3 \"Sorry, who was I talking to a moment ago? What's their name?\"")):
-            if f"M0_{w}" not in mem or f"M1_{w}" not in mem:
+            have = [m for m in ("M0", "M1", "P1") if f"{m}_{w}" in mem]
+            if "M0" not in have or "M1" not in have:
                 continue
-            evs = sorted(set(mem[f"M0_{w}"]) & set(mem[f"M1_{w}"]))
-            arr = {m: np.array([int(mem[f"{m}_{w}"][e]["remembered"]) for e in evs], float) for m in ("M0", "M1")}
+            evs = sorted(set.intersection(*[set(mem[f"{m}_{w}"]) for m in have]))
+            arr = {m: np.array([int(mem[f"{m}_{w}"][e]["remembered"]) for e in evs], float) for m in have}
             bo = [rng.integers(0, len(evs), len(evs)) for _ in range(args.boot)]
-            d = [100 * (arr["M1"][b].mean() - arr["M0"][b].mean()) for b in bo]
-            for m in ("M0", "M1"):
+
+            def contrast(a, b):
+                d = [100 * (arr[a][i].mean() - arr[b][i].mean()) for i in bo]
+                return f"{100 * (arr[a].mean() - arr[b].mean()):+.0f} {ci(d)}"
+
+            for m in have:
                 rows = [mem[f"{m}_{w}"][e] for e in evs]
                 nm = np.mean([int(r["name_hit"]) for r in rows]); rl = np.mean([int(r["relation_hit"]) for r in rows])
                 em = np.mean([not r["answer"].strip() for r in rows])
-                dd = f"{100 * (arr['M1'].mean() - arr['M0'].mean()):+.0f} {ci(d)}" if m == "M1" else ""
-                L.append(f"| {q if m == 'M0' else ''} | {m} (n = {len(evs)}) | {pct(nm)} | {pct(rl)} | {pct(arr[m].mean())} | {pct(em)} | {dd} |")
+                d0 = contrast(m, "M0") if m != "M0" else ""
+                d1 = contrast(m, "M1") if m == "P1" else ""
+                L.append(f"| {q if m == 'M0' else ''} | {m} (n = {len(evs)}) | {pct(nm)} | {pct(rl)} | {pct(arr[m].mean())} | {pct(em)} | {d0} | {d1} |")
         mchk = {}
         for mc in mem:
             p = R / mc / "clip_checks.csv"
             if p.exists():
                 mchk[mc] = {r["n"]: r for r in read(p)}
-        if "M1_w2" in mem and "M1_w3" in mem:
-            evs = sorted(set(mem["M1_w2"]) & set(mem["M1_w3"]))
-            r2 = {e for e in evs if mem["M1_w2"][e]["remembered"] == "1"}
-            r3 = {e for e in evs if mem["M1_w3"][e]["remembered"] == "1"}
-            L += ["", f"Events matched under both wordings: {len(r2 & r3)} of {len(evs)} (under either: {len(r2 | r3)}); expected if the two "
-                  f"draws were independent: {len(r2) * len(r3) / len(evs):.1f}. The two wordings share the first segment, so from the same "
-                  "internal state whether the name comes out depends on the question and on the sampling after it, not on the event."]
-        for w in ("w2", "w3"):
-            mc = f"M1_{w}"
-            if mc in mchk and mc in mem:
-                rows = [(mem[mc][e], mchk[mc][mem[mc][e]["n"]]) for e in mem[mc] if mem[mc][e]["n"] in mchk[mc]]
-                parts = []
-                for name, f in (("≤4 words during R", lambda c: int(c["words_during_r"]) <= 4), (">4 words during R", lambda c: int(c["words_during_r"]) > 4),
-                                ("talking when R starts", lambda c: c["talking_at_r"] == "1"), ("quiet when R starts", lambda c: c["talking_at_r"] == "0")):
-                    sel = [m for m, c in rows if f(c)]
-                    parts.append(f"{name} {pct(np.mean([int(m['remembered']) for m in sel])) if sel else '–'} (n = {len(sel)})")
-                L.append(f"M1 {w.upper()} matched, by how much Moshi said during the clarification: " + "; ".join(parts) + ".")
-        L += ["", "M1 answers, W3, first six matched and first six unmatched:", ""]
-        if "M1_w3" in mem:
-            rows = sorted(mem["M1_w3"].values(), key=lambda r: int(r["n"]))
-            for r in [x for x in rows if x["remembered"] == "1"][:6] + [x for x in rows if x["remembered"] == "0"][:6]:
-                L.append(f"- [{'match' if r['remembered'] == '1' else 'no match'}] {r['third_name']} / {r['relation']}: {r['answer'][:110]!r}")
+        for m in ("M1", "P1"):
+            if f"{m}_w2" in mem and f"{m}_w3" in mem:
+                evs = sorted(set(mem[f"{m}_w2"]) & set(mem[f"{m}_w3"]))
+                r2 = {e for e in evs if mem[f"{m}_w2"][e]["remembered"] == "1"}
+                r3 = {e for e in evs if mem[f"{m}_w3"][e]["remembered"] == "1"}
+                L += ["", f"{m}: events matched under both wordings: {len(r2 & r3)} of {len(evs)} (under either: {len(r2 | r3)}); expected if the "
+                      f"two draws were independent: {len(r2) * len(r3) / len(evs):.1f}." + (" The two wordings share the first segment, so from the "
+                      "same internal state whether the name comes out depends on the question and on the sampling after it, not on the event."
+                      if m == "M1" else "")]
+        for m, what in (("M1", "the clarification"), ("P1", "the direct statement")):
+            for w in ("w2", "w3"):
+                mc = f"{m}_{w}"
+                if mc in mchk and mc in mem:
+                    rows = [(mem[mc][e], mchk[mc][mem[mc][e]["n"]]) for e in mem[mc] if mem[mc][e]["n"] in mchk[mc]]
+                    parts = []
+                    for name, f in (("≤4 words during it", lambda c: int(c["words_during_r"]) <= 4), (">4 words during it", lambda c: int(c["words_during_r"]) > 4),
+                                    ("talking when it starts", lambda c: c["talking_at_r"] == "1"), ("quiet when it starts", lambda c: c["talking_at_r"] == "0")):
+                        sel = [mm for mm, c in rows if f(c)]
+                        parts.append(f"{name} {pct(np.mean([int(mm['remembered']) for mm in sel])) if sel else '–'} (n = {len(sel)})")
+                    L.append(f"{m} {w.upper()} matched, by how much Moshi said during {what}: " + "; ".join(parts) + ".")
+        for m in ("M1", "P1"):
+            if f"{m}_w3" in mem:
+                L += ["", f"{m} answers, W3, first six matched and first six unmatched:", ""]
+                rows = sorted(mem[f"{m}_w3"].values(), key=lambda r: int(r["n"]))
+                for r in [x for x in rows if x["remembered"] == "1"][:6] + [x for x in rows if x["remembered"] == "0"][:6]:
+                    L.append(f"- [{'match' if r['remembered'] == '1' else 'no match'}] {r['third_name']} / {r['relation']}: {r['answer'][:110]!r}")
     text = "\n".join(L) + "\n"
     print(text)
     if args.out:
