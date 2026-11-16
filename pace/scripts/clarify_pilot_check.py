@@ -9,8 +9,10 @@ metrics CSV:
                      55–61% of the original clips
   judge json         first word of output.json is at or after Q2 for every clip; output_full.json exists
   reaction to E1 / R what Moshi said in the 6 s after E1 and in the 4 s after R, first few clips, for eyeballing
---csv PATH writes one row per clip (cond, arm, n, talking_at_q2, speaking_at_e2, json_cut_ok, after_e1, during_r, after_r,
-around_q2, after_e2; the text fields are Moshi's text stream in that window) for scripts/clarify_once_summary.py.
+--csv PATH writes one row per clip (cond, arm, n, talking_at_q2, talking_at_r, words_during_r, speaking_at_e2, json_cut_ok,
+after_e1, during_r, after_r, around_q2, after_e2; talking_at_r = a text token in the 0.6 s before R starts, the same rule as
+talking_at_q2; the text fields are Moshi's text stream in that window) for scripts/clarify_once_summary.py. For the M0 / M1
+sets pass --arms mem (the memory question sits in the Q2 slot).
 Usage: python -I clarify_pilot_check.py --run_root $W/runs/moshi_clarify_Bc/raw --vad $W/runs/moshi_clarify_Bc/vad_metrics_raw.csv [--show 4] [--csv out.csv]
 """
 from __future__ import annotations
@@ -50,7 +52,7 @@ def main():
                 continue
             meta = json.loads(m.read_text(encoding="utf-8"))
             toks = json.loads(t.read_text(encoding="utf-8"))
-            q2 = meta["q2"][0]
+            q2 = (meta.get("q2") or meta.get("memq"))[0]
             n += 1
             tq2 = bool(text_in(toks, q2 - 0.6, q2))
             talk_q2 += tq2
@@ -66,11 +68,13 @@ def main():
                 ok = int((not js["chunks"] or js["chunks"][0]["timestamp"][0] >= q2 - 1e-6) and (d / "output_full.json").exists())
                 json_ok += ok
             fs = meta["first_segment"]
-            rows.append({"cond": meta.get("cond"), "arm": arm, "n": d.name, "talking_at_q2": int(tq2), "speaking_at_e2": sp_e2,
-                         "json_cut_ok": ok, "after_e1": text_in(toks, fs["e1"][1], fs["e1"][1] + 6.0),
-                         "during_r": text_in(toks, fs["r"][0], fs["r"][1]), "after_r": text_in(toks, fs["r"][1], q2),
-                         "around_q2": text_in(toks, q2 - 0.6, q2 + 1.0),
-                         "after_e2": text_in(toks, meta["timestamps"][0], meta["timestamps"][1] + 2.0)})
+            during_r = text_in(toks, fs["r"][0], fs["r"][1])
+            ts = meta.get("timestamps") or [q2, q2]
+            rows.append({"cond": meta.get("cond"), "arm": arm, "n": d.name, "talking_at_q2": int(tq2),
+                         "talking_at_r": int(bool(text_in(toks, fs["r"][0] - 0.6, fs["r"][0]))), "words_during_r": len(during_r.split()),
+                         "speaking_at_e2": sp_e2, "json_cut_ok": ok, "after_e1": text_in(toks, fs["e1"][1], fs["e1"][1] + 6.0),
+                         "during_r": during_r, "after_r": text_in(toks, fs["r"][1], q2), "around_q2": text_in(toks, q2 - 0.6, q2 + 1.0),
+                         "after_e2": text_in(toks, ts[0], ts[1] + 2.0)})
             if shown < args.show:
                 fs = meta["first_segment"]
                 print(f"[{arm}/{d.name}] cond {meta.get('cond')}  E1 {fs['e1']} '{fs['e1_text'][:40]}'  R {fs['r']} '{fs['r_text'][:50]}'  Q2 {meta['q2']}  E2 {meta['timestamps']}")

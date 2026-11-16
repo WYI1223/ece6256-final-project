@@ -480,8 +480,9 @@ other 90).
 **Audio result (11/15, `pace/README.md`, "Clarify once, in audio"):** negative. On the same 126 events Moshi answers the plain
 same-voice side-talk 60–63% of the time in every condition (single-segment clip 58%) and the interruption 41–48%; the
 clarification moves Sep from −13 to −21 (ΔSep −9 [−24, +6]); asked 0.4 s after the clarification who the user was talking to,
-Moshi reproduces the name or relation in 12–16% of the clips (0–1% without it). The bottleneck is retention, the first row of
-design section 4.3, not the use of retained information.
+Moshi reproduces the name or relation in 12–16% of the clips (0–1% without it): the first row of design section 4.3, the
+clarification is not available to it 0.4 s later in most clips (a positive control for the memory question is still to run),
+not a case of retained information going unused.
 ## Status
 
 Done (11/8–11/9): steps 1–6 implemented and run at full scale on both splits. Validation split (training side): 203 events
@@ -505,8 +506,8 @@ opposite statement flips the plain side-talk for all nine; 414 clips form the am
 question (section above, 126 events, nine judges): the five large judges use it (Sep +16, AUC 0.90 → 0.95, side-talk errors
 cleared, interruptions kept), the four ≤9B judges generalise it into "overlap is not for me" (Sep −11, AUC 0.75 → 0.69); a
 "yes" clarification changes little. Its audio version on Moshi (11/15, `pace/README.md`): negative on the behaviour (side-talk answered 60–63% in all four
-conditions against 58% single-segment, ΔSep −9 [−24, +6] from the clarification) and the clarification is retained for 0.4 s in
-only 12–16% of the clips (0–1% without it). Running (11/12): a second seed of the three
+conditions against 58% single-segment, ΔSep −9 [−24, +6] from the clarification) and the name or relation just said comes back out on request 0.4 s
+later in only 12–16% of the clips (0–1% without it). Running (11/12): a second seed of the three
 mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter queued behind it as 6990069 /
 6990071 / 6990073 with `KEEP_WAV=0`) and the `clean_only` control, the same dialogues with no events (render 6990099 →
 training 6990100 → evaluation 6990101), all trainings with `CKPT_FREQ=1000`. ICE scratch:

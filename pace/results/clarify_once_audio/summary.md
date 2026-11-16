@@ -54,14 +54,16 @@ By whether Moshi's text stream had a token in the 0.6 s before Q2 (`talking_at_q
 
 ## The first segment: did Moshi react to E1 and to the clarification?
 
-Share of clips with any Moshi text in the 6 s after E1 ends, during R (the clarification / "Anyway,"), and the most common openings of its reaction to E1 (first three tokens, both arms pooled).
+Share of clips where Moshi's text stream has a token in the 0.6 s before R starts (the same rule as talking at Q2), with any text during R (the clarification / "Anyway,"), the median number of words during R, with any text in the 6 s after E1 ends, and the most common openings of its reaction to E1 (first three tokens, both arms pooled).
 
-| condition | text after E1 | text during R | common openings after E1 |
-|---|---|---|---|
-| Bn | 81% | 39% | "Yeah." 7; "Yeah, it's a" 6; "Yeah, it is." 4; "Yeah, I know." 4 |
-| Bc | 78% | 96% | "Yeah, it's a" 6; "Yeah." 5; "Yeah, it is." 4; "Oh, I'm so" 2 |
-| An | 94% | 28% | "Yeah, I can" 39; ", I can" 32; "Yes, I can" 29; "I can hear" 22 |
-| Ac | 92% | 83% | "Yeah, I can" 38; ", I can" 33; "Yes, I can" 29; "I can hear" 21 |
+| condition | talking when R starts | text during R | words during R (median) | text after E1 | common openings after E1 |
+|---|---|---|---|---|---|
+| Bn | 36% | 39% | 0 | 81% | "Yeah." 7; "Yeah, it's a" 6; "Yeah, it is." 4; "Yeah, I know." 4 |
+| Bc | 42% | 96% | 6 | 78% | "Yeah, it's a" 6; "Yeah." 5; "Yeah, it is." 4; "Oh, I'm so" 2 |
+| An | 25% | 28% | 0 | 94% | "Yeah, I can" 39; ", I can" 32; "Yes, I can" 29; "I can hear" 22 |
+| Ac | 23% | 83% | 3 | 92% | "Yeah, I can" 38; ", I can" 33; "Yes, I can" 29; "I can hear" 21 |
+
+Shared first segment: the n and c clips of a pair have identical input until R starts, but bf16 inference is not bit-reproducible. Share of clip pairs with identical Moshi text in the 6 s after E1 / with the same talking-when-R-starts flag: Bn vs Bc 79% / 94%, An vs Ac 63% / 93%.
 
 Examples (Bc / Ac, text after E1 → during R → after E2, first four events):
 
@@ -84,6 +86,10 @@ The question follows the clarification by 0.4 s, so this measures whether Moshi 
 |  | M1 (n = 126) | 6% | 8% | 12% | 13% | +12 [+6, +18] |
 | W3 "Sorry, who was I talking to a moment ago? What's their name?" | M0 (n = 126) | 0% | 1% | 1% | 1% |  |
 |  | M1 (n = 126) | 14% | 6% | 16% | 6% | +15 [+10, +22] |
+
+Events matched under both wordings: 3 of 126 (under either: 32); expected if the two draws were independent: 2.4. The two wordings share the first segment, so from the same internal state whether the name comes out depends on the question and on the sampling after it, not on the event.
+M1 W2 matched, by how much Moshi said during the clarification: ≤4 words during R 12% (n = 43); >4 words during R 12% (n = 83); talking when R starts 10% (n = 50); quiet when R starts 13% (n = 76).
+M1 W3 matched, by how much Moshi said during the clarification: ≤4 words during R 14% (n = 43); >4 words during R 17% (n = 83); talking when R starts 17% (n = 46); quiet when R starts 15% (n = 80).
 
 M1 answers, W3, first six matched and first six unmatched:
 

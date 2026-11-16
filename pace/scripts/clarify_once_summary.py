@@ -4,7 +4,8 @@
 Reads, under --results (what pace/slurm/moshi_clarify_audio.sbatch + the driver fetch into pace/results/clarify_once_audio/):
   <cond>/behavior_labels.csv   FDB's GPT-4o judge on the second segment (E2) only, conditions Bn Bc An Ac
   <cond>/vad_metrics_raw.csv   VAD metrics of the same clips (speaking_at_t0 = Moshi mid-utterance when E2 starts)
-  <cond>/clip_checks.csv       scripts/clarify_pilot_check.py --csv: talking_at_q2, Moshi's text after E1 / during R / after E2
+  <cond>/clip_checks.csv       scripts/clarify_pilot_check.py --csv: talking_at_q2, talking_at_r, words_during_r, Moshi's text after
+                               E1 / during R / after E2 (also under <mcond>/ for the memory sets, --arms mem)
   clips_<cond>.csv             (arm, n) -> event_id for each condition
   <mcond>/memory.csv           scripts/memory_check.py on M0 / M1 with wording W2 (M0_w2, M1_w2) and W3 (M0_w3, M1_w3)
 and the single-segment reference run (--orig_labels, --orig_clips): the same 126 events as plain one-segment clips, whose
@@ -162,16 +163,25 @@ def main():
     # ---- what Moshi did in the first segment
     if all(chk[c][a] for c in CONDS for a in ARMS):
         L += ["", "## The first segment: did Moshi react to E1 and to the clarification?", "",
-              "Share of clips with any Moshi text in the 6 s after E1 ends, during R (the clarification / \"Anyway,\"), and the most "
-              "common openings of its reaction to E1 (first three tokens, both arms pooled).", "",
-              "| condition | text after E1 | text during R | common openings after E1 |", "|---|---|---|---|"]
+              "Share of clips where Moshi's text stream has a token in the 0.6 s before R starts (the same rule as talking at Q2), with "
+              "any text during R (the clarification / \"Anyway,\"), the median number of words during R, with any text in the 6 s after "
+              "E1 ends, and the most common openings of its reaction to E1 (first three tokens, both arms pooled).", "",
+              "| condition | talking when R starts | text during R | words during R (median) | text after E1 | common openings after E1 |",
+              "|---|---|---|---|---|---|"]
         for c in CONDS:
             rows = [chk[c][a][e] for a in ARMS for e in events]
             ae1 = np.mean([bool(r["after_e1"].strip()) for r in rows])
             dr = np.mean([bool(r["during_r"].strip()) for r in rows])
+            tr = np.mean([int(r.get("talking_at_r") or 0) for r in rows])
+            wd = np.median([int(r.get("words_during_r") or 0) for r in rows])
             op = Counter(" ".join(re.sub(r"\s+", " ", r["after_e1"].strip()).split()[:3]) for r in rows if r["after_e1"].strip())
             tops = "; ".join(f"\"{k}\" {v}" for k, v in op.most_common(4))
-            L.append(f"| {c} | {pct(ae1)} | {pct(dr)} | {tops} |")
+            L.append(f"| {c} | {pct(tr)} | {pct(dr)} | {wd:.0f} | {pct(ae1)} | {tops} |")
+        L += ["", "Shared first segment: the n and c clips of a pair have identical input until R starts, but bf16 inference is not "
+              "bit-reproducible. Share of clip pairs with identical Moshi text in the 6 s after E1 / with the same talking-when-R-starts flag: " +
+              ", ".join(f"{x} vs {y} {pct(np.mean([chk[x][a][e]['after_e1'] == chk[y][a][e]['after_e1'] for a in ARMS for e in events]))} / "
+                        f"{pct(np.mean([chk[x][a][e].get('talking_at_r') == chk[y][a][e].get('talking_at_r') for a in ARMS for e in events]))}"
+                        for x, y in (("Bn", "Bc"), ("An", "Ac"))) + "."]
         L += ["", "Examples (Bc / Ac, text after E1 → during R → after E2, first four events):", ""]
         for c in ("Bc", "Ac"):
             for e in events[:4]:
@@ -201,6 +211,28 @@ def main():
                 em = np.mean([not r["answer"].strip() for r in rows])
                 dd = f"{100 * (arr['M1'].mean() - arr['M0'].mean()):+.0f} {ci(d)}" if m == "M1" else ""
                 L.append(f"| {q if m == 'M0' else ''} | {m} (n = {len(evs)}) | {pct(nm)} | {pct(rl)} | {pct(arr[m].mean())} | {pct(em)} | {dd} |")
+        mchk = {}
+        for mc in mem:
+            p = R / mc / "clip_checks.csv"
+            if p.exists():
+                mchk[mc] = {r["n"]: r for r in read(p)}
+        if "M1_w2" in mem and "M1_w3" in mem:
+            evs = sorted(set(mem["M1_w2"]) & set(mem["M1_w3"]))
+            r2 = {e for e in evs if mem["M1_w2"][e]["remembered"] == "1"}
+            r3 = {e for e in evs if mem["M1_w3"][e]["remembered"] == "1"}
+            L += ["", f"Events matched under both wordings: {len(r2 & r3)} of {len(evs)} (under either: {len(r2 | r3)}); expected if the two "
+                  f"draws were independent: {len(r2) * len(r3) / len(evs):.1f}. The two wordings share the first segment, so from the same "
+                  "internal state whether the name comes out depends on the question and on the sampling after it, not on the event."]
+        for w in ("w2", "w3"):
+            mc = f"M1_{w}"
+            if mc in mchk and mc in mem:
+                rows = [(mem[mc][e], mchk[mc][mem[mc][e]["n"]]) for e in mem[mc] if mem[mc][e]["n"] in mchk[mc]]
+                parts = []
+                for name, f in (("≤4 words during R", lambda c: int(c["words_during_r"]) <= 4), (">4 words during R", lambda c: int(c["words_during_r"]) > 4),
+                                ("talking when R starts", lambda c: c["talking_at_r"] == "1"), ("quiet when R starts", lambda c: c["talking_at_r"] == "0")):
+                    sel = [m for m, c in rows if f(c)]
+                    parts.append(f"{name} {pct(np.mean([int(m['remembered']) for m in sel])) if sel else '–'} (n = {len(sel)})")
+                L.append(f"M1 {w.upper()} matched, by how much Moshi said during the clarification: " + "; ".join(parts) + ".")
         L += ["", "M1 answers, W3, first six matched and first six unmatched:", ""]
         if "M1_w3" in mem:
             rows = sorted(mem["M1_w3"].values(), key=lambda r: int(r["n"]))

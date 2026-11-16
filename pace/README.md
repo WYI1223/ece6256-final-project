@@ -531,7 +531,9 @@ party's first name as a whole word, or the head word of the relation):
   the plain interruption 41–48%, as on the single-segment clip (58 / 48); Sep stays negative (−13 to −21) and every
   contrast's interval covers zero. The clarification does not lower the side-talk Respond (+3), the "that one was for you"
   confirmation does not raise anything (+3 / +4), and the first event's addressee shifts nothing either (An − Bn, Ac − Bc
-  within ±6 in both cells), so there is no sign of the all-cells shift the T1 / T2 text judges showed. Mid-utterance at E2 is the
+  within ±6 in both cells), so there is no sign of the all-cells shift the T1 / T2 text judges showed. The upper end of the
+  Bc − Bn interval (+6) excludes an improvement of the size the five large text judges showed on these events (+16); the
+  point estimate (−9) has the sign of the ≤9B judges' change (−11), but the interval includes zero. Mid-utterance at E2 is the
   state that matters and does not interact with the condition: speaking when E2 starts, Moshi responds to the side-talk
   64–71% and to the interruption 34–46% (Sep −19 to −36 in all four); silent, 46–63% and 36–51% (Sep −3 to −14). The
   same holds within the talking-at-Q2 strata (`summary.md`).
@@ -540,17 +542,22 @@ party's first name as a whole word, or the head word of the relation):
   remembering", "It's so hard to remember", turns it around ("I thought you were talking to me", "you were just talking to
   me", W2) or goes on with its previous topic. 60 answers read by hand (30 per wording): every match and non-match agrees
   with the rule, one match is borderline ("I'll just let dad handle it"), and the names M0 invents (Roberta, Dr. Ira, Izzy,
-  Sarah) score 0 as they should. Only 3 of the 126 events are caught under both wordings (32 under either), so which events
-  are caught looks like sampling, not a property of the event. Exploratory, as pre-registered: on the 20 events whose M1-W3
-  trajectory caught the name, Bc's side-talk Respond is 65% against 63% on the other 106, so nothing suggests that catching
-  the name changes the next decision, with n far too small to say more. The result sits between the first two rows of the
-  design's outcome table (section 4.3): retention is the bottleneck, and in the minority of trajectories where the
-  clarification was retained nothing shows on the behaviour.
-- **The first segment plays out as designed, and the clarification is itself talked through.** Moshi replies to the
-  side-talk E1 in 78–81% of the clips ("Yeah, it's a…", "Yeah, I know."), to "can you hear me okay?" in 92–94% ("Yeah, I
-  can hear you fine. What's up?"). The 4.8 s clarification lands while Moshi is still talking in 96% (Bc) / 83% (Ac) of the
-  clips, usually finishing its reply to E1 or acknowledging ("Oh, I see", "Oh, okay", "Ah, I'm sorry"), so the clarification
-  is one more overlap the model speaks through, which fits the memory result. Q2 then arrives during Moshi's speech in 21–31%
+  Sarah) score 0 as they should. Only 3 of the 126 events are matched under both wordings (32 under either), which is what
+  independence predicts (15 × 20 / 126 = 2.4): the two wordings share the first segment, so from the same internal state
+  whether the name comes out depends on the question and on the sampling after it, about one time in eight per ask, not on
+  the event. Exploratory, as pre-registered, and without resolving power: on the 20 events whose M1-W3 draw matched, Bc's
+  side-talk Respond is 65% against 63% on the other 106. The result sits at the first row of the design's outcome table
+  (section 4.3): asked 0.4 s later, Moshi cannot say what the clarification said in most clips. Whether that is the
+  clarification being lost or Moshi's general inability to say back what was just said needs a positive control (the user
+  says a sentence with a name to Moshi directly, while it is quiet, then asks W2 / W3); it is not run, so "retention" here
+  means "not reproduced on request".
+- **The first segment plays out as designed.** Moshi replies to the side-talk E1 in 78–81% of the clips ("Yeah, it's a…",
+  "Yeah, I know."), to "can you hear me okay?" in 92–94% ("Yeah, I can hear you fine. What's up?"). When the clarification
+  starts Moshi is still talking in about four clips in ten (B: 36–42%, A: 23–25%; the same 0.6 s rule as "talking at Q2");
+  during the 4.8 s clarification its stream is active in 96% (Bc) / 83% (Ac) of the clips, mostly a reply to the
+  clarification itself ("Oh, I see.", "No problem.", "Yeah, no, it's okay."; median 6 words in Bc, 3 in Ac). Whether the
+  name comes back out does not depend on that: M1 matches are 12% / 12% (W2) and 14% / 17% (W3) for ≤4 vs >4 words during the
+  clarification, 10% / 13% and 17% / 15% for talking vs quiet when it starts. Q2 then arrives during Moshi's speech in 21–31%
   of the clips (40–45% in Ac, where "that one was for you" gets a longer reaction), against 10–25% in the pilot.
 - **Per-clip labels are mostly sampling noise.** The E2 label agrees with the single-segment label of the same clip
   (Respond or not) on 58–64% of the events, against about 50% for two independent draws at these rates, so the information
@@ -561,12 +568,14 @@ party's first name as a whole word, or the head word of the relation):
 - **Caveats.** Base Moshi only, one draw per clip; near-field plain cells only; the clarification is volunteered by the user
   over Moshi's speech (letting Moshi finish first would need a render driven by its own VAD); one wording per lead line, two
   for the memory question; the judge sees segment 2 alone and cannot credit a Resume that refers back to the clarification;
-  string-match memory metric; M1 and Bc share the first-segment trajectory, but the memory and behaviour draws are
-  independent after the fork, so the link between them is exploratory by design; `C_UNKNOWN` is 15–25% of each cell, as in
-  the single-segment run.
-- **What it means.** The design's first row: for a clarification to help, retention has to come first, which points at
-  training (an SFT mix in which the clarification is followed by the right behaviour, design section 5) or at a model with a
-  text memory, not at prompting in audio. The second near/far round (far-field, `st_near_voc`) would answer a question this
+  string-match memory metric, no positive control yet; M1 and Bc have identical input until the fork, but bf16 inference is
+  not bit-reproducible (Moshi's text in the 6 s after E1 is identical for 79% of the Bn / Bc clip pairs and 63% of An / Ac;
+  the talking-when-R-starts flag agrees for 93–94%), and the draws after the fork are independent, so the link between memory
+  and behaviour is exploratory by design; `C_UNKNOWN` is 15–25% of each cell, as in the single-segment run.
+- **What it means.** The design's first row: the clarification is not available to Moshi 0.4 s later in most clips. If the
+  positive control confirms that it is the clarification that is lost rather than the question form, retention has to come
+  first, which points at training (an SFT mix in which the clarification is followed by the right behaviour, design
+  section 5) or at a model with a text memory, not at prompting in audio. The second near/far round (far-field, `st_near_voc`) would answer a question this
   round already answered and is not scheduled. For the milestone this is the main experiment's first result: negative, with
   the memory check locating the failure. Candidates after the milestone: the SFT mix above, PersonaPlex on the same clips,
   the `clean_only` probe dump.
