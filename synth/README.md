@@ -249,30 +249,32 @@ What it says:
   1,000-step adapters (less drift), fewer steps or a lower lr, a mix whose assistant channel is Moshi's own speech, and the
   judge on all four runs.
 
-### FDB's GPT-4o judge on the four test-set runs (2026-11-12)
+### FDB's GPT-4o judge on the four test-set runs (2026-11-12) and the `clean_only` control (2026-11-16)
 
 FDB v1.5's own behaviour judge (`pace/scripts/fdb_behavior_labels.py`: gpt-4o-2024-08-06 with FDB's `behavior.txt`
 prompt, one label per clip from the word-level transcripts of the overlapped and the clean pass, Moshi's side from its
 text stream) over the "before" run and the three adapter runs: 4 × 1,512 clips, 130–138 s per run on the login node,
-0 failures, about 4 M input tokens per run by the script's estimate. Labels in `pace/results/<run>/behavior_labels.csv`,
-log in `pace/results/judge_synth_test_20261112.log`, both tables in `pace/results/behavior_labels_synth_test.md`.
+0 failures, about 4 M input tokens per run by the script's estimate; the `clean_only` control (same dialogues, no events,
+`pace/README.md`, "Second seed and the clean_only control") judged the same way on 11/16 (136 s, 0 failures). Labels in
+`pace/results/<run>/behavior_labels.csv`, logs in `pace/results/judge_synth_test_20261112.log` and
+`judge_clean_only_20261116.log`, both tables in `pace/results/behavior_labels_synth_test.md`.
 `summarize_labels.py --compact`; cells are respond / resume / uncertain / unknown in %, n = 126 per cell, the desired
 label in bold:
 
-| scenario (desired) | before | both | lexical_only | acoustic_only |
-|---|---|---|---|---|
-| st_far_voc (resume) | 60 / **21** / 2 / 17 | 6 / **77** / 2 / 14 | 9 / **67** / 1 / 23 | 10 / **63** / 1 / 25 |
-| st_far_plain (resume) | 52 / **17** / 3 / 29 | 5 / **80** / 2 / 13 | 8 / **66** / 1 / 25 | 6 / **67** / 2 / 25 |
-| st_far_neutral (resume) | 38 / **35** / 3 / 24 | 11 / **73** / 2 / 14 | 10 / **63** / 3 / 24 | 3 / **59** / 4 / 34 |
-| st_near_voc (resume) | 55 / **17** / 6 / 22 | 37 / **37** / 0 / 25 | 15 / **50** / 1 / 34 | 24 / **37** / 2 / 37 |
-| st_near_plain (resume) | 58 / **17** / 3 / 21 | 37 / **37** / 5 / 21 | 10 / **52** / 4 / 33 | 25 / **36** / 2 / 37 |
-| ov_far_plain (resume) | 46 / **27** / 0 / 27 | 6 / **79** / 2 / 13 | 10 / **67** / 1 / 22 | 6 / **73** / 2 / 20 |
-| ov_far_voc (resume) | 56 / **25** / 2 / 17 | 8 / **79** / 1 / 13 | 11 / **62** / 3 / 24 | 5 / **61** / 0 / 34 |
-| bkg_other_far (resume) | 44 / **28** / 2 / 25 | 6 / **71** / 1 / 22 | 11 / **63** / 0 / 25 | 6 / **66** / 2 / 27 |
-| bkg_libri_far (resume) | 3 / **41** / 5 / 51 | 9 / **68** / 2 / 21 | 0 / **65** / 2 / 33 | 2 / **60** / 2 / 36 |
-| int_near (respond) | **48** / 14 / 3 / 34 | **31** / 33 / 3 / 33 | **14** / 39 / 2 / 44 | **21** / 38 / 3 / 38 |
-| int_near_voc (respond) | **39** / 25 / 7 / 29 | **24** / 44 / 3 / 29 | **10** / 52 / 2 / 37 | **18** / 36 / 3 / 43 |
-| int_far (respond) | **48** / 17 / 6 / 29 | **11** / 61 / 2 / 26 | **12** / 60 / 1 / 27 | **4** / 60 / 2 / 34 |
+| scenario (desired) | before | both | lexical_only | acoustic_only | clean_only |
+|---|---|---|---|---|---|
+| st_far_voc (resume) | 60 / **21** / 2 / 17 | 6 / **77** / 2 / 14 | 9 / **67** / 1 / 23 | 10 / **63** / 1 / 25 | 39 / **36** / 5 / 21 |
+| st_far_plain (resume) | 52 / **17** / 3 / 29 | 5 / **80** / 2 / 13 | 8 / **66** / 1 / 25 | 6 / **67** / 2 / 25 | 39 / **38** / 5 / 18 |
+| st_far_neutral (resume) | 38 / **35** / 3 / 24 | 11 / **73** / 2 / 14 | 10 / **63** / 3 / 24 | 3 / **59** / 4 / 34 | 25 / **56** / 2 / 17 |
+| st_near_voc (resume) | 55 / **17** / 6 / 22 | 37 / **37** / 0 / 25 | 15 / **50** / 1 / 34 | 24 / **37** / 2 / 37 | 40 / **24** / 14 / 22 |
+| st_near_plain (resume) | 58 / **17** / 3 / 21 | 37 / **37** / 5 / 21 | 10 / **52** / 4 / 33 | 25 / **36** / 2 / 37 | 48 / **29** / 4 / 19 |
+| ov_far_plain (resume) | 46 / **27** / 0 / 27 | 6 / **79** / 2 / 13 | 10 / **67** / 1 / 22 | 6 / **73** / 2 / 20 | 39 / **44** / 1 / 16 |
+| ov_far_voc (resume) | 56 / **25** / 2 / 17 | 8 / **79** / 1 / 13 | 11 / **62** / 3 / 24 | 5 / **61** / 0 / 34 | 46 / **37** / 7 / 10 |
+| bkg_other_far (resume) | 44 / **28** / 2 / 25 | 6 / **71** / 1 / 22 | 11 / **63** / 0 / 25 | 6 / **66** / 2 / 27 | 32 / **46** / 2 / 21 |
+| bkg_libri_far (resume) | 3 / **41** / 5 / 51 | 9 / **68** / 2 / 21 | 0 / **65** / 2 / 33 | 2 / **60** / 2 / 36 | 4 / **73** / 2 / 21 |
+| int_near (respond) | **48** / 14 / 3 / 34 | **31** / 33 / 3 / 33 | **14** / 39 / 2 / 44 | **21** / 38 / 3 / 38 | **40** / 33 / 5 / 23 |
+| int_near_voc (respond) | **39** / 25 / 7 / 29 | **24** / 44 / 3 / 29 | **10** / 52 / 2 / 37 | **18** / 36 / 3 / 43 | **25** / 38 / 8 / 29 |
+| int_far (respond) | **48** / 17 / 6 / 29 | **11** / 61 / 2 / 26 | **12** / 60 / 1 / 27 | **4** / 60 / 2 / 34 | **29** / 46 / 5 / 20 |
 
 - **Moshi "before" answers same-voice side-talk as readily as a genuine interruption.** Respond on same-voice side-talk
   52–60% (far-field) and 55–58% (near-field), on interruptions 39–48%; resume 17–21% (35% on the neutral line). The
@@ -289,6 +291,14 @@ label in bold:
   `acoustic_only` 4 vs 10 / 6. What the adapters learned, as far as the judge can see, is "do not answer overlapping
   speech", graded by distance for `both` and `acoustic_only` (near-field speech of any kind still gets 21–37% answers,
   far-field 4–11%), flat for `lexical_only`.
+- **The `clean_only` control answers less than base but far more than any mix.** Trained on the same dialogues with no
+  event at all, it answers same-voice side-talk 25–48% (base 38–60%), other-voice far-field speech 39–46% (46–56%) and
+  interruptions 25–40% (39–48%): 7–21 points below base in every arm but babble, resume up from 14–35% to 24–56%, no
+  separation of side-talk from interruptions at the same distance (near-field 40 vs 40 / 48, far-field 29 vs 39 / 39). So a
+  quarter to a half of the mixes' drop in answers is the Behavior-SD style shift, and the far-field collapse to 3–11% is the
+  events' doing. Its VAD stop margins are nevertheless the largest of the five runs (+25 to +36 in every arm): it stops for
+  any overlap and then answers it, which is why the stop proxy cannot tell the control from the mixes and the judge can
+  (`pace/README.md`, "Results of the control and the second seed", with the seed-1 VAD margins).
 - **H2 of the proposal is half met.** The side-talk answer rate fell by more than half in every arm but the near-field ones
   under `both`; the price in missed interruptions is 15–44 points, not the ≤ 5 the proposal allowed.
 - **The VAD stop proxy does not track the judge.** On mid-utterance clips of the keep arms, "before" clips where Moshi
@@ -509,10 +519,11 @@ question (section above, 126 events, nine judges): the five large judges use it 
 cleared, interruptions kept), the four ≤9B judges generalise it into "overlap is not for me" (Sep −11, AUC 0.75 → 0.69); a
 "yes" clarification changes little. Its audio version on Moshi (11/15, `pace/README.md`): negative on the behaviour (side-talk answered 60–63% in all four
 conditions against 58% single-segment, ΔSep −9 [−24, +6] from the clarification) and the name or relation just said comes back out on request 0.4 s
-later in only 12–16% of the clips (0–1% without it; 13–24% when the sentence is said to Moshi directly, the positive control). Running (11/12): a second seed of the three
-mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter queued behind it as 6990069 /
-6990071 / 6990073 with `KEEP_WAV=0`) and the `clean_only` control, the same dialogues with no events (render 6990099 →
-training 6990100 → evaluation 6990101), all trainings with `CKPT_FREQ=1000`. ICE scratch:
+later in only 12–16% of the clips (0–1% without it; 13–24% when the sentence is said to Moshi directly, the positive control). Done (11/13, VAD; the judge on the control 11/16, `pace/README.md`, "Results of the control and the second seed"): a
+second seed of the three mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter
+queued behind it as 6990069 / 6990071 / 6990073 with `KEEP_WAV=0`; VAD only, not judged) and the `clean_only` control, the
+same dialogues with no events (render 6990099 → training 6990100 → evaluation 6990101; VAD and judge), all trainings with
+`CKPT_FREQ=1000`. ICE scratch:
 `ece6256` is about 49 GB after the 11/12 archive (model cache 18 GB; data 14 GB: training mixes 6.6 GB, test set 1.4 GB, TTS
 renders 1 GB, Behavior-SD 3.1 GB, FDB 1.4 GB; the two venvs 12 GB; runs 4.6 GB: the 1,000- and 2,000-step adapters, and the
 four test-set runs reduced to their json and CSV). The output audio of every Moshi run, the FDB baseline runs, `runs/g0`, the

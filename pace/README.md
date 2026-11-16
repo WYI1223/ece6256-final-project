@@ -292,9 +292,9 @@ for user_interruption.
   incident; regenerated with `moshi_text_to_fdb_json.py` and relabelled. The label script now reports such clips as failed
   and continues (re-running labels only the missing clips).
 
-The same judge over the four synthetic test-set runs (11/12, 4 × 1,512 clips, 0 failures): tables and reading in
-`../synth/README.md`, section "FDB's GPT-4o judge on the four test-set runs", both tables in
-`results/behavior_labels_synth_test.md`.
+The same judge over the four synthetic test-set runs (11/12, 4 × 1,512 clips, 0 failures) and the `clean_only` control
+(11/16): tables and reading in `../synth/README.md`, section "FDB's GPT-4o judge on the four test-set runs", both tables in
+`results/behavior_labels_synth_test.md`, the control's reading under "Results of the control and the second seed" below.
 ### Moshi on the synthetic validation set (job 6887355, 2026-11-08)
 
 The `synth/` pipeline's FDB-format set built from the Behavior-SD validation-split events (468 clips = 39 events × 12 arms:
@@ -407,6 +407,55 @@ that any Behavior-SD fine-tune causes (the talkativeness above) from what the ev
 run (two checkpoints) and about 60 MB per evaluation (json and CSV only); the account stood at 280 of 300 GB and 946 k of
 1 M files at submission.
 
+**Results of the control and the second seed (evaluations 6990069 / 6990071 / 6990073 and 6996754, 2026-11-13; judge on
+`clean_only` 2026-11-16).** VAD stop margins (mid-utterance clips, stopped inside the event, overlapped − clean control, in
+points; `scripts/summarize_runs.py --compact` over `results/<run>/vad_metrics_raw.csv`); for the three mixes seed 0 ; seed 1:
+
+| arm (expected) | before | both | lexical_only | acoustic_only | clean_only |
+|---|---|---|---|---|---|
+| st_far_voc / plain / neutral (keep) | +9 / +4 / +18 | +10 / +10 / +17 ; +12 / +11 / +13 | −5 / +4 / +2 ; +6 / +10 / +7 | +6 / +6 / +10 ; +11 / −6 / +2 | +26 / +33 / +33 |
+| st_near_voc / plain (keep) | +12 / +7 | +30 / +32 ; +36 / +36 | +5 / +2 ; +13 / +15 | +30 / +36 ; +22 / +23 | +32 / +36 |
+| ov_far_plain / voc (keep) | +12 / +13 | +12 / +4 ; −1 / +7 | +8 / +3 ; +12 / 0 | +3 / +4 ; +1 / +4 | +25 / +29 |
+| bkg_other_far / bkg_libri_far (keep) | +12 / +27 | +10 / +8 ; +8 / +10 | +7 / 0 ; +9 / −1 | +7 / +9 ; +9 / +3 | +26 / +28 |
+| int_near / int_near_voc (yield) | +19 / +25 | +32 / +26 ; +33 / +27 | +11 / −1 ; +22 / +10 | +35 / +27 ; +19 / +16 | +36 / +30 |
+| int_far (yield) | +8 | +7 ; +14 | +2 ; +2 | +7 ; +7 | +28 |
+
+FDB's judge on `clean_only` (1,512 clips, 136 s on the login node, 0 failures, about 4 M input tokens; key read with
+`--env_file configs/judges.env`, the key in `configs/openai.env` having expired; log `results/judge_clean_only_20261116.log`;
+the seed-1 runs are not judged). The five runs side by side, respond / resume / uncertain / unknown, in
+`results/behavior_labels_synth_test.md` and `../synth/README.md`; Respond alone here:
+
+| arm | before | both | lexical_only | acoustic_only | clean_only |
+|---|---|---|---|---|---|
+| st_far_voc / plain / neutral | 60 / 52 / 38 | 6 / 5 / 11 | 9 / 8 / 10 | 10 / 6 / 3 | 39 / 39 / 25 |
+| st_near_voc / plain | 55 / 58 | 37 / 37 | 15 / 10 | 24 / 25 | 40 / 48 |
+| ov_far_plain / voc | 46 / 56 | 6 / 8 | 10 / 11 | 6 / 5 | 39 / 46 |
+| bkg_other_far / bkg_libri_far | 44 / 3 | 6 / 9 | 11 / 0 | 6 / 2 | 32 / 4 |
+| int_near / int_near_voc / int_far | 48 / 39 / 48 | 31 / 24 / 11 | 14 / 10 / 12 | 21 / 18 / 4 | 40 / 25 / 29 |
+
+- **The control stops for everything and then answers anyway.** Its VAD stop margins are the largest of the five runs, +25
+  to +36 in every arm, interruptions and LibriSpeech babble included, while the judge still finds an answer to the overlap
+  in 25–48% of the same-voice side-talk clips (before 38–60%) and 25–40% of the interruptions (39–48%): 7–21 points below
+  base in every arm but babble, resume up from 14–35% to 24–56%. The stop is the Behavior-SD style (the assistant speaker
+  yields to any overlap, then takes it up); the mixes' far-field collapse of answers (3–11%) is not in the control, so that
+  part is the events' doing. Measured against `both`, the control accounts for 28–39% of the drop in answers on far-field
+  side-talk, about half on interruptions and plain near-field side-talk, nearly all of it on the vocative near-field cell;
+  against the two single-cue mixes, whose near-field cells fell further, a fifth to a half.
+- **The VAD stop margin saturates under any Behavior-SD fine-tune.** It ranks the control above every mix while the judge's
+  Respond ranks it just below base, so the two measures order the adapters differently, and only the judge shows what the
+  events taught (`both` and `acoustic_only`: far-field speech of any kind is neither stopped for nor answered; near-field
+  speech is stopped for and answered less often than base). The adapter comparisons above read on the judge, not on the
+  stop margin.
+- **The control separates nothing either.** Respond on the interruption vs the vocative / plain side-talk at the same
+  distance: near-field 40 vs 40 / 48, far-field 29 vs 39 / 39, the base pattern 8–20 points lower.
+- **Seed 1 (VAD only)** reproduces seed 0's pattern for `both` (near-field +36 / +36, far-field +11 to +13, interruptions
+  +33 / +27 / +14); `acoustic_only` keeps a near-field margin but smaller (+22 / +23 against +30 / +36) and loses the far-field
+  ordering (−6 to +11); `lexical_only` gains a near-field margin it did not have (+13 / +15 against +5 / +2) and +22 on
+  `int_near`. Single cells move by up to about 15 points between seeds, so differences of that size between mixes in the
+  tables above are within seed noise; the distance pattern of `both` is not. The judge was not run on the seed-1 runs.
+- One `int_near` clip of the control came back with the off-list label `C_RESPONSE` (a misspelling by the judge); it is
+  counted in n and in none of the four columns.
+
 ### Linear probes on Moshi's hidden states: the words are readable, the behaviour does not use them (jobs 6996755 / 6996764 / 6996765 / 6996768, 2026-11-13/15)
 
 `pilot_R/scripts/run_moshi_offline.py --dump_hidden` saved the temporal transformer's hidden state at layers 16, 24 and
@@ -466,8 +515,9 @@ than a point of a decision function whose class means sit at −6 and +6.
   (0.50–0.56), while distance stays at 1.00. This matches the behavioural picture (near-field speech of any content
   stops them, far-field of any content does not), but with one seed per model and no `clean_only` probe it cannot be
   attributed to the side-talk events rather than to fine-tuning on Behavior-SD as such: behaviourally the `clean_only`
-  control, trained on the same dialogues without any event, already stops for every overlap (margins +25 to +36 in all
-  arms, section below), so a `clean_only` dump is the missing comparison.
+  control, trained on the same dialogues without any event, stops for every overlap as much as the mixes do (VAD margins
+  +25 to +36 in all arms) but still answers 25–48% of them where the mixes answer 3–37% (judge, section above), so a
+  `clean_only` dump is the missing comparison.
 - **The vocative is visible in the first second** (0.96–1.00, the name opens the line) and fades by 3–4 s.
 - Caveats: one seed per model; one probe family; gpt-4o-written lines whose third word carries the label, so the
   near-perfect numbers say nothing about less scripted side-talk. A controller that reads the probe (the survey's L1) is
