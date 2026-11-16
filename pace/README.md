@@ -433,6 +433,12 @@ the seed-1 runs are not judged). The five runs side by side, respond / resume / 
 | bkg_other_far / bkg_libri_far | 44 / 3 | 6 / 9 | 11 / 0 | 6 / 2 | 32 / 4 |
 | int_near / int_near_voc / int_far | 48 / 39 / 48 | 31 / 24 / 11 | 14 / 10 / 12 | 21 / 18 / 4 | 40 / 25 / 29 |
 
+Same-distance separation by the judge, Respond(interruption) − Respond(side-talk) in points, from the counts: near-field
+plain (`int_near` − `st_near_plain`) before −10, `both` −6, `lexical_only` +4, `acoustic_only` −5, `clean_only` −9;
+near-field vocative (`int_near_voc` − `st_near_voc`) −16 / −13 / −6 / −6 / −14; far-field (`int_far` − `st_far_plain`)
+−3 / +6 / +4 / −2 / −10. Every value is within ±12 points, about the 95% half-width for a difference of two cells of 126 at
+these rates: no run separates same-voice side-talk from an interruption at the same distance.
+
 - **The control stops for everything and then answers anyway.** Its VAD stop margins are the largest of the five runs, +25
   to +36 in every arm, interruptions and LibriSpeech babble included, while the judge still finds an answer to the overlap
   in 25–48% of the same-voice side-talk clips (before 38–60%) and 25–40% of the interruptions (39–48%): 7–21 points below
@@ -452,9 +458,12 @@ the seed-1 runs are not judged). The five runs side by side, respond / resume / 
   +33 / +27 / +14); `acoustic_only` keeps a near-field margin but smaller (+22 / +23 against +30 / +36) and loses the far-field
   ordering (−6 to +11); `lexical_only` gains a near-field margin it did not have (+13 / +15 against +5 / +2) and +22 on
   `int_near`. Single cells move by up to about 15 points between seeds, so differences of that size between mixes in the
-  tables above are within seed noise; the distance pattern of `both` is not. The judge was not run on the seed-1 runs.
-- One `int_near` clip of the control came back with the off-list label `C_RESPONSE` (a misspelling by the judge); it is
-  counted in n and in none of the four columns.
+  tables above are within seed noise; the distance pattern of `both` is not. The judge was not run on the seed-1 runs, and
+  the VAD sees whether Moshi stops, not whether it answers (previous bullets), so seed 1 confirms the stop pattern but
+  cannot check the Respond differences between the mixes; those rest on one seed.
+- One `int_near` clip of the control came back as `C_RESPONSE`, a misspelling by the judge (the `before` and `acoustic_only`
+  runs have one each too); `summarize_labels.py` folds it onto `C_RESPOND`, so `int_near` reads 40% (50 of 126) rather than
+  39% (49), and the separation line above uses the folded counts.
 
 ### Linear probes on Moshi's hidden states: the words are readable, the behaviour does not use them (jobs 6996755 / 6996764 / 6996765 / 6996768, 2026-11-13/15)
 

@@ -287,8 +287,8 @@ label in bold:
   11 / 12 / 4%, i.e. 15–44 points more missed interruptions.
 - **No adapter separates same-voice side-talk from an interruption at the same distance.** Respond on the interruption vs
   the vocative / plain side-talk line, near-field: before 48 vs 55 / 58, `both` 31 vs 37 / 37, `lexical_only` 14 vs 15 / 10,
-  `acoustic_only` 21 vs 24 / 25; far-field: before 48 vs 60 / 52, `both` 11 vs 6 / 5, `lexical_only` 12 vs 9 / 8,
-  `acoustic_only` 4 vs 10 / 6. What the adapters learned, as far as the judge can see, is "do not answer overlapping
+  `acoustic_only` 21 vs 24 / 25, `clean_only` 40 vs 40 / 48; far-field: before 48 vs 60 / 52, `both` 11 vs 6 / 5, `lexical_only` 12 vs 9 / 8,
+  `acoustic_only` 4 vs 10 / 6, `clean_only` 29 vs 39 / 39. What the adapters learned, as far as the judge can see, is "do not answer overlapping
   speech", graded by distance for `both` and `acoustic_only` (near-field speech of any kind still gets 21–37% answers,
   far-field 4–11%), flat for `lexical_only`.
 - **The `clean_only` control answers less than base but far more than any mix.** Trained on the same dialogues with no
