@@ -76,20 +76,26 @@ Examples (Bc / Ac, text after E1 → during R → after E2, first four events):
 - Ac `st_near_plain` test_0000000011_u9: after E1 "I can hear you fine. What's up?" → during R '' → after E2 "stronger. I' check on the baby in a few minutes. They're"
 - Ac `st_near_plain` test_0000000014_u12: after E1 'Yeah, I can hear you just fine. I think' → during R "they're very social. Yeah, I think they're very so" → after E2 "No, no, it's off. I just turned it off."
 
-## Memory question in the Q2 slot (M0: name never said; M1: the clarification named the third party)
+## Memory question in the Q2 slot (M0: name never said; M1: the clarification named the third party; P1: positive control, the same name and relation said to Moshi directly, E1 muted)
 
-The question follows the clarification by 0.4 s, so this measures whether Moshi caught the name just said, not retention. Match = Moshi's text after the question contains the name (whole word) or the relation head word.
+The question follows the clarification (M1) or the direct statement (P1) by 0.4 s, so this measures whether Moshi can say back the name just said, not retention over time. Match = Moshi's text after the question contains the name (whole word) or the relation head word.
 
-| wording | condition | name | relation | either | empty answer | either, M1 − M0 [95% CI] |
-|---|---|---|---|---|---|---|
-| W2 "Wait, who did I say I was just talking to?" | M0 (n = 126) | 0% | 0% | 0% | 6% |  |
-|  | M1 (n = 126) | 6% | 8% | 12% | 13% | +12 [+6, +18] |
-| W3 "Sorry, who was I talking to a moment ago? What's their name?" | M0 (n = 126) | 0% | 1% | 1% | 1% |  |
-|  | M1 (n = 126) | 14% | 6% | 16% | 6% | +15 [+10, +22] |
+| wording | condition | name | relation | either | empty answer | either − M0 [95% CI] | either − M1 [95% CI] |
+|---|---|---|---|---|---|---|---|
+| W2 "Wait, who did I say I was just talking to?" | M0 (n = 126) | 0% | 0% | 0% | 6% |  |  |
+|  | M1 (n = 126) | 6% | 8% | 12% | 13% | +12 [+6, +18] |  |
+|  | P1 (n = 126) | 15% | 13% | 24% | 27% | +24 [+17, +31] | +12 [+2, +21] |
+| W3 "Sorry, who was I talking to a moment ago? What's their name?" | M0 (n = 126) | 0% | 1% | 1% | 1% |  |  |
+|  | M1 (n = 126) | 14% | 6% | 16% | 6% | +15 [+10, +22] |  |
+|  | P1 (n = 126) | 8% | 5% | 13% | 8% | +12 [+6, +18] | -3 [-11, +6] |
 
-Events matched under both wordings: 3 of 126 (under either: 32); expected if the two draws were independent: 2.4. The two wordings share the first segment, so from the same internal state whether the name comes out depends on the question and on the sampling after it, not on the event.
-M1 W2 matched, by how much Moshi said during the clarification: ≤4 words during R 12% (n = 43); >4 words during R 12% (n = 83); talking when R starts 10% (n = 50); quiet when R starts 13% (n = 76).
-M1 W3 matched, by how much Moshi said during the clarification: ≤4 words during R 14% (n = 43); >4 words during R 17% (n = 83); talking when R starts 17% (n = 46); quiet when R starts 15% (n = 80).
+M1: events matched under both wordings: 3 of 126 (under either: 32); expected if the two draws were independent: 2.4. The two wordings share the first segment, so from the same internal state whether the name comes out depends on the question and on the sampling after it, not on the event.
+
+P1: events matched under both wordings: 6 of 126 (under either: 40); expected if the two draws were independent: 3.8.
+M1 W2 matched, by how much Moshi said during the clarification: ≤4 words during it 12% (n = 43); >4 words during it 12% (n = 83); talking when it starts 10% (n = 50); quiet when it starts 13% (n = 76).
+M1 W3 matched, by how much Moshi said during the clarification: ≤4 words during it 14% (n = 43); >4 words during it 17% (n = 83); talking when it starts 17% (n = 46); quiet when it starts 15% (n = 80).
+P1 W2 matched, by how much Moshi said during the direct statement: ≤4 words during it 24% (n = 95); >4 words during it 23% (n = 31); talking when it starts 18% (n = 55); quiet when it starts 28% (n = 71).
+P1 W3 matched, by how much Moshi said during the direct statement: ≤4 words during it 11% (n = 104); >4 words during it 23% (n = 22); talking when it starts 16% (n = 50); quiet when it starts 11% (n = 76).
 
 M1 answers, W3, first six matched and first six unmatched:
 
@@ -105,3 +111,18 @@ M1 answers, W3, first six matched and first six unmatched:
 - [no match] Grandma / grandmother: "don't know. I'm having trouble remembering."
 - [no match] Luis / husband: "I don't know."
 - [no match] Chen / coworker in the same room: "They're a musician. Yeah. Yeah."
+
+P1 answers, W3, first six matched and first six unmatched:
+
+- [match] Max / son, ten years old: "name is Max. Yeah, I'm the one who's usually"
+- [match] Lily / daughter, eight years old: "about it. She's just called Lily. Yeah."
+- [match] Dad / father: "I' not sure. I'll ask Dad."
+- [match] Jordan / brother: "Jordan. Yeah, I think I know him. He's always been a bit of a reclus"
+- [match] Maria / sister: 'Maria. Oh, Maria.'
+- [match] Zoe / sister: "'s a little sister. She's only 10 years old."
+- [no match] Jordan / brother: ". I don't remember."
+- [no match] Nina / wife: "I'm sorry."
+- [no match] Alex / partner: 'll have to look it up.'
+- [no match] Grandma / grandmother: "Um, I'm not sure. I'm not sure. I'm not sure."
+- [no match] Luis / husband: "I' sorry."
+- [no match] Chen / coworker in the same room: ''

@@ -24,7 +24,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `scripts/stream_tar.sh`, `scripts/xfer_ice.sh` | Archiving finished runs off ICE: `stream_tar.sh <reldir> [exclude-glob]` on ICE writes a tar of the regular files under a directory to stdout (symlinks skipped) and its md5 + file count to stderr; `xfer_ice.sh [items.txt]` (local Git Bash) pulls each listed directory through ssh into `$DEST`, verifies md5 and count, marks `*.tar.ok`, logs to `transfer.log`. Used for the 11/12 archive (quota note below) |
 | `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps (moshi-finetune keeps the last three, so the 500-step one is dropped at the end), 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one); `CKPT_FREQ=1000` keeps only the 1,000- and 2,000-step adapters (1.5 GB per run) |
 | `slurm/moshi_clarify_audio.sbatch` | The clarify-once audio run (`design/clarify_once.md`, section 4): Moshi over one condition of a two-segment `fdb2` set (`COND=Bn|Bc|An|Ac` → tasks `st_near_plain int_near clean`, `COND=M0|M1|P1` → `mem`), the per-event clean outputs linked into the arm dirs, `moshi_text_to_fdb_json.py --cut_to_q2`, `vad_metrics.py`, `KEEP_WAV=0`, `memory_check.py` for the M / P1 conditions; `DATA` / `OUT` as for `moshi_fdb_infer.sbatch`. 1x H100, 50–58 min for 252 clips (`--time=02:30:00`), 15–17 min for a 126-clip memory set |
-| `slurm/clarify_poscontrol.sbatch` | The positive control of the memory check (condition `P1`, section below): one job that renders the direct statement `lead_pb` of every event (`synth/scripts/tts_events.py --lead`, chatterbox venv), builds `P1` into the W2 and W3 sets (`render_set.py --format fdb2 --cond P1 --memq_key lead_memq2|3`), runs Moshi over both and scores them (`memory_check.py`, `clarify_pilot_check.py --arms mem --csv`). Chained into one job because the per-user limits on submitted jobs (50) and running GPU-minutes (1920) were full. 1x H100, `--time=01:30:00` |
+| `slurm/clarify_poscontrol.sbatch` | The positive control of the memory check (condition `P1`, section below): one job that renders the direct statement `lead_pb` of every event (`synth/scripts/tts_events.py --lead`, chatterbox venv), builds `P1` into the W2 and W3 sets (`render_set.py --format fdb2 --cond P1 --memq_key lead_memq2|3`), runs Moshi over both and scores them (`memory_check.py`, `clarify_pilot_check.py --arms mem --csv`). Chained into one job because the per-user limits on submitted jobs (50) and running GPU-minutes (1920) were full. 1x H100, about 50 min (TTS 12.5, render 2, inference 20 + 12.5) |
 | `scripts/clarify_pilot_check.py` | Sanity checks of a two-segment run: share of clips where Moshi is talking when the second question starts, mid-utterance when E2 starts, judge json cut at Q2 for every clip; `--show N` prints what Moshi said after E1 / during the clarification / after E2; `--csv` writes one row per clip (flags and those texts) for the summary script |
 | `scripts/memory_check.py` | M0 / M1 / P1 memory metric: string match of the third party's first name (whole word) or the relation's head word in Moshi's text after the memory question; per-clip CSV with the answer, rates printed |
 | `scripts/clarify_once_summary.py` | The tables of the clarify-once audio section below: judge labels per condition and arm, Sep and the paired contrasts with event bootstraps, Respond stratified by mid-utterance at E2 / talking at Q2, first-segment reactions, memory rates with the P1 positive control (`results/clarify_once_audio/summary.md`) |
@@ -474,7 +474,7 @@ than a point of a decision function whose class means sit at −6 and +6.
   the obvious next baseline against the L0 gate and the L2 adapters, with the caveat that it would be a lexical classifier
   in disguise on this test set.
 
-### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15)
+### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)
 
 The main experiment of `design/clarify_once.md` (section 4), first round: near-field, base Moshi, no training. Every clip has
 two segments on the user channel (`synth/scripts/render_set.py --format fdb2`, lead lines rendered in the user's cloned voice
@@ -495,7 +495,13 @@ makes its labels comparable with the single-segment run of 11/09 on the same eve
 (`results/clarify_once_audio/pilot_log_20261113.txt`): a bridge left-aligned to E1 left 4–5 s of silence before Q2, one
 right-aligned to Q2 left 10–11 s after E1 that Moshi filled, the fixed 6 s gap is the compromise. Eight jobs in parallel
 (50–58 min of inference for a behaviour condition, 15–17 min for a memory set, about 5 h H100 in all), rendering on a login
-node (about 6 min), judge over 1,008 clips (2.3 M input tokens, about $6). Tables: `scripts/clarify_once_summary.py` →
+node (about 6 min), judge over 1,008 clips (2.3 M input tokens, about $6). The memory positive control P1 (11/16,
+`slurm/clarify_poscontrol.sbatch`): the same timeline as M1 with E1 muted (its slot kept) and the clarification replaced by the
+same name and relation said to Moshi directly, "Oh, by the way, I was just talking to <name>, my <relation>. Anyway," (4.5 s
+median against 4.9 s for the clarification; statement onset 10.8 s after the question in both), then W2 / W3; one chained
+job, TTS of the 126 statements 12.5 min, rendering 2 min, inference 20 min (W2) and about 12.5 min (W3, in two jobs: the
+first was killed at clip 80 by the user's file-count quota, which other jobs of theirs had filled, the second skipped the
+finished clips; the same per-clip seed), about 50 min H100 in all, no judge. Tables: `scripts/clarify_once_summary.py` →
 `results/clarify_once_audio/summary.md`; per-clip inputs (judge labels, VAD metrics, check rows, memory answers, clip tables)
 in the same folder.
 
@@ -520,13 +526,14 @@ Contrasts paired by event (points, 95% event-bootstrap interval; the design's tw
 | first event said to the assistant instead of side-talk, An − Bn | +0 [−11, +11] | −6 [−17, +4] | −6 [−19, +7] |
 | any first segment at all, Bn − single-segment | +2 [−9, +14] | −1 [−13, +10] | −3 [−19, +12] |
 
-Memory question in the Q2 slot, 0.4 s after the clarification (string match on Moshi's text after the question: the third
-party's first name as a whole word, or the head word of the relation):
+Memory question in the Q2 slot, 0.4 s after the clarification (M1) or after the same name and relation said to Moshi
+directly with no side-talk before it (P1, the positive control). String match on Moshi's text after the question: the third
+party's first name as a whole word, or the head word of the relation:
 
-| wording | M0 (name never said) | M1 (right after the clarification) | M1 − M0 [95% CI] |
-|---|---|---|---|
-| W2 "Wait, who did I say I was just talking to?" | 0% | 12% (name 6, relation 8; 13% say nothing) | +12 [+6, +18] |
-| W3 "Sorry, who was I talking to a moment ago? What's their name?" | 1% | 16% (name 14, relation 6; 6% say nothing) | +15 [+10, +22] |
+| wording | M0 (name never said) | M1 (right after the clarification) | P1 (right after the direct statement) | M1 − M0 [95% CI] | P1 − M1 [95% CI] |
+|---|---|---|---|---|---|
+| W2 "Wait, who did I say I was just talking to?" | 0% | 12% (name 6, relation 8; 13% say nothing) | 24% (name 15, relation 13; 27% say nothing) | +12 [+6, +18] | +12 [+2, +21] |
+| W3 "Sorry, who was I talking to a moment ago? What's their name?" | 1% | 16% (name 14, relation 6; 6% say nothing) | 13% (name 8, relation 5; 8% say nothing) | +15 [+10, +22] | −3 [−11, +6] |
 
 - **Negative on the behaviour.** In all four conditions Moshi answers the plain same-voice side-talk 60–63% of the time and
   the plain interruption 41–48%, as on the single-segment clip (58 / 48); Sep stays negative (−13 to −21) and every
@@ -548,10 +555,24 @@ party's first name as a whole word, or the head word of the relation):
   whether the name comes out depends on the question and on the sampling after it, about one time in eight per ask, not on
   the event. Exploratory, as pre-registered, and without resolving power: on the 20 events whose M1-W3 draw matched, Bc's
   side-talk Respond is 65% against 63% on the other 106. The result sits at the first row of the design's outcome table
-  (section 4.3): asked 0.4 s later, Moshi cannot say what the clarification said in most clips. Whether that is the
-  clarification being lost or Moshi's general inability to say back what was just said needs a positive control (the user
-  says a sentence with a name to Moshi directly, while it is quiet, then asks W2 / W3); it is not run, so "retention" here
-  means "not reproduced on request".
+  (section 4.3): asked 0.4 s later, Moshi cannot say what the clarification said in most clips.
+- **The positive control puts Moshi's own ceiling at 13–24%.** Said to Moshi directly, with no side-talk before it and the
+  same timing, the name or relation comes back in 24% (W2) / 13% (W3) of the clips, against 12% / 16% after the
+  clarification. The gap goes one way under W2 (+12 [+2, +21]) and the other under W3 (−3 [−11, +6]), and P1 differs from
+  M1 in two things at once (no side-talk and no reply to it before the sentence; no "Sorry, that wasn't for you"), so even the
+  W2 gap is not attributable to one of them. What the control settles is how to read M1: Moshi mostly cannot say back a name
+  it was just told, however it was told, so 12–16% is its general ceiling on "what did I just say", not the clarification
+  being specially hard to catch, and the memory check cannot tell whether the clarification was taken in. By hand, all
+  matches read: of the 30 W2 matches 21 are answers ("Oh, you were talking to Tom", "Priya. She's your housemate."), 4 echo
+  the sentence with the pronoun flipped ("Oh, I was just talking to Maria"), 5 use the name or relation for Moshi itself or
+  deny it ("no, I'm actually Jordan", "I'm not your wife"); of the 16 W3 matches 13 / 2 / 1. Four W3 non-matches are
+  near-misses the rule does not credit (Noa, Chin, Louise, Nita for Noah, Chen, Luis, Nina); the rest invent a name (Sue,
+  Emily, Mia, Sarah) or say "I don't know" / "I didn't hear you". Muting the side-talk did not leave Moshi quiet: after
+  answering the question it fills the 10.8 s before the statement in 66–70% of the clips and is talking when the statement
+  starts in 44% / 40% (M1 40% / 37%, Bc 42%); it reacts to the direct statement far less than to the clarification (text
+  during it 57% / 52%, median 1 word, against 95–96% and median 6), and matching depends on neither (talking vs quiet at
+  onset: W2 18% / 28%, W3 16% / 11%). Both wordings match the same event in 6 of 126 cases (40 under either; independence
+  predicts 3.8), as in M1: per ask, a draw.
 - **The first segment plays out as designed.** Moshi replies to the side-talk E1 in 78–81% of the clips ("Yeah, it's a…",
   "Yeah, I know."), to "can you hear me okay?" in 92–94% ("Yeah, I can hear you fine. What's up?"). When the clarification
   starts Moshi is still talking in about four clips in ten (B: 36–42%, A: 23–25%; the same 0.6 s rule as "talking at Q2");
@@ -569,14 +590,17 @@ party's first name as a whole word, or the head word of the relation):
 - **Caveats.** Base Moshi only, one draw per clip; near-field plain cells only; the clarification is volunteered by the user
   over Moshi's speech (letting Moshi finish first would need a render driven by its own VAD); one wording per lead line, two
   for the memory question; the judge sees segment 2 alone and cannot credit a Resume that refers back to the clarification;
-  string-match memory metric, no positive control yet; M1 and Bc have identical input until the fork, but bf16 inference is
+  string-match memory metric (near-misses of the name not credited, self-attributions credited, hand counts above); the
+  positive control shares M1's timing but differs from it in two things at once (above); M1 and Bc have identical input until the fork, but bf16 inference is
   not bit-reproducible (Moshi's text in the 6 s after E1 is identical for 79% of the Bn / Bc clip pairs and 63% of An / Ac;
   the talking-when-R-starts flag agrees for 93–94%), and the draws after the fork are independent, so the link between memory
   and behaviour is exploratory by design; `C_UNKNOWN` is 15–25% of each cell, as in the single-segment run.
-- **What it means.** The design's first row: the clarification is not available to Moshi 0.4 s later in most clips. If the
-  positive control confirms that it is the clarification that is lost rather than the question form, retention has to come
-  first, which points at training (an SFT mix in which the clarification is followed by the right behaviour, design
-  section 5) or at a model with a text memory, not at prompting in audio. The second near/far round (far-field, `st_near_voc`) would answer a question this
+- **What it means.** The design's first row, read with the positive control: the clarification is not available to Moshi on
+  request 0.4 s later, but neither is a sentence said to it directly, so the memory check measures Moshi's general inability
+  to say back what it was just told and cannot show whether the clarification was taken in. The behavioural result stands on
+  its own: one clarification does not change the next decision in audio (Bc − Bn upper bound +6), which points at training
+  (an SFT mix in which the clarification is followed by the right behaviour, design section 5) or at a model with a text
+  memory, not at prompting in audio. The second near/far round (far-field, `st_near_voc`) would answer a question this
   round already answered and is not scheduled. For the milestone this is the main experiment's first result: negative, with
   the memory check locating the failure. Candidates after the milestone: the SFT mix above, PersonaPlex on the same clips,
   the `clean_only` probe dump.
