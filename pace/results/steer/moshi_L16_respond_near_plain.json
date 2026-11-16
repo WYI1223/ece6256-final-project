@@ -1,0 +1,22 @@
+{
+  "proj_mean_interruption": -0.002663833787664771,
+  "proj_mean_sidetalk": 0.06550914794206619,
+  "gap_addressee": -0.06817298172973096,
+  "proj_mean_respond": 0.1291791796684265,
+  "proj_mean_no_respond": -0.07958901673555374,
+  "gap_respond": 0.20876819640398026,
+  "proj_std_all": 0.22649848461151123,
+  "auc_addressee": 0.42365835222978077,
+  "auc_respond": 0.7638502403238047,
+  "hidden_norm_mean": 4.245779514312744,
+  "hidden_norm_std": 0.31593239307403564,
+  "proj_within_clip_step_std": 0.2057340443134308,
+  "direction": "respond",
+  "cell": "near_plain",
+  "layer": "16",
+  "n_clips": 252,
+  "unit_norm": 1.0,
+  "gap": 0.20876819640398026,
+  "positive_side": "Moshi answered (C_RESPOND)",
+  "hook_position": "output of lm.transformer.layers[16] (residual stream after the layer), last position of the step"
+}

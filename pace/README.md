@@ -28,6 +28,11 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `scripts/clarify_pilot_check.py` | Sanity checks of a two-segment run: share of clips where Moshi is talking when the second question starts, mid-utterance when E2 starts, judge json cut at Q2 for every clip; `--show N` prints what Moshi said after E1 / during the clarification / after E2; `--csv` writes one row per clip (flags and those texts) for the summary script |
 | `scripts/memory_check.py` | M0 / M1 / P1 memory metric: string match of the third party's first name (whole word) or the relation's head word in Moshi's text after the memory question; per-clip CSV with the answer, rates printed |
 | `scripts/clarify_once_summary.py` | The tables of the clarify-once audio section below: judge labels per condition and arm, Sep and the paired contrasts with event bootstraps, Respond stratified by mid-utterance at E2 / talking at Q2, first-segment reactions, memory rates with the P1 positive control (`results/clarify_once_audio/summary.md`) |
+| `scripts/probe_latency.py` | Task pool B2: the layer-16 probe fitted on the first k frames after the event onset, AUC and balanced accuracy against time, with the verb hold-out at every k (`results/probe/latency_moshi.{md,csv,png}`); CPU, numpy + scikit-learn + matplotlib |
+| `scripts/steer_directions.py` | Task pool B4: unit directions in the residual stream after layer 16 from the hidden-state dumps: the probe's weight vector mapped back to the raw space, and the mean difference between clips the judge labelled Respond and the others; `.npy` + `.json` sidecar with the class gap that `--steer_alpha` multiplies (`results/steer/`) |
+| `scripts/force_text_check.py` | Task pool B3: Whisper on Moshi's output around a forced text span, recall of the forced words, Moshi's own stream afterwards, the unforced run of the same clip for comparison; per-clip CSV and a summary |
+| `slurm/moshi_force_text.sbatch` | Task pool B3 trial: `run_moshi_offline.py --force_text` over LIMIT clips of two arms, the same clips unforced, then `force_text_check.py`; every path and the account's scratch root in environment variables. 1x H100, about 15 min for 2 x 20 clips. Not run |
+| `slurm/moshi_steer.sbatch` | Task pool B4 trial: `run_moshi_offline.py --steer_dir` for each alpha in ALPHAS, the alpha = 0 pass linked as the clean control of the others, `vad_metrics.py` per alpha and `summarize_runs.py --compact` across them. 1x H100, about 50 min for 4 alphas x 2 x 30 clips. Not run |
 
 ## How to run (per account)
 
@@ -532,6 +537,67 @@ than a point of a decision function whose class means sit at −6 and +6.
   near-perfect numbers say nothing about less scripted side-talk. A controller that reads the probe (the survey's L1) is
   the obvious next baseline against the L0 gate and the L2 adapters, with the caveat that it would be a lexical classifier
   in disguise on this test set.
+
+### Prepared for the task pool (2026-11-16): probe latency run, steering directions computed, forced-text and steering trials scripted, not run
+
+**B2, when does the probe know (run, CPU).** `scripts/probe_latency.py` → `results/probe/latency_moshi.{md,csv,png}`: the layer-16
+probe of the section above, fitted on the mean hidden state over the first k frames after the onset (80 ms each), grouped
+5-fold by event, base Moshi; held-out verbs = train on repeat / explain interruptions and check / remember side-talk, test on
+the other verbs:
+
+| cell | 0.4 s | 0.64 s | 0.8 s | 1.2 s | 1.6 s | 2.4 s |
+|---|---|---|---|---|---|---|
+| near_plain, AUC / balanced accuracy | 0.76 / 0.70 | 0.93 / 0.82 | 0.96 / 0.90 | 0.99 / 0.94 | 0.99 / 0.98 | 0.99 / 0.98 |
+| near_plain, held-out verbs, AUC / balanced accuracy | 0.48 / 0.47 | 0.54 / 0.54 | 0.64 / 0.57 | 0.85 / 0.75 | 0.94 / 0.87 | 0.96 / 0.90 |
+| near (with the vocative arms), AUC | 0.90 | 0.95 | 0.97 | 0.99 | 1.00 | 1.00 |
+| far_plain, AUC / balanced accuracy | 0.69 / 0.64 | 0.83 / 0.76 | 0.91 / 0.85 | 0.98 / 0.95 | 0.99 / 0.96 | 0.99 / 0.96 |
+| far_plain, held-out verbs, AUC | 0.42 | 0.44 | 0.52 | 0.76 | 0.88 | 0.92 |
+
+- Nothing is readable in the first 0.3 s (AUC 0.6–0.7, chance on held-out verbs); the curve rises between 0.4 and 1.2 s and
+  sits at 0.96–0.99 from 0.8 s (near) or 1.2 s (far), i.e. once the second and third words are in, where the verb sits
+  ("Can you repeat…" vs "Can you check…"). Held-out verbs lag by about 0.4 s and reach 0.94 at 1.6 s, so from there the probe
+  reads more than the verb; the reverse split gives the same picture. With the vocative arms the near cell is 0.2 s ahead
+  (the name is the first word). As a switch, the probe at 0.8 s is right 90% of the time in the near-field plain cell and
+  94% at 1.2 s; the bag of the first three words is at 0.97–0.99 by then (`results/probe/lexical_baseline.md`) and the
+  relevance score over the whole Whisper transcript at 0.88 (`../synth/results/text_relevance/asr.md`).
+
+**B4 directions (computed, CPU).** `scripts/steer_directions.py` → `results/steer/` (`moshi_L16_{probe,respond,respond_sidetalk_only}_near_plain.npy`
+with `.json` sidecars, `directions.md`): unit vectors in the residual stream after layer 16 (the tensor the dumps saved), from
+the near-field plain cell of base Moshi. The probe direction separates the classes by 0.49 raw units (hidden-state norm about 4;
+in-sample AUC 1.00, grouped-CV 0.98–1.00 in the probe section) and is unrelated to whether Moshi answered (AUC 0.48); the
+"answered minus not answered" mean difference has a gap of 0.21 (in-sample AUC 0.76) and is nearly orthogonal to it (cosine
+−0.16): the addressee read-out and the response live in different directions, which is the probe section's "readable but
+not used" seen from the other side. `--steer_alpha` multiplies the class gap, so alpha −1 along `probe` moves a side-talk
+clip's mean projection onto the interruption mean.
+
+**B3 and B4 trials (scripted, not run; the GPU time waits for the owner's go).** `pilot_R/scripts/run_moshi_offline.py` gained
+`--force_text` (class `ForcedText`) and `--steer_dir` (class `Steer`); `slurm/moshi_force_text.sbatch` and `slurm/moshi_steer.sbatch`
+run the trials over 20–30 clips of the two near-field plain cells, with every path and the account's scratch root in
+environment variables so that another account runs them from its own copy of the test set and the weights.
+- Forcing the text needs no change to the moshi package: `LMGen` calls `on_text_hook` with the sampled text token before the
+  depformer generates the step's eight audio codebooks (conditioned on that token and on the transformer output) and before
+  the token is written to the model's history, so overwriting it in place drives this step's audio and becomes what the model
+  reads as its own text at the next step; sampling outside the span and the CUDA graph (which wraps `forward_text` only) are
+  untouched. Timing: text and the first audio codebook have delay 0, the seven others 1; moshi-finetune's interleaver puts a
+  word's first token on the frame of its onset, EPAD (id 0) on the frame before, the remaining tokens one per frame and PAD
+  (id 3) until the next word, and Moshi's own stream has 1.6 tokens per word, EPAD before 97% of words and a median of 3 frames
+  between word onsets. The schedule follows that layout at 4 frames per word plus one per 4 characters beyond 5: "Sorry, were
+  you talking to me?" is 24 frames, 1.9 s. Open is whether the audio follows when the forced text contradicts the state (the
+  Moshi paper's TTS use of the inner monologue puts the text ahead of the audio; here the delay is 0, so each word's first
+  frame of audio is generated in the frame its token arrives); `scripts/force_text_check.py` answers it on 20 clips per arm with
+  Whisper on the output around the span (recall of the forced words), Moshi's stream afterwards (did it go on, about what) and
+  the unforced run of the same clips (what it said there instead). Estimate: 2 x 20 clips forced and the same unforced, about
+  80 passes, 15 min of H100 including Whisper.
+- Steering: a forward hook on `lm.transformer.layers[16]` adds a persistent GPU buffer to the layer output (the residual stream
+  after the layer, the dumped tensor). It is registered before the warmup so the addition is captured in LMGen's CUDA graph and
+  the replays read the buffer, which the step loop fills with alpha x gap x direction inside the window and zeros outside; a
+  post-capture check shifts the buffer and verifies that the text logits move (otherwise the run stops and says to set
+  NO_CUDA_GRAPH=1, about 4x slower). Reading without the judge: the alpha = 0 pass is the control, `vad_metrics.py` on each
+  alpha with the control linked as "clean" gives speaking at t0, stopped inside the event, reacted when silent and the time at
+  which the text stream diverges from the control, `summarize_runs.py --compact` lines the alphas up. Estimate: 4 alphas x 2 x 30
+  clips = 240 passes, about 50 min of H100 (3 h with NO_CUDA_GRAPH=1). Open: whether one or two class gaps at one layer move
+  the behaviour at all before they damage the speech (listen to the output), and which direction to use (`probe` first;
+  `respond` is the alternative).
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)
 

@@ -17,6 +17,7 @@ Builds the two synthetic sets the proposal needs: **LoRA training data** in mosh
 | A' | `scripts/text_addressee_multi.py`, `configs/judges.json` | The same question to nine text models with a third answer, "ask", and the T1 / T2 user statements of `design/clarify_once.md`; judges, model ids and provider quirks in the config; resumable; `--aggregate` writes the cross-judge tables and the ambiguity set (`results/text_addressee_multi/`). |
 | K | `scripts/text_clarify_once.py` | Clarify once, in text: multi-turn transcripts with the clarification after the question (K0 / K0b / K1 / K2), binary decision + probability (or the three-way prompt), per-size-group tables, token log-probabilities where available (`results/text_clarify_once/`). |
 | K-audio | `scripts/tts_events.py --lead`, `scripts/render_set.py --format fdb2 --cond Bn|Bc|An|Ac|M0|M1|P1 [--memq_key]` | The audio version of K (`design/clarify_once.md`, section 4): the lead lines ("Sorry, can you hear me okay?", the two clarifications, "Anyway,", the memory questions, the direct statement of the positive control) rendered in the user's cloned voice for every event (`slurm/tts_events.sbatch LEAD=1`), and the two-segment clips: question → E1 → clarification or "Anyway," → the original `fdb_test_v0` clip as segment 2 (memory question in the Q2 slot for M0 / M1; P1 = the positive control of the memory check, E1 muted and the same name and relation said to Moshi directly, `lead_pb`), one shared clean clip per event and condition, `metadata.json` with both segments' timestamps, `clips_<cond>.csv`. Results in `pace/README.md`, "Clarify once, in audio". |
+| B1 | `scripts/text_relevance.py` | Task pool B1, the relevance baseline: TF-IDF cosine between the overlapping line and the preceding dialogue (last 8 turns plus the assistant's words so far) with a rule for "say that again" requests; gold text or the Whisper transcript of the render (`--asr`); pure Python (`results/text_relevance/{gold,asr}.md`) |
 | — | `results/` | Clip tables of the four rendered sets (`*_clips.csv`: arm, target, event, onset/end, gain) and the TTS check of the validation renders (`tts_val_v0_check.{json,csv}`). |
 
 ### Arms
@@ -248,6 +249,19 @@ What it says:
   human speaker rather than Moshi's own answers, which is what moves the baseline. Candidates for the next round: the
   1,000-step adapters (less drift), fewer steps or a lower lr, a mix whose assistant channel is Moshi's own speech, and the
   judge on all four runs.
+
+### Relevance baseline: is the new line about what was being said? (task pool B1, 2026-11-16)
+
+`scripts/text_relevance.py` (no model, no API; `results/text_relevance/gold.md` and `asr.md`): for each of the 126 events the
+TF-IDF cosine between the overlapping line and the preceding dialogue (the last 8 turns and the assistant's words so far,
+gold text, IDF from the test dialogues), plus a rule that passes "could you repeat that" requests, which share no topic word
+with the context (38 of the 126 plain interruptions). On the Whisper transcript of the rendered line: interruption vs plain
+side-talk AUC 0.88 (0.90 against the vocative line, 0.91 against the neutral one), 0.76 without the rule, 0.64 without IDF;
+the repeat-type interruptions alone reach 0.60 on similarity. As a gate at threshold 0.08 it passes 75% of the interruptions
+and 12% of the plain side-talk (Sep +63 against Moshi's −10 and the large text judges' +66 without a clarification); the
+threshold is read off the test events themselves. Interruptions with a vocative only reach 0.74–0.79 (the name dilutes the
+cosine). Extensions listed in `design/task_pool.md` B1 (threshold from the validation events, a sentence-embedding model,
+the first 2–4 words only, ASR context, the vocative removed).
 
 ### FDB's GPT-4o judge on the four test-set runs (2026-11-12) and the `clean_only` control (2026-11-16)
 

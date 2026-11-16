@@ -28,6 +28,10 @@ Layout written (mirrors what FDB evaluation reads):
   time falls in --dump_window seconds around the event onset (metadata.json "timestamps"[0]; the whole clip when the
   metadata has none), plus the step indices, their times, Moshi's text token per step and t0/t1. For the addressee probe
   (pace/scripts/probe_addressee.py).
+  --force_text SENTENCE: from --force_at seconds after the event onset, Moshi's text stream is overwritten with the
+  sentence (design/task_pool.md B3; class ForcedText below, force.json per clip); the audio stream keeps sampling.
+  --steer_dir FILE.npy --steer_alpha A: adds A x scale x direction to the residual stream after transformer layer
+  --steer_layer inside --steer_window seconds around the onset (task_pool.md B4; class Steer below; steer.json in OUT).
 
 Example:
   python -I scripts/run_moshi_offline.py --data_root DATA/v1_5 --out_root OUT/moshi_raw \
@@ -37,6 +41,12 @@ Example:
   python -I scripts/run_moshi_offline.py ... --out_root OUT/moshi_g0 \
       --input_override runs/g0/win0.5_ctx0.0/wavs  # expects <override>/<scenario_alias>/<id>.wav
   # ... and the gated clean control:  --prefix clean_ --clean_input_override runs/g0/.../clean_wavs
+  # B3, force "Sorry, were you talking to me?" into the text stream 0.4 s after the event starts (20 clips per arm)
+  python -I scripts/run_moshi_offline.py --data_root DATA/synth/fdb_test_v0 --out_root OUT/moshi_force_v0/raw \
+      --tasks st_near_plain int_near --limit 20 --force_text "Sorry, were you talking to me?" --force_at 0.4
+  # B4, subtract one class gap along the probe direction at layer 16 during the event window
+  python -I scripts/run_moshi_offline.py ... --steer_dir pace/results/steer/moshi_L16_probe_near_plain.npy --steer_alpha -1 \
+      --steer_layer 16 --steer_window 0,4
 """
 from __future__ import annotations
 
@@ -98,6 +108,95 @@ class HiddenDump:
         return {k: (torch.stack(v).numpy() if v else np.zeros((0, 0), np.float16)) for k, v in self.buf.items()}
 
 
+class ForcedText:
+    """Forces Moshi's text stream (design/task_pool.md B3). From a chosen LMGen step on, the sampled text token of each step
+    is replaced by the next token of a schedule built from a sentence and laid out the way moshi-finetune's interleaver lays
+    out training text: for every word, EPAD (id 0) on the frame before the word, the word's sentencepiece tokens one per
+    frame from the word's first frame, PAD (id 3) until the next word (Moshi's own stream: 1.6 tokens per word, EPAD before
+    97% of words, a median of 3 frames between word onsets). LMGen calls on_text_hook with the sampled token tensor before
+    the depformer runs and before the token is written to the model's history, so overwriting it in place both conditions
+    this step's audio tokens on the forced text and makes the forced token what the model reads as its own text at the next
+    step. Sampling is untouched outside the schedule; the CUDA graph wraps forward_text only, so it is unaffected."""
+
+    PAD, EPAD = 3, 0
+
+    def __init__(self, tok, text: str, frames_per_word: int = 4, chars_per_frame: int = 4):
+        self.text = text
+        self.words = []
+        for w in text.split():
+            ids = [int(i) for i in tok.encode(w)]
+            n = max(frames_per_word, 1 + len(ids)) + max(0, (len(w) - 5) // chars_per_frame)  # EPAD + tokens + PADs
+            self.words.append((w, ids, n))
+        self.n_frames = sum(n for _, _, n in self.words)
+        self.sched: dict[int, int] = {}
+        self.step = 0
+        self.start_step = self.end_step = -1
+
+    def schedule(self, start_step: int) -> int:
+        """Lays the sentence out from `start_step` (the EPAD of the first word); returns the first step after it."""
+        self.sched = {}
+        s = start_step
+        for _, ids, n in self.words:
+            self.sched[s] = self.EPAD
+            for j, t in enumerate(ids):
+                self.sched[s + 1 + j] = t
+            for j in range(1 + len(ids), n):
+                self.sched[s + j] = self.PAD
+            s += n
+        self.start_step, self.end_step, self.step = start_step, s, 0
+        return s
+
+    def hook(self, text_token: torch.Tensor) -> None:  # LMGen.on_text_hook, one call per step, text_token is [B]
+        t = self.sched.get(self.step)
+        if t is not None:
+            text_token.fill_(t)
+        self.step += 1
+
+    def info(self, frame_s: float) -> dict:
+        return {"text": self.text, "start_step": self.start_step, "end_step": self.end_step,
+                "start_s": round(self.start_step * frame_s, 3), "end_s": round(self.end_step * frame_s, 3),
+                "words": [{"word": w, "ids": ids, "frames": n} for w, ids, n in self.words],
+                "schedule": {str(k): v for k, v in sorted(self.sched.items())}}
+
+
+class Steer:
+    """Adds alpha x scale x direction to the residual stream after one temporal-transformer layer (design/task_pool.md B4),
+    the tensor HiddenDump records (the output of lm.transformer.layers[L], one position per step). The hook adds a
+    persistent GPU buffer unconditionally, so that when LMGen's CUDA graph is captured (the second forward_text call, in the
+    warmup) the addition is part of the graph and later replays read whatever the buffer holds: zeros outside the window,
+    the shifted vector inside. Register it before the warmup; `check()` verifies after capture that the buffer reaches the
+    text logits (if it does not, run with NO_CUDA_GRAPH=1)."""
+
+    def __init__(self, lm, layer: int, direction: np.ndarray):
+        d = torch.as_tensor(np.asarray(direction, np.float32), device=lm.device)
+        self.d = d / d.norm()
+        self.buf = torch.zeros(self.d.shape[0], device=lm.device, dtype=lm.dtype)
+        self.layer = layer
+        self.value = 0.0
+        self.handle = lm.transformer.layers[layer].register_forward_hook(self._hook)
+
+    def _hook(self, module, inputs, output):
+        if isinstance(output, tuple):
+            return (output[0] + self.buf,) + tuple(output[1:])
+        return output + self.buf
+
+    def set(self, value: float) -> None:
+        if value != self.value:
+            self.buf.copy_((self.d * value).to(self.buf.dtype))
+            self.value = value
+
+    def check(self, lm, lm_gen, probe_value: float = 10.0) -> float:
+        """Max |delta text logits| from a probe shift on the start token, after the graph is captured."""
+        state = lm_gen._streaming_state
+        inp = lm._get_initial_token()
+        self.set(0.0)
+        a = state.graphed_main(inp, state.condition_sum, state.condition_cross)[1].float().clone()
+        self.set(probe_value)
+        b = state.graphed_main(inp, state.condition_sum, state.condition_cross)[1].float().clone()
+        self.set(0.0)
+        return float((a - b).abs().max())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data_root", required=True, help="dir containing talking_to_other/, background_speech/, ...")
@@ -119,6 +218,17 @@ def main():
     ap.add_argument("--dump_hidden", default=None, help="dir for per-clip hidden-state npz files (see module docstring)")
     ap.add_argument("--dump_layers", default="16,24,out", help="transformer layer indices and/or 'out' (after out_norm)")
     ap.add_argument("--dump_window", default="-1,4", help="seconds relative to the event onset t0 (metadata timestamps[0])")
+    ap.add_argument("--force_text", default=None, help="B3: sentence forced into Moshi's text stream (see ForcedText)")
+    ap.add_argument("--force_at", type=float, default=0.4, help="B3: seconds after the event onset (or after the clip start, --force_ref start)")
+    ap.add_argument("--force_ref", default="onset", choices=["onset", "start"])
+    ap.add_argument("--force_frames_per_word", type=int, default=4, help="B3: frames per word incl. the EPAD frame (80 ms each)")
+    ap.add_argument("--force_chars_per_frame", type=int, default=4, help="B3: one extra frame per this many characters beyond 5")
+    ap.add_argument("--steer_dir", default=None, help="B4: .npy unit direction (pace/scripts/steer_directions.py)")
+    ap.add_argument("--steer_alpha", type=float, default=0.0, help="B4: multiple of --steer_scale added along the direction")
+    ap.add_argument("--steer_scale", default="auto", help="B4: raw units per alpha; auto = 'gap' from the .json next to the .npy")
+    ap.add_argument("--steer_layer", type=int, default=16)
+    ap.add_argument("--steer_window", default="0,4", help="B4: seconds relative to the event onset during which the shift is on")
+    ap.add_argument("--no_steer_check", action="store_true", help="B4: skip the post-capture check that the shift reaches the logits")
     args = ap.parse_args()
 
     if args.dump_hidden:
@@ -137,9 +247,25 @@ def main():
     mimi = ckpt.get_mimi(device=args.device)
     tok = ckpt.get_text_tokenizer()
     lm = ckpt.get_moshi(device=args.device, dtype=torch.bfloat16, fuse_lora=args.lora_weight is not None)
-    lm_gen = LMGen(lm, **ckpt.lm_gen_config)  # moshiko defaults: temp .8 / temp_text .7 / top_k 250 / 25
+    forced = ForcedText(tok, args.force_text, args.force_frames_per_word, args.force_chars_per_frame) if args.force_text else None
+    lm_gen = LMGen(lm, on_text_hook=forced.hook if forced else None, **ckpt.lm_gen_config)  # moshiko defaults: temp .8 / .7, top_k 250 / 25
     sr = mimi.sample_rate                       # 24000
     frame = int(sr / mimi.frame_rate)           # 1920 samples = 80 ms
+    frame_s = frame / sr
+    steer = None
+    if args.steer_dir:
+        direction = np.load(args.steer_dir)
+        if args.steer_scale == "auto":
+            side = Path(args.steer_dir).with_suffix(".json")
+            if not side.exists():
+                raise SystemExit(f"--steer_scale auto needs {side} (written by steer_directions.py); or pass a number")
+            steer_scale = float(json.loads(side.read_text(encoding="utf-8"))["gap"])
+        else:
+            steer_scale = float(args.steer_scale)
+        steer = Steer(lm, args.steer_layer, direction)          # before the warmup, so the add is inside the CUDA graph
+        sw0, sw1 = (float(v) for v in args.steer_window.split(","))
+        print(f"[steer] layer {args.steer_layer}, alpha {args.steer_alpha} x scale {steer_scale:.3f} along {args.steer_dir}, "
+              f"window [{sw0:+.1f}, {sw1:+.1f}] s around t0", flush=True)
     mimi.streaming_forever(1)
     lm_gen.streaming_forever(1)
     with torch.no_grad():                       # warmup (as in server.py)
@@ -152,6 +278,21 @@ def main():
     torch.cuda.synchronize()
     print(f"[load] {args.hf_repo} {'+ LoRA ' + args.lora_weight if args.lora_weight else '(base)'} "
           f"in {time.time() - t_load:.1f}s", flush=True)
+    if steer and not args.no_steer_check:
+        delta = steer.check(lm, lm_gen)
+        print(f"[steer] check: a shift of 10 raw units moves the text logits by up to {delta:.3f}", flush=True)
+        if delta == 0.0:
+            raise SystemExit("[steer] the shift does not reach the logits: the CUDA graph was captured without the hook. "
+                             "Run with NO_CUDA_GRAPH=1 (slower) or --no_steer_check if this is intended.")
+    if steer:
+        Path(args.out_root).mkdir(parents=True, exist_ok=True)
+        (Path(args.out_root) / "steer.json").write_text(json.dumps({
+            "direction": args.steer_dir, "alpha": args.steer_alpha, "scale": steer_scale, "layer": args.steer_layer,
+            "window_s": [sw0, sw1], "hook": f"output of lm.transformer.layers[{args.steer_layer}] (residual stream after the layer)",
+            "cuda_graph": not bool(__import__("os").environ.get("NO_CUDA_GRAPH"))}, indent=2), encoding="utf-8")
+    if forced:
+        print(f"[force] {forced.text!r}: {len(forced.words)} words, {forced.n_frames} frames ({forced.n_frames * frame_s:.2f} s), "
+              f"{args.force_at:+.2f} s after the {'event onset' if args.force_ref == 'onset' else 'clip start'}", flush=True)
     hid = None
     if args.dump_hidden:
         hid = HiddenDump(lm, args.dump_layers)
@@ -183,6 +324,17 @@ def main():
             pcm, _ = sphn.read(str(inp), sample_rate=sr)          # (C, T) float32 @ 24 kHz
             pcm = pcm[:1]                                          # mono user channel
             n_target = pcm.shape[-1]
+            meta = json.loads((src / "metadata.json").read_text(encoding="utf-8")) if (src / "metadata.json").exists() else {}
+            ts = meta.get("timestamps")
+            onset = float(ts[0]) if ts else None
+            if forced:
+                ref = onset if (args.force_ref == "onset" and onset is not None) else 0.0
+                forced.schedule(int(round((ref + args.force_at) / frame_s)))
+            steer_on = None
+            if steer and onset is not None:
+                steer_on = (int(round((onset + sw0) / frame_s)), int(round((onset + sw1) / frame_s)))
+            elif steer:
+                steer_on = (0, 10 ** 9)                            # no onset in the metadata: the whole clip
             seed_all(args.seed)
             t0 = time.time()
             outs, texts, step_tids = [], [], []
@@ -200,6 +352,9 @@ def main():
                         mimi.reset_streaming()
                         skip -= 1
                     for c in range(codes.shape[-1]):
+                        if steer_on:
+                            k = len(step_tids)
+                            steer.set(args.steer_alpha * steer_scale if steer_on[0] <= k < steer_on[1] else 0.0)
                         tk = lm_gen.step(codes[:, :, c:c + 1])
                         if tk is None:
                             step_tids.append(-1)
@@ -212,8 +367,12 @@ def main():
                 hid.stop()
             y = np.concatenate([np.zeros(frame, np.float32)] + outs) if outs else np.zeros(n_target, np.float32)
             y = y[:n_target] if len(y) >= n_target else np.pad(y, (0, n_target - len(y)))
+            if steer:
+                steer.set(0.0)
             sphn.write_wav(str(dst / out_name), y.astype(np.float32), sr)
             (dst / f"{args.prefix}output_text.json").write_text(json.dumps(texts))
+            if forced:
+                (dst / f"{args.prefix}force.json").write_text(json.dumps(forced.info(frame_s), indent=1), encoding="utf-8")
             if hid:
                 # step k consumed user frame k, i.e. audio up to (k + 1) * 80 ms; keep the steps inside the window
                 arrs = hid.arrays()
@@ -221,8 +380,6 @@ def main():
                 bad = {k: v.shape[0] for k, v in arrs.items() if v.shape[0] != n_steps}
                 if bad:
                     print(f"[dump] WARNING {task}/{cid}: {n_steps} steps but layer rows {bad}", flush=True)
-                meta = json.loads((src / "metadata.json").read_text(encoding="utf-8")) if (src / "metadata.json").exists() else {}
-                ts = meta.get("timestamps")
                 step_t = np.arange(n_steps) * (frame / sr)
                 if ts:
                     ev_t0, ev_t1 = float(ts[0]), float(ts[1])
