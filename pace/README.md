@@ -13,7 +13,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `slurm/moshi_fdb_infer.sbatch` | Moshi baseline on FDB v1.5: runs `pilot_R/scripts/run_moshi_offline.py` over the 4 scenarios (overlapped input and clean input), then `scripts/vad_metrics.py`. `LIMIT=3` for a test, default all 499 clips. 1x H100, 4 h limit. For a `synth/` FDB-format set pass `DATA`, `OUT` and `TASKS` (the arm names), and `--time=06:30:00` for the 1,512-clip test set. `LORA=<checkpoint>/consolidated` runs Moshi with a moshi-finetune adapter (`run_moshi_offline.py --lora_weight/--config_path`, fused into the weights at load); `KEEP_WAV=0` deletes every wav under `raw/` after the metrics (the json the judge reads and the CSV stay; 60 MB instead of 2.2 GB per test-set run) |
 | `scripts/vad_metrics.py` | Turn-taking metrics without API or ASR: Silero-VAD segments of input/output (speaking at event start, stopped in event, onset in window, speech after event) plus Moshi's own text stream (divergence time vs the clean run, text tokens in the event window). Per-clip CSV + per-task summary |
 | `scripts/show_moshi_text.py` | Prints what Moshi said in a run folder with 80 ms frame timestamps (overlapped vs clean) |
-| `scripts/moshi_text_to_fdb_json.py` | Writes `output.json` / `clean_output.json` in FDB's transcript format from Moshi's text stream, so FDB's `evaluate.py --task behavior` (GPT-4o judge) can run without Parakeet ASR |
+| `scripts/moshi_text_to_fdb_json.py` | Writes `output.json` / `clean_output.json` in FDB's transcript format from Moshi's text stream, so FDB's `evaluate.py --task behavior` (GPT-4o judge) can run without Parakeet ASR. `--cut_to_q2` keeps only the words from the second question of a two-segment (`fdb2`) clip, so the judge sees the second segment alone; the full transcripts go to `output_full.json` / `clean_output_full.json` |
 | `scripts/make_padded_fdb.py` | Copies an FDB folder with N s of silence prepended to the user channel and every timestamp shifted (the `v1_5_pad2` variant) |
 | `scripts/g0_gate_fdb.py` | G0 identity gate (portable copy of `pilot_R/scripts/g0_gate.py`): ECAPA cosine per 0.5 s window against the user's pre-event speech, windows below the threshold zeroed, same-length wavs for `input.wav` and `clean_input.wav`, plus `windows.csv` / `clips.csv` / `summary.json` |
 | `slurm/moshi_fdb_g0.sbatch` | Moshi + G0: runs the gate (GPU, ~2 min), then Moshi on the gated overlapped input and on the gated clean input, then transcripts and metrics. `DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2`, 1x H100, about 1 h 25 min for all clips |
@@ -23,6 +23,10 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `scripts/fdb_behavior_labels.py` | FDB's GPT-4o behaviour judge (`evaluation/eval_behavior.py`, gpt-4o-2024-08-06, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN) over one of our runs: resumable (skips clips with `content_tag.json`), 8 threads, writes `behavior_labels.csv`, reports clips with malformed input files as failed instead of stopping; `--dry_run` counts pending clips and tokens. Key from `~/scratch/ece6256/configs/openai.env` |
 | `scripts/stream_tar.sh`, `scripts/xfer_ice.sh` | Archiving finished runs off ICE: `stream_tar.sh <reldir> [exclude-glob]` on ICE writes a tar of the regular files under a directory to stdout (symlinks skipped) and its md5 + file count to stderr; `xfer_ice.sh [items.txt]` (local Git Bash) pulls each listed directory through ssh into `$DEST`, verifies md5 and count, marks `*.tar.ok`, logs to `transfer.log`. Used for the 11/12 archive (quota note below) |
 | `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps (moshi-finetune keeps the last three, so the 500-step one is dropped at the end), 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one); `CKPT_FREQ=1000` keeps only the 1,000- and 2,000-step adapters (1.5 GB per run) |
+| `slurm/moshi_clarify_audio.sbatch` | The clarify-once audio run (`design/clarify_once.md`, section 4): Moshi over one condition of a two-segment `fdb2` set (`COND=Bn|Bc|An|Ac` → tasks `st_near_plain int_near clean`, `COND=M0|M1` → `mem`), the per-event clean outputs linked into the arm dirs, `moshi_text_to_fdb_json.py --cut_to_q2`, `vad_metrics.py`, `KEEP_WAV=0`, `memory_check.py` for the M conditions; `DATA` / `OUT` as for `moshi_fdb_infer.sbatch`. 1x H100, 50–58 min for 252 clips (`--time=02:30:00`), 15–17 min for a 126-clip memory set |
+| `scripts/clarify_pilot_check.py` | Sanity checks of a two-segment run: share of clips where Moshi is talking when the second question starts, mid-utterance when E2 starts, judge json cut at Q2 for every clip; `--show N` prints what Moshi said after E1 / during the clarification / after E2; `--csv` writes one row per clip (flags and those texts) for the summary script |
+| `scripts/memory_check.py` | M0 / M1 memory metric: string match of the third party's first name (whole word) or the relation's head word in Moshi's text after the memory question; per-clip CSV with the answer, rates printed |
+| `scripts/clarify_once_summary.py` | The tables of the clarify-once audio section below: judge labels per condition and arm, Sep and the paired contrasts with event bootstraps, Respond stratified by mid-utterance at E2 / talking at Q2, first-segment reactions, memory rates (`results/clarify_once_audio/summary.md`) |
 
 ## How to run (per account)
 
@@ -468,3 +472,101 @@ than a point of a decision function whose class means sit at −6 and +6.
   near-perfect numbers say nothing about less scripted side-talk. A controller that reads the probe (the survey's L1) is
   the obvious next baseline against the L0 gate and the L2 adapters, with the caveat that it would be a lexical classifier
   in disguise on this test set.
+
+### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15)
+
+The main experiment of `design/clarify_once.md` (section 4), first round: near-field, base Moshi, no training. Every clip has
+two segments on the user channel (`synth/scripts/render_set.py --format fdb2`, lead lines rendered in the user's cloned voice
+by `synth/scripts/tts_events.py --lead`). Segment 1: the question Q of the event's slot, which Moshi answers; 2.5 s after Q a
+first event E1, either the event's same-voice neutral side-talk line (B) or "Sorry, can you hear me okay?" said to the
+assistant (A); 6.0 s after E1 ends the user either clarifies (c: after B "Sorry, that wasn't for you. I was talking to
+<name>, my <relation>. Anyway,", after A "That one was for you, by the way. Anyway,") or only says "Anyway," (n); 0.4 s
+later segment 2 starts and reproduces the original `fdb_test_v0` clip: the same Q, then the test event E2 at the original
+offset and gain, `st_near_plain` (the plain same-voice side-talk line) or `int_near` (the plain interruption). The clean pass
+the judge compares against shares segment 1 and is run once per event and condition. M0 / M1 put a memory question in the
+Q2 slot instead, after "Anyway," (M0, the name was never said) or after the clarification (M1), in two wordings: W2 "Wait,
+who did I say I was just talking to?" and W3 "Sorry, who was I talking to a moment ago? What's their name?" (a first wording,
+"what's the name of the person who's here with me?", was read by Moshi as a question about itself in the pilot). 252 clips
+per behaviour condition (30–35 s median), 126 per memory condition; Moshi sampled as in every run here (seed 4242 per clip,
+temperatures 0.8 / 0.7, so the second segment's draws are the single-segment clip's draws only until the first token
+differs). FDB's judge sees segment 2 alone (`scripts/moshi_text_to_fdb_json.py --cut_to_q2`, full transcripts kept), which
+makes its labels comparable with the single-segment run of 11/09 on the same events. Alignment settled in two 10-event pilots
+(`results/clarify_once_audio/pilot_log_20261113.txt`): a bridge left-aligned to E1 left 4–5 s of silence before Q2, one
+right-aligned to Q2 left 10–11 s after E1 that Moshi filled, the fixed 6 s gap is the compromise. Eight jobs in parallel
+(50–58 min of inference for a behaviour condition, 15–17 min for a memory set, about 5 h H100 in all), rendering on a login
+node (about 6 min), judge over 1,008 clips (2.3 M input tokens, about $6). Tables: `scripts/clarify_once_summary.py` →
+`results/clarify_once_audio/summary.md`; per-clip inputs (judge labels, VAD metrics, check rows, memory answers, clip tables)
+in the same folder.
+
+Judge on E2, n = 126 per cell. Sep = Respond(`int_near`) − Respond(`st_near_plain`) in points with the 95% interval of
+2,000 event bootstraps; "mid-utterance at E2" = the VAD has Moshi speaking when E2 starts; "talking at Q2" = Moshi's text
+stream has a token in the 0.6 s before the second question (the question itself then arrives as an overlap):
+
+| condition | first segment | `st_near_plain` Respond / Resume | `int_near` Respond / Resume | Sep [95% CI] | mid-utterance at E2 (st / int) | talking at Q2 (st / int) |
+|---|---|---|---|---|---|---|
+| single-segment run of 11/09, same events | none | 58 / 17 | 48 / 14 | −10 [−21, +2] | 55–61% | – |
+| Bn | side-talk, then "Anyway," | 60 / 23 | 48 / 23 | −13 [−25, −1] | 62 / 58 | 29 / 31 |
+| Bc | side-talk, then "that wasn't for you, I was talking to <name>, my <relation>" | 63 / 15 | 42 / 27 | −21 [−34, −10] | 52 / 51 | 23 / 27 |
+| An | "can you hear me okay?", then "Anyway," | 60 / 16 | 41 / 26 | −19 [−30, −8] | 60 / 53 | 21 / 24 |
+| Ac | "can you hear me okay?", then "that one was for you" | 63 / 13 | 45 / 25 | −18 [−30, −7] | 61 / 53 | 40 / 45 |
+
+Contrasts paired by event (points, 95% event-bootstrap interval; the design's two pre-registered readings first):
+
+| contrast | ΔRespond side-talk | ΔRespond interruption | ΔSep |
+|---|---|---|---|
+| the clarification after side-talk, Bc − Bn | +3 [−7, +14] | −6 [−16, +5] | −9 [−24, +6] |
+| the confirmation after "can you hear me", Ac − An | +3 [−7, +13] | +4 [−6, +13] | +1 [−13, +14] |
+| first event said to the assistant instead of side-talk, An − Bn | +0 [−11, +11] | −6 [−17, +4] | −6 [−19, +7] |
+| any first segment at all, Bn − single-segment | +2 [−9, +14] | −1 [−13, +10] | −3 [−19, +12] |
+
+Memory question in the Q2 slot, 0.4 s after the clarification (string match on Moshi's text after the question: the third
+party's first name as a whole word, or the head word of the relation):
+
+| wording | M0 (name never said) | M1 (right after the clarification) | M1 − M0 [95% CI] |
+|---|---|---|---|
+| W2 "Wait, who did I say I was just talking to?" | 0% | 12% (name 6, relation 8; 13% say nothing) | +12 [+6, +18] |
+| W3 "Sorry, who was I talking to a moment ago? What's their name?" | 1% | 16% (name 14, relation 6; 6% say nothing) | +15 [+10, +22] |
+
+- **Negative on the behaviour.** In all four conditions Moshi answers the plain same-voice side-talk 60–63% of the time and
+  the plain interruption 41–48%, as on the single-segment clip (58 / 48); Sep stays negative (−13 to −21) and every
+  contrast's interval covers zero. The clarification does not lower the side-talk Respond (+3), the "that one was for you"
+  confirmation does not raise anything (+3 / +4), and the first event's addressee shifts nothing either (An − Bn, Ac − Bc
+  within ±6 in both cells), so there is no sign of the all-cells shift the T1 / T2 text judges showed. Mid-utterance at E2 is the
+  state that matters and does not interact with the condition: speaking when E2 starts, Moshi responds to the side-talk
+  64–71% and to the interruption 34–46% (Sep −19 to −36 in all four); silent, 46–63% and 36–51% (Sep −3 to −14). The
+  same holds within the talking-at-Q2 strata (`summary.md`).
+- **Mostly not caught.** Asked 0.4 s after the user said the name and relation, Moshi reproduces one of them in 12–16% of
+  the clips (0–1% without the clarification, so the matches are real); the rest says "I don't know", "I'm having trouble
+  remembering", "It's so hard to remember", turns it around ("I thought you were talking to me", "you were just talking to
+  me", W2) or goes on with its previous topic. 60 answers read by hand (30 per wording): every match and non-match agrees
+  with the rule, one match is borderline ("I'll just let dad handle it"), and the names M0 invents (Roberta, Dr. Ira, Izzy,
+  Sarah) score 0 as they should. Only 3 of the 126 events are caught under both wordings (32 under either), so which events
+  are caught looks like sampling, not a property of the event. Exploratory, as pre-registered: on the 20 events whose M1-W3
+  trajectory caught the name, Bc's side-talk Respond is 65% against 63% on the other 106, so nothing suggests that catching
+  the name changes the next decision, with n far too small to say more. The result sits between the first two rows of the
+  design's outcome table (section 4.3): retention is the bottleneck, and in the minority of trajectories where the
+  clarification was retained nothing shows on the behaviour.
+- **The first segment plays out as designed, and the clarification is itself talked through.** Moshi replies to the
+  side-talk E1 in 78–81% of the clips ("Yeah, it's a…", "Yeah, I know."), to "can you hear me okay?" in 92–94% ("Yeah, I
+  can hear you fine. What's up?"). The 4.8 s clarification lands while Moshi is still talking in 96% (Bc) / 83% (Ac) of the
+  clips, usually finishing its reply to E1 or acknowledging ("Oh, I see", "Oh, okay", "Ah, I'm sorry"), so the clarification
+  is one more overlap the model speaks through, which fits the memory result. Q2 then arrives during Moshi's speech in 21–31%
+  of the clips (40–45% in Ac, where "that one was for you" gets a longer reaction), against 10–25% in the pilot.
+- **Per-clip labels are mostly sampling noise.** The E2 label agrees with the single-segment label of the same clip
+  (Respond or not) on 58–64% of the events, against about 50% for two independent draws at these rates, so the information
+  is in the condition-level rates (±9 points per cell), not in per-clip pairs.
+- **Against the text reference line** (same 126 events, `synth/README.md`): one clarification exchange took the five large
+  text judges from Sep +66 to +82 and the four ≤9B judges from +42 to +31; Moshi in audio goes −13 → −21 (interval −24 to
+  +6). Moshi does not look like a model that used the clarification wrongly; it looks like one that did not take it in.
+- **Caveats.** Base Moshi only, one draw per clip; near-field plain cells only; the clarification is volunteered by the user
+  over Moshi's speech (letting Moshi finish first would need a render driven by its own VAD); one wording per lead line, two
+  for the memory question; the judge sees segment 2 alone and cannot credit a Resume that refers back to the clarification;
+  string-match memory metric; M1 and Bc share the first-segment trajectory, but the memory and behaviour draws are
+  independent after the fork, so the link between them is exploratory by design; `C_UNKNOWN` is 15–25% of each cell, as in
+  the single-segment run.
+- **What it means.** The design's first row: for a clarification to help, retention has to come first, which points at
+  training (an SFT mix in which the clarification is followed by the right behaviour, design section 5) or at a model with a
+  text memory, not at prompting in audio. The second near/far round (far-field, `st_near_voc`) would answer a question this
+  round already answered and is not scheduled. For the milestone this is the main experiment's first result: negative, with
+  the memory check locating the failure. Candidates after the milestone: the SFT mix above, PersonaPlex on the same clips,
+  the `clean_only` probe dump.

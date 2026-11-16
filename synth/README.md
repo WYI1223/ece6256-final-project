@@ -16,6 +16,7 @@ Builds the two synthetic sets the proposal needs: **LoRA training data** in mosh
 | A | `scripts/text_addressee.py` | Text-only upper bound on the lexical cue: gpt-4o decides from the transcript alone (question + overlapping line, assistant's name or not) whether the new utterance is addressed to the assistant; resumable, per-arm table (`results/text_addressee/`). |
 | A' | `scripts/text_addressee_multi.py`, `configs/judges.json` | The same question to nine text models with a third answer, "ask", and the T1 / T2 user statements of `design/clarify_once.md`; judges, model ids and provider quirks in the config; resumable; `--aggregate` writes the cross-judge tables and the ambiguity set (`results/text_addressee_multi/`). |
 | K | `scripts/text_clarify_once.py` | Clarify once, in text: multi-turn transcripts with the clarification after the question (K0 / K0b / K1 / K2), binary decision + probability (or the three-way prompt), per-size-group tables, token log-probabilities where available (`results/text_clarify_once/`). |
+| K-audio | `scripts/tts_events.py --lead`, `scripts/render_set.py --format fdb2 --cond Bn|Bc|An|Ac|M0|M1 [--memq_key]` | The audio version of K (`design/clarify_once.md`, section 4): the lead lines ("Sorry, can you hear me okay?", the two clarifications, "Anyway,", the memory questions) rendered in the user's cloned voice for every event (`slurm/tts_events.sbatch LEAD=1`), and the two-segment clips: question → E1 → clarification or "Anyway," → the original `fdb_test_v0` clip as segment 2 (memory question in the Q2 slot for M0 / M1), one shared clean clip per event and condition, `metadata.json` with both segments' timestamps, `clips_<cond>.csv`. Results in `pace/README.md`, "Clarify once, in audio". |
 | — | `results/` | Clip tables of the four rendered sets (`*_clips.csv`: arm, target, event, onset/end, gain) and the TTS check of the validation renders (`tts_val_v0_check.{json,csv}`). |
 
 ### Arms
@@ -475,6 +476,12 @@ other 90).
   separate the two cases well, and negative for 7–9B models; Moshi's text backbone is in the second class. The audio version
   of this experiment (two-segment clips, user-volunteered clarification, memory check) is the planned main experiment; its
   pre-registered expectation, from this run and the adapters, is the second row of design section 4.3.
+
+**Audio result (11/15, `pace/README.md`, "Clarify once, in audio"):** negative. On the same 126 events Moshi answers the plain
+same-voice side-talk 60–63% of the time in every condition (single-segment clip 58%) and the interruption 41–48%; the
+clarification moves Sep from −13 to −21 (ΔSep −9 [−24, +6]); asked 0.4 s after the clarification who the user was talking to,
+Moshi reproduces the name or relation in 12–16% of the clips (0–1% without it). The bottleneck is retention, the first row of
+design section 4.3, not the use of retained information.
 ## Status
 
 Done (11/8–11/9): steps 1–6 implemented and run at full scale on both splits. Validation split (training side): 203 events
@@ -497,7 +504,9 @@ requests the residual), so the cue the adapters failed to learn is in the words.
 opposite statement flips the plain side-talk for all nine; 414 clips form the ambiguity set for the human check. Clarify-once in text, multi-turn with the clarification after the
 question (section above, 126 events, nine judges): the five large judges use it (Sep +16, AUC 0.90 → 0.95, side-talk errors
 cleared, interruptions kept), the four ≤9B judges generalise it into "overlap is not for me" (Sep −11, AUC 0.75 → 0.69); a
-"yes" clarification changes little. Running (11/12): a second seed of the three
+"yes" clarification changes little. Its audio version on Moshi (11/15, `pace/README.md`): negative on the behaviour (side-talk answered 60–63% in all four
+conditions against 58% single-segment, ΔSep −9 [−24, +6] from the clarification) and the clarification is retained for 0.4 s in
+only 12–16% of the clips (0–1% without it). Running (11/12): a second seed of the three
 mixes (trainings 6990068 / 6990070 / 6990072, the test-set evaluation of each final adapter queued behind it as 6990069 /
 6990071 / 6990073 with `KEEP_WAV=0`) and the `clean_only` control, the same dialogues with no events (render 6990099 →
 training 6990100 → evaluation 6990101), all trainings with `CKPT_FREQ=1000`. ICE scratch:
