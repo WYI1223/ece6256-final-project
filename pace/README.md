@@ -673,7 +673,7 @@ later; with ten events per cell this is a hint, not a result, and the summary's 
 has to be read. Two readings beyond the judge, added after the pilot (`clarify_pilot_check.py` prefix mode, `prefix_summary.py`): the
 answer to the question in the clean pass, 11 words in 10 s (80% of the clips answer at all) after I1 against 14 (100%) after I0,
 and whether Moshi said the instruction back during or just after the prefix (shared content words, or the condition's `echo_words`
-in `prefix_conds.json`): 3 of 20 clips after I1 ("Alright, but I won't listen to anyone else."), 1 of 20 after I0 ("it's been a long
+in `prefix_conds.json`): 2 of 20 clips after I1 ("Alright, but I won't listen to anyone else."), 1 of 20 after I0 ("it's been a long
 day ... we can take it slow"). Full run and the I2 condition wait for the owner (the I1 wording may still change).
 
 
