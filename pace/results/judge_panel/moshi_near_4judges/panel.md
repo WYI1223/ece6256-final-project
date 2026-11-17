@@ -51,3 +51,7 @@ binary_votes = judges whose label is Respond (of 4); respond_share = share of th
 | agreed | every pass of every judge gives the same class | 59 | 23% |
 
 Vote split: 4:0 154, 3:1 77, 2:2 21. respond_share: 0.3 <= share <= 0.7 70, all passes agree (share 0 or 1) 99, share in (0, 0.3) or (0.7, 1) 83.
+
+## Human sheet
+
+`pace/results/judge_panel/moshi_near_4judges/sheet.csv`: resume_int 22, agreed_sample 30, disputed 94 (146 rows of 252 clips; disputed = tier contested, 100 clips in all, those already in an earlier group left out); resume_int: 22 clips qualify. Audio paths relative to input root `F:/Learn/ece6256finalproject/data/data/synth/fdb_test_v0` (input.wav) and output root `F:/Learn/ece6256finalproject/ice/unpacked/runs/moshi_synth_test_v0/raw` (output.wav); seed 0.

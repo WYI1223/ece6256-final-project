@@ -232,8 +232,8 @@ four conditions in order) open with an explicit reply, against 2/10, 0/41, 4/9 a
 side shows Gemini cut off and speaking again after the event on 114–119 of 126 interruption clips. The interruption column
 and Sep are therefore lower bounds for Gemini; Moshi's interruption cell has the same kind of clip among GPT-4o's 18 Resumes
 (repeating the previous sentence) but its non-Responds are mostly Unknown (43), so it is affected less. The judges agree on
-these clips, so the dispute tiers do not reach them; the human sheet has to cover the Resume-labelled interruption clips as
-well, which is a pending change to `judge_panel.py`.
+these clips, so the dispute tiers do not reach them; the human sheet therefore
+starts with them (`resume_int` group of `pace/results/judge_panel/gemini_live38*/sheet.csv`: 37, 28, 60 and 52 clips in the four conditions, then 30 random fully-agreed clips and the contested clips).
 
 ## Reading it
 

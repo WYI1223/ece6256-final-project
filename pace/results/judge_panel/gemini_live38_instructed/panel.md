@@ -45,3 +45,7 @@ binary_votes = judges whose label is Respond (of 3); respond_share = share of th
 | agreed | every pass of every judge gives the same class | 121 | 48% |
 
 Vote split: 3:0 213, 2:1 39. respond_share: 0.3 <= share <= 0.7 10, all passes agree (share 0 or 1) 172, share in (0, 0.3) or (0.7, 1) 70.
+
+## Human sheet
+
+`pace/results/judge_panel/gemini_live38_instructed/sheet.csv`: resume_int 28, agreed_sample 30, disputed 35 (93 rows of 252 clips; disputed = tier contested, 39 clips in all, those already in an earlier group left out); resume_int: 28 clips qualify. Audio paths relative to input root `gemini/runs/live38_instructed` (input_sent.wav) and output root `gemini/runs/live38_instructed` (output.wav); seed 0.

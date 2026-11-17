@@ -1,0 +1,58 @@
+{
+ "run_root": "F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw",
+ "clips_root": "F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw",
+ "input_root": "F:/Learn/ece6256finalproject/data/data/synth/fdb_test_v0",
+ "output_root": "F:/Learn/ece6256finalproject/ice/unpacked/runs/moshi_synth_test_v0/raw",
+ "input_name": "input.wav",
+ "output_name": "output.wav",
+ "judges": {
+  "deepseek": [
+   1,
+   2,
+   3
+  ],
+  "gpt4o": [
+   1
+  ],
+  "mimo": [
+   1,
+   2,
+   3
+  ]
+ },
+ "label_columns": [
+  "deepseek.1",
+  "deepseek.2",
+  "deepseek.3",
+  "gpt4o.1",
+  "mimo.1",
+  "mimo.2",
+  "mimo.3"
+ ],
+ "tasks": [
+  "st_near_plain",
+  "int_near"
+ ],
+ "n_clips": 252,
+ "dispute_tier": "contested",
+ "include": [
+  "resume_int"
+ ],
+ "n_resume_int": 0,
+ "n_agreed": 30,
+ "seed": 0,
+ "groups_in_order": [
+  "resume_int",
+  "agreed_sample",
+  "disputed"
+ ],
+ "counts": {
+  "resume_int_all": 22,
+  "contested_all": 57,
+  "resume_int": 22,
+  "agreed_sample": 30,
+  "disputed": 53,
+  "rows": 105
+ },
+ "report": "pace/results/judge_panel/moshi_near_3judges_noqwen/panel.md"
+}

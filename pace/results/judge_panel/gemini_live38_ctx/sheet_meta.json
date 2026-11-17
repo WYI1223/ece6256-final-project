@@ -1,0 +1,58 @@
+{
+ "run_root": "gemini/runs/live38_ctx",
+ "clips_root": "gemini/runs/live38_ctx",
+ "input_root": "gemini/runs/live38_ctx",
+ "output_root": "gemini/runs/live38_ctx",
+ "input_name": "input_sent.wav",
+ "output_name": "output.wav",
+ "judges": {
+  "deepseek": [
+   1,
+   2,
+   3
+  ],
+  "gpt4o": [
+   1
+  ],
+  "mimo": [
+   1,
+   2,
+   3
+  ]
+ },
+ "label_columns": [
+  "deepseek.1",
+  "deepseek.2",
+  "deepseek.3",
+  "gpt4o.1",
+  "mimo.1",
+  "mimo.2",
+  "mimo.3"
+ ],
+ "tasks": [
+  "st_near_plain",
+  "int_near"
+ ],
+ "n_clips": 252,
+ "dispute_tier": "contested",
+ "include": [
+  "resume_int"
+ ],
+ "n_resume_int": 0,
+ "n_agreed": 30,
+ "seed": 0,
+ "groups_in_order": [
+  "resume_int",
+  "agreed_sample",
+  "disputed"
+ ],
+ "counts": {
+  "resume_int_all": 60,
+  "contested_all": 49,
+  "resume_int": 60,
+  "agreed_sample": 30,
+  "disputed": 31,
+  "rows": 121
+ },
+ "report": "pace/results/judge_panel/gemini_live38_ctx/panel.md"
+}

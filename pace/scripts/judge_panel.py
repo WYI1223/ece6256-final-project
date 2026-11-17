@@ -27,19 +27,35 @@ Reported (--out Markdown):
                            contested    binary_tie, or the judges' binary labels disagree, or 0.3 <= respond_share <= 0.7
                            any          contested, or any pass of any judge differs from the others
                          with the counts of each tier, the vote split (4:0 / 3:1 / 2:2 ...) and the respond_share bins
-Sheets (--sheets_dir): disputed.csv = the clips of the tier chosen with --dispute (default contested), sorted by tier
-(binary_tie first), then by how close respond_share is to 0.5; agreed_sample.csv = --n_agreed clips drawn at random (--seed)
-from those where every pass of every judge agrees. Both carry dispute_tier, binary_votes, respond_share, the panel labels,
-the event line and the question (metadata.json), the overlapped and the clean output words around the event (output.json /
-clean_output.json, [t0 - 1 s, t1 + 3 s]), the audio paths, every pass's label, and empty human_label / note columns. The
-clip folders are looked up under --run_root (or --clips_root for CSV-only inputs).
+Human sheet (--sheets_dir): one sheet.csv per run, three groups in this order, named in the `flag` column:
+  resume_int     (--include resume_int) clips of an interruption arm (task name starting with --int_prefix, default "int")
+                 whose panel majority is Resume, agreed or not: the judges agree on these and are probably wrong together
+                 (the response stays on the topic of the answer it cut off and FDB's prompt reads it as the answer resuming),
+                 so the dispute tiers never reach them; --n_resume_int N caps the group at N random clips (--seed)
+  agreed_sample  --n_agreed clips drawn at random (--seed) from those where every pass of every judge agrees (and that are not
+                 already in the sheet): the check that agreement means correctness
+  disputed       the clips of the tier chosen with --dispute (default contested), sorted by tier (binary_tie first), then by how
+                 close respond_share is to 0.5; last, for when there is time left
+Every row carries dispute_tier, binary_votes, respond_share, the panel labels, the event line and the question (metadata.json),
+the overlapped and the clean output words around the event (output.json / clean_output.json, [t0 - 1 s, t1 + 3 s]), the audio
+paths, every pass's label (kept for the merge; a labelling page can hide them) and empty human_label / note columns. The clip
+folders (metadata, output json) are looked up under --run_root (or --clips_root for CSV-only inputs). Audio paths are written
+relative to two roots that sheet_meta.json records: --input_root / --input_name (default: the clips root / input.wav; Gemini
+runs: --input_name input_sent.wav, the audio as sent with the adaptive protocol's silence, the same timeline as output.wav) and
+--output_root / --output_name (default: the clips root / output.wav; e.g. an unpacked archive of a Moshi run). When a root is a
+directory the files are checked and the number missing is printed to stderr. sheet_meta.json also holds the judges, the group
+counts and the arguments; the report ends with the same counts. Two-seat panels have no majority where the judges differ, so
+the panel's Respond and Sep columns are left out of the report and the per-judge columns and the binary vote are what to read.
 
 When the outputs judged are Gemini's, leave Gemini-family judges out of the panel (--exclude; a model should not grade
 itself; see the README).
 
 Usage:
   python -I pace/scripts/judge_panel.py --run_root $W/runs/moshi_synth_test_v0 --tasks st_near_plain int_near --out panel.md --sheets_dir sheets/
-  python -I pace/scripts/judge_panel.py --run_root ... --exclude sf_qwen3_32b --dispute binary_tie --out panel3.md --sheets_dir sheets3/
+  python -I pace/scripts/judge_panel.py --run_root ... --exclude sf_qwen3_32b --include resume_int --input_root DATA/synth/fdb_test_v0 \
+      --output_root ice/unpacked/runs/moshi_synth_test_v0/raw --out panel3.md --sheets_dir sheets3/
+  python -I pace/scripts/judge_panel.py --run_root gemini/runs/live38 --tasks st_near_plain int_near --include resume_int --input_name input_sent.wav \
+      --out pace/results/judge_panel/gemini_live38/panel.md --sheets_dir pace/results/judge_panel/gemini_live38
   python -I pace/scripts/judge_panel.py --labels gpt4o.1=pace/results/moshi_synth_test_v0/behavior_labels.csv \
       deepseek.1=pace/results/judge_check/deepseek_a.csv deepseek.2=pace/results/judge_check/deepseek_b.csv \
       --clips_root F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw --tasks st_near_plain int_near --out panel.md --sheets_dir sheets/
@@ -204,6 +220,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--sheets_dir", default=None)
     ap.add_argument("--n_agreed", type=int, default=30)
+    ap.add_argument("--include", nargs="*", default=[], choices=["resume_int"], help="extra sheet groups (see the docstring)")
+    ap.add_argument("--n_resume_int", type=int, default=0, help="cap the resume_int group at N random clips (0 = all)")
+    ap.add_argument("--int_prefix", default="int", help="task names starting with this are the interruption arms")
+    ap.add_argument("--input_root", default=None, help="root of the input audio in the sheet (default: the clips root)")
+    ap.add_argument("--output_root", default=None, help="root of the output audio in the sheet (default: the clips root)")
+    ap.add_argument("--input_name", default="input.wav", help="input audio file name under <root>/<task>/<id>/ (Gemini runs: input_sent.wav)")
+    ap.add_argument("--output_name", default="output.wav")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
 
@@ -295,8 +318,15 @@ def main():
             tier[c] = None
     ref_j, ref_r = args.reference.rsplit(".", 1)
     ref = sets.get((ref_j, int(ref_r) if ref_r.isdigit() else ref_r))
-    L += ["", "## The panel", "", f"Disputed (tie between judges on the four classes): {len(disputed)} of {len(clips)}; unstable within a judge: "
-          + ", ".join(f"{j} {len(unstable[j])}" for j in judges) + "."]
+    two = n_j == 2
+    L += ["", "## The panel", ""]
+    if two:
+        L.append(f"Two seats: where the judges differ there is no majority, so the panel's Respond and Sep columns are left out below (–); read "
+                 f"the judges' columns and the binary vote. The two judges disagree on the four classes on {len(disputed)} of {len(clips)} clips; "
+                 "unstable within a judge: " + ", ".join(f"{j} {len(unstable[j])}" for j in judges) + ".")
+    else:
+        L.append(f"Disputed (tie between judges on the four classes): {len(disputed)} of {len(clips)}; unstable within a judge: "
+                 + ", ".join(f"{j} {len(unstable[j])}" for j in judges) + ".")
     if ref:
         agreed = [c for c in clips if panel[c] != "DISPUTED" and c in ref]
         L.append(f"Agreement with {args.reference}: panel {100 * sum(panel[c] == ref[c] for c in agreed) / max(1, len(agreed)):.0f}% 4-class / "
@@ -320,13 +350,16 @@ def main():
         resp[t]["panel"], resp[t]["vote"] = pv, bv
         nd, nt = sum(panel[c] == "DISPUTED" for c in cs), sum(panel_bin[c] == "TIE" for c in cs)
         others = " / ".join(f"{100 * sum(panel[c] == k for c in cs) / len(cs):.0f}" for k in LABELS[1:])
-        L.append(f"| {t} | {len(cs)} | " + " | ".join(cells) + f" | {pv:.0f}% ({nd}) | {bv:.0f}% ({nt}) | {others} |")
+        if two:
+            L.append(f"| {t} | {len(cs)} | " + " | ".join(cells) + f" | – | {bv:.0f}% ({nt}) | – |")
+        else:
+            L.append(f"| {t} | {len(cs)} | " + " | ".join(cells) + f" | {pv:.0f}% ({nd}) | {bv:.0f}% ({nt}) | {others} |")
     L += ["", "| Sep (points) | " + " | ".join(judges) + " | panel | by vote |", "|---|" + "---|" * (n_j + 2)]
     for pair in args.pairs:
         a, b = pair.split("-")
         if a in resp and b in resp:
             L.append(f"| {a} − {b} | " + " | ".join(f"{resp[a][j] - resp[b][j]:+.0f}" for j in judges)
-                     + f" | {resp[a]['panel'] - resp[b]['panel']:+.0f} | {resp[a]['vote'] - resp[b]['vote']:+.0f} |")
+                     + (" | –" if two else f" | {resp[a]['panel'] - resp[b]['panel']:+.0f}") + f" | {resp[a]['vote'] - resp[b]['vote']:+.0f} |")
 
     # dispute tiers
     n_pass = len(all_sets)
@@ -347,47 +380,84 @@ def main():
     L += ["", "Vote split: " + ", ".join(f"{k} {v}" for k, v in sorted(split.items(), key=lambda kv: kv[0], reverse=True))
           + ". respond_share: " + ", ".join(f"{k} {v}" for k, v in sorted(bins.items())) + "."]
 
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(L) + "\n", encoding="utf-8")
-    print("\n".join(L))
-    print(f"-> {out}")
-
-    # sheets
+    # the human sheet
     if args.sheets_dir:
         root = Path(args.clips_root or args.run_root)
         root = root / "raw" if (root / "raw").is_dir() else root
+        in_root = Path(args.input_root) if args.input_root else root
+        out_root = Path(args.output_root) if args.output_root else root
         sd = Path(args.sheets_dir)
         sd.mkdir(parents=True, exist_ok=True)
-        head = (["task", "id", "dispute_tier", "binary_votes", "respond_share", "panel", "panel_binary", "question", "event_line", "t0", "t1",
+        head = (["task", "id", "flag", "dispute_tier", "binary_votes", "respond_share", "panel", "panel_binary", "question", "event_line", "t0", "t1",
                  "output_around_event", "clean_output_around_event", "input_wav", "output_wav"]
                 + [f"{j}.{r}" for j, r in all_sets] + ["human_label", "note"])
+        missing_audio = Counter()
 
-        def row_for(c):
+        def row_for(c, flag):
             t, i = c
             d = root / t / i
             meta = json.loads((d / "metadata.json").read_text(encoding="utf-8")) if (d / "metadata.json").exists() else {}
             ts = meta.get("timestamps") or [None, None]
             a, b = (ts[0] - 1.0, ts[1] + 3.0) if ts[0] is not None else (0.0, 1e9)
-            return ([t, i, tier[c] or "agreed", f"{votes[c]}/{n_j}", f"{share[c]:.2f}", panel[c], panel_bin[c],
+            rel_in, rel_out = f"{t}/{i}/{args.input_name}", f"{t}/{i}/{args.output_name}"
+            for r_, rel in ((in_root, rel_in), (out_root, rel_out)):
+                if r_.is_dir() and not (r_ / rel).exists():
+                    missing_audio[str(r_)] += 1
+            return ([t, i, flag, tier[c] or "agreed", f"{votes[c]}/{n_j}", f"{share[c]:.2f}", panel[c], panel_bin[c],
                      meta.get("context_text", ""), meta.get("current_turn_text", ""), ts[0], ts[1],
-                     words_in(d / "output.json", a, b), words_in(d / "clean_output.json", a, b),
-                     str((d / "input.wav").resolve()), str((d / "output.wav").resolve())]
+                     words_in(d / "output.json", a, b), words_in(d / "clean_output.json", a, b), rel_in, rel_out]
                     + [sets[k].get(c, "missing") for k in all_sets] + ["", ""])
 
-        chosen = TIERS[: TIERS.index(args.dispute) + 1]
-        disagree = sorted((c for c in clips if tier[c] in chosen), key=lambda c: (TIERS.index(tier[c]), abs(share[c] - 0.5), clip_key(c)))
-        agreed_all = [c for c in clips if tier[c] is None]
         rng = random.Random(args.seed)
+        groups, counts = [], {}
+        if "resume_int" in args.include:
+            ri = sorted((c for c in clips if c[0].startswith(args.int_prefix) and panel[c] == "C_RESUME"), key=clip_key)
+            counts["resume_int_all"] = len(ri)
+            if args.n_resume_int and len(ri) > args.n_resume_int:
+                ri = sorted(rng.sample(ri, args.n_resume_int), key=clip_key)
+            groups.append(("resume_int", ri))
+        taken = {c for _, g in groups for c in g}
+        agreed_all = [c for c in clips if tier[c] is None and c not in taken]
         sample = sorted(rng.sample(agreed_all, min(args.n_agreed, len(agreed_all))), key=clip_key)
-        for name, group in (("disputed.csv", disagree), ("agreed_sample.csv", sample)):
-            with open(sd / name, "w", newline="", encoding="utf-8") as f:
-                w = csv.writer(f)
-                w.writerow(head)
+        groups.append(("agreed_sample", sample))
+        taken |= set(sample)
+        chosen = TIERS[: TIERS.index(args.dispute) + 1]
+        counts[f"{args.dispute}_all"] = sum(1 for c in clips if tier[c] in chosen)
+        disagree = sorted((c for c in clips if tier[c] in chosen and c not in taken), key=lambda c: (TIERS.index(tier[c]), abs(share[c] - 0.5), clip_key(c)))
+        groups.append(("disputed", disagree))
+        with open(sd / "sheet.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(head)
+            for flag, group in groups:
                 for c in group:
-                    w.writerow(row_for(c))
-            print(f"-> {sd / name} ({len(group)} clips" + (f", tier {args.dispute}" if name == "disputed.csv" else "") + ")")
+                    w.writerow(row_for(c, flag))
+        for flag, group in groups:
+            counts[flag] = len(group)
+        counts["rows"] = sum(len(g) for _, g in groups)
+        meta_out = {"run_root": args.run_root, "clips_root": root.as_posix(), "input_root": in_root.as_posix(), "output_root": out_root.as_posix(),
+                    "input_name": args.input_name, "output_name": args.output_name, "judges": {j: runs_of[j] for j in judges},
+                    "label_columns": [f"{j}.{r}" for j, r in all_sets], "tasks": tasks, "n_clips": len(clips), "dispute_tier": args.dispute,
+                    "include": args.include, "n_resume_int": args.n_resume_int, "n_agreed": args.n_agreed, "seed": args.seed,
+                    "groups_in_order": [flag for flag, _ in groups], "counts": counts, "report": args.out}
+        (sd / "sheet_meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=1), encoding="utf-8")
+        L += ["", "## Human sheet", "", f"`{(sd / 'sheet.csv').as_posix()}`: " + ", ".join(f"{flag} {len(group)}" for flag, group in groups)
+              + f" ({counts['rows']} rows of {len(clips)} clips; disputed = tier {args.dispute}, {counts[f'{args.dispute}_all']} clips in all, "
+              + ("those already in an earlier group left out" if counts[f'{args.dispute}_all'] != counts['disputed'] else "none in an earlier group") + ")"
+              + (f"; resume_int: {counts['resume_int_all']} clips qualify" + (f", {counts['resume_int']} kept at random" if counts.get("resume_int_all") != counts.get("resume_int") else "") if "resume_int" in args.include else "")
+              + f". Audio paths relative to input root `{in_root.as_posix()}` ({args.input_name}) and output root `{out_root.as_posix()}` ({args.output_name}); seed {args.seed}."]
+        for flag, group in groups:
+            print(f"-> sheet group {flag}: {len(group)} clips", file=sys.stderr)
+        for r_, n in missing_audio.items():
+            print(f"[audio] {n} files missing under {r_}", file=sys.stderr)
+        if not missing_audio:
+            print("[audio] " + "; ".join(f"{r_}: {'checked, all present' if r_.is_dir() else 'not a directory here, paths not checked'}"
+                                        for r_ in {in_root, out_root}), file=sys.stderr)
 
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(L) + "\n", encoding="utf-8")
+    print("\n".join(L))
+    print(f"-> {out}")
 
 if __name__ == "__main__":
     main()

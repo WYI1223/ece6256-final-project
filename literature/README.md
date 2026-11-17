@@ -200,3 +200,35 @@ FDB 各版本：v1 `lin2025fdb`（arXiv:2503.04721，ASRU 2025），v1.5 `lin202
 - `chen2026styletransfer`：第六作者姓名缺。
 - ORISE、Thunderwire、Wagner et al. arXiv:2312.03632、CB-Prosody 原文：未核对。
 - 没查到：对同声 side-talk 专门微调 Moshi 或其他开源全双工模型的工作；对听话人做 probe 的工作；"陈述句对疑问句语调"的语音 LLM benchmark。
+
+## DuplexGen 的流程和我们的对照（11/17 读正文、附录 E.2、项目页、数据卡）
+
+来源：`kim2026duplexgen`（arXiv:2607.26178v2），duplexgen.github.io，HF `DuplexGen/duplexgen-spoken` 的数据卡，Chatterbox 的 GitHub README。只记和我们有关的。
+
+**它做了什么**
+- 四步：把文本对话改写成口语体 → 找出助手可以动作的候选位置（slot）→ 用少量人工标注校准每个位置上 `[LISTEN]` / `[BACKCHANNEL]` / `[TAKE_FLOOR]` 三个动作的分布（每个场景 20 段校准对话，Prolific 标注，Qwen3 加分类头，LoRA rank 8，以对人工分布的 KL 为目标）→ 按校准后的分布合成对话。六个场景（教学、规划、访谈、谈判、说服、闲聊）。
+- 渲染（附录 E.2）：每段文本对话渲染 10 个双声道版本；助手用固定的克隆参考音，用户的声音从 LibriSpeech train-clean-100 / 360 里抽（参考音至少 5 s），10 个版本用 10 个不同说话人；Chatterbox-TTS，参考音累积到最多 10 s；backchannel 用 ElevenLabs 合成；轮次间隔固定 0.16 s，用户打断做成 0.64 s 的随机重叠，backchannel 的位置用 WhisperX 词级对齐来放；TTS 之前用 GPT-4.1 筛掉角色互换的对话。
+- 微调：PersonaPlex-7B，LoRA rank 32、scaling 2.0，加在 Streaming-Transformer 块上，嵌入表冻结；AdamW，峰值学习率 1e-5，OneCycle，5% warmup，bf16；每卡每批两个 100 s 的片段，过一遍数据；第一个音频码本的损失权重 100 倍。共 1,623 小时，每个场景一个 checkpoint。
+- 文字提示怎么给（Hybrid System Prompt）：声音提示 + 约 0.5 s 静音 + 场景的角色描述**写进助手自己的文本声道**，提示区间不计损失。也就是 PersonaPlex 的"文字指令通道"是内心独白流的前缀。
+- 评测：Instruction Following 由 GPT-4.1 看转写打分；Turn-Taking Naturalness 由真人听音频打分（每段 3 人，MTurk），理由是"context-appropriate turn-taking is hard for LLMs to judge"。平均 Moshi / PersonaPlex / PP-DG：指令遵循 2.61 / 3.41 / 3.55，话轮自然度 3.48 / 3.56 / 3.69。正文没有报 Full-Duplex-Bench 的数。
+- 没有覆盖的：全文没有 side-talk、对别人说话、addressee、第三方、多人。动作只有听 / 附和 / 接话三种。
+- 它自己写的限制：监督信号来自逐步揭示的转写，不看语调、停顿、语速；模型行为对数据和超参很敏感；场景有限。
+- 放出来的东西：HF 上的文本语料和渲染音频（`duplexgen-spoken`，35,746 个片段，约 704 GB，24 kHz，按场景沿用源数据的许可证）；GitHub `duplexgen/duplexgen-code`；`duplexgen/personaplex-finetune` 的 README 11/17 看还是占位（"Code release coming soon"），微调代码没有放出。
+
+**和我们一样的地方**：同一个 TTS（Chatterbox）；都是双声道合成对话加 LoRA；第一码本 100 倍权重和 moshi-finetune 的默认一致；都承认合成语音缺语调线索。
+
+**不一样的地方**
+- 我们在已有的 Behavior-SD 音频里插事件，用户的声音是从该对话里克隆的；它整段重新渲染，用户声音来自 LibriSpeech，每段 10 个说话人。
+- 规模：它 1,623 小时；我们的训练集是 Behavior-SD 验证集 300 段对话 × 2 个位置，小两个数量级以上。
+- 它校准的是"什么时候接话"，标签是人工偏好的分布；我们的标签是构造出来的（旁白 = 不理，打断 = 让），没有人工偏好。
+- 它的底座是有文字提示通道的 PersonaPlex；我们是 Moshi。
+
+**可以借的**
+1. 定位：DuplexGen 的三个动作里没有"这句话不是对我说的"。我们的题目可以写成给它的动作空间补上 addressee 这一维，这是同一个老师课上讲的、同一个组的工作。
+2. 人工偏好分布：歧义句（C1）不设唯一答案，收集"这句是不是对助手说的"的人工分布，用对分布的 KL 评模型，做法照它的 slot 级标注。
+3. "话轮行为要真人听"的依据：它明说 LLM 判不好，这和我们发现 judge 把打断格读成 Resume 是同一类问题，人工标注那一节可以引用。
+4. PersonaPlex（A5）怎么给指令：写进助手文本声道的前缀，前后是声音提示和 0.5 s 静音；它的 LoRA 超参可以直接当起点。
+5. 渲染上的三个做法：同一段对话多个用户声音（防止模型记住声音）；TTS 前先筛角色互换；用 WhisperX 做词级对齐。
+6. 数据：`duplexgen-spoken` 可以当"干净的人机对话底座"来插我们的事件，场景比 Behavior-SD 多样；但 704 GB 整体下不了，只能按场景取少量分片，许可证按场景不同。
+
+**Chatterbox（README，11/17）**：原版 500M，可调 `exaggeration`（默认 0.5，越高越夸张、语速越快）和 `cfg_weight`（默认 0.5，越低越慢）；Turbo 和 Nano 支持 `[laugh]`、`[cough]` 这类副语言标签，原版没有写支持；所有输出带 Perth 水印；MIT 许可；README 写明 2026 年 8 月起不再维护。对我们的意义：要给旁白加语调差别（C4），手头只有这两个旋钮，没有"对别人说话"的语调控制；DuplexGen 也是把 backchannel 交给别的 TTS 来做。
