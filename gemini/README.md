@@ -153,7 +153,7 @@ FDB's judge reads word-level transcripts of the overlapped and the clean output 
 ```bash
 # 1. the clean pass: the same clips without the event (clean_input.wav), one session each, no waiting; writes clean_* files next to the overlapped ones
 $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/live38 --model gemini-3.8-live --proactive default --arms st_near_plain int_near --clean
-# 2. the four FDB json files per clip (CPU; faster-whisper base.en ran at 12-18x real time, so 2,000 outputs of ~30 s take about 1 h)
+# 2. the four FDB json files per clip (CPU; faster-whisper base.en on each voiced segment; the four 252-clip runs took 34-38 min each when run in parallel with 4 threads apiece); --check reads existing transcripts against the audio
 $PY -I gemini/scripts/gemini_to_fdb.py --run gemini/runs/live38 --data_root $DATA --arms st_near_plain int_near
 # 3. FDB's judge, any judge of synth/configs/judges.json, N passes each (no Gemini-family judge on Gemini's outputs)
 $PY -I pace/scripts/fdb_behavior_labels.py --run_root gemini/runs/live38 --fdb pilot_R/fdb --tasks st_near_plain int_near --judge deepseek --runs 2
@@ -161,7 +161,33 @@ $PY -I pace/scripts/fdb_behavior_labels.py --run_root gemini/runs/live38 --fdb p
 
 `output.json` / `clean_output.json` cannot come from Gemini's output transcription: it arrives in bursts well ahead of
 playback (a whole sentence within 0.1 s, seconds before the audio plays out), so the words are aligned by running
-faster-whisper with word timestamps on `output.wav` / `clean_output.wav`, the audio as it played on the client.
+faster-whisper (base.en, int8, word timestamps) on `output.wav` / `clean_output.wav`, the audio as it played on the client.
+That audio is the playback timeline, about three quarters of it exact digital silence, and Whisper's word timestamps drift
+across such stretches when the whole file is transcribed at once (the first conversion, 11/16): in 1–2% of the words, on
+47–90 clips per run, a word's midpoint lay more than 0.5 s from any voiced audio, typically a sentence spoken at 11–15 s
+placed at 26–29 s, which the judge would read as a response to the event instead of the words before it; a few sentences
+were dropped and silent files came back as "you". The script now cuts the audio into voiced segments first (10 ms frames,
+RMS > 30 on the int16 scale, gaps under 1 s merged, 0.2 s of context on each side), transcribes each segment on its own
+and shifts the word times back; a file without voiced audio gets empty chunks. `--check` prints the alignment table (one
+row per run and file kind; segments merged at 0.3 s for the check) and every conversion ends with it. The four runs,
+before → after the fix (re-transcribed 11/16, `--overwrite --asr_only`, 4 threads per run, the four runs in parallel, 34–38 min each):
+
+| run | file | words, before → after | words > 0.5 s off voiced audio (clips with one), before → after | voiced segments ≥ 0.8 s without a word (clips), before → after | clips with words on a silent file, before → after |
+|---|---|---|---|---|---|
+| live38 | output | 7572 → 7735 | 78 (54) → 0 (0) | 1 (1) → 0 (0) | 3 → 0 |
+| live38 | clean_output | 5623 → 5644 | 12 (4) → 0 (0) | 0 (0) → 0 (0) | 0 → 0 |
+| live38_instructed | output | 6801 → 7055 | 109 (77) → 0 (0) | 5 (5) → 0 (0) | 3 → 0 |
+| live38_instructed | clean_output | 5362 → 5354 | 13 (12) → 0 (0) | 0 (0) → 0 (0) | 11 → 0 |
+| live38_ctx | output | 7163 → 7351 | 58 (47) → 0 (0) | 4 (3) → 0 (0) | 1 → 0 |
+| live38_ctx | clean_output | 5792 → 5792 | 4 (3) → 0 (0) | 0 (0) → 0 (0) | 0 → 0 |
+| live38_ctx_instructed | output | 6581 → 6792 | 131 (90) → 0 (0) | 4 (4) → 0 (0) | 0 → 0 |
+| live38_ctx_instructed | clean_output | 5669 → 5645 | 13 (8) → 0 (0) | 1 (1) → 0 (0) | 4 → 0 |
+
+The two systems' transcripts come from different sources and the judge sees them in the same shape: Moshi's `output.json`
+is Moshi's own text stream (its inner monologue, one token per 80 ms frame, `pace/scripts/moshi_text_to_fdb_json.py`),
+Gemini's is Whisper on the played audio; FDB's paper transcribes every model's audio with Parakeet ASR
+(`v1_v1.5/get_transcript/asr.py`). Moshi's text can differ from what its audio says and Whisper on Gemini can miss or
+merge a word; both give the judge words with times on the client's timeline.
 `input.json` is the clip's own, with every word at or after the clip's t0 shifted by the silence the adaptive protocol
 inserted (`row.json`: `t0 − t0_clip`), so it matches `input_sent.wav`; `clean_input.json` is copied; `metadata.json`
 carries the actual `timestamps` and keeps the clip's as `timestamps_clip`. The clean pass doubles the sessions, so run it

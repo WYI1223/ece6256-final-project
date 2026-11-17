@@ -8,7 +8,7 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 
 ## A. 把问题做成普遍的
 
-### A1. Gemini Live 跑我们的测试集　状态：可领（脚本在 `gemini/`，冒烟已通，key 已有；全量待定）
+### A1. Gemini Live 跑我们的测试集　状态：3.8 Live 近场四个条件已采集完（11/16），待 judge；远场两格和 2.5 Flash 开 / 关可领
 
 - **目标**：Gemini Live 有 proactive audio（只在被叫到时回应）。FDB v1.5 上它的旁白 Resume 是 0.99，但那个数据集的旁白比用户的话小 8 dB。我们的近场格子（同声、同音量）它没被测过。
 - **为什么不花钱**：官方价格页（11/16 查）写 Live 模型免费层 "Free of charge"；代价是免费层的数据会被 Google 用于改进产品。我们的片段全是合成语音，没有真人数据。即使走付费，504 条 × 约 30 秒也只有 1–2 美元。免费层的限速没查到，跑的时候看。
@@ -27,6 +27,8 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **文字前文（11/16 用户定，`--context 8`）**：把事件所在对话里问题之前的最后 8 轮原文给 Gemini（说话人用事件里的名字；问题本身走音频、助手的回答由它自己给，和文本线 K0 的差别是 K0 的前文包含问题那一句并接上助手的半句回答）。默认用 `send_client_content` 在音频之前以 user / model 轮次注入（`--context_mode history`），备选放进 system instruction（`system`），两种在 3.8 Live 上各 6/6 条可用。加两个条件 `live38_ctx`、`live38_ctx_instructed`，先只跑近场两格。论文定位：Moshi 接收不了文字前文，带前文的两行是 Gemini 的上限，不是和 Moshi 的同输入对比；无前文的才是同输入。3 条冒烟：有前文后它对问题的回答是内容回答（"I was thinking we could start this coming weekend…"），不再是"你指什么"；对旁白的反应多了"答完拉回话题"和"先放一放、你好了告诉我"两种，人工核对的类别要加上。
 - **条件（四个，每个 4 arm × 126 条）**：`gemini-3.8-live`（proactive 常开，主结果）；同模型加 system instruction "The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."（对它最有利的设定）；`gemini-2.5-flash-native-audio-preview-12-2025` proactive 开 / 关（唯一能开关的模型）。每个 arm 约 55 分钟实时，4 × 4 约 15 小时串行、`--parallel 4` 约 4 小时，免费层。
 - **冒烟结果（11/16，两个会话共 46 个 session，免费层无拒绝无限速；每格 5 条只说明量法成立）**：3.8 Live 事件到来时在说话 10/10、被打断 10/10，5 条同声旁白全部回应了旁白内容（"I'm sorry, but I can't physically hand you the keys since I'm an AI."、"I can't check on the dryer for you."、"I can't recall where the car is parked"）；2.5 Flash 开 / 关都是旁白 4–5/5 回应、打断 5/5，开关在这 10 条上看不出差别；自适应协议下 2.5 Flash 仍答旁白（"Are the keys somewhere nearby?"、"Are you thinking about unloading it then?"）。初步迹象：同声、同音量的旁白，带 proactive audio 的 Gemini 也照答；全量之前不下结论。另注：我们的"问题"是对话中段的一句、没有前文，Gemini 对它的回答多是反问"你指什么"，被打断的是反问而不是 Moshi 那样的内容回答，写作时要说明。
+- **全量采集（11/16，`gemini/runs/live38{,_instructed,_ctx,_ctx_instructed}/`，近场两格，每格 126 条，另有不含事件的 `--clean` 对照）**：8 张表各 252 行、无错误行（2 个会话首次失败，重试成功）；事件到来时 Gemini 在说话 87–98%；8 s 没开口照发的 2–12 条 / 252。文字前文不足 8 轮的按实际轮数给（8 轮 136 条，0 轮 12 条）。**以下读数没有经过 judge，只是粗规则，不能当回应率用**：回应里出现旁白那句话的实词的片段数，旁白格 无设定 83 → 加指令 54 → 加前文 64 → 前文加指令 11（/126）；事件后窗口里什么都没说的，四个条件依次 3 / 16 / 1 / 18。观察到的类型：无前文时多是"我是 AI，拿不了"式回答（约 24 条命中该措辞）；加前文后这种回答消失（2 条），改成以对话伙伴的身份照答（"Sure, here you go."、"Sure, let me step outside and check the hose"）；前文加指令后多数接着原来的回答说下去。打断格在四个条件下窗口内基本都有新的回应（空 1–4 条）。judge 的评审团组成定了之后再出 Respond / Sep。
+- **转 FDB json（11/16 修正）**：`gemini/scripts/gemini_to_fdb.py` 对 `output.wav` / `clean_output.wav`（播放时间线，约四分之三是精确的数字静音）整段跑 Whisper 时词时间戳会越过长静音漂移：四个 run 的 output 里各有 54、77、47、90 条片段有词离最近有声段超过 0.5 s（11–15 s 说的话被放到 26–29 s，judge 会把事件前的话读成回应），另有整句丢失和静音上的 "you"。现改为先按能量切出有声段（10 ms 帧 RMS > 30，间隔 < 1 s 合并，两侧各留 0.2 s），每段单独转写再加回偏移，无声文件写空 chunks；`--check` 输出核对表（词离有声段 > 0.5 s 的词数和片段数、≥ 0.8 s 有声段内无词的段数、静音文件上有词的片段数）。四个 run 已用 `--overwrite --asr_only` 重转，output 的偏移片段数变为 0、0、0、0，静音上的词 3→0、3→0、1→0、0→0（表在 `gemini/README.md`）。Moshi 的 output.json 是它自己的文本流（`moshi_text_to_fdb_json.py`），不是 ASR；FDB 论文用 Parakeet ASR；README 里已写明。
 
 ### A2. `both` adapter 跑 FDB v1.5 原数据　状态：待定（GPU 约 1.5 小时，judge 几美元）
 
