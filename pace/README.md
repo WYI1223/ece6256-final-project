@@ -319,8 +319,8 @@ Sep −7, 9 four-class ties instead of 22, the three judges unanimous on 196 cli
 Vote split 4:0 on 154, 3:1 on 77, 2:2 on 21. `disputed.csv` in the results folder is the `contested` tier (100 rows, the
 2:2 ties first); `agreed_sample.csv` 30 random fully-agreed clips. Whether Qwen stays on the panel and which tier the human
 raters take is the owner's call. When the outputs judged are Gemini's, no Gemini-family judge sits on the panel (a model
-should not grade itself; Audio MultiChallenge does the same); the first round on the four Gemini Live runs (11/17, DeepSeek, MiMo
-and GPT-4o as far as the balances allowed) is in `results/judge_panel/gemini_live38*/`, read in `../gemini/README.md`, which also
+should not grade itself; Audio MultiChallenge does the same); the first round on the four Gemini Live runs (11/17: DeepSeek and MiMo three passes
+each, GPT-4o once, all 252 clips of each run) is in `results/judge_panel/gemini_live38*/`, read in `../gemini/README.md`, which also
 records a limit of the judge itself: in the interruption cell it labels responses that stay on the answer's topic ("I said …")
 as Resume, on Gemini's clips and to a lesser degree on Moshi's. Background: panels of smaller judges track human preference as
 well as one large judge (Verga et al. 2024, arXiv 2404.18796); a judge's run-to-run self-agreement is a separate reliability

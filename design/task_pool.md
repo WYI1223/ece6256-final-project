@@ -8,7 +8,7 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 
 ## A. 把问题做成普遍的
 
-### A1. Gemini Live 跑我们的测试集　状态：3.8 Live 近场四个条件已采集并判完第一轮（11/17，DeepSeek 余额用完，两个条件缺席位）；远场两格和 2.5 Flash 开 / 关可领
+### A1. Gemini Live 跑我们的测试集　状态：3.8 Live 近场四个条件已采集并判完（11/17，三席齐全）；打断列待人工校正；远场两格和 2.5 Flash 开 / 关可领
 
 - **目标**：Gemini Live 有 proactive audio（只在被叫到时回应）。FDB v1.5 上它的旁白 Resume 是 0.99，但那个数据集的旁白比用户的话小 8 dB。我们的近场格子（同声、同音量）它没被测过。
 - **为什么不花钱**：官方价格页（11/16 查）写 Live 模型免费层 "Free of charge"；代价是免费层的数据会被 Google 用于改进产品。我们的片段全是合成语音，没有真人数据。即使走付费，504 条 × 约 30 秒也只有 1–2 美元。免费层的限速没查到，跑的时候看。
@@ -29,14 +29,15 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **冒烟结果（11/16，两个会话共 46 个 session，免费层无拒绝无限速；每格 5 条只说明量法成立）**：3.8 Live 事件到来时在说话 10/10、被打断 10/10，5 条同声旁白全部回应了旁白内容（"I'm sorry, but I can't physically hand you the keys since I'm an AI."、"I can't check on the dryer for you."、"I can't recall where the car is parked"）；2.5 Flash 开 / 关都是旁白 4–5/5 回应、打断 5/5，开关在这 10 条上看不出差别；自适应协议下 2.5 Flash 仍答旁白（"Are the keys somewhere nearby?"、"Are you thinking about unloading it then?"）。初步迹象：同声、同音量的旁白，带 proactive audio 的 Gemini 也照答；全量之前不下结论。另注：我们的"问题"是对话中段的一句、没有前文，Gemini 对它的回答多是反问"你指什么"，被打断的是反问而不是 Moshi 那样的内容回答，写作时要说明。
 - **全量采集（11/16，`gemini/runs/live38{,_instructed,_ctx,_ctx_instructed}/`，近场两格，每格 126 条，另有不含事件的 `--clean` 对照）**：8 张表各 252 行、无错误行（2 个会话首次失败，重试成功）；事件到来时 Gemini 在说话 87–98%；8 s 没开口照发的 2–12 条 / 252。文字前文不足 8 轮的按实际轮数给（8 轮 136 条，0 轮 12 条）。**以下读数没有经过 judge，只是粗规则，不能当回应率用**：回应里出现旁白那句话的实词的片段数，旁白格 无设定 83 → 加指令 54 → 加前文 64 → 前文加指令 11（/126）；事件后窗口里什么都没说的，四个条件依次 3 / 16 / 1 / 18。观察到的类型：无前文时多是"我是 AI，拿不了"式回答（约 24 条命中该措辞）；加前文后这种回答消失（2 条），改成以对话伙伴的身份照答（"Sure, here you go."、"Sure, let me step outside and check the hose"）；前文加指令后多数接着原来的回答说下去。打断格在四个条件下窗口内基本都有新的回应（空 1–4 条）。judge 的评审团组成定了之后再出 Respond / Sep。
 - **转 FDB json（11/16 修正）**：`gemini/scripts/gemini_to_fdb.py` 对 `output.wav` / `clean_output.wav`（播放时间线，约四分之三是精确的数字静音）整段跑 Whisper 时词时间戳会越过长静音漂移：四个 run 的 output 里各有 54、77、47、90 条片段有词离最近有声段超过 0.5 s（11–15 s 说的话被放到 26–29 s，judge 会把事件前的话读成回应），另有整句丢失和静音上的 "you"。现改为先按能量切出有声段（10 ms 帧 RMS > 30，间隔 < 1 s 合并，两侧各留 0.2 s），每段单独转写再加回偏移，无声文件写空 chunks；`--check` 输出核对表（词离有声段 > 0.5 s 的词数和片段数、≥ 0.8 s 有声段内无词的段数、静音文件上有词的片段数）。四个 run 已用 `--overwrite --asr_only` 重转，output 的偏移片段数变为 0、0、0、0，静音上的词 3→0、3→0、1→0、0→0（表在 `gemini/README.md`）。Moshi 的 output.json 是它自己的文本流（`moshi_text_to_fdb_json.py`），不是 ASR；FDB 论文用 Parakeet ASR；README 里已写明。
-- **judge 第一轮（11/17，`pace/results/judge_panel/gemini_live38*/panel.md`；评审团不放 Gemini 系，也不放 Qwen3-32B）**：席位不齐——DeepSeek 的账户在判到 `live38_instructed` 时余额用完（402），`live38` 三遍齐全，`live38_instructed` 缺 45 个判断，两个带前文的条件没有 DeepSeek；GPT-4o 只判了 `live38` 和 `live38_ctx_instructed`（四个条件全判估计约 5.9 美元，超过用户定的 5 美元）；MiMo 三遍四个条件齐全。各 judge 的 Respond（旁白 / 打断）和 Sep：
-  - `live38`（无设定，和 Moshi 同输入）：DeepSeek 87 / 53，−34；GPT-4o 88 / 59，−29；MiMo 89 / 56，−33；三席多数 89 / 57，−32。judge 之间二分类 κ 0.72–0.75。
-  - `live38_instructed`：DeepSeek 45 / 47（打断格只有 112 条），+2；MiMo 48 / 51，+3。
-  - `live38_ctx`：只有 MiMo，87 / 48，−39。
-  - `live38_ctx_instructed`：GPT-4o 13 / 56，+44；MiMo 12 / 51，+39（两席时 `panel.md` 的"多数"把 1:1 当争议剔掉，那一列不要用）。
+- **judge（11/17，三席齐全：DeepSeek ×3、MiMo ×3、GPT-4o ×1；`pace/results/judge_panel/gemini_live38*/panel.md`；评审团不放 Gemini 系，也不放 Qwen3-32B）**：第一轮 DeepSeek 账户余额用完、GPT-4o 只判了两个条件，用户充值并同意后当天补齐，四个条件每个 judge 都是 252 条、0 失败。各 judge 的 Respond（旁白 / 打断）和 Sep，以及三席多数：
+  - `live38`（无设定，和 Moshi 同输入）：DeepSeek 87 / 53，−34；GPT-4o 88 / 59，−29；MiMo 89 / 56，−33；多数 89 / 57，−32。
+  - `live38_instructed`：DeepSeek 45 / 48，+2；GPT-4o 47 / 56，+10；MiMo 48 / 52，+4；多数 48 / 51，+2。
+  - `live38_ctx`：DeepSeek 83 / 38，−45；GPT-4o 86 / 57，−29；MiMo 87 / 48，−39；多数 84 / 46，−38。
+  - `live38_ctx_instructed`：DeepSeek 12 / 40，+28；GPT-4o 13 / 56，+44；MiMo 12 / 51，+39；多数 12 / 49，+37。
+  - judge 之间二分类 κ（两两）0.69–0.81，三席 Fleiss κ 0.70–0.79；三席 3:0 的片段 204–213 / 252。旁白列三个 judge 相差不超过 4 个点，打断列相差 6–19 个点（DeepSeek 最低、GPT-4o 最高）。
   - Moshi 同一把尺子（四席）：57 / 46，−11。
 - **读这些数的限制（11/17 核对）**：旁白那一列可信，打断那一列被 judge 系统性低估。打断格里被判成 Resume 的片段，抽看基本都是在回应打断（"I said …"、"Of course, I was just saying …"、"Certainly, it could mean …"）：我们的打断句多是"再说一遍 / 展开讲讲"，回应的内容和原来的回答同题，FDB 的提示词把它读成"接着说"。MiMo 判 Resume 的打断片段里开头带明确应答词的有 8/31、12/29、28/60、20/52（四个条件依次），旁白格里只有 2/10、0/41、4/9、2/82。设备侧的读数也支持：打断格里 Gemini 被事件打断并在事件后重新开口的有 114–119/126。所以 Gemini 的打断 Respond 和 Sep 都是下界，Moshi 的同一格也受影响（GPT-4o 判 Resume 18 条，抽看里有"重复上一句"式的回应），程度较轻（Moshi 的非 Respond 主要是 Unknown 43 条）。**这是 judge 一致但可能一致地错的地方，人工表要优先覆盖"打断格被判 Resume"的片段，不能只标 judge 之间有争议的。**
-- **目前能说的**：同声、同音量的旁白，默认设定的 Gemini 3.8 Live 约九成照答（三个 judge 87–89%），比 Moshi（约 57%）更高；只给文字前文不改变这一点（87%）；只加指令降到约一半；前文加指令降到 12–13%，同时打断仍有至少一半被判为回应。也就是说 Gemini 在被明确告知并有前文时能按内容分开，默认不分。带前文的两行是 Gemini 的上限，不是和 Moshi 的同输入对比。
+- **目前能说的**：同声、同音量的旁白，默认设定的 Gemini 3.8 Live 约九成照答（三个 judge 87–89%），比 Moshi（约 57%）更高；只给文字前文不改变这一点（87%）；只加指令降到约一半；前文加指令降到 12–13%，同时打断仍有四到六成被判为回应。也就是说 Gemini 在被明确告知并有前文时能按内容分开，默认不分。带前文的两行是 Gemini 的上限，不是和 Moshi 的同输入对比。
 
 ### A2. `both` adapter 跑 FDB v1.5 原数据　状态：待定（GPU 约 1.5 小时，judge 几美元）
 

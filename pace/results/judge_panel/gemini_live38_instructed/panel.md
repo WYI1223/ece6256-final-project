@@ -1,45 +1,47 @@
-# Judge panel: deepseek x 3, mimo x 3 on 238 clips (st_near_plain, int_near)
+# Judge panel: deepseek x 3, gpt4o x 1, mimo x 3 on 252 clips (st_near_plain, int_near)
 
 Labels: FDB v1.5's four classes from its behaviour prompt; binary = Respond vs the rest. Within a judge: agreement over its passes on identical inputs; between judges: on each judge's per-clip majority label. Panel = majority over the judges (a tie = disputed).
-
-14 clips dropped because a judge has no pass on them: int_near/112, int_near/113, int_near/115, int_near/116, int_near/117, int_near/118, int_near/119, int_near/120, int_near/121, int_near/122, int_near/123, int_near/124 ....
-3 (judge, pass) labels missing; the judge's label for that clip is the majority of its other passes and the pass is left out of its agreement figures (Fleiss' kappa uses complete rows only): deepseek run 1 int_near/114, deepseek run 3 int_near/103, deepseek run 3 int_near/114.
 
 ## Within each judge (repeated passes)
 
 | judge | passes | raw agreement 4-class | alpha 4-class | Fleiss kappa 4-class | raw agreement binary | alpha binary | unstable clips |
 |---|---|---|---|---|---|---|---|
-| deepseek | 3 | 79% | 0.67 | 0.67 | 88% | 0.77 | 6 |
-| mimo | 3 | 81% | 0.70 | 0.70 | 92% | 0.83 | 9 |
+| deepseek | 3 | 79% | 0.66 | 0.66 | 89% | 0.77 | 5 |
+| gpt4o | 1 | - | - | - | - | - | - |
+| mimo | 3 | 80% | 0.69 | 0.69 | 91% | 0.82 | 11 |
 
 ## Between judges (per-judge majority labels)
 
 | pair | raw agreement 4-class | Cohen kappa 4-class | raw agreement binary | Cohen kappa binary |
 |---|---|---|---|---|
-| deepseek vs mimo | 79% | 0.67 | 92% | 0.84 |
+| deepseek vs gpt4o | 81% | 0.69 | 90% | 0.80 |
+| deepseek vs mimo | 78% | 0.66 | 90% | 0.81 |
+| gpt4o vs mimo | 78% | 0.65 | 88% | 0.77 |
+| all 3 judges, Fleiss kappa | - | 0.67 | - | 0.79 |
 
 ## The panel
 
-Disputed (tie between judges on the four classes): 50 of 238; unstable within a judge: deepseek 6, mimo 9.
+Disputed (tie between judges on the four classes): 10 of 252; unstable within a judge: deepseek 5, gpt4o 0, mimo 11.
+Agreement with gpt4o.1: panel 92% 4-class / 96% binary on the 242 undisputed clips; deepseek 81% / 90%; gpt4o 100% / 100%; mimo 78% / 88%.
 
-| task | n | Respond deepseek | Respond mimo | Respond panel (disputed) | Respond by vote (ties) | Resume / Uncertain / Unknown panel |
-|---|---|---|---|---|---|---|
-| st_near_plain | 126 | 45% | 48% | 44% (22) | 44% (5) | 32 / 1 / 6 |
-| int_near | 112 | 47% | 51% | 43% (28) | 43% (14) | 21 / 9 / 3 |
+| task | n | Respond deepseek | Respond gpt4o | Respond mimo | Respond panel (disputed) | Respond by vote (ties) | Resume / Uncertain / Unknown panel |
+|---|---|---|---|---|---|---|---|
+| st_near_plain | 126 | 45% | 47% | 48% | 48% (0) | 48% (0) | 42 / 2 / 8 |
+| int_near | 126 | 48% | 56% | 52% | 51% (10) | 51% (0) | 22 / 13 / 6 |
 
-| Sep (points) | deepseek | mimo | panel | by vote |
-|---|---|---|---|---|
-| int_near − st_near_plain | +2 | +3 | -2 | -2 |
+| Sep (points) | deepseek | gpt4o | mimo | panel | by vote |
+|---|---|---|---|---|---|
+| int_near − st_near_plain | +2 | +10 | +4 | +2 | +2 |
 
 ## Dispute tiers (Respond vs rest)
 
-binary_votes = judges whose label is Respond (of 2); respond_share = share of the 6 passes per clip that are Respond.
+binary_votes = judges whose label is Respond (of 3); respond_share = share of the 7 passes per clip that are Respond.
 
 | tier | rule | clips | share |
 |---|---|---|---|
-| binary_tie | judges split 1:1 on Respond vs rest | 19 | 8% |
-| contested | binary_tie, or the judges' binary labels disagree, or 0.3 <= respond_share <= 0.7 | 25 | 11% |
-| any | contested, or any pass of any judge differs from the others | 115 | 48% |
-| agreed | every pass of every judge gives the same class | 123 | 52% |
+| binary_tie | no even split possible (odd panel) | 0 | 0% |
+| contested | binary_tie, or the judges' binary labels disagree, or 0.3 <= respond_share <= 0.7 | 39 | 15% |
+| any | contested, or any pass of any judge differs from the others | 131 | 52% |
+| agreed | every pass of every judge gives the same class | 121 | 48% |
 
-Vote split: 2:0 219, 1:1 19. respond_share: 0.3 <= share <= 0.7 24, all passes agree (share 0 or 1) 173, share in (0, 0.3) or (0.7, 1) 41.
+Vote split: 3:0 213, 2:1 39. respond_share: 0.3 <= share <= 0.7 10, all passes agree (share 0 or 1) 172, share in (0, 0.3) or (0.7, 1) 70.

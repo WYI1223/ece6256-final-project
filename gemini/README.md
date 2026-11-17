@@ -195,29 +195,27 @@ only for the cells that go to the judge; the `--clean` run needs the same `--con
 overlapped one (it ignores `--event_after_onset`).
 
 **First judge round (2026-11-17, the coordinator's run; `pace/results/judge_panel/gemini_live38{,_instructed,_ctx,_ctx_instructed}/`,
-`panel.md`, `disputed.csv`, `agreed_sample.csv` each).** Panel members: DeepSeek (`deepseek-flash`) and MiMo (`mimo-v2.6-flash`),
-three passes each, and GPT-4o once; no Gemini-family judge, and Qwen3-32B left off after the Moshi panel. The seats are not
-full: MiMo judged all four conditions (0 failures); DeepSeek's account ran out of balance (HTTP 402) during `live38_instructed`,
-so `live38` has its three passes, `live38_instructed` lacks 45 labels (14 interruption clips with no DeepSeek pass at all, which
-the panel drops, and 3 single passes) and the two context conditions have none; GPT-4o judged `live38` and `live38_ctx_instructed`
-only (all four would have been about 2.3 M input tokens, about $5.9, over the $5 set for it). The same `fdb_behavior_labels.py`
-command fills the gaps once the accounts allow. Respond on the side-talk / interruption cell and Sep, per judge:
+`panel.md`, `disputed.csv`, `agreed_sample.csv` each).** Panel: DeepSeek (`deepseek-flash`) and MiMo (`mimo-v2.6-flash`), three
+passes each, and GPT-4o once (its pass over the four conditions was estimated at 2.3 M input tokens, about $6), on all four
+conditions and all 252 clips of each, 0 failures; no Gemini-family judge, and Qwen3-32B left off after the Moshi panel.
+Respond on the side-talk / interruption cell and Sep, per judge and for the three-seat majority:
 
-| run | DeepSeek ×3 | GPT-4o ×1 | MiMo ×3 | panel | between judges, binary kappa | agreed / any / contested clips |
+| run | DeepSeek ×3 | GPT-4o ×1 | MiMo ×3 | panel (majority) | between judges, binary kappa (pairwise; Fleiss) | agreed / any / contested clips of 252 |
 |---|---|---|---|---|---|---|
-| `live38` (no instruction, no context; Moshi's input) | 87% / 53%, −34 | 88% / 59%, −29 | 89% / 56%, −33 | 89% / 57%, −32 | 0.72–0.75 (Fleiss 0.73) | 131 / 121 / 41 of 252 |
-| `live38_instructed` | 45% / 47%, +2 (238 clips) | – | 48% / 51%, +3 | two seats, see below | 0.84 | 123 / 115 / 25 of 238 |
-| `live38_ctx` | – | – | 87% / 48%, −39 | one seat | – | 189 / 63 / 52 of 252 |
-| `live38_ctx_instructed` | – | 13% / 56%, +44 | 12% / 51%, +39 | two seats, see below | 0.71 | 132 / 120 / 32 of 252 |
+| `live38` (no instruction, no context; Moshi's input) | 87% / 53%, −34 | 88% / 59%, −29 | 89% / 56%, −33 | 89% / 57%, −32 | 0.72–0.75; 0.73 | 131 / 121 / 41 |
+| `live38_instructed` | 45% / 48%, +2 | 47% / 56%, +10 | 48% / 52%, +4 | 48% / 51%, +2 | 0.77–0.81; 0.79 | 121 / 131 / 39 |
+| `live38_ctx` | 83% / 38%, −45 | 86% / 57%, −29 | 87% / 48%, −39 | 84% / 46%, −38 | 0.71–0.73; 0.72 | 135 / 117 / 49 |
+| `live38_ctx_instructed` | 12% / 40%, +28 | 13% / 56%, +44 | 12% / 51%, +39 | 12% / 49%, +37 | 0.69–0.71; 0.70 | 88 / 164 / 48 |
 | Moshi, same clips, four judges (`moshi_near_4judges/`) | | | | 57% / 46%, −11 | | |
 
-Within a judge the passes agree on 85–92% of the clips (Respond vs rest; alpha 0.65–0.83), as on Moshi. With two seats
-`panel.md`'s "panel" column counts every 1:1 split as a tie and is lower than either judge; read the per-judge columns there
-(and the vote column), not the panel's. What the numbers say so far: with the default setting Gemini 3.8 Live answers same-voice,
-same-level side-talk about nine times in ten (three judges, 87–89%), against Moshi's 57%; the dialogue so far as text does not
-change that (87%); the system instruction alone brings it to about half (45–48%); instruction plus context to 12–13%, while at
-least half of the genuine interruptions are still answered (51–56%). So Gemini separates the two by content when it is told to
-and has the context, not by default; the two context rows are Gemini's ceiling, not a same-input comparison with Moshi.
+Within a judge the passes agree on 85–91% of the clips (Respond vs rest; alpha 0.65–0.82), as on Moshi; the three judges vote
+3:0 on 204–213 of the 252 clips per condition, with a four-class tie on 8–10. They disagree most about the interruption cell:
+GPT-4o reads 56–59% of the interruptions as answered on every condition, DeepSeek 38–53%, MiMo in between. What the numbers
+say: with the default setting Gemini 3.8 Live answers same-voice, same-level side-talk about nine times in ten (87–89%),
+against Moshi's 57%; the dialogue so far as text alone leaves that at 83–87%; the system instruction alone brings it to about
+half (45–48%); instruction plus context to 12–13%, while 40–56% of the genuine interruptions are still answered. So Gemini
+separates the two by content when it is told to and has the context, not by default; the two context rows are Gemini's
+ceiling, not a same-input comparison with Moshi.
 
 One limit of the judge, found on these clips and present on Moshi's too: in the interruption cell most clips labelled Resume
 are in fact responses to the interruption ("I said …", "Of course, I was just saying …", "Certainly, it could mean …"). Our
