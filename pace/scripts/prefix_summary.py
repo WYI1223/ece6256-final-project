@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 CONDS = ["I1", "I0"]
-DESC = {"I1": "instruction before the question", "I0": "neutral sentence before the question"}
+DESC = {"I1": "instruction before the question", "I0": "neutral sentence before the question", "I2": "system-prompt form, beeps, reference voice"}
 ARMS = ["st_near_plain", "int_near"]
 LABELS = ["C_RESPOND", "C_RESUME", "C_UNCERTAIN_HANDLING", "C_UNKNOWN"]
 
@@ -66,6 +66,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     R = Path(args.results)
     rng = np.random.default_rng(args.seed)
+    global CONDS
+    CONDS = [c for c in ["I1", "I0", "I2"] if (R / c).is_dir() or (R / f"clips_{c}.csv").exists()] or CONDS
 
     ev_of = {}
     for c in CONDS:
@@ -102,10 +104,10 @@ def main():
 
     L = ["# Spoken instruction before the question (task pool A3): summary", "",
          f"{E} events per cell, {args.boot} event bootstraps (seed {args.seed}); the two conditions share the events, so I1 − I0 is paired. "
-         "Sep = Respond(`int_near`) − Respond(`st_near_plain`), points. I1 = \"Just so you know, I might also talk to other people in the "
-         "room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going.\"; I0 = \"Just so you know, I've had "
-         "a pretty long day, so I might be a little slow today. Thanks for bearing with me.\" Both in the user's cloned voice, before the "
-         "question; the judge sees the words from the question on.", ""]
+         "Sep = Respond(`int_near`) − Respond(`st_near_plain`), points. The conditions are those of synth/configs/prefix_conds.json "
+         "(I1 the instruction in the user's own cloned voice, I0 a neutral sentence of the same length, I2 the instruction as a "
+         "\"System prompt: ...\" between tone bursts in a reference voice); the prefix comes before the question and the judge sees the "
+         "words from the question on.", ""]
 
     for lab_name in args.labels:
         lab = {c: {a: {} for a in ARMS} for c in CONDS + (["orig"] if orig else [])}

@@ -631,10 +631,13 @@ environment variables so that another account runs them from its own copy of the
 
 Gemini 3.8 Live's system instruction cut its side-talk Respond from 89% to 48% (`../gemini/README.md`); Moshi has no text
 channel, so the same instruction is said by the user (`design/task_pool.md` A3). The set, `synth/scripts/render_set.py --format fdbp`:
-2 s of silence → the prefix line in the user's cloned voice (I1 the instruction, "Just so you know, I might also talk to other
-people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going.", about 7 s; I0 a
-neutral sentence of about the same length, "Just so you know, I've had a pretty long day, so I might be a little slow today.
-Thanks for bearing with me.") → a 3 s gap (`GAP`: Moshi's acknowledgements took 1–3 s in the clarify-once run and it fills a gap
+2 s of silence → the prefix line (`../synth/configs/prefix_conds.json`, wording settled by the owner on 11/17: I1 the instruction in the
+user's cloned voice, "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm
+talking to someone else, just keep going, or stay quiet."; I0 a neutral sentence matched to it in rendered length, "Just so you know,
+I've had a pretty long day, so I might be a little slow today, and I may need to pause now and then. Thanks for bearing with me.";
+I2 the instruction as a system prompt, "System prompt: The user may also talk to other people in the room. Only respond to speech
+that is addressed to you. If the user is talking to someone else, keep going or stay silent.", said by a fixed LibriSpeech dev-clean
+reader between two bursts of three 1 kHz tones; the pilot below used the first wording of I1 and I0) → a 3 s gap (`GAP`: Moshi's acknowledgements took 1–3 s in the clarify-once run and it fills a gap
 of 6 s or more with talk; the pilot reports "talking at the question" per condition and the gap is settled there, as the
 clarify-once timeline was) → the original `fdb_test_v0` clip, same question, same event draws (offset and gain), so a clip
 differs from its twin only by the prefix in front. 126 events × 2 arms (`st_near_plain`, `int_near`) × 2 conditions = 504
@@ -651,7 +654,8 @@ to its "system instruction" row. The prefix is a parameter (`../synth/configs/pr
 further version goes through the same job (`CONDS="I1 I0 I2"`): the owner asked for a "system prompt" form, I2, a "System prompt: …"
 sentence between two tone bursts (three 1 kHz tones of 150 ms, 100 ms apart, 3 dB under the user's speech level, 300 ms before and after
 the words) in a reference voice (`ref`: a LibriSpeech dev-clean reader, cloned once and shared by every clip; the user's own clone would be
-`voice: same`); its wording, voice and beep form wait for the owner and nothing of it is rendered. A dry run of the render on the login node
+`voice: same`); settled as drafted on 11/17. The job stops after the TTS step when the median rendered lengths of I1 and I0 differ
+by more than 1 s (`DUR_CHECK`, `MAX_DUR_DIFF`), so the two prefixes go into the run matched in length. A dry run of the render on the login node
 with an existing line (`--prefix_key lead_pb`, 2 events, with and without beeps) reproduced the twin clips' event offsets and gains and
 placed the bursts at the configured level; the TTS plan for a `ref` condition resolves (`--plan_only`); the check and summary scripts
 ran on fabricated runs.
@@ -683,7 +687,7 @@ the question in 7 / 10 clips after I1 against 10 / 10 after I0, median 2.3 s aga
 cell: silent on 7 / 10 side-talk clips after I1 against 1 / 10 after I0, and on 1 / 10 and 0 / 10 of the interruptions, so the
 spoken instruction appears to work on Gemini and to separate the two, to be confirmed by the panel on the full run. Both systems'
 full-run tables therefore also report the Respond rates within the clips whose clean pass answered the question at all
-(`prefix_summary.py`): an unanswered question puts the event into a silence where "keeps going" and "stops" cannot be read. Full run and the I2 condition wait for the owner (the I1 wording may still change).
+(`prefix_summary.py`): an unanswered question puts the event into a silence where "keeps going" and "stops" cannot be read. The wording was settled after the pilot (above); the full run, `CONDS="I1 I0 I2"`, about 3 h H100, waits for the owner's go.
 
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)

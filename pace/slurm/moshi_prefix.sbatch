@@ -12,11 +12,15 @@
 #      sampling as every other run), the clean outputs linked into the arm dirs, transcripts cut to the question for the
 #      judge (full ones kept), VAD metrics, the clip checks (scripts/clarify_pilot_check.py, prefix mode); wavs deleted.
 # Chained into one job because of the per-user limits on submitted jobs and running GPU-minutes.
-#   pilot:  cd $W/logs && LIMIT=10 sbatch $W/pace/slurm/moshi_prefix.sbatch     # about 25 min; runs/moshi_prefix_<cond>_pilot10
-#   full:   cd $W/logs && sbatch $W/pace/slurm/moshi_prefix.sbatch              # about 2 h: TTS 20 min, render 5 min, Moshi 2 x 45 min
+#   pilot:  cd $W/logs && LIMIT=10 sbatch $W/pace/slurm/moshi_prefix.sbatch                 # 17 min on 11/17; runs/moshi_prefix_<cond>_pilot10
+#   full:   cd $W/logs && CONDS="I1 I0 I2" sbatch $W/pace/slurm/moshi_prefix.sbatch          # about 3 h: TTS 30 min, render 5 min, Moshi 3 x 45 min
+# After the TTS step the job compares the median rendered length of the conditions named in DUR_CHECK (default "I1 I0"): if the medians
+# differ by more than MAX_DUR_DIFF seconds (1.0) it stops before rendering and inference (the owner wants the two prefixes matched in
+# length); FORCE=1 runs on regardless.
 # Env (all optional): W (scratch root, default ~/scratch/ece6256), LIMIT (first N events, 0 = all 126), GAP (seconds between the
 #   prefix and the question, 3.0), DATA (default $W/data/synth/fdbp_test_v0, or fdbp_test_v0_gap<GAP> when GAP is not 3.0),
-#   CONDS ("I1 I0"; any names of PREFIX_CONDS), PREFIX_CONDS (default $W/synth/configs/prefix_conds.json), SKIP_TTS=1 (lines
+#   CONDS ("I1 I0"; any names of PREFIX_CONDS), PREFIX_CONDS (default $W/synth/configs/prefix_conds.json), DUR_CHECK ("I1 I0"),
+#   MAX_DUR_DIFF (1.0), FORCE (0), SKIP_TTS=1 (lines
 #   already rendered), SKIP_RENDER=1 (reuse $DATA), TAR=0 (no tar), KEEP_WAV=1 (keep the
 #   wavs), LORA (<ckpt>/consolidated, optional). Rerunning skips nothing on the Moshi side (run_moshi_offline.py does: clips
 #   with an output.wav are skipped unless --overwrite), so a job killed by the quota can be resubmitted as is.
@@ -27,7 +31,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:H100:1
 #SBATCH --mem=64G
-#SBATCH -t 03:00:00
+#SBATCH -t 04:00:00
 set -euo pipefail
 W=${W:-$HOME/scratch/ece6256}
 LIMIT=${LIMIT:-0}
@@ -68,6 +72,23 @@ if [ "${SKIP_TTS:-0}" != "1" ]; then
   python -I "$W/synth/scripts/tts_events.py" --events "$EVENTS" --index $INDEX --out "$TTS" --seed 0 --prefix_conds "$PREFIX_CONDS" --conds $CONDS --ref_root "$W" $LIM
   echo "== tts wall: $(( $(date +%s) - T0 )) s; prefix lines in the manifest: $(grep -c '"lead_i' "$TTS/manifest.jsonl")"
 fi
+echo "== rendered length of the prefix lines (median s per condition; DUR_CHECK=${DUR_CHECK:-I1 I0}, MAX_DUR_DIFF=${MAX_DUR_DIFF:-1.0}) =="
+python3 - "$PREFIX_CONDS" "$TTS/manifest.jsonl" "${DUR_CHECK:-I1 I0}" "${MAX_DUR_DIFF:-1.0}" <<'PY' || { [ "${FORCE:-0}" = "1" ] && echo "== FORCE=1: going on" || { echo "== stopping before the render: the prefixes differ in length; fix the wording in $PREFIX_CONDS (new key) or rerun with FORCE=1"; exit 3; }; }
+import json, statistics, sys
+cfg = {k: v for k, v in json.load(open(sys.argv[1], encoding="utf-8")).items() if not k.startswith("_")}
+rows = [json.loads(l) for l in open(sys.argv[2], encoding="utf-8") if l.strip()]
+med = {}
+for c, v in cfg.items():
+    d = [r["dur"] for r in rows if r["key"] == v["key"]]
+    if d:
+        med[c] = statistics.median(d)
+        print(f"  {c} ({v['key']}, voice {v.get('voice', 'same')}): {len(d)} lines, median {med[c]:.1f} s, range {min(d):.1f}-{max(d):.1f} s")
+check = [c for c in sys.argv[3].split() if c in med]
+if len(check) >= 2:
+    gap = max(med[c] for c in check) - min(med[c] for c in check)
+    print(f"  {' vs '.join(check)}: medians differ by {gap:.1f} s (limit {float(sys.argv[4]):.1f} s)")
+    sys.exit(0 if gap <= float(sys.argv[4]) else 1)
+PY
 
 source "$W/envs/moshi-ft/bin/activate"
 if [ "${SKIP_RENDER:-0}" != "1" ]; then

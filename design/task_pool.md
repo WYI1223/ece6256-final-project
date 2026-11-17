@@ -45,13 +45,19 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **预期**：在我们仿它做的远场格子上 `both` 的回应率已从 52% 降到 5%，但远场真打断也只剩 11%。
 - **交付**：FDB 四个场景的 judge 表，加一句"在 FDB 上能分开是因为音量不同"的证据。
 
-### A3. 给 Moshi 口头指令　状态：先做（11/17 用户定："可以先做口头指令"）；合成和推理要 GPU，待排
+### A3. 给 Moshi 口头指令　状态：脚本就位，试跑通过，措辞已定稿（11/17）；全量约 2 小时 H100，待提交
 
 - **为什么做**：Gemini 加系统指令后旁白 Respond 89 → 48，前文加指令 → 12（A1）。Moshi 没有文字输入通道，同一句指令只能由用户说出来。问的是：说了之后，旁白的 Respond 降不降、打断的 Respond 保不保。
 - **条件（近场两格 `st_near_plain`、`int_near`，每格 126 条）**：
   - `I1` 指令：在问题之前，用克隆的用户声音（和事件同一套 Chatterbox 流程、近场电平）说 "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going."，留一段让 Moshi 应一声的间隔（建议 3 s，按 clarify-once 的时隙规则定），然后接原片段（问题 → 事件）。措辞和 Gemini 的系统指令逐句对应，改成第一人称。
   - `I0` 中性前缀：同样位置、长度相近的无关句（"Just so you know, I've had a pretty long day, so I might be a little slow today. Thanks for bearing with me."），控制"多了一段前缀"本身的影响。
   - `I2` 系统提示式（11/17 用户提出，措辞和声音等用户给定稿）：前后各一段提示音，中间念"系统提示：……"，例如 "(beep beep beep) System prompt: The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent. (beep beep beep)"。想法是把它做得像一个专门的系统通道，而不是用户随口说的一句话。待定：谁的声音（克隆的用户声音，还是一个和用户不同的中性声音）、提示音的形式、句子用不用和 Gemini 系统指令完全相同的第三人称原文。构建脚本要把前缀做成参数（文本、声音、前后提示音），这样加这一格不用改流程。
+- **措辞定稿（11/17 用户定："我觉得这四处可以，按照你的推荐"）**：
+  - `I1` 末尾加 "or stay quiet"，和 Gemini 的系统指令对齐："Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going, or stay quiet."
+  - `I0` 加长到和 `I1` 的合成时长相当（试跑里 I1 中位 9.3 s、I0 6.7 s）："Just so you know, I've had a pretty long day, so I might be a little slow today, and I may need to pause now and then. Thanks for bearing with me." 按合成后的中位时长核对，不按词数。
+  - `I2` 按草稿定稿：前后各三声 1 kHz 提示音（150 ms、间隔 100 ms、比用户语音低 3 dB），中间由一位固定的中性朗读者（LibriSpeech dev-clean）念 "System prompt: The user may also talk to other people in the room. Only respond to speech that is addressed to you. If the user is talking to someone else, keep going or stay silent."（Gemini 系统指令的第三人称原文）。
+  - 指令里**不加**"I'll ask you something in a moment"这类把下一句指向模型的话：保持和 Gemini 的指令逐句对应；"听完指令后对问题本身也答得更少"作为结果报告，读数按"事件到来时是否在作答"和"clean 里问题有没有被回答"分层。
+- **试跑（11/17，每格 10 条，未经 judge，只是迹象）**：Moshi 85% 的片段对前缀有应答，2/20 复述了指令；事件到来时在作答的比例 I1 35%、I0 70%；clean 里问题后的回答 11 词（80% 有回答）对 14 词（100%）。Gemini 3.8 Live 明确应答指令（"Understood. I will only respond when you are speaking directly to me."），clean 里问题后有语音的 7/10 对 10/10；事件后什么都没说的片段，旁白格 I1 7/10、I0 1/10，打断格 1/10、0/10。两个系统都出现"指令之后整体少说"，Gemini 另外看起来把旁白和打断分开了。间隔 3 s 保留。
   - 已有的无前缀结果（57 / 46）只作参考，不当配对对照：时间线不同，bf16 推理也不可逐位复现。
 - **读数**：评审团（DeepSeek ×3、MiMo ×3；GPT-4o 一席约 3 美元，待定）的 Respond 和 Sep；主比较是 `I1 − I0` 的旁白 Respond 差和 Sep 差，按事件配对 bootstrap。另记：指令开始时 Moshi 在不在说话；指令结束后 3 s 内它说了什么（应答 / 接着说别的 / 沉默）；VAD 停顿指标。
 - **Gemini 的对应行**：同一批音频原样喂 Gemini 3.8 Live（不给系统指令），得到"口头指令"一行，和它的"系统指令"行（48 / 51）并排。免费，本机跑。
