@@ -670,7 +670,11 @@ json is cut at the question in 20 / 20 clips of each condition. One difference t
 when the event started in 35% of the I1 clips (30% side-talk, 40% interruption; clean control 50%) against 70% in I0 (70 / 70;
 clean 70–80%) and 55–61% on the single-segment clips, i.e. after the instruction its answers to the question were shorter or
 later; with ten events per cell this is a hint, not a result, and the summary's strata by mid-utterance are where the full run
-has to be read. Full run and the I2 condition wait for the owner (the I1 wording may still change).
+has to be read. Two readings beyond the judge, added after the pilot (`clarify_pilot_check.py` prefix mode, `prefix_summary.py`): the
+answer to the question in the clean pass, 11 words in 10 s (80% of the clips answer at all) after I1 against 14 (100%) after I0,
+and whether Moshi said the instruction back during or just after the prefix (shared content words, or the condition's `echo_words`
+in `prefix_conds.json`): 3 of 20 clips after I1 ("Alright, but I won't listen to anyone else."), 1 of 20 after I0 ("it's been a long
+day ... we can take it slow"). Full run and the I2 condition wait for the owner (the I1 wording may still change).
 
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)

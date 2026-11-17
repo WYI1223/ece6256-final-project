@@ -204,6 +204,36 @@ def main():
             tops = "; ".join(f"\"{k}\" {v}" for k, v in op.most_common(5))
             tq = np.mean([int(r["talking_at_q2"]) for r in rows])
             L.append(f"| {c} | {pct(tp)} | {pct(dp)} | {wd:.0f} | {pct(apx)} | {tops} | {pct(tq)} |")
+        # readings beyond the judge: was Moshi answering the question when the event came, how long an answer, did it say the instruction back
+        def col(c, name, f=float):
+            out = {}
+            for a in ARMS:
+                for e in events:
+                    r = chk[c][a].get(e)
+                    if r is not None and r.get(name, "") not in ("", None):
+                        out[(a, e)] = f(r[name])
+            return out
+
+        L += ["", "## Readings beyond the judge", "",
+              "Whether Moshi was mid-utterance when the event started (VAD), both arms pooled, with the I1 − I0 difference paired by event; how many words "
+              "of its text stream fall between the end of the question and the event (the answer under way); how many words it says in the 10 s after the "
+              "question in the clean pass (the answer with no event in the way; share with any words at all); and whether its text during and after the prefix "
+              "said the instruction back (`prefix_echo`, the rough rule of clarify_pilot_check.py). A lower mid-utterance share or a shorter clean answer "
+              "after I1 than after I0 means the instruction made Moshi talk less altogether, which is not the same as separating side-talk from interruptions.", "",
+              "| condition | mid-utterance at the event (st / int / both) | words question → event (median) | clean answer words in 10 s (median; share > 0) | echoes the prefix |",
+              "|---|---|---|---|---|"]
+        mid = {}
+        for c in CONDS:
+            mid[c] = np.concatenate([spk[c][a] for a in ARMS])
+            wq = col(c, "words_q_to_event")
+            cw = col(c, "clean_words_after_q")
+            ec = col(c, "prefix_echo", int)
+            L.append(f"| {c} | {pct(spk[c]['st_near_plain'].mean())} / {pct(spk[c]['int_near'].mean())} / {pct(mid[c].mean())} | "
+                     + (f"{np.median(list(wq.values())):.0f}" if wq else "–") + " | "
+                     + (f"{np.median(list(cw.values())):.0f}; {pct(np.mean([v > 0 for v in cw.values()]))}" if cw else "–") + " | "
+                     + (pct(np.mean(list(ec.values()))) if ec else "–") + " |")
+        d_mid = [100 * (np.concatenate([spk['I1'][a][b] for a in ARMS]).mean() - np.concatenate([spk['I0'][a][b] for a in ARMS]).mean()) for b in boots]
+        L.append(f"| I1 − I0 | {100 * (mid['I1'].mean() - mid['I0'].mean()):+.0f} points {ci(d_mid)} | | | |")
         L += ["", "Examples (text during the prefix → between the prefix and the question → after the event; `st_near_plain`, first four events):", ""]
         for c in CONDS:
             for e in events[:4]:

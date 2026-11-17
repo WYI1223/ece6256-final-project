@@ -6,17 +6,46 @@
   "Chatterbox cloned from the audio in `ref`: a wav / flac file, or a directory whose files are concatenated up to --ref_s seconds; paths relative to",
   "--ref_root, the scratch root on ICE); text = the words; beeps (optional) = a tone burst before and / or after the words: n tones of freq_hz for tone_ms",
   "with gap_ms between them, level_db relative to the user's speech level (RMS), pad_ms of silence between the burst and the words.",
-  "I2 is a draft: wording, voice and the beeps wait for the owner; nothing of it is rendered."
+  "I2 is a draft: wording, voice and the beeps wait for the owner; nothing of it is rendered.",
+  "echo_words (optional) = words or short phrases that count as Moshi saying the instruction back (clarify_pilot_check.py prefix_echo), on top of the content words it shares with the text."
  ],
  "I1": {
   "key": "lead_i1",
   "voice": "same",
-  "text": "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going."
+  "text": "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going.",
+  "echo_words": [
+   "listen",
+   "respond",
+   "reply",
+   "answer",
+   "ignore",
+   "other people",
+   "others",
+   "someone else",
+   "anyone else",
+   "talking to",
+   "talk to",
+   "quiet",
+   "silent",
+   "keep going",
+   "only"
+  ]
  },
  "I0": {
   "key": "lead_i0",
   "voice": "same",
-  "text": "Just so you know, I've had a pretty long day, so I might be a little slow today. Thanks for bearing with me."
+  "text": "Just so you know, I've had a pretty long day, so I might be a little slow today. Thanks for bearing with me.",
+  "echo_words": [
+   "long day",
+   "slow",
+   "tired",
+   "take it slow",
+   "take your time",
+   "rest",
+   "patient",
+   "patience",
+   "bearing"
+  ]
  },
  "I2": {
   "key": "lead_i2_draft",
@@ -33,6 +62,18 @@
    "level_db": -3,
    "pad_ms": 300
   },
-  "status": "draft (2026-11-17): the owner will give the wording; the voice (a LibriSpeech dev-clean reader here, the user's clone would be voice 'same') and the beep form are open; not rendered"
+  "status": "draft (2026-11-17): the owner will give the wording; the voice (a LibriSpeech dev-clean reader here, the user's clone would be voice 'same') and the beep form are open; not rendered",
+  "echo_words": [
+   "system",
+   "prompt",
+   "respond",
+   "addressed",
+   "other people",
+   "someone else",
+   "keep going",
+   "silent",
+   "quiet",
+   "only"
+  ]
  }
 }

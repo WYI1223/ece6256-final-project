@@ -105,7 +105,7 @@ for c in $CONDS; do
   echo "== VAD timing metrics on the event =="
   python -I "$W/pace/scripts/vad_metrics.py" --run_root "$RUN/raw" --tasks $ARMS --out "$RUN/vad_metrics_raw.csv" --quiet
   echo "== clip checks (talking at Q, during / after the prefix, mid-utterance at the event) =="
-  python -I "$W/pace/scripts/clarify_pilot_check.py" --run_root "$RUN/raw" --vad "$RUN/vad_metrics_raw.csv" --show 4 --csv "$RUN/clip_checks.csv"
+  python -I "$W/pace/scripts/clarify_pilot_check.py" --run_root "$RUN/raw" --vad "$RUN/vad_metrics_raw.csv" --prefix_conds "$PREFIX_CONDS" --show 4 --csv "$RUN/clip_checks.csv"
   cp "$DATA/clips_$c.csv" "$RUN/"
   if [ "${KEEP_WAV:-0}" = "0" ]; then
     n=$(find "$RUN/raw" -name '*.wav' -type f -print -delete | wc -l)

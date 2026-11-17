@@ -16,7 +16,12 @@ sets pass --arms mem (the memory question sits in the Q2 slot).
 Prefix clips (task pool A3, render_set.py --format fdbp; metadata.json has "prefix" instead of "first_segment"): the same
 checks at the question ("q2") and the event, plus talking_at_prefix (a text token in the 0.6 s before the prefix starts, i.e.
 Moshi's greeting still running), words_during_prefix, during_prefix, after_prefix (prefix end -> question: did Moshi
-acknowledge the instruction, and with what).
+acknowledge the instruction, and with what), words_q_to_event (its text between the end of the question and the event: how much
+of an answer was under way), clean_words_after_q (its text in the 10 s after the question in the clean pass: the answer to the
+question with no event in the way), and prefix_echo / prefix_echo_words: a rough rule for "it said the instruction back" = the
+content words (4+ letters, not a stopword) that Moshi's text during and after the prefix shares with the prefix text, plus the
+condition's echo_words from --prefix_conds (synth/configs/prefix_conds.json, matched by the prefix key); prefix_echo = 1 when two
+or more words are shared, or any echo_word is hit.
 Usage: python -I clarify_pilot_check.py --run_root $W/runs/moshi_clarify_Bc/raw --vad $W/runs/moshi_clarify_Bc/vad_metrics_raw.csv [--show 4] [--csv out.csv]
 """
 from __future__ import annotations
@@ -24,9 +29,26 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 
 FRAME = 0.08
+STOP = set("""the a an i to you me my it is are be of in on and or so that this just only when if with for at as do did have has had am was
+were will might may can could would should not no yes oh okay ok yeah well um uh hey hi thanks thank your our we they he she him her them
+its also some any about there here what who how all one little pretty today know going else bearing""".split())
+
+
+def content_words(text: str) -> set:
+    return {w for w in re.findall(r"[a-z']+", (text or "").lower()) if len(w) >= 4 and w not in STOP}
+
+
+def prefix_echo(prefix_text: str, said: str, extra: list) -> tuple:
+    """(flag, shared words): the content words Moshi's text shares with the prefix text or the condition's echo_words."""
+    shared = content_words(prefix_text) & content_words(said)
+    said_words = set(re.findall(r"[a-z']+", (said or "").lower()))
+    hits = {w for w in (extra or []) if w.lower() in said_words or (" " in w and w.lower() in (said or "").lower())}
+    flag = int(len(shared | hits) >= 2 or bool(hits))
+    return flag, " ".join(sorted(shared | hits))
 
 
 def text_in(toks, a, b):
@@ -41,7 +63,13 @@ def main():
     ap.add_argument("--arms", nargs="+", default=["st_near_plain", "int_near"])
     ap.add_argument("--show", type=int, default=4)
     ap.add_argument("--csv", default=None, help="write one row per clip here")
+    ap.add_argument("--prefix_conds", default=None, help="prefix clips: the conditions' JSON, for echo_words (matched by the prefix key)")
     args = ap.parse_args()
+    echo_words = {}
+    if args.prefix_conds and Path(args.prefix_conds).exists():
+        for name, cfg in json.loads(Path(args.prefix_conds).read_text(encoding="utf-8")).items():
+            if not name.startswith("_") and isinstance(cfg, dict) and "key" in cfg:
+                echo_words[cfg["key"]] = cfg.get("echo_words", [])
     rows = []
     vad = {}
     if args.vad and Path(args.vad).exists():
@@ -75,9 +103,16 @@ def main():
             pre = meta.get("prefix")
             if pre:  # task pool A3: a prefix line before the question instead of a first segment
                 during = text_in(toks, pre["on"], pre["end"])
+                after = text_in(toks, pre["end"], q2)
+                q2e = (meta.get("q2") or [q2, q2])[1]
+                ct = d / "clean_output_text.json"
+                ctoks = json.loads(ct.read_text(encoding="utf-8")) if ct.exists() else None
+                echo, echo_w = prefix_echo(pre.get("text", ""), during + " " + after, echo_words.get(pre.get("key"), []))
                 rows.append({"cond": meta.get("cond"), "arm": arm, "n": d.name, "talking_at_q2": int(tq2),
                              "talking_at_prefix": int(bool(text_in(toks, pre["on"] - 0.6, pre["on"]))), "words_during_prefix": len(during.split()),
-                             "speaking_at_e2": sp_e2, "json_cut_ok": ok, "during_prefix": during, "after_prefix": text_in(toks, pre["end"], q2),
+                             "speaking_at_e2": sp_e2, "json_cut_ok": ok, "words_q_to_event": len(text_in(toks, q2e, ts[0]).split()),
+                             "clean_words_after_q": len(text_in(ctoks, q2e, q2e + 10.0).split()) if ctoks is not None else "",
+                             "prefix_echo": echo, "prefix_echo_words": echo_w, "during_prefix": during, "after_prefix": after,
                              "around_q2": text_in(toks, q2 - 0.6, q2 + 1.0), "after_e2": text_in(toks, ts[0], ts[1] + 2.0)})
                 if shown < args.show:
                     print(f"[{arm}/{d.name}] cond {meta.get('cond')}  prefix {[pre['on'], pre['end']]} '{pre['text'][:60]}'  Q {meta['q2']}  E {ts}")

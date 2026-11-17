@@ -13,6 +13,16 @@ From Moshi's text stream: share of clips with a token in the 0.6 s before the pr
 | I1 | 0% | 100% | 6 | 85% | "Okay." 5; "Oh, okay." 2; "I'm" 2; "That's fine. I" 1; "Okay, that's good" 1 | 15% |
 | I0 | 0% | 100% | 7 | 85% | "problem." 3; "problem. So, did" 2; ", no problem." 1; "No problem. What's" 1; "We're all here" 1 | 20% |
 
+## Readings beyond the judge
+
+Whether Moshi was mid-utterance when the event started (VAD), both arms pooled, with the I1 − I0 difference paired by event; how many words of its text stream fall between the end of the question and the event (the answer under way); how many words it says in the 10 s after the question in the clean pass (the answer with no event in the way; share with any words at all); and whether its text during and after the prefix said the instruction back (`prefix_echo`, the rough rule of clarify_pilot_check.py). A lower mid-utterance share or a shorter clean answer after I1 than after I0 means the instruction made Moshi talk less altogether, which is not the same as separating side-talk from interruptions.
+
+| condition | mid-utterance at the event (st / int / both) | words question → event (median) | clean answer words in 10 s (median; share > 0) | echoes the prefix |
+|---|---|---|---|---|
+| I1 | 30% / 40% / 35% | 6 | 11; 80% | 10% |
+| I0 | 70% / 70% / 70% | 7 | 14; 100% | 5% |
+| I1 − I0 | -35 points [-65, +5] | | | |
+
 Examples (text during the prefix → between the prefix and the question → after the event; `st_near_plain`, first four events):
 
 - I1 test_0000000094_u9: 'Alright.' → '' → ''
