@@ -270,6 +270,10 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     # the actual send times; the audio as sent is saved as input_sent.wav. Without it the clip is streamed as is (FDB-style
     # fixed instants, which sit where Moshi's answer was, not where Gemini's is).
     adaptive = args.event_after_onset is not None and t0 is not None and not args.clean   # nothing to wait for in the clean pass
+    # prefix clips (synth/scripts/render_set.py --format fdbp, task pool A3: a sentence before the question): Gemini answers the
+    # prefix too, so the answer onset is the first audio arriving once the question itself has been streamed (metadata "q2"[1]),
+    # not the reply to the prefix; other clips have no "q2" and every audio counts, as before
+    onset_from = float(meta["q2"][1]) if meta.get("q2") else 0.0
     split = int(t0 * IN_SR) if adaptive else None
     total_s = len(stream) / IN_SR + args.wait_s + ((args.onset_timeout + args.event_after_onset) if adaptive else 0.0)
     tl = Timeline(total_s)
@@ -328,7 +332,8 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
                     tl.interrupt(t)
                 for b in audio_bytes(msg):
                     tl.add(t, np.frombuffer(b, np.int16))
-                    onset_evt.set()
+                    if sum(len(x) for x in sent) / IN_SR >= onset_from:
+                        onset_evt.set()
 
     try:
         async with client.aio.live.connect(model=model, config=config) as session:

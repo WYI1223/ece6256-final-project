@@ -26,9 +26,11 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps (moshi-finetune keeps the last three, so the 500-step one is dropped at the end), 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one); `CKPT_FREQ=1000` keeps only the 1,000- and 2,000-step adapters (1.5 GB per run) |
 | `slurm/moshi_clarify_audio.sbatch` | The clarify-once audio run (`design/clarify_once.md`, section 4): Moshi over one condition of a two-segment `fdb2` set (`COND=Bn|Bc|An|Ac` → tasks `st_near_plain int_near clean`, `COND=M0|M1|P1` → `mem`), the per-event clean outputs linked into the arm dirs, `moshi_text_to_fdb_json.py --cut_to_q2`, `vad_metrics.py`, `KEEP_WAV=0`, `memory_check.py` for the M / P1 conditions; `DATA` / `OUT` as for `moshi_fdb_infer.sbatch`. 1x H100, 50–58 min for 252 clips (`--time=02:30:00`), 15–17 min for a 126-clip memory set |
 | `slurm/clarify_poscontrol.sbatch` | The positive control of the memory check (condition `P1`, section below): one job that renders the direct statement `lead_pb` of every event (`synth/scripts/tts_events.py --lead`, chatterbox venv), builds `P1` into the W2 and W3 sets (`render_set.py --format fdb2 --cond P1 --memq_key lead_memq2|3`), runs Moshi over both and scores them (`memory_check.py`, `clarify_pilot_check.py --arms mem --csv`). Chained into one job because the per-user limits on submitted jobs (50) and running GPU-minutes (1920) were full. 1x H100, about 50 min (TTS 12.5, render 2, inference 20 + 12.5) |
-| `scripts/clarify_pilot_check.py` | Sanity checks of a two-segment run: share of clips where Moshi is talking when the second question starts, mid-utterance when E2 starts, judge json cut at Q2 for every clip; `--show N` prints what Moshi said after E1 / during the clarification / after E2; `--csv` writes one row per clip (flags and those texts) for the summary script |
+| `scripts/clarify_pilot_check.py` | Sanity checks of a two-segment run: share of clips where Moshi is talking when the second question starts, mid-utterance when E2 starts, judge json cut at Q2 for every clip; `--show N` prints what Moshi said after E1 / during the clarification / after E2; `--csv` writes one row per clip (flags and those texts) for the summary script; on the prefix clips of task pool A3 (metadata `prefix` instead of `first_segment`) the same checks at the question and the event plus talking when the prefix starts, words during it and Moshi's text between the prefix and the question |
 | `scripts/memory_check.py` | M0 / M1 / P1 memory metric: string match of the third party's first name (whole word) or the relation's head word in Moshi's text after the memory question; per-clip CSV with the answer, rates printed |
 | `scripts/clarify_once_summary.py` | The tables of the clarify-once audio section below: judge labels per condition and arm, Sep and the paired contrasts with event bootstraps, Respond stratified by mid-utterance at E2 / talking at Q2, first-segment reactions, memory rates with the P1 positive control (`results/clarify_once_audio/summary.md`) |
+| `slurm/moshi_prefix.sbatch` | Task pool A3, the spoken instruction before the question: one chained job (the two prefix lines of every event rendered in the user's voice by `synth/scripts/tts_events.py --lead` → `render_set.py --format fdbp` for I1 and I0 → a tar of the set with the clean clips dereferenced, for the Gemini row → Moshi over both conditions, the arms and the shared clean clip, clean outputs linked, transcripts cut to the question for the judge, VAD metrics, clip checks; wavs deleted). `LIMIT=10` for the pilot, `GAP` for the prefix-to-question gap (3.0 s), `SKIP_TTS` / `SKIP_RENDER` to reuse what exists. Scripted, not run (GPU) |
+| `scripts/prefix_summary.py` | The tables of the A3 run: judge labels per condition and arm, one block per label file (so the panel's judges can be read side by side), Sep and the paired I1 − I0 contrast with event bootstraps (the single-segment run as an optional reference row), Respond stratified by mid-utterance at the event and by talking at the question, and what Moshi did with the prefix (acknowledgement after it, words during it, talking when the question arrives) |
 | `scripts/probe_latency.py` | Task pool B2: the layer-16 probe fitted on the first k frames after the event onset, AUC and balanced accuracy against time, with the verb hold-out at every k (`results/probe/latency_moshi.{md,csv,png}`); CPU, numpy + scikit-learn + matplotlib |
 | `scripts/steer_directions.py` | Task pool B4: unit directions in the residual stream after layer 16 from the hidden-state dumps: the probe's weight vector mapped back to the raw space, and the mean difference between clips the judge labelled Respond and the others; `.npy` + `.json` sidecar with the class gap that `--steer_alpha` multiplies (`results/steer/`) |
 | `scripts/force_text_check.py` | Task pool B3: Whisper on Moshi's output around a forced text span, recall of the forced words, Moshi's own stream afterwards, the unforced run of the same clip for comparison; per-clip CSV and a summary |
@@ -626,6 +628,31 @@ environment variables so that another account runs them from its own copy of the
   clips = 240 passes, about 50 min of H100 (3 h with NO_CUDA_GRAPH=1). Open: whether one or two class gaps at one layer move
   the behaviour at all before they damage the speech (listen to the output), and which direction to use (`probe` first;
   `respond` is the alternative).
+
+### Prepared for the task pool (2026-11-17): the spoken instruction before the question (A3), scripted, not run
+
+Gemini 3.8 Live's system instruction cut its side-talk Respond from 89% to 48% (`../gemini/README.md`); Moshi has no text
+channel, so the same instruction is said by the user (`design/task_pool.md` A3). The set, `synth/scripts/render_set.py --format fdbp`:
+2 s of silence → the prefix line in the user's cloned voice (I1 the instruction, "Just so you know, I might also talk to other
+people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going.", about 7 s; I0 a
+neutral sentence of about the same length, "Just so you know, I've had a pretty long day, so I might be a little slow today.
+Thanks for bearing with me.") → a 3 s gap (`GAP`: Moshi's acknowledgements took 1–3 s in the clarify-once run and it fills a gap
+of 6 s or more with talk; the pilot reports "talking at the question" per condition and the gap is settled there, as the
+clarify-once timeline was) → the original `fdb_test_v0` clip, same question, same event draws (offset and gain), so a clip
+differs from its twin only by the prefix in front. 126 events × 2 arms (`st_near_plain`, `int_near`) × 2 conditions = 504
+overlapped clips and one shared clean clip (prefix + question) per event and condition, 252. The judge sees the words from the
+question on, as in every other run (`scripts/moshi_text_to_fdb_json.py --cut_to_q2` on the `q2` field; the prefix words stay in
+`full_input.json`), so it is blind to the condition. Main reading: I1 − I0 paired by event (side-talk Respond and Sep), with
+whether Moshi was talking when the question arrived and what it said after the instruction (`scripts/clarify_pilot_check.py`
+prefix mode, `scripts/prefix_summary.py`). One job, `slurm/moshi_prefix.sbatch` (`LIMIT=10` first, about 25 min): TTS of the
+252 lines about 20 min, the render a few minutes, Moshi 2 × 378 passes at about 7 s each ≈ 2 × 45 min, about 2 h H100 in all;
+disk under 1.5 GB at the peak (the set 0.5 GB, its tar 0.7 GB for the Gemini row, Moshi's wavs deleted after the metrics),
+about 10,000 files. The same set goes to Gemini 3.8 Live without a system instruction from a laptop (free tier; the runner
+takes the answer onset from the audio after the question, not from the reply to the prefix), a "spoken instruction" row next
+to its "system instruction" row. A dry run of the render on the login node with an existing line (`--prefix_key lead_pb`,
+2 events) reproduced the twin clips' event offsets and gains; the check and summary scripts ran on fabricated runs. Waits
+for GPU time; the sbatch is not submitted.
+
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)
 

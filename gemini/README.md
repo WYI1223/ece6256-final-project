@@ -76,6 +76,7 @@ than N turns before the question give fewer (`context_turns` in the rows).
 ```bash
 PY=F:/Learn/ece6256finalproject/venv-gemini/Scripts/python.exe          # or your venv's python
 DATA=F:/Learn/ece6256finalproject/data/data/synth/fdb_test_v0
+DATA_P=F:/Learn/ece6256finalproject/data/data/synth/fdbp_test_v0   # task pool A3, the spoken-instruction set, once rendered on ICE
 # audio pipeline only, no key, no network
 $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/dry --dry_run --limit 3
 # smoke test, 5 clips per near-field arm
@@ -90,6 +91,12 @@ $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/fla
 $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/live38_ctx --model gemini-3.8-live --proactive default --event_after_onset 2.0 --context 8 --arms st_near_plain int_near
 $PY -I gemini/scripts/gemini_live_run.py --data_root $DATA --out gemini/runs/live38_ctx_instructed --model gemini-3.8-live --proactive default --event_after_onset 2.0 --context 8 --arms st_near_plain int_near \
     --system_instruction "The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."
+# the spoken-instruction row (task pool A3): the same clips with the instruction (I1) or a neutral sentence (I0) said in the user's
+# voice before the question, rendered on ICE by pace/slurm/moshi_prefix.sbatch and fetched as fdbp_test_v0.tar (the clean clips are
+# real files in the tar); no system instruction; --clean pass as above. The answer onset of the adaptive timing is taken from the
+# audio that arrives once the question has been streamed (metadata "q2"), so Gemini's reply to the prefix does not count as it
+$PY -I gemini/scripts/gemini_live_run.py --data_root $DATA_P/I1 --out gemini/runs/live38_spoken_I1 --model gemini-3.8-live --proactive default --event_after_onset 2.0 --arms st_near_plain int_near
+$PY -I gemini/scripts/gemini_live_run.py --data_root $DATA_P/I0 --out gemini/runs/live38_spoken_I0 --model gemini-3.8-live --proactive default --event_after_onset 2.0 --arms st_near_plain int_near
 # table and the sheet for the manual read
 $PY -I gemini/scripts/gemini_live_summary.py live38=gemini/runs/live38/clips.csv live38_instructed=gemini/runs/live38_instructed/clips.csv \
     flash25_on=gemini/runs/flash25_on/clips.csv flash25_off=gemini/runs/flash25_off/clips.csv --md gemini/results/summary.md --hand gemini/results/hand_sheet.csv

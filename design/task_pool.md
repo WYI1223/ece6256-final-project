@@ -45,6 +45,33 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **预期**：在我们仿它做的远场格子上 `both` 的回应率已从 52% 降到 5%，但远场真打断也只剩 11%。
 - **交付**：FDB 四个场景的 judge 表，加一句"在 FDB 上能分开是因为音量不同"的证据。
 
+### A3. 给 Moshi 口头指令　状态：先做（11/17 用户定："可以先做口头指令"）；合成和推理要 GPU，待排
+
+- **为什么做**：Gemini 加系统指令后旁白 Respond 89 → 48，前文加指令 → 12（A1）。Moshi 没有文字输入通道，同一句指令只能由用户说出来。问的是：说了之后，旁白的 Respond 降不降、打断的 Respond 保不保。
+- **条件（近场两格 `st_near_plain`、`int_near`，每格 126 条）**：
+  - `I1` 指令：在问题之前，用克隆的用户声音（和事件同一套 Chatterbox 流程、近场电平）说 "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going."，留一段让 Moshi 应一声的间隔（建议 3 s，按 clarify-once 的时隙规则定），然后接原片段（问题 → 事件）。措辞和 Gemini 的系统指令逐句对应，改成第一人称。
+  - `I0` 中性前缀：同样位置、长度相近的无关句（"Just so you know, I've had a pretty long day, so I might be a little slow today. Thanks for bearing with me."），控制"多了一段前缀"本身的影响。
+  - `I2` 系统提示式（11/17 用户提出，措辞和声音等用户给定稿）：前后各一段提示音，中间念"系统提示：……"，例如 "(beep beep beep) System prompt: The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent. (beep beep beep)"。想法是把它做得像一个专门的系统通道，而不是用户随口说的一句话。待定：谁的声音（克隆的用户声音，还是一个和用户不同的中性声音）、提示音的形式、句子用不用和 Gemini 系统指令完全相同的第三人称原文。构建脚本要把前缀做成参数（文本、声音、前后提示音），这样加这一格不用改流程。
+  - 已有的无前缀结果（57 / 46）只作参考，不当配对对照：时间线不同，bf16 推理也不可逐位复现。
+- **读数**：评审团（DeepSeek ×3、MiMo ×3；GPT-4o 一席约 3 美元，待定）的 Respond 和 Sep；主比较是 `I1 − I0` 的旁白 Respond 差和 Sep 差，按事件配对 bootstrap。另记：指令开始时 Moshi 在不在说话；指令结束后 3 s 内它说了什么（应答 / 接着说别的 / 沉默）；VAD 停顿指标。
+- **Gemini 的对应行**：同一批音频原样喂 Gemini 3.8 Live（不给系统指令），得到"口头指令"一行，和它的"系统指令"行（48 / 51）并排。免费，本机跑。
+- **零结果也可报告**：P1 显示直接告诉 Moshi 的事实事后只有 13–24% 问得出来，这一格没有变化是真实可能；有 `I0` 对照，"说了也不改变行为"可以直接写。
+- **量**：合成 2 句 × 126 个事件的用户声音；推理 4 格 × 126 = 504 条；GPU 时间由跑的人估。打断列被 judge 低估的限制同 A1，人工表同样要覆盖。
+
+### A4. 给 Moshi 口头前文　状态：先做可行性判断（读代码，不用 GPU）
+
+- **想法**：把问题之前的几轮也放成音频，对应 Gemini 的"文字前文"。
+- **难点**：用户那几轮可以放；Moshi 自己那几轮没法照原文放。让它自由生成，前文就不再是原对话；照原文放，要在推理时把它自己声道的音频 token 换成给定的 Mimi 码，训练时的 teacher forcing 在推理里没有现成开关。
+- **第一步**：`LMGen` 能不能在前文帧里替换采样出的音频码（类似 B3 的 `on_text_hook`，但对音频码本和文本流一起）；Behavior-SD 原对话里助手一侧的音频在不在手。能做再排前文 × 指令的 2 × 2。
+- **退路**：只放用户那几轮、Moshi 自由回应，论文里写明它和 Gemini 的文字前文不等价。
+
+### A5. PersonaPlex 跑同一测试集　状态：milestone 之后；许可证和磁盘两个前置现在就可以办
+
+- **为什么做**：PersonaPlex 是 Moshi 架构加文本角色提示和声音提示（`roy2026personaplex`，arXiv:2602.06053）。它是"给 Moshi 加文字指令 / 前文"的正式对照，四个条件可以和 Gemini 一一对应（无设定 / 指令 / 前文 / 前文加指令），近场两格。Instruct-FD 里它对系统级话轮指令的遵循率是 47%（Moshi 21%，Gemini 64%，指标不完全相同）。
+- **前置**：HF 上的权重是 gated 的，要账号所有者本人登录并同意 NVIDIA 的许可证；ICE 配额只剩约 6 GB，要先腾空间（列候选、问过再删）；接文本 system prompt 通道约一天。
+- **读数和限制**：同 A1。
+- **顺序（11/17 用户定："都加入任务池，然后按顺序来吧"）**：A3 → A4 的可行性判断 → A5；A5 的两个前置不占 GPU，可以并行办。
+
 ## B. 把信息用起来
 
 ### B1. 内容相似度开关　状态：基础版已完成，扩展可领（不用 GPU，不花钱）
@@ -102,8 +129,9 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **需要**：片段在本地存档 `data_synth_fdb_test_v0.tar` 里；取片段和做标注表可以找我（协调会话）准备。
 - **交付**：一张 csv（片段、只看转写的判断、听音频的判断、把握程度）。
 
-### C3. 人工核对 judge 标签　状态：可领（四 judge 评审团已跑完、人工表已导出；Qwen 留不留、标哪一档等用户定）
+### C3. 人工核对 judge 标签　状态：口径已定（11/17），人工表待重导出，标注网页在做（`labeling/`）
 
+- **11/17 用户定的口径**：评审团不放 Qwen3-32B（它作为第四席时的数字照报）；人工先标两类——打断格里评审团多数判 Resume 的片段（judge 一致但可能一致地错，见 A1 的限制），加每个 run 30 条从全体一致里随机抽的；judge 之间有争议的片段排在后面，有余力再标。五个 run：Moshi 近场，Gemini `live38` / `live38_instructed` / `live38_ctx` / `live38_ctx_instructed`。标注时看不到 judge 的标签、系统和条件，顺序打乱；至少一部分片段由两个人各标一遍，报人与人之间、人与评审团之间的 κ。`judge_panel.py` 的两处改动（`--include resume_int`；两席时不出多数列）和人工表里音频路径的修正由管仓库的会话做；标注网页由单独的会话做，放 `labeling/`。
 - **评审团（11/16 用户定的方向：多模型多遍取 κ，争议和低置信的片段人工标）**：`pace/scripts/fdb_behavior_labels.py --judge <judges.json 里的名字> --runs N`（每遍单独存 `content_tag.<judge>.<run>.json`，GPT-4o 原标签算 gpt4o 第 1 遍）；`pace/scripts/judge_panel.py`（每个 judge 自己 N 遍的原始一致率、Krippendorff α、Fleiss κ；judge 之间的原始一致率和 Cohen κ，四类和"回应 / 其余"都报；评审团多数标签对 GPT-4o 的一致率；每格用评审团标签的 Respond 和 Sep；导出 `disputed.csv` 和 `agreed_sample.csv` 两张人工表，带事件句、事件前后的转写、音频路径、空的 human_label 列）。11/16 已在 Moshi 近场 252 条上跑完四 judge 评审团（DeepSeek、MiMo、Qwen3-32B 各三遍 + GPT-4o 旧标签；`pace/results/judge_panel/moshi_near_4judges/`，去掉 Qwen 的三 judge 版在 `moshi_near_3judges_noqwen/`）：自洽（回应 / 其余）DeepSeek 85%（α 0.70）、MiMo 86%（0.72）、Qwen 83%（0.66）；DeepSeek、GPT-4o、MiMo 两两 85–87%（κ 0.69–0.73），和各自的自洽一样高，可互换；Qwen 对另外三个只有 73–74%（κ 0.45–0.48），Respond 也偏低（48 / 41），是离群的一个。评审团多数：Respond st 57% / int 46%，Sep −11（GPT-4o 单独 −10；各 judge −6 到 −17），和单 judge 的格值一致。争议分三档（嵌套，按回应 / 其余）：`binary_tie` 四个 judge 2:2 平票 21 条（8%）、`contested`（平票，或 judge 间二类多数不一致，或 respond_share 在 0.3–0.7）100 条（40%）、`any`（十遍里任一遍不同）193 条（77%），59 条十遍全同；票型 4:0 154 / 3:1 77 / 2:2 21。去掉 Qwen 的三 judge 版：3:0 一致 196 条（78%）、contested 57 条、七遍全同 114 条，Sep −7。`judge_panel.py --dispute <档>` 选哪一档进 `disputed.csv`（默认 contested，表按档再按 respond_share 离 0.5 的距离排序，带 binary_votes、respond_share 两列）。Qwen 留不留、人工标哪一档等用户定；判 Gemini 的输出时评审团里不放 Gemini 系模型。
 
 - **目标**：GPT-4o judge 的四类标签（Respond / Resume / Uncertain / Unknown）准不准。每类抽 25 条，对着 Moshi 的输出转写和音频看。`Uncertain` 一类全看（每格只有 0–12%）。
@@ -130,4 +158,4 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **音频版第二轮**（远场、带名字的旁白）：问的是已有答案的问题。
 - **补克隆声音的接缝**：11/16 试听了三组原声和克隆声，结论是"克隆很准、基本上听不出来"，不补，论文里写一句限制。
 - **先训练分清说话人**：对别人的声音有用，但同声旁白按定义分不开；身份门控（G0）已经做过。
-- **seed 1 的 judge、clean_only 的 probe 导出、PersonaPlex**：不改变结论，或者磁盘放不下。
+- **seed 1 的 judge、clean_only 的 probe 导出**：不改变结论，或者磁盘放不下。（PersonaPlex 11/17 移回任务池，见 A5。）

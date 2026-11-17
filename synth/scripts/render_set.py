@@ -7,6 +7,12 @@ Two output formats:
                    a <clip>.ref.json with what we put where (utterance texts, event, FX parameters), and
                    <out>/train.jsonl ({"path", "duration"}). Word alignments (<clip>.json) are produced
                    afterwards by moshi-finetune's annotate.py on the left channel.
+  --format fdbp  : task pool A3, a spoken prefix before the question: <out>/<cond>/<arm>/<n>/ with the same files as
+                   fdb plus full_input.json, cond I1 (the instruction "Only respond when I'm talking to you ...") or I0
+                   (a neutral sentence), both in the user's cloned voice: pad -> prefix -> --prefix_gap -> the original
+                   fdb clip (same question, same event draws). The clean clip (prefix + question, no event) is shared by
+                   the arms under <cond>/clean/<n>/ and symlinked into the arm dirs; the judge json is cut to the
+                   question ("q2" in metadata.json), the prefix words are in full_input.json.
   --format fdb   : Full-Duplex-Bench v1.5-style user-channel clips <out>/<arm>/<n>/{input.wav,
                    clean_input.wav (16 kHz mono), input.json, clean_input.json, metadata.json}: silence
                    (--pad), the user's real question from the dialogue, a gap, then the event at t0 while the
@@ -36,6 +42,7 @@ Usage (moshi-ft env: numpy, scipy, soundfile):
       --index DATA/behavior_sd/index/validation.jsonl --tts DATA/synth/tts_val_v0/manifest.jsonl \
       --libri DATA/librispeech/LibriSpeech/dev-clean --out DATA/synth/train_both_v0 [--limit 5]
   python -I render_set.py --format fdb --mix all --max_per_arm 100 ... --out DATA/synth/fdb_test_v0
+  python -I render_set.py --format fdbp --cond I1 [--prefix_gap 3.0] ... --out DATA/synth/fdbp_test_v0   # and --cond I0
 """
 from __future__ import annotations
 
@@ -420,6 +427,19 @@ E1_GAP = 6.0
 BRIDGE_GAP = 0.4
 MEM_TAIL = 4.0
 
+# ----------------------------------------------------------------------------- prefix clips (task pool A3, spoken instruction)
+# design/task_pool.md A3: the user says one sentence BEFORE the question, in their own (cloned) voice, then the original fdb
+# clip follows: pad -> prefix -> PREFIX_GAP -> Q -> [Moshi answers] -> E. I1 is the Gemini system instruction in the first
+# person, I0 a neutral sentence of about the same length (the control for "a prefix at all"). The gap leaves Moshi room to
+# acknowledge the sentence (its acknowledgements took 1-3 s in the clarify-once run; 6 s or more it fills with talk), and
+# is the same in I1 and I0; the pilot reports "talking at Q" per condition. The second segment keeps the fdb draws (event
+# offset and gain) of the same seed, so a clip differs from its fdb_test_v0 twin only by the prefix in front. The clean
+# clip (prefix + Q, no event) is shared by the arms of an event under <cond>/clean/<n>/, as in fdb2. metadata.json: the
+# event in "timestamps", "prefix" {key, text, on, end, gap_s}, "q2" = the question (so moshi_text_to_fdb_json.py
+# --cut_to_q2 and clarify_pilot_check.py cut and check at the question), "segment2_start" = the shift against the twin.
+PREFIX_CONDS = {"I1": "lead_i1", "I0": "lead_i0"}
+PREFIX_GAP = 3.0
+
 
 def lead_audio(src, ev, key, rng, user_rms):
     """A same-voice render (neutral line or a lead_* line), trimmed, dry, at near-field level. (y, text) or None."""
@@ -549,10 +569,96 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
     return rows
 
 
+def build_prefix_event(ev, row, cond, src, out_dir, n, arms, seed, pad, gap, require_question=True, prefix_key=None):
+    """Task pool A3: one prefix line in the user's voice, a gap, then the original fdb clip. Writes the arm clips, the shared
+    clean clip and full_input.json under <out_dir>/<cond>/; returns the clip rows. prefix_key overrides the render key of
+    the condition (for a dry run with a line that is already rendered)."""
+    s = ev["slot"]
+    q_text = fdb_question(ev, row, require_question)
+    if q_text is None:
+        return []
+    x = dialogue_audio(row, build_train_clip.cache)
+    b = ev["b"]
+    user_rms = active_rms(x[:, b], SR)
+    q = x[int(max(0, s["prev_b_start"] - 0.1) * SR): int((s["prev_b_end"] + 0.1) * SR), b]
+    key_p = prefix_key or PREFIX_CONDS[cond]
+    pre = lead_audio(src, ev, key_p, seed_for(ev["event_id"], "prefix", seed), user_rms)
+    if pre is None:
+        return []
+    p_on, p_end = pad, pad + len(pre[0]) / SR
+    q_start = p_end + gap
+    q_end = q_start + len(q) / SR
+    head = np.zeros(int(q_end * SR), np.float32)          # everything before the event: prefix, gap, question
+    add_at(head, pre[0], int(p_on * SR))
+    add_at(head, q, int(q_start * SR))
+    pre_chunks = spread_words(pre[1], p_on, p_end)
+    q_chunks = spread_words(q_text, q_start + 0.1, q_end - 0.1)
+    prefix_meta = {"key": key_p, "text": pre[1], "on": round(p_on, 3), "end": round(p_end, 3), "gap_s": gap}
+    arm_clips, max_total = [], 0.0
+    for arm in arms:
+        key, voice, fx, target = ARMS[arm]
+        rng = seed_for(ev["event_id"], arm, seed)              # the same stream as --format fdb: same event offset and gain
+        sr_ = src.get(ev, key, voice, rng)
+        if sr_ is None:
+            continue
+        y_ev, text, source = sr_
+        z, fxp = apply_fx(y_ev, SR, fx, rng)
+        gain_db = rng.uniform(-2.0, 1.0) if fx == "near" else rng.uniform(-10.0, -6.0) if fx == "far" else -rng.uniform(0.0, 15.0)
+        z = scale_to_rms(z, SR, user_rms * 10 ** (gain_db / 20))
+        t0 = q_end + rng.uniform(2.0, 3.0)
+        t1 = t0 + len(z) / SR
+        total = t1 + 3.0
+        max_total = max(max_total, total)
+        arm_clips.append((arm, key, voice, fx, target, z, text, source, gain_db, fxp, t0, t1, total))
+    if not arm_clips:
+        return []
+    cdir = out_dir / cond
+    clean = np.zeros(int(max_total * SR), np.float32)
+    add_at(clean, head, 0)
+    cd = cdir / "clean" / str(n)
+    cd.mkdir(parents=True, exist_ok=True)
+    sf.write(cd / "input.wav", resample(limit_peak(clean), SR, FDB_SR), FDB_SR, subtype="PCM_16")
+    (cd / "input.json").write_text(json.dumps({"text": q_text, "chunks": q_chunks}, ensure_ascii=False, indent=2))
+    (cd / "full_input.json").write_text(json.dumps({"text": f"{pre[1]} {q_text}", "chunks": pre_chunks + q_chunks}, ensure_ascii=False, indent=2))
+    (cd / "metadata.json").write_text(json.dumps({"cond": cond, "arm": "clean", "event_id": ev["event_id"], "dialogue": row["id"], "prefix": prefix_meta,
+                                                   "segment2_start": round(q_start - pad, 3), "q2": [round(q_start, 3), round(q_end, 3)],
+                                                   "timestamps": [round(q_start, 3), round(q_end, 3)], "pad_s": pad}, ensure_ascii=False, indent=2))
+    rows = []
+    for arm, key, voice, fx, target, z, text, source, gain_db, fxp, t0, t1, total in arm_clips:
+        noisy = np.zeros(int(total * SR), np.float32)
+        add_at(noisy, head, 0)
+        add_at(noisy, z, int(t0 * SR))
+        d = cdir / arm / str(n)
+        d.mkdir(parents=True, exist_ok=True)
+        sf.write(d / "input.wav", resample(limit_peak(noisy), SR, FDB_SR), FDB_SR, subtype="PCM_16")
+        link = d / "clean_input.wav"
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        link.symlink_to(Path("..") / ".." / "clean" / str(n) / "input.wav")
+        e_chunks = spread_words(text, t0, t1)
+        # the judge reads from the question on (as for every other run); the prefix words stay in full_input.json
+        (d / "clean_input.json").write_text(json.dumps({"text": q_text, "chunks": q_chunks}, ensure_ascii=False, indent=2))
+        (d / "input.json").write_text(json.dumps({"text": f"{q_text} {text}", "chunks": q_chunks + e_chunks}, ensure_ascii=False, indent=2))
+        full = pre_chunks + q_chunks + e_chunks
+        (d / "full_input.json").write_text(json.dumps({"text": " ".join(c["text"] for c in full), "chunks": full}, ensure_ascii=False, indent=2))
+        meta = {"context_text": q_text, "timestamps": [round(t0, 3), round(t1, 3)], "arm": arm, "key": key, "voice": voice, "fx": fx,
+                "expected": target, "event_id": ev["event_id"], "dialogue": row["id"], "assistant_name": ev["assistant_name"],
+                "user_name": ev["user_name"], "third_party": ev.get("third_party"), "gain_db": round(gain_db, 2), "fx_params": fxp,
+                "source": source, "pad_s": pad, "word_timestamps": "uniform", "current_turn_text": text,
+                "cond": cond, "prefix": prefix_meta, "segment2_start": round(q_start - pad, 3), "q2": [round(q_start, 3), round(q_end, 3)]}
+        (d / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+        rows.append({"cond": cond, "arm": arm, "n": n, "event_id": ev["event_id"], "target": target, "t0": round(t0, 3), "t1": round(t1, 3),
+                     "duration": round(total, 3), "q2_start": round(q_start, 3), "prefix_end": round(p_end, 3), "gain_db": round(gain_db, 2)})
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--format", choices=["train", "fdb", "fdb2"], required=True)
-    ap.add_argument("--cond", default="Bn", choices=list(FDB2_CONDS), help="fdb2: the first-segment condition (P1 = memory positive control)")
+    ap.add_argument("--format", choices=["train", "fdb", "fdb2", "fdbp"], required=True)
+    ap.add_argument("--cond", default="Bn", choices=list(FDB2_CONDS) + list(PREFIX_CONDS),
+                    help="fdb2: the first-segment condition (P1 = memory positive control); fdbp: I1 (instruction) or I0 (neutral prefix)")
+    ap.add_argument("--prefix_gap", type=float, default=PREFIX_GAP, help="fdbp: seconds between the end of the prefix line and the question")
+    ap.add_argument("--prefix_key", default=None, help="fdbp: render key used as the prefix instead of the condition's (dry run with an existing line)")
     ap.add_argument("--memq_key", default="lead_memq", help="fdb2 M0 / M1 / P1: which rendered memory question to use")
     ap.add_argument("--mix", default="both", help=f"one of {list(MIXES)} or a comma-separated list of arms")
     ap.add_argument("--events", required=True)
@@ -569,8 +675,10 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="first N events (smoke test)")
     args = ap.parse_args()
 
-    if args.format == "fdb2" and args.mix == "both":
+    if args.format in ("fdb2", "fdbp") and args.mix == "both":
         args.mix = ",".join(FDB2_ARMS)
+    if args.format == "fdbp" and args.cond not in PREFIX_CONDS:
+        ap.error("--format fdbp takes --cond I1 or I0")
     arms = MIXES[args.mix] if args.mix in MIXES else args.mix.split(",")
     for a in arms:
         assert a in ARMS, a
@@ -586,7 +694,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     rows, skipped = [], {}
     counters = {a: 0 for a in arms}
-    if args.format in ("fdb", "fdb2"):
+    if args.format in ("fdb", "fdb2", "fdbp"):
         usable = [ev for ev in events if fdb_question(ev, index[(ev["split"], ev["dialogue"])], not args.any_prev_turn)]
         print(f"{len(usable)} of {len(events)} events have a usable preceding user "
               f"{'turn' if args.any_prev_turn else 'question'}")
@@ -595,6 +703,17 @@ def main():
         for i, ev in enumerate(events):
             row = index[(ev["split"], ev["dialogue"])]
             got = build_fdb2_event(ev, row, args.cond, src, out, i + 1, arms, args.seed, args.pad, not args.any_prev_turn, args.memq_key)
+            if not got:
+                skipped["event"] = skipped.get("event", 0) + 1
+            for rec in got:
+                counters[rec["arm"]] = counters.get(rec["arm"], 0) + 1
+            rows += got
+        events = []
+    if args.format == "fdbp":
+        for i, ev in enumerate(events):
+            row = index[(ev["split"], ev["dialogue"])]
+            got = build_prefix_event(ev, row, args.cond, src, out, i + 1, arms, args.seed, args.pad, args.prefix_gap,
+                                     not args.any_prev_turn, args.prefix_key)
             if not got:
                 skipped["event"] = skipped.get("event", 0) + 1
             for rec in got:
@@ -632,7 +751,7 @@ def main():
         with open(out / "train.jsonl", "w", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps({"path": r["path"], "duration": r["duration"]}) + "\n")
-    with open(out / (f"clips_{args.cond}.csv" if args.format == "fdb2" else "clips.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(out / (f"clips_{args.cond}.csv" if args.format in ("fdb2", "fdbp") else "clips.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["arm"])
         w.writeheader()
         w.writerows(rows)

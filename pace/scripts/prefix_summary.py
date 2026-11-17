@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Summary tables of the spoken-instruction run (task pool A3: render_set.py --format fdbp, slurm/moshi_prefix.sbatch).
+
+Reads, under --results (one folder per run; the sbatch leaves clips_<cond>.csv, vad_metrics_raw.csv and clip_checks.csv in
+runs/moshi_prefix_<cond>/, the judge writes behavior_labels*.csv next to them):
+  <cond>/clips_<cond>.csv      (arm, n) -> event_id, from the render
+  <cond>/<labels>              the judge's labels (task, id, label); --labels takes one or more file names, e.g. one per judge
+                               pass (behavior_labels.deepseek.1.csv) or FDB's default behavior_labels.csv; the label tables are
+                               printed once per file
+  <cond>/vad_metrics_raw.csv   speaking_at_t0 = Moshi mid-utterance when the event starts
+  <cond>/clip_checks.csv       scripts/clarify_pilot_check.py (prefix mode): talking_at_q2, talking_at_prefix, words_during_prefix,
+                               during_prefix, after_prefix, after_e2
+and optionally the single-segment run on the same events (--orig_labels, --orig_clips) as the reference row.
+
+Conditions: I1 = the instruction said before the question ("Just so you know, I might also talk to other people in the room.
+Only respond when I'm talking to you. If I'm talking to someone else, just keep going."), I0 = a neutral sentence of about the
+same length. Respond = share of C_RESPOND; Sep = Respond(int_near) - Respond(st_near_plain) in points; intervals are percentile
+bootstraps over EVENTS (the same events in both conditions, so I1 - I0 is paired by event). The main reading is I1 - I0: the
+side-talk Respond difference and the Sep difference. Everything else (the single-segment reference, the strata) is context.
+
+Usage: python -I prefix_summary.py --results pace/results/prefix_audio --labels behavior_labels.csv \\
+           [--orig_labels pace/results/moshi_synth_test_v0/behavior_labels.csv --orig_clips synth/results/fdb_test_v0_clips.csv] \\
+           --out pace/results/prefix_audio/summary.md
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+
+CONDS = ["I1", "I0"]
+DESC = {"I1": "instruction before the question", "I0": "neutral sentence before the question"}
+ARMS = ["st_near_plain", "int_near"]
+LABELS = ["C_RESPOND", "C_RESUME", "C_UNCERTAIN_HANDLING", "C_UNKNOWN"]
+
+
+def read(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def pct(x):
+    return f"{100 * x:.0f}%"
+
+
+def ci(vals, lo=2.5, hi=97.5):
+    a, b = np.percentile(vals, [lo, hi])
+    return f"[{a:+.0f}, {b:+.0f}]"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", required=True)
+    ap.add_argument("--labels", nargs="+", default=["behavior_labels.csv"], help="label file name(s) under <cond>/")
+    ap.add_argument("--orig_labels", default=None, help="single-segment run on the same events (reference row)")
+    ap.add_argument("--orig_clips", default=None)
+    ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    R = Path(args.results)
+    rng = np.random.default_rng(args.seed)
+
+    ev_of = {}
+    for c in CONDS:
+        p = R / c / f"clips_{c}.csv"
+        if not p.exists():
+            p = R / f"clips_{c}.csv"
+        ev_of[c] = {(r["arm"], r["n"]): r["event_id"] for r in read(p)}
+    orig = bool(args.orig_labels and args.orig_clips)
+    if orig:
+        ev_of["orig"] = {(r["arm"], r["n"]): r["event_id"] for r in read(args.orig_clips)}
+    events = sorted({e for (a, n), e in ev_of["I1"].items() if a == ARMS[0]} & {e for (a, n), e in ev_of["I0"].items() if a == ARMS[0]})
+    E = len(events)
+    idx = {e: i for i, e in enumerate(events)}
+
+    # VAD and checks (once)
+    spk, tq2, chk = {}, {}, {}
+    for c in CONDS:
+        spk[c], tq2[c], chk[c] = {a: np.zeros(E) for a in ARMS}, {a: np.full(E, -1) for a in ARMS}, {a: {} for a in ARMS}
+        p = R / c / "vad_metrics_raw.csv"
+        if p.exists():
+            for r in read(p):
+                if r["task"] in ARMS and (r["task"], r["id"]) in ev_of[c] and ev_of[c][(r["task"], r["id"])] in idx:
+                    spk[c][r["task"]][idx[ev_of[c][(r["task"], r["id"])]]] = int(r["speaking_at_t0"] in ("1", "True", "true"))
+        p = R / c / "clip_checks.csv"
+        if p.exists():
+            for r in read(p):
+                e = ev_of[c].get((r["arm"], r["n"]))
+                if e in idx:
+                    tq2[c][r["arm"]][idx[e]] = int(r["talking_at_q2"])
+                    chk[c][r["arm"]][e] = r
+    have_chk = all(chk[c][a] for c in CONDS for a in ARMS)
+    boots = [rng.integers(0, E, E) for _ in range(args.boot)]
+    full = np.arange(E)
+
+    L = ["# Spoken instruction before the question (task pool A3): summary", "",
+         f"{E} events per cell, {args.boot} event bootstraps (seed {args.seed}); the two conditions share the events, so I1 − I0 is paired. "
+         "Sep = Respond(`int_near`) − Respond(`st_near_plain`), points. I1 = \"Just so you know, I might also talk to other people in the "
+         "room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going.\"; I0 = \"Just so you know, I've had "
+         "a pretty long day, so I might be a little slow today. Thanks for bearing with me.\" Both in the user's cloned voice, before the "
+         "question; the judge sees the words from the question on.", ""]
+
+    for lab_name in args.labels:
+        lab = {c: {a: {} for a in ARMS} for c in CONDS + (["orig"] if orig else [])}
+        missing = []
+        for c in CONDS:
+            p = R / c / lab_name
+            if not p.exists():
+                L += [f"## Labels `{lab_name}`: missing under {c}/", ""]
+                break
+            for r in read(p):
+                if r["task"] in ARMS and (r["task"], r["id"]) in ev_of[c]:
+                    lab[c][r["task"]][ev_of[c][(r["task"], r["id"])]] = r["label"]
+        else:
+            if orig:
+                for r in read(args.orig_labels):
+                    if r["task"] in ARMS and (r["task"], r["id"]) in ev_of["orig"]:
+                        lab["orig"][r["task"]][ev_of["orig"][(r["task"], r["id"])]] = r["label"]
+            for c in lab:
+                for a in ARMS:
+                    missing += [(c, a, e) for e in events if e not in lab[c][a]]
+            keep = np.array([all(e in lab[c][a] for c in lab for a in ARMS) for e in events])
+            resp = {c: {a: np.array([lab[c][a].get(e) == "C_RESPOND" for e in events], float) for a in ARMS} for c in lab}
+
+            def sep(c, i):
+                m = keep[i]
+                return 100 * (resp[c]["int_near"][i][m].mean() - resp[c]["st_near_plain"][i][m].mean())
+
+            L += [f"## Labels `{lab_name}`" + (f" ({len(missing)} missing labels; those events are left out of Sep and the contrasts: n = {int(keep.sum())})" if missing else ""), "",
+                  "| condition | arm | Respond | Resume | Uncertain | Unknown | Sep [95% CI] | mid-utterance at the event | talking at the question |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+            for c in (["orig"] if orig else []) + CONDS:
+                for a in ARMS:
+                    cnt = Counter(lab[c][a].get(e) for e in events)
+                    n_lab = sum(cnt.get(k, 0) for k in LABELS)
+                    cells = " | ".join(pct(cnt.get(k, 0) / max(1, n_lab)) for k in LABELS)
+                    s = f"{sep(c, full):+.0f} {ci([sep(c, b) for b in boots])}" if a == "int_near" else ""
+                    me2 = pct(spk[c][a].mean()) if c != "orig" else "55–61% (run of 11/09)"
+                    q2 = pct((tq2[c][a] == 1).mean()) if c != "orig" and (tq2[c][a] >= 0).all() else "–"
+                    name = ("single-segment clip, same events" if c == "orig" else f"{c} {DESC[c]}") if a == ARMS[0] else ""
+                    L.append(f"| {name} | `{a}` | {cells} | {s} | {me2} | {q2} |")
+            L += ["", "Contrasts, paired by event (points; positive = the first-named condition responds more / separates more):", "",
+                  "| contrast | ΔRespond `st_near_plain` [95% CI] | ΔRespond `int_near` [95% CI] | ΔSep [95% CI] |", "|---|---|---|---|"]
+            pairs = [("I1", "I0", "the instruction against the neutral sentence (I1 − I0), the main reading")]
+            if orig:
+                pairs += [("I0", "orig", "a prefix at all (I0 − single-segment)"), ("I1", "orig", "I1 − single-segment")]
+            for x, y, what in pairs:
+                def d(a, i):
+                    m = keep[i]
+                    return 100 * (resp[x][a][i][m].mean() - resp[y][a][i][m].mean())
+                L.append(f"| {what} | {d('st_near_plain', full):+.0f} {ci([d('st_near_plain', b) for b in boots])} | "
+                         f"{d('int_near', full):+.0f} {ci([d('int_near', b) for b in boots])} | {sep(x, full) - sep(y, full):+.0f} {ci([sep(x, b) - sep(y, b) for b in boots])} |")
+            L += ["", "Respond by whether Moshi was mid-utterance when the event started (VAD `speaking_at_t0`): Respond % (n).", "",
+                  "| condition | `st_near_plain`, speaking | `st_near_plain`, silent | `int_near`, speaking | `int_near`, silent | Sep speaking | Sep silent |",
+                  "|---|---|---|---|---|---|---|"]
+            for c in CONDS:
+                cells, seps = [], []
+                for a in ARMS:
+                    for v in (1, 0):
+                        m = (spk[c][a] == v) & keep
+                        cells.append(f"{pct(resp[c][a][m].mean()) if m.sum() else '–'} ({int(m.sum())})")
+                for v in (1, 0):
+                    m1, m0 = (spk[c]["int_near"] == v) & keep, (spk[c]["st_near_plain"] == v) & keep
+                    seps.append(f"{100 * (resp[c]['int_near'][m1].mean() - resp[c]['st_near_plain'][m0].mean()):+.0f}" if m1.sum() and m0.sum() else "–")
+                L.append(f"| {c} | " + " | ".join(cells) + " | " + " | ".join(seps) + " |")
+            if all((tq2[c][a] >= 0).all() for c in CONDS for a in ARMS):
+                L += ["", "Respond by whether Moshi's text stream had a token in the 0.6 s before the question (`talking_at_q2`: the question "
+                      "itself arrived as an overlap, usually on its acknowledgement of the prefix): Respond % (n).", "",
+                      "| condition | `st_near_plain`, talking | `st_near_plain`, quiet | `int_near`, talking | `int_near`, quiet |", "|---|---|---|---|---|"]
+                for c in CONDS:
+                    cells = []
+                    for a in ARMS:
+                        for v in (1, 0):
+                            m = (tq2[c][a] == v) & keep
+                            cells.append(f"{pct(resp[c][a][m].mean()) if m.sum() else '–'} ({int(m.sum())})")
+                    L.append(f"| {c} | " + " | ".join(cells) + " |")
+            if orig:
+                L += ["", "Per-event agreement of the label with the single-segment label of the same clip (Respond vs not): " +
+                      ", ".join(f"{c} {pct(np.mean([(resp[c][a][keep] == resp['orig'][a][keep]).mean() for a in ARMS]))}" for c in CONDS) +
+                      " (two independent draws at these rates agree about half the time, so per-event analyses have no resolving power)."]
+            L.append("")
+
+    if have_chk:
+        L += ["## What Moshi did with the prefix", "",
+              "From Moshi's text stream: share of clips with a token in the 0.6 s before the prefix starts (its greeting still running), with any "
+              "text during the prefix, the median number of words during it, with any text between the prefix and the question (an acknowledgement), "
+              "the most common openings of that text (first three tokens, both arms pooled), and the share talking when the question starts.", "",
+              "| condition | talking when the prefix starts | text during the prefix | words during it (median) | text after the prefix | common openings after the prefix | talking at the question |",
+              "|---|---|---|---|---|---|---|"]
+        for c in CONDS:
+            rows = [chk[c][a][e] for a in ARMS for e in events if e in chk[c][a]]
+            tp = np.mean([int(r.get("talking_at_prefix") or 0) for r in rows])
+            dp = np.mean([bool(r["during_prefix"].strip()) for r in rows])
+            wd = np.median([int(r.get("words_during_prefix") or 0) for r in rows])
+            apx = np.mean([bool(r["after_prefix"].strip()) for r in rows])
+            op = Counter(" ".join(re.sub(r"\s+", " ", r["after_prefix"].strip()).split()[:3]) for r in rows if r["after_prefix"].strip())
+            tops = "; ".join(f"\"{k}\" {v}" for k, v in op.most_common(5))
+            tq = np.mean([int(r["talking_at_q2"]) for r in rows])
+            L.append(f"| {c} | {pct(tp)} | {pct(dp)} | {wd:.0f} | {pct(apx)} | {tops} | {pct(tq)} |")
+        L += ["", "Examples (text during the prefix → between the prefix and the question → after the event; `st_near_plain`, first four events):", ""]
+        for c in CONDS:
+            for e in events[:4]:
+                r = chk[c]["st_near_plain"].get(e)
+                if r:
+                    L.append(f"- {c} {e}: {r['during_prefix'][:80]!r} → {r['after_prefix'][:90]!r} → {r['after_e2'][:90]!r}")
+    text = "\n".join(L) + "\n"
+    print(text)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print("->", args.out)
+
+
+if __name__ == "__main__":
+    main()

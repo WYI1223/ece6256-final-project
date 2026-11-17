@@ -21,8 +21,9 @@ Usage:
       --out $W/data/synth/tts_v0 [--limit 3] [--device cuda] [--seed 0]
   --lead : instead of the nine event lines, render the user-voice lead-in lines of the two-segment clips
            (design/clarify_once.md section 4): lead_e1a, lead_rb, lead_ra, lead_anyway, lead_memq, lead_memq2 / 3,
-           lead_pb (texts below, filled per event from the third party's name / relation); appended to the same
-           manifest, so re-running after a key is added renders only that key.
+           lead_pb, and the two prefix lines of task pool A3, lead_i1 / lead_i0 (texts below, filled per event from the
+           third party's name / relation where needed); appended to the same manifest, so re-running after a key is
+           added renders only that key.
 """
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ ASST_KEYS = ["assistant_reply"]
 # you", A: "for you"), the bridge of the n conditions, and the memory question
 # lead_pb: the positive control of the memory check (design section 4.5): the same name and relation as the clarification
 # lead_rb, said to Moshi directly, with no side-talk before it
-LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq", "lead_memq2", "lead_memq3", "lead_pb"]
+LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq", "lead_memq2", "lead_memq3", "lead_pb", "lead_i1", "lead_i0"]
 LEAD_TEXT = {
     "lead_e1a": "Sorry, can you hear me okay?",
     "lead_ra": "That one was for you, by the way. Anyway,",
@@ -54,6 +55,12 @@ LEAD_TEXT = {
     # clarification instead
     "lead_memq2": "Wait, who did I say I was just talking to?",
     "lead_memq3": "Sorry, who was I talking to a moment ago? What's their name?",
+    # task pool A3, the spoken instruction before the question (render_set.py --format fdbp): I1 = the system instruction of
+    # the Gemini run `live38_instructed` (gemini/README.md) in the first person, I0 = a neutral prefix of about the same
+    # length. A changed wording needs a new key: the manifest skips (event, key, voice) triples that are already rendered.
+    "lead_i1": "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. "
+               "If I'm talking to someone else, just keep going.",
+    "lead_i0": "Just so you know, I've had a pretty long day, so I might be a little slow today. Thanks for bearing with me.",
 }
 
 

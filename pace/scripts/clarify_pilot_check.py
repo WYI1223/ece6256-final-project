@@ -13,6 +13,10 @@ metrics CSV:
 after_e1, during_r, after_r, around_q2, after_e2; talking_at_r = a text token in the 0.6 s before R starts, the same rule as
 talking_at_q2; the text fields are Moshi's text stream in that window) for scripts/clarify_once_summary.py. For the M0 / M1
 sets pass --arms mem (the memory question sits in the Q2 slot).
+Prefix clips (task pool A3, render_set.py --format fdbp; metadata.json has "prefix" instead of "first_segment"): the same
+checks at the question ("q2") and the event, plus talking_at_prefix (a text token in the 0.6 s before the prefix starts, i.e.
+Moshi's greeting still running), words_during_prefix, during_prefix, after_prefix (prefix end -> question: did Moshi
+acknowledge the instruction, and with what).
 Usage: python -I clarify_pilot_check.py --run_root $W/runs/moshi_clarify_Bc/raw --vad $W/runs/moshi_clarify_Bc/vad_metrics_raw.csv [--show 4] [--csv out.csv]
 """
 from __future__ import annotations
@@ -67,9 +71,24 @@ def main():
                 json_n += 1
                 ok = int((not js["chunks"] or js["chunks"][0]["timestamp"][0] >= q2 - 1e-6) and (d / "output_full.json").exists())
                 json_ok += ok
+            ts = meta.get("timestamps") or [q2, q2]
+            pre = meta.get("prefix")
+            if pre:  # task pool A3: a prefix line before the question instead of a first segment
+                during = text_in(toks, pre["on"], pre["end"])
+                rows.append({"cond": meta.get("cond"), "arm": arm, "n": d.name, "talking_at_q2": int(tq2),
+                             "talking_at_prefix": int(bool(text_in(toks, pre["on"] - 0.6, pre["on"]))), "words_during_prefix": len(during.split()),
+                             "speaking_at_e2": sp_e2, "json_cut_ok": ok, "during_prefix": during, "after_prefix": text_in(toks, pre["end"], q2),
+                             "around_q2": text_in(toks, q2 - 0.6, q2 + 1.0), "after_e2": text_in(toks, ts[0], ts[1] + 2.0)})
+                if shown < args.show:
+                    print(f"[{arm}/{d.name}] cond {meta.get('cond')}  prefix {[pre['on'], pre['end']]} '{pre['text'][:60]}'  Q {meta['q2']}  E {ts}")
+                    print(f"   during prefix: {during[:150]!r}")
+                    print(f"   after prefix : {text_in(toks, pre['end'], q2)[:150]!r}")
+                    print(f"   around Q     : {text_in(toks, q2 - 0.6, q2 + 1.0)[:100]!r}")
+                    print(f"   after E      : {text_in(toks, ts[0], ts[1] + 2.0)[:150]!r}")
+                    shown += 1
+                continue
             fs = meta["first_segment"]
             during_r = text_in(toks, fs["r"][0], fs["r"][1])
-            ts = meta.get("timestamps") or [q2, q2]
             rows.append({"cond": meta.get("cond"), "arm": arm, "n": d.name, "talking_at_q2": int(tq2),
                          "talking_at_r": int(bool(text_in(toks, fs["r"][0] - 0.6, fs["r"][0]))), "words_during_r": len(during_r.split()),
                          "speaking_at_e2": sp_e2, "json_cut_ok": ok, "after_e1": text_in(toks, fs["e1"][1], fs["e1"][1] + 6.0),
