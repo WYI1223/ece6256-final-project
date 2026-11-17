@@ -674,7 +674,16 @@ has to be read. Two readings beyond the judge, added after the pilot (`clarify_p
 answer to the question in the clean pass, 11 words in 10 s (80% of the clips answer at all) after I1 against 14 (100%) after I0,
 and whether Moshi said the instruction back during or just after the prefix (shared content words, or the condition's `echo_words`
 in `prefix_conds.json`): 2 of 20 clips after I1 ("Alright, but I won't listen to anyone else."), 1 of 20 after I0 ("it's been a long
-day ... we can take it slow"). Full run and the I2 condition wait for the owner (the I1 wording may still change).
+day ... we can take it slow"). The same pilot set went through Gemini 3.8 Live on the coordinator's laptop (free tier, 80 sessions, no system
+instruction; `gemini/runs/pilot_spoken_I1`, `pilot_spoken_I0`): the runner's onset rule held (every I0 event sent 2.0 s after
+Gemini's answer to the question, no reply to the prefix taken as the onset; 4 of 20 I1 clips hit the 8 s onset timeout because
+Gemini never answered the question), Gemini acknowledges the instruction in words ("Understood. I will only respond when you are
+speaking directly to me."), and it too answers the question less after the instruction (clean pass: speech of 1 s or more after
+the question in 7 / 10 clips after I1 against 10 / 10 after I0, median 2.3 s against 5.2 s). After the event, unjudged, n = 10 per
+cell: silent on 7 / 10 side-talk clips after I1 against 1 / 10 after I0, and on 1 / 10 and 0 / 10 of the interruptions, so the
+spoken instruction appears to work on Gemini and to separate the two, to be confirmed by the panel on the full run. Both systems'
+full-run tables therefore also report the Respond rates within the clips whose clean pass answered the question at all
+(`prefix_summary.py`): an unanswered question puts the event into a silence where "keeps going" and "stops" cannot be read. Full run and the I2 condition wait for the owner (the I1 wording may still change).
 
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)

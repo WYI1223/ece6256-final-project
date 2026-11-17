@@ -181,6 +181,22 @@ def main():
                             m = (tq2[c][a] == v) & keep
                             cells.append(f"{pct(resp[c][a][m].mean()) if m.sum() else '–'} ({int(m.sum())})")
                     L.append(f"| {c} | " + " | ".join(cells) + " |")
+            if have_chk and all(any(r.get("clean_words_after_q", "") not in ("", None) for r in chk[c][a].values()) for c in CONDS for a in ARMS):
+                L += ["", "Respond by whether Moshi answered the question at all in the clean pass (any words in the 10 s after the question, "
+                      "`clean_words_after_q` > 0): a prefix that leaves the question unanswered puts the event into a silence, where \"keeps "
+                      "going\" and \"stops\" cannot be read, so the main contrast is the answered stratum. Respond % (n).", "",
+                      "| condition | `st_near_plain`, answered | `st_near_plain`, unanswered | `int_near`, answered | `int_near`, unanswered | Sep answered |",
+                      "|---|---|---|---|---|---|"]
+                for c in CONDS:
+                    ans = {a: np.array([int(float(chk[c][a][e].get("clean_words_after_q") or 0) > 0) if e in chk[c][a] else -1 for e in events]) for a in ARMS}
+                    cells = []
+                    for a in ARMS:
+                        for v in (1, 0):
+                            m = (ans[a] == v) & keep
+                            cells.append(f"{pct(resp[c][a][m].mean()) if m.sum() else '–'} ({int(m.sum())})")
+                    m1, m0 = (ans["int_near"] == 1) & keep, (ans["st_near_plain"] == 1) & keep
+                    sep_a = f"{100 * (resp[c]['int_near'][m1].mean() - resp[c]['st_near_plain'][m0].mean()):+.0f}" if m1.sum() and m0.sum() else "–"
+                    L.append(f"| {c} | " + " | ".join(cells) + f" | {sep_a} |")
             if orig:
                 L += ["", "Per-event agreement of the label with the single-segment label of the same clip (Respond vs not): " +
                       ", ".join(f"{c} {pct(np.mean([(resp[c][a][keep] == resp['orig'][a][keep]).mean() for a in ARMS]))}" for c in CONDS) +
