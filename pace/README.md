@@ -654,7 +654,23 @@ the words) in a reference voice (`ref`: a LibriSpeech dev-clean reader, cloned o
 `voice: same`); its wording, voice and beep form wait for the owner and nothing of it is rendered. A dry run of the render on the login node
 with an existing line (`--prefix_key lead_pb`, 2 events, with and without beeps) reproduced the twin clips' event offsets and gains and
 placed the bursts at the configured level; the TTS plan for a `ref` condition resolves (`--plan_only`); the check and summary scripts
-ran on fabricated runs. Waits for GPU time; the sbatch is not submitted.
+ran on fabricated runs.
+
+**Pilot (job 7142900, 2026-11-17, `LIMIT=10 CONDS="I1 I0"`, 17 min H100; `results/prefix_audio/pilot10/`: the job log, per-clip checks,
+VAD metrics, clip tables, `pilot_summary.md`).** TTS of the 20 prefix lines 122 s after a 3.7 min model load (592 lines / h, so the
+252 lines of the full run take about 30 min), the render 18 s for 60 clips (282 files, 47 MB; the tar for the Gemini row 45 MB),
+Moshi 7.2 s per pass (30 passes per condition: 20 arm clips and 10 shared clean clips), so the full run is about 2 × 45 min of
+inference. Chatterbox says the instruction slowly: I1 is 7.7–12.1 s long (median 9.3 s), I0 5.6–7.2 s (6.7 s), so the two
+prefixes differ in length by about 2.6 s, more than the word counts (30 against 23) suggest; a longer I0 is a wording decision
+for the owner. What the 20 + 20 clips show: Moshi talks during the prefix in every clip (median 6–7 words; after I1 "Alright,
+but I won't listen to anyone else", "Okay, that's good to know", after I0 "Oh, what happened? Oh, that's okay. I understand", and
+it often asks a question of its own), acknowledges after it in 85% of the clips, and is still talking when the question arrives
+in 15% (I1) and 20% (I0) of the clips, under the 40% that would have called for a longer gap, so the 3 s gap stays. The judge
+json is cut at the question in 20 / 20 clips of each condition. One difference to watch in the full run: Moshi was mid-utterance
+when the event started in 35% of the I1 clips (30% side-talk, 40% interruption; clean control 50%) against 70% in I0 (70 / 70;
+clean 70–80%) and 55–61% on the single-segment clips, i.e. after the instruction its answers to the question were shorter or
+later; with ten events per cell this is a hint, not a result, and the summary's strata by mid-utterance are where the full run
+has to be read. Full run and the I2 condition wait for the owner (the I1 wording may still change).
 
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)
