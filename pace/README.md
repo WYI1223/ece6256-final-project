@@ -21,7 +21,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `set_openai_key.sh` | Interactive one-time key setup on ICE: `ssh -t pace bash scratch/ece6256/pace/set_openai_key.sh` prompts for the OpenAI key (hidden input), writes `~/scratch/ece6256/configs/openai.env` (mode 600) and checks it against `api.openai.com/v1/models` without printing it |
 | `scripts/summarize_labels.py` | Label distribution of one or more `behavior_labels.csv` side by side, desired label marked; `--md` prints Markdown (`results/behavior_labels_all_runs.md`); `--compact` one row per task with respond / resume / uncertain / unknown in % (the twelve synthetic arms and their desired labels are known too; `results/behavior_labels_synth_test.md`) |
 | `scripts/fdb_behavior_labels.py` | FDB's behaviour judge over one of our runs (`evaluation/eval_behavior.py`'s prompt, labels C_RESPOND / C_RESUME / C_UNCERTAIN_HANDLING / C_UNKNOWN): the default `--judge gpt4o --runs 1` is FDB's pipeline unchanged (gpt-4o-2024-08-06, seed 1, `content_tag.json`, `behavior_labels.csv`); `--judge <name of synth/configs/judges.json> --runs N` calls the same prompt through that judge's endpoint N times and keeps every pass (`content_tag.<judge>.<run>.json`, `behavior_labels.<judge>.<run>.csv`; GPT-4o passes >= 2 use seed = run). Resumable, never re-bills an existing pass; keys from `--env_file` (ICE `configs/*.env`, the repo `.env`), stripped from error texts |
-| `scripts/judge_panel.py` | The judge panel (task pool C3): within each judge over its passes (raw agreement, Krippendorff's alpha, Fleiss' kappa; four-class and Respond-vs-rest), between judges (raw agreement, Cohen's kappa, Fleiss' kappa over all), the panel's majority label and its agreement with GPT-4o's original labels, Respond and Sep per cell under every judge and the panel, and two sheets for the manual read (`disputed.csv`: judges disagree, the panel is tied or a judge is unstable; `agreed_sample.csv`: 30 random clips everyone agrees on), with the event line, the words around the event, audio paths and empty human columns. Reads tag files from a run and / or `judge.run=path.csv` label sets |
+| `scripts/judge_panel.py` | The judge panel (task pool C3): within each judge over its passes (raw agreement, Krippendorff's alpha, Fleiss' kappa; four-class and Respond-vs-rest), between judges (raw agreement, Cohen's kappa, Fleiss' kappa over all), the panel's majority label and its agreement with GPT-4o's original labels, Respond and Sep per cell under every judge, the panel and the binary vote, and per clip `binary_votes` (judges whose label is Respond) and `respond_share` (share of every pass of every judge that is Respond) with three nested dispute tiers: `binary_tie` (the judges split evenly), `contested` (binary_tie, or the judges' binary labels disagree, or 0.3 <= respond_share <= 0.7), `any` (any pass differs). `--dispute <tier>` (default contested) picks which clips go to `disputed.csv`, sorted by tier and then by how close respond_share is to 0.5; `agreed_sample.csv` = 30 random clips every pass agrees on. Both carry the event line, the words around the event, audio paths, every pass's label and empty human columns. Misspelt labels (`C.RESUME`, `C_UNCERTAIN_HANDling`) are folded onto their class and counted; a missing (judge, pass) is left out of that judge's majority and agreement figures and listed, the clip stays in. Reads tag files from a run and / or `judge.run=path.csv` label sets; `--exclude` drops a judge |
 | `scripts/stream_tar.sh`, `scripts/xfer_ice.sh` | Archiving finished runs off ICE: `stream_tar.sh <reldir> [exclude-glob]` on ICE writes a tar of the regular files under a directory to stdout (symlinks skipped) and its md5 + file count to stderr; `xfer_ice.sh [items.txt]` (local Git Bash) pulls each listed directory through ssh into `$DEST`, verifies md5 and count, marks `*.tar.ok`, logs to `transfer.log`. Used for the 11/12 archive (quota note below) |
 | `configs/lora_sidetalk.template.yaml`, `slurm/lora_sidetalk.sbatch` | The real LoRA runs on a `synth/` training set: rank 128 / scaling 2, 2,000 steps, batch 8, 40 s windows (the clips are 9–39 s, so one window per clip), lr 2e-6 (kyutai's example values otherwise; `STEPS/BATCH/DUR/LR/SEED` env overrides), adapter checkpoint every 500 steps (moshi-finetune keeps the last three, so the 500-step one is dropped at the end), 1x H100, 8 h limit. Filled config and filtered clip list in `configs/<name>_s<seed>_<jobid>.{yaml,train.jsonl}`, run in `runs/<name>_s<seed>_<jobid>/` (train.py creates it and refuses an existing one); `CKPT_FREQ=1000` keeps only the 1,000- and 2,000-step adapters (1.5 GB per run) |
 | `slurm/moshi_clarify_audio.sbatch` | The clarify-once audio run (`design/clarify_once.md`, section 4): Moshi over one condition of a two-segment `fdb2` set (`COND=Bn|Bc|An|Ac` → tasks `st_near_plain int_near clean`, `COND=M0|M1|P1` → `mem`), the per-event clean outputs linked into the arm dirs, `moshi_text_to_fdb_json.py --cut_to_q2`, `vad_metrics.py`, `KEEP_WAV=0`, `memory_check.py` for the M / P1 conditions; `DATA` / `OUT` as for `moshi_fdb_infer.sbatch`. 1x H100, 50–58 min for 252 clips (`--time=02:30:00`), 15–17 min for a 126-clip memory set |
@@ -302,21 +302,29 @@ The same judge over the four synthetic test-set runs (11/12, 4 × 1,512 clips, 0
 (11/16): tables and reading in `../synth/README.md`, section "FDB's GPT-4o judge on the four test-set runs", both tables in
 `results/behavior_labels_synth_test.md`, the control's reading under "Results of the control and the second seed" below.
 
-**A panel instead of one judge (2026-11-16, scripts ready, members to be chosen).** The label of one clip is noisy whichever
-model gives it: DeepSeek (`deepseek-flash`, the same prompt and user message) agrees with itself on a second pass over
-identical inputs on 74% of the near-field clips (four classes; Krippendorff's alpha 0.59; Respond vs rest 85%, alpha 0.70)
-and with GPT-4o on 70% (kappa 0.52; binary 81%, kappa 0.62), while the cell rates move by 2–4 points and Sep keeps its
-sign (−10 GPT-4o, −16 / −13 DeepSeek; `results/judge_check/`, the coordinator's two passes; `results/judge_panel/panel_moshi_near.md`
-is the same with the panel's tables and the two sheets). So the plan is a panel: several judges, N passes each
-(`fdb_behavior_labels.py --judge … --runs N`), agreement within and between them, the panel majority as the label, and the
-disputed clips plus a random agreed sample to human raters (`judge_panel.py`). Members to prepare: DeepSeek, Qwen3-32B,
-MiMo and GPT-4o's original labels; which ones run, and how many passes, is the owner's call (cost). When the outputs
-judged are Gemini's, no Gemini-family judge sits on the panel (a model should not grade itself; Audio MultiChallenge
-does the same). Background: panels of smaller judges track human preference as well as one large judge (Verga et al.
-2024, arXiv 2404.18796); a judge's run-to-run self-agreement is a separate reliability question (Rating Roulette,
-arXiv 2510.27106) and a repeatable judge is not thereby a correct one (arXiv 2606.19544); FDB v1.5 reports no human check of
-its judge, FDB v2 validates on 120 sessions (correlation 0.59–0.69). The human sheets are what turns agreement into
-validity here.
+**A panel instead of one judge (2026-11-16; four judges run on the near-field Moshi clips).** The label of one clip is noisy
+whichever model gives it, so the labels now come from a panel: DeepSeek (`deepseek-flash`), MiMo (`mimo-v2.6-flash`) and
+Qwen3-32B (SiliconFlow), three passes each on identical inputs with FDB's prompt (`fdb_behavior_labels.py --judge … --runs 3`,
+the coordinator's run; four Qwen calls that had failed were re-run on 11/16), plus GPT-4o's original labels, over the 252
+near-field clips of base Moshi (`st_near_plain`, `int_near`; `results/judge_panel/moshi_near_4judges/`, the earlier two-pass
+DeepSeek check in `results/judge_check/`). Within a judge, Respond vs rest: DeepSeek 85% (alpha 0.70), MiMo 86% (0.72),
+Qwen3-32B 83% (0.66); four classes 73–78% (alpha 0.58–0.64). Between judges: DeepSeek, GPT-4o and MiMo agree pairwise on
+85–87% of the clips (kappa 0.69–0.73), as high as each agrees with itself, so the three are interchangeable; Qwen3-32B agrees
+with each of them on 73–74% (kappa 0.45–0.48) and reads fewer Responds (48% / 41%), the odd one out. The panel's majority:
+Respond 57% on the side-talk and 46% on the interruptions, Sep −11 (by binary vote −13; GPT-4o alone −10; the judges range
+from −6 to −17), so the panel reproduces the single judge's cell rates; without Qwen (`moshi_near_3judges_noqwen/`) 57% / 50%,
+Sep −7, 9 four-class ties instead of 22, the three judges unanimous on 196 clips (78%), 57 contested, 114 fully agreed. Dispute tiers (Respond vs rest, four judges, nested): the judges split 2:2 on
+21 clips (8%, `binary_tie`); `contested` (2:2, or the judges' binary labels disagree, or 0.3 ≤ respond_share ≤ 0.7) holds
+100 (40%); `any` (any of the 10 passes differs) 193 (77%); 59 clips (23%) have every pass of every judge on the same class.
+Vote split 4:0 on 154, 3:1 on 77, 2:2 on 21. `disputed.csv` in the results folder is the `contested` tier (100 rows, the
+2:2 ties first); `agreed_sample.csv` 30 random fully-agreed clips. Whether Qwen stays on the panel and which tier the human
+raters take is the owner's call. When the outputs judged are Gemini's, no Gemini-family judge sits on the panel (a model
+should not grade itself; Audio MultiChallenge does the same). Background: panels of smaller judges track human preference as
+well as one large judge (Verga et al. 2024, arXiv 2404.18796); a judge's run-to-run self-agreement is a separate reliability
+question (Rating Roulette, arXiv 2510.27106) and a repeatable judge is not thereby a correct one (arXiv 2606.19544); FDB v1.5
+reports no human check of its judge, FDB v2 validates on 120 sessions (correlation 0.59–0.69). The human sheets are what
+turns agreement into validity here.
+
 ### Moshi on the synthetic validation set (job 6887355, 2026-11-08)
 
 The `synth/` pipeline's FDB-format set built from the Behavior-SD validation-split events (468 clips = 39 events × 12 arms:

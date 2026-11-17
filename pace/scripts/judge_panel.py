@@ -4,32 +4,45 @@ agree, what does the panel's majority say per cell, and which clips go to the hu
 
 Label sets come from a run's tag files (--run_root: content_tag.json = gpt4o run 1, content_tag.<judge>.<run>.json for the
 others, written by fdb_behavior_labels.py) and / or from CSVs (--labels name.run=path.csv with columns task,id,label, e.g.
-the DeepSeek passes in pace/results/judge_check/). Labels are the four FDB classes (C_RESPONSE, a misspelling the judge
-produces now and then, is folded onto C_RESPOND); "binary" = C_RESPOND vs the rest.
+the DeepSeek passes in pace/results/judge_check/). Labels are the four FDB classes; a judge's misspelling (C_RESPONSE,
+C.RESUME, C_UNCERTAIN_HANDling, ...) is folded onto the class it starts with and counted; "binary" = C_RESPOND vs the rest.
+
+Missing passes: a clip is in the panel when every judge has at least one pass on it; a (judge, pass) that is missing for a
+clip (a failed call that was not re-run) is left out of that judge's majority and of the agreement over its passes, and the
+clip is listed in the report and marked "missing" in the sheets. Clips that lack a whole judge are dropped and counted.
 
 Reported (--out Markdown):
-  within each judge      over its passes: mean pairwise raw agreement, Krippendorff's alpha (nominal) and Fleiss' kappa,
-                         four-class and binary; the judge's label per clip = the majority of its passes (a tie = unstable,
-                         the first pass breaks it for the panel and the clip is flagged)
+  within each judge      over its passes: mean pairwise raw agreement, Krippendorff's alpha (nominal) and Fleiss' kappa
+                         (complete rows only), four-class and binary; the judge's label per clip = the majority of its passes
+                         (a tie = unstable, the first pass breaks it for the panel and the clip is flagged)
   between judges         pairwise raw agreement and Cohen's kappa on the per-judge labels, four-class and binary; Fleiss'
                          kappa over all judges
   the panel              majority over the judges' labels (a tie = disputed); its agreement with --reference (default
-                         gpt4o.1) and every judge's; per task the Respond share of each judge and of the panel, and Sep
-                         for the pairs in --pairs (interruption arm minus side-talk arm, in points)
-Sheets (--sheets_dir): disputed.csv = clips where the judges' labels differ, the panel is tied or a judge is unstable;
-agreed_sample.csv = --n_agreed clips drawn at random (--seed) from those where every pass of every judge agrees. Both carry
-the event line and the question (metadata.json), the overlapped and the clean output words around the event
-(output.json / clean_output.json, [t0 - 1 s, t1 + 3 s]), the audio paths, every pass's label, and empty human_label /
-note columns. The clip folders are looked up under --run_root (or --clips_root for CSV-only inputs).
+                         gpt4o.1) and every judge's; per task the Respond share of each judge, of the panel, and by binary
+                         vote (Respond when more than half of the judges say Respond), and Sep for the pairs in --pairs
+                         (interruption arm minus side-talk arm, in points)
+  dispute tiers          per clip: binary_votes = how many judges' labels are Respond, respond_share = share of every pass
+                         of every judge that is Respond; the tiers, nested:
+                           binary_tie   the judges split evenly on Respond vs rest (even panels only)
+                           contested    binary_tie, or the judges' binary labels disagree, or 0.3 <= respond_share <= 0.7
+                           any          contested, or any pass of any judge differs from the others
+                         with the counts of each tier, the vote split (4:0 / 3:1 / 2:2 ...) and the respond_share bins
+Sheets (--sheets_dir): disputed.csv = the clips of the tier chosen with --dispute (default contested), sorted by tier
+(binary_tie first), then by how close respond_share is to 0.5; agreed_sample.csv = --n_agreed clips drawn at random (--seed)
+from those where every pass of every judge agrees. Both carry dispute_tier, binary_votes, respond_share, the panel labels,
+the event line and the question (metadata.json), the overlapped and the clean output words around the event (output.json /
+clean_output.json, [t0 - 1 s, t1 + 3 s]), the audio paths, every pass's label, and empty human_label / note columns. The
+clip folders are looked up under --run_root (or --clips_root for CSV-only inputs).
 
-When the outputs judged are Gemini's, leave Gemini-family judges out of the panel (a model should not grade itself; see
-the README).
+When the outputs judged are Gemini's, leave Gemini-family judges out of the panel (--exclude; a model should not grade
+itself; see the README).
 
 Usage:
   python -I pace/scripts/judge_panel.py --run_root $W/runs/moshi_synth_test_v0 --tasks st_near_plain int_near --out panel.md --sheets_dir sheets/
+  python -I pace/scripts/judge_panel.py --run_root ... --exclude sf_qwen3_32b --dispute binary_tie --out panel3.md --sheets_dir sheets3/
   python -I pace/scripts/judge_panel.py --labels gpt4o.1=pace/results/moshi_synth_test_v0/behavior_labels.csv \
       deepseek.1=pace/results/judge_check/deepseek_a.csv deepseek.2=pace/results/judge_check/deepseek_b.csv \
-      --clips_root F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw --tasks st_near_plain int_near --out pace/results/judge_panel/panel.md --sheets_dir pace/results/judge_panel
+      --clips_root F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw --tasks st_near_plain int_near --out panel.md --sheets_dir sheets/
 """
 from __future__ import annotations
 
@@ -44,6 +57,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 LABELS = ["C_RESPOND", "C_RESUME", "C_UNCERTAIN_HANDLING", "C_UNKNOWN"]
+PREFIXES = (("C_RESP", "C_RESPOND"), ("C_RESU", "C_RESUME"), ("C_UNC", "C_UNCERTAIN_HANDLING"), ("C_UNK", "C_UNKNOWN"))
+TIERS = ["binary_tie", "contested", "any"]
+FOLDED: Counter = Counter()  # raw label -> count, for labels that were not one of the four exactly
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:  # noqa: BLE001
@@ -51,10 +67,15 @@ except Exception:  # noqa: BLE001
 
 
 def norm(label: str) -> str:
-    label = (label or "").strip()
-    if label.startswith("C_RESP"):
-        return "C_RESPOND"
-    return label if label in LABELS else "C_UNKNOWN"
+    raw = (label or "").strip()
+    s = re.sub(r"[^A-Z_]", "_", raw.upper())
+    for pref, lab in PREFIXES:
+        if s.startswith(pref):
+            if raw != lab:
+                FOLDED[raw] += 1
+            return lab
+    FOLDED[raw or "<empty>"] += 1
+    return "C_UNKNOWN"
 
 
 def binary(label: str) -> str:
@@ -73,17 +94,19 @@ def cohen_kappa(a: list, b: list) -> float:
 
 
 def fleiss_kappa(table: list[list[str]]) -> float:
-    """table: one row per unit, each a list of the raters' labels (same number of raters per unit)."""
+    """table: one row per unit, each a list of the raters' labels; rows shorter than the longest are dropped."""
     rows = [r for r in table if r]
     if not rows:
         return float("nan")
-    m = len(rows[0])
+    m = max(len(r) for r in rows)
     rows = [r for r in rows if len(r) == m]
+    if m < 2 or not rows:
+        return float("nan")
     cats = sorted({c for r in rows for c in r})
     n = len(rows)
     counts = [[r.count(c) for c in cats] for r in rows]
     p_j = [sum(col) / (n * m) for col in zip(*counts)]
-    p_i = [(sum(c * c for c in row) - m) / (m * (m - 1)) for row in counts] if m > 1 else [1.0] * n
+    p_i = [(sum(c * c for c in row) - m) / (m * (m - 1)) for row in counts]
     pbar, pe = sum(p_i) / n, sum(p * p for p in p_j)
     return (pbar - pe) / (1 - pe) if pe < 1 else 1.0
 
@@ -106,11 +129,14 @@ def krippendorff_alpha(table: list[list[str]]) -> float:
     return 1 - do / de if de > 0 else 1.0
 
 
-def pairwise_raw(cols: list[list[str]]) -> float:
-    pairs = list(itertools.combinations(range(len(cols)), 2))
-    if not pairs:
-        return float("nan")
-    return sum(sum(x == y for x, y in zip(cols[i], cols[j])) / len(cols[i]) for i, j in pairs) / len(pairs)
+def pairwise_raw(passes: dict, runs: list, clips: list, f=lambda x: x) -> float:
+    """Mean over pairs of passes of the raw agreement on the clips both passes have."""
+    vals = []
+    for r1, r2 in itertools.combinations(runs, 2):
+        cs = [c for c in clips if c in passes[r1] and c in passes[r2]]
+        if cs:
+            vals.append(sum(f(passes[r1][c]) == f(passes[r2][c]) for c in cs) / len(cs))
+    return sum(vals) / len(vals) if vals else float("nan")
 
 
 def majority(labels: list[str]):
@@ -138,11 +164,12 @@ def load_sets(run_root, labels_specs, tasks):
                     judge, run = (m.group(1), int(m.group(2))) if m.group(1) else ("gpt4o", 1)
                     try:
                         sets[(judge, run)][(task, d.name)] = norm(json.loads(f.read_text(encoding="utf-8"))["behaviour"][0])
-                    except Exception:  # noqa: BLE001
+                    except Exception:  # noqa: BLE001  (an unreadable tag file counts as a missing pass)
                         pass
     for spec in labels_specs or []:
         name, path = spec.split("=", 1)
         judge, run = name.rsplit(".", 1)
+        run = int(run) if run.isdigit() else run
         for r in csv.DictReader(open(path, newline="", encoding="utf-8")):
             if (tasks and r["task"] not in tasks) or r.get("error") or not r.get("label"):
                 continue
@@ -160,6 +187,10 @@ def words_in(js_path: Path, a: float, b: float) -> str:
     return " ".join(c["text"] for c in ch if c["timestamp"][1] >= a and c["timestamp"][0] <= b)
 
 
+def clip_key(c):
+    return (c[0], len(c[1]), c[1])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run_root", default=None)
@@ -169,6 +200,7 @@ def main():
     ap.add_argument("--pairs", nargs="+", default=["int_near-st_near_plain", "int_near_voc-st_near_voc", "int_far-st_far_plain"])
     ap.add_argument("--reference", default="gpt4o.1")
     ap.add_argument("--exclude", nargs="*", default=[], help="judge names to leave out of the panel (e.g. a model grading its own outputs)")
+    ap.add_argument("--dispute", choices=TIERS, default="contested", help="which tier goes to disputed.csv (tiers are nested)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--sheets_dir", default=None)
     ap.add_argument("--n_agreed", type=int, default=30)
@@ -181,32 +213,51 @@ def main():
         raise SystemExit("no label sets found")
     judges = sorted({j for j, _ in sets})
     runs_of = {j: sorted((r for jj, r in sets if jj == j), key=lambda x: (len(str(x)), str(x))) for j in judges}
-    clips = sorted(set.intersection(*[set(v) for v in sets.values()]), key=lambda k: (k[0], len(k[1]), k[1]))
+    seen = {j: set().union(*[set(sets[(j, r)]) for r in runs_of[j]]) for j in judges}
+    every = set().union(*seen.values())
+    clips = sorted(set.intersection(*seen.values()), key=clip_key)
+    if args.tasks:
+        clips = [c for c in clips if c[0] in args.tasks]
+    dropped = sorted(every - set(clips), key=clip_key)
+    missing = [(j, r, c) for j in judges for r in runs_of[j] for c in clips if c not in sets[(j, r)]]
     tasks = args.tasks or sorted({t for t, _ in clips})
+    n_j = len(judges)
     L = [f"# Judge panel: {', '.join(f'{j} x {len(runs_of[j])}' for j in judges)} on {len(clips)} clips "
          f"({', '.join(tasks)})", "",
          "Labels: FDB v1.5's four classes from its behaviour prompt; binary = Respond vs the rest. Within a judge: agreement over "
          "its passes on identical inputs; between judges: on each judge's per-clip majority label. Panel = majority over the "
          "judges (a tie = disputed).", ""]
+    notes = []
+    if FOLDED:
+        notes.append("Labels folded onto the class they start with: " + ", ".join(f"`{k}` x {v}" for k, v in sorted(FOLDED.items(), key=lambda kv: -kv[1])) + ".")
+    if dropped:
+        notes.append(f"{len(dropped)} clips dropped because a judge has no pass on them: " + ", ".join(f"{t}/{i}" for t, i in dropped[:12])
+                     + (" ..." if len(dropped) > 12 else "") + ".")
+    if missing:
+        notes.append(f"{len(missing)} (judge, pass) labels missing; the judge's label for that clip is the majority of its other passes "
+                     "and the pass is left out of its agreement figures (Fleiss' kappa uses complete rows only): "
+                     + ", ".join(f"{j} run {r} {c[0]}/{c[1]}" for j, r, c in missing) + ".")
+    if notes:
+        L += notes + [""]
 
     # within-judge
     judge_label, unstable = {}, defaultdict(set)
     L += ["## Within each judge (repeated passes)", "", "| judge | passes | raw agreement 4-class | alpha 4-class | Fleiss kappa 4-class | raw agreement binary | alpha binary | unstable clips |",
           "|---|---|---|---|---|---|---|---|"]
     for j in judges:
-        cols = [[sets[(j, r)][c] for c in clips] for r in runs_of[j]]
+        passes = {r: sets[(j, r)] for r in runs_of[j]}
         lab = {}
-        for i, c in enumerate(clips):
-            m, tie = majority([col[i] for col in cols])
+        for c in clips:
+            m, tie = majority([passes[r][c] for r in runs_of[j] if c in passes[r]])
             lab[c] = m
             if tie:
                 unstable[j].add(c)
         judge_label[j] = lab
-        if len(cols) >= 2:
-            tab = [[col[i] for col in cols] for i in range(len(clips))]
+        if len(runs_of[j]) >= 2:
+            tab = [[passes[r][c] for r in runs_of[j] if c in passes[r]] for c in clips]
             tabb = [[binary(x) for x in row] for row in tab]
-            L.append(f"| {j} | {len(cols)} | {100 * pairwise_raw(cols):.0f}% | {krippendorff_alpha(tab):.2f} | {fleiss_kappa(tab):.2f} | "
-                     f"{100 * pairwise_raw([[binary(x) for x in col] for col in cols]):.0f}% | {krippendorff_alpha(tabb):.2f} | {len(unstable[j])} |")
+            L.append(f"| {j} | {len(runs_of[j])} | {100 * pairwise_raw(passes, runs_of[j], clips):.0f}% | {krippendorff_alpha(tab):.2f} | "
+                     f"{fleiss_kappa(tab):.2f} | {100 * pairwise_raw(passes, runs_of[j], clips, binary):.0f}% | {krippendorff_alpha(tabb):.2f} | {len(unstable[j])} |")
         else:
             L.append(f"| {j} | 1 | - | - | - | - | - | - |")
 
@@ -217,29 +268,43 @@ def main():
         la, lb = [judge_label[a][c] for c in clips], [judge_label[b][c] for c in clips]
         L.append(f"| {a} vs {b} | {100 * sum(x == y for x, y in zip(la, lb)) / len(clips):.0f}% | {cohen_kappa(la, lb):.2f} | "
                  f"{100 * sum(binary(x) == binary(y) for x, y in zip(la, lb)) / len(clips):.0f}% | {cohen_kappa([binary(x) for x in la], [binary(x) for x in lb]):.2f} |")
-    if len(judges) >= 3:
+    if n_j >= 3:
         tab = [[judge_label[j][c] for j in judges] for c in clips]
-        L.append(f"| all {len(judges)} judges, Fleiss kappa | - | {fleiss_kappa(tab):.2f} | - | {fleiss_kappa([[binary(x) for x in r] for r in tab]):.2f} |")
+        L.append(f"| all {n_j} judges, Fleiss kappa | - | {fleiss_kappa(tab):.2f} | - | {fleiss_kappa([[binary(x) for x in r] for r in tab]):.2f} |")
 
-    # panel
-    panel, disputed = {}, set()
+    # panel, votes, tiers
+    panel, disputed, votes, share, panel_bin, tier = {}, set(), {}, {}, {}, {}
+    all_sets = sorted(sets, key=lambda k: (k[0], len(str(k[1])), str(k[1])))
     for c in clips:
-        m, tie = majority([judge_label[j][c] for j in judges])
+        labs = [judge_label[j][c] for j in judges]
+        m, tie = majority(labs)
         panel[c] = "DISPUTED" if tie else m
         if tie:
             disputed.add(c)
+        votes[c] = sum(x == "C_RESPOND" for x in labs)
+        every_pass = [sets[k][c] for k in all_sets if c in sets[k]]
+        share[c] = sum(x == "C_RESPOND" for x in every_pass) / len(every_pass)
+        panel_bin[c] = "R" if 2 * votes[c] > n_j else ("N" if 2 * votes[c] < n_j else "TIE")
+        if 2 * votes[c] == n_j:
+            tier[c] = "binary_tie"
+        elif 0 < votes[c] < n_j or 0.3 <= share[c] <= 0.7:
+            tier[c] = "contested"
+        elif len(set(every_pass)) > 1:
+            tier[c] = "any"
+        else:
+            tier[c] = None
     ref_j, ref_r = args.reference.rsplit(".", 1)
     ref = sets.get((ref_j, int(ref_r) if ref_r.isdigit() else ref_r))
-    L += ["", "## The panel", "", f"Disputed (tie between judges): {len(disputed)} of {len(clips)}; unstable within a judge: "
+    L += ["", "## The panel", "", f"Disputed (tie between judges on the four classes): {len(disputed)} of {len(clips)}; unstable within a judge: "
           + ", ".join(f"{j} {len(unstable[j])}" for j in judges) + "."]
     if ref:
-        agreed = [c for c in clips if panel[c] != "DISPUTED"]
+        agreed = [c for c in clips if panel[c] != "DISPUTED" and c in ref]
         L.append(f"Agreement with {args.reference}: panel {100 * sum(panel[c] == ref[c] for c in agreed) / max(1, len(agreed)):.0f}% 4-class / "
                  f"{100 * sum(binary(panel[c]) == binary(ref[c]) for c in agreed) / max(1, len(agreed)):.0f}% binary on the {len(agreed)} undisputed clips; "
-                 + "; ".join(f"{j} {100 * sum(judge_label[j][c] == ref[c] for c in clips) / len(clips):.0f}% / "
-                             f"{100 * sum(binary(judge_label[j][c]) == binary(ref[c]) for c in clips) / len(clips):.0f}%" for j in judges) + ".")
-    L += ["", "| task | n | " + " | ".join(f"Respond {j}" for j in judges) + " | Respond panel (disputed) | Resume / Uncertain / Unknown panel |",
-          "|---|---|" + "---|" * len(judges) + "---|---|"]
+                 + "; ".join(f"{j} {100 * sum(judge_label[j][c] == ref[c] for c in clips if c in ref) / len(clips):.0f}% / "
+                             f"{100 * sum(binary(judge_label[j][c]) == binary(ref[c]) for c in clips if c in ref) / len(clips):.0f}%" for j in judges) + ".")
+    L += ["", "| task | n | " + " | ".join(f"Respond {j}" for j in judges) + " | Respond panel (disputed) | Respond by vote (ties) | Resume / Uncertain / Unknown panel |",
+          "|---|---|" + "---|" * n_j + "---|---|---|"]
     resp = defaultdict(dict)
     for t in tasks:
         cs = [c for c in clips if c[0] == t]
@@ -251,15 +316,36 @@ def main():
             resp[t][j] = v
             cells.append(f"{v:.0f}%")
         pv = 100 * sum(panel[c] == "C_RESPOND" for c in cs) / len(cs)
-        resp[t]["panel"] = pv
-        nd = sum(panel[c] == "DISPUTED" for c in cs)
+        bv = 100 * sum(panel_bin[c] == "R" for c in cs) / len(cs)
+        resp[t]["panel"], resp[t]["vote"] = pv, bv
+        nd, nt = sum(panel[c] == "DISPUTED" for c in cs), sum(panel_bin[c] == "TIE" for c in cs)
         others = " / ".join(f"{100 * sum(panel[c] == k for c in cs) / len(cs):.0f}" for k in LABELS[1:])
-        L.append(f"| {t} | {len(cs)} | " + " | ".join(cells) + f" | {pv:.0f}% ({nd}) | {others} |")
-    L += ["", "| Sep (points) | " + " | ".join(judges) + " | panel |", "|---|" + "---|" * (len(judges) + 1)]
+        L.append(f"| {t} | {len(cs)} | " + " | ".join(cells) + f" | {pv:.0f}% ({nd}) | {bv:.0f}% ({nt}) | {others} |")
+    L += ["", "| Sep (points) | " + " | ".join(judges) + " | panel | by vote |", "|---|" + "---|" * (n_j + 2)]
     for pair in args.pairs:
         a, b = pair.split("-")
         if a in resp and b in resp:
-            L.append(f"| {a} − {b} | " + " | ".join(f"{resp[a][j] - resp[b][j]:+.0f}" for j in judges) + f" | {resp[a]['panel'] - resp[b]['panel']:+.0f} |")
+            L.append(f"| {a} − {b} | " + " | ".join(f"{resp[a][j] - resp[b][j]:+.0f}" for j in judges)
+                     + f" | {resp[a]['panel'] - resp[b]['panel']:+.0f} | {resp[a]['vote'] - resp[b]['vote']:+.0f} |")
+
+    # dispute tiers
+    n_pass = len(all_sets)
+    split = Counter(f"{max(votes[c], n_j - votes[c])}:{min(votes[c], n_j - votes[c])}" for c in clips)
+    bins = Counter("all passes agree (share 0 or 1)" if share[c] in (0.0, 1.0) else
+                   ("0.3 <= share <= 0.7" if 0.3 <= share[c] <= 0.7 else "share in (0, 0.3) or (0.7, 1)") for c in clips)
+    L += ["", "## Dispute tiers (Respond vs rest)", "",
+          f"binary_votes = judges whose label is Respond (of {n_j}); respond_share = share of the {n_pass} passes per clip that are Respond.",
+          "", "| tier | rule | clips | share |", "|---|---|---|---|"]
+    rules = {"binary_tie": f"judges split {n_j // 2}:{n_j - n_j // 2} on Respond vs rest" if n_j % 2 == 0 else "no even split possible (odd panel)",
+             "contested": "binary_tie, or the judges' binary labels disagree, or 0.3 <= respond_share <= 0.7",
+             "any": "contested, or any pass of any judge differs from the others"}
+    for i, t in enumerate(TIERS):
+        n = sum(1 for c in clips if tier[c] in TIERS[: i + 1])
+        L.append(f"| {t} | {rules[t]} | {n} | {100 * n / len(clips):.0f}% |")
+    n_agree = sum(1 for c in clips if tier[c] is None)
+    L.append(f"| agreed | every pass of every judge gives the same class | {n_agree} | {100 * n_agree / len(clips):.0f}% |")
+    L += ["", "Vote split: " + ", ".join(f"{k} {v}" for k, v in sorted(split.items(), key=lambda kv: kv[0], reverse=True))
+          + ". respond_share: " + ", ".join(f"{k} {v}" for k, v in sorted(bins.items())) + "."]
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -273,9 +359,9 @@ def main():
         root = root / "raw" if (root / "raw").is_dir() else root
         sd = Path(args.sheets_dir)
         sd.mkdir(parents=True, exist_ok=True)
-        all_sets = sorted(sets, key=lambda k: (k[0], len(str(k[1])), str(k[1])))
-        head = ["task", "id", "question", "event_line", "t0", "t1", "output_around_event", "clean_output_around_event", "input_wav", "output_wav",
-                "panel"] + [f"{j}.{r}" for j, r in all_sets] + ["human_label", "note"]
+        head = (["task", "id", "dispute_tier", "binary_votes", "respond_share", "panel", "panel_binary", "question", "event_line", "t0", "t1",
+                 "output_around_event", "clean_output_around_event", "input_wav", "output_wav"]
+                + [f"{j}.{r}" for j, r in all_sets] + ["human_label", "note"])
 
         def row_for(c):
             t, i = c
@@ -283,21 +369,24 @@ def main():
             meta = json.loads((d / "metadata.json").read_text(encoding="utf-8")) if (d / "metadata.json").exists() else {}
             ts = meta.get("timestamps") or [None, None]
             a, b = (ts[0] - 1.0, ts[1] + 3.0) if ts[0] is not None else (0.0, 1e9)
-            return [t, i, meta.get("context_text", ""), meta.get("current_turn_text", ""), ts[0], ts[1],
-                    words_in(d / "output.json", a, b), words_in(d / "clean_output.json", a, b),
-                    str((d / "input.wav").resolve()), str((d / "output.wav").resolve()), panel[c]] + [sets[k][c] for k in all_sets] + ["", ""]
+            return ([t, i, tier[c] or "agreed", f"{votes[c]}/{n_j}", f"{share[c]:.2f}", panel[c], panel_bin[c],
+                     meta.get("context_text", ""), meta.get("current_turn_text", ""), ts[0], ts[1],
+                     words_in(d / "output.json", a, b), words_in(d / "clean_output.json", a, b),
+                     str((d / "input.wav").resolve()), str((d / "output.wav").resolve())]
+                    + [sets[k].get(c, "missing") for k in all_sets] + ["", ""])
 
-        disagree = [c for c in clips if c in disputed or len({judge_label[j][c] for j in judges}) > 1 or any(c in unstable[j] for j in judges)]
-        agreed_all = [c for c in clips if c not in disagree and len({sets[k][c] for k in all_sets}) == 1]
+        chosen = TIERS[: TIERS.index(args.dispute) + 1]
+        disagree = sorted((c for c in clips if tier[c] in chosen), key=lambda c: (TIERS.index(tier[c]), abs(share[c] - 0.5), clip_key(c)))
+        agreed_all = [c for c in clips if tier[c] is None]
         rng = random.Random(args.seed)
-        sample = sorted(rng.sample(agreed_all, min(args.n_agreed, len(agreed_all))), key=lambda k: (k[0], len(k[1]), k[1]))
+        sample = sorted(rng.sample(agreed_all, min(args.n_agreed, len(agreed_all))), key=clip_key)
         for name, group in (("disputed.csv", disagree), ("agreed_sample.csv", sample)):
             with open(sd / name, "w", newline="", encoding="utf-8") as f:
                 w = csv.writer(f)
                 w.writerow(head)
                 for c in group:
                     w.writerow(row_for(c))
-            print(f"-> {sd / name} ({len(group)} clips)")
+            print(f"-> {sd / name} ({len(group)} clips" + (f", tier {args.dispute}" if name == "disputed.csv" else "") + ")")
 
 
 if __name__ == "__main__":

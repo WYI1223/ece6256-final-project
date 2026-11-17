@@ -1,8 +1,9 @@
 # Judge check: the FDB v1.5 behaviour prompt with DeepSeek instead of GPT-4o (2026-11-16)
 
 (Superseded for new runs by `pace/scripts/fdb_behavior_labels.py --judge deepseek --runs 2`, which keeps every pass, and
-`pace/scripts/judge_panel.py`, which computes the tables below and the hand sheets; `pace/results/judge_panel/` has the
-panel over these two passes plus GPT-4o. `alt_judge.py` is the one-off script that produced the two CSVs.)
+`pace/scripts/judge_panel.py`, which computes the tables below and the hand sheets; `pace/results/judge_panel/moshi_near_4judges/`
+has the four-judge panel over the same clips (three passes each of DeepSeek, MiMo and Qwen3-32B plus GPT-4o). `alt_judge.py` is
+the one-off script that produced the two CSVs.)
 
 Base Moshi, `st_near_plain` and `int_near` (252 clips, the outputs of the 11/09 run). Same system prompt
 (`pilot_R/fdb/v1_v1.5/evaluation/instruction/behavior.txt`) and the same user message as `pace/scripts/fdb_behavior_labels.py`;
