@@ -647,9 +647,14 @@ prefix mode, `scripts/prefix_summary.py`). One job, `slurm/moshi_prefix.sbatch` 
 disk under 1.5 GB at the peak (the set 0.5 GB, its tar 0.7 GB for the Gemini row, Moshi's wavs deleted after the metrics),
 about 10,000 files. The same set goes to Gemini 3.8 Live without a system instruction from a laptop (free tier; the runner
 takes the answer onset from the audio after the question, not from the reply to the prefix), a "spoken instruction" row next
-to its "system instruction" row. A dry run of the render on the login node with an existing line (`--prefix_key lead_pb`,
-2 events) reproduced the twin clips' event offsets and gains; the check and summary scripts ran on fabricated runs. Waits
-for GPU time; the sbatch is not submitted.
+to its "system instruction" row. The prefix is a parameter (`../synth/configs/prefix_conds.json`, one entry per condition: words, manifest key, voice, beeps), so a
+further version goes through the same job (`CONDS="I1 I0 I2"`): the owner asked for a "system prompt" form, I2, a "System prompt: …"
+sentence between two tone bursts (three 1 kHz tones of 150 ms, 100 ms apart, 3 dB under the user's speech level, 300 ms before and after
+the words) in a reference voice (`ref`: a LibriSpeech dev-clean reader, cloned once and shared by every clip; the user's own clone would be
+`voice: same`); its wording, voice and beep form wait for the owner and nothing of it is rendered. A dry run of the render on the login node
+with an existing line (`--prefix_key lead_pb`, 2 events, with and without beeps) reproduced the twin clips' event offsets and gains and
+placed the bursts at the configured level; the TTS plan for a `ref` condition resolves (`--plan_only`); the check and summary scripts
+ran on fabricated runs. Waits for GPU time; the sbatch is not submitted.
 
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)

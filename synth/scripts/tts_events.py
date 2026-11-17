@@ -21,9 +21,14 @@ Usage:
       --out $W/data/synth/tts_v0 [--limit 3] [--device cuda] [--seed 0]
   --lead : instead of the nine event lines, render the user-voice lead-in lines of the two-segment clips
            (design/clarify_once.md section 4): lead_e1a, lead_rb, lead_ra, lead_anyway, lead_memq, lead_memq2 / 3,
-           lead_pb, and the two prefix lines of task pool A3, lead_i1 / lead_i0 (texts below, filled per event from the
-           third party's name / relation where needed); appended to the same manifest, so re-running after a key is
-           added renders only that key.
+           lead_pb (texts below, filled per event from the third party's name / relation); appended to the same
+           manifest, so re-running after a key is added renders only that key.
+  --prefix_conds synth/configs/prefix_conds.json [--conds I1 I0 ...] [--ref_root DIR] : the prefix lines of task pool A3
+           (render_set.py --format fdbp). Per condition the config gives the manifest key, the text, and the voice: "same"
+           renders the text per event in the user's cloned voice (like --lead); "ref" renders it once for all events with
+           Chatterbox cloned from the audio in `ref` (a wav / flac, or a directory whose files are concatenated up to
+           --ref_s seconds, e.g. a LibriSpeech dev-clean reader), stored under event_id "shared", voice "ref". Beeps are
+           not rendered here (render_set.py synthesises them).
 """
 from __future__ import annotations
 
@@ -45,7 +50,7 @@ ASST_KEYS = ["assistant_reply"]
 # you", A: "for you"), the bridge of the n conditions, and the memory question
 # lead_pb: the positive control of the memory check (design section 4.5): the same name and relation as the clarification
 # lead_rb, said to Moshi directly, with no side-talk before it
-LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq", "lead_memq2", "lead_memq3", "lead_pb", "lead_i1", "lead_i0"]
+LEAD_KEYS = ["lead_e1a", "lead_rb", "lead_ra", "lead_anyway", "lead_memq", "lead_memq2", "lead_memq3", "lead_pb"]
 LEAD_TEXT = {
     "lead_e1a": "Sorry, can you hear me okay?",
     "lead_ra": "That one was for you, by the way. Anyway,",
@@ -55,13 +60,8 @@ LEAD_TEXT = {
     # clarification instead
     "lead_memq2": "Wait, who did I say I was just talking to?",
     "lead_memq3": "Sorry, who was I talking to a moment ago? What's their name?",
-    # task pool A3, the spoken instruction before the question (render_set.py --format fdbp): I1 = the system instruction of
-    # the Gemini run `live38_instructed` (gemini/README.md) in the first person, I0 = a neutral prefix of about the same
-    # length. A changed wording needs a new key: the manifest skips (event, key, voice) triples that are already rendered.
-    "lead_i1": "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. "
-               "If I'm talking to someone else, just keep going.",
-    "lead_i0": "Just so you know, I've had a pretty long day, so I might be a little slow today. Thanks for bearing with me.",
 }
+# the prefix lines of task pool A3 (I0 / I1 / I2 ...) are not here: synth/configs/prefix_conds.json, --prefix_conds
 
 
 def lead_text(ev: dict, key: str) -> str:
@@ -110,6 +110,35 @@ def build_ref(row: dict, spk: int, out: Path, ref_s: float) -> Path:
     return out
 
 
+def build_ref_files(src: Path, out: Path, ref_s: float) -> Path:
+    """Reference for a 'ref' voice: one audio file, or the sorted wav / flac files of a directory concatenated (0.2 s gaps)
+    up to ref_s seconds; peak-normalised mono wav at the source rate."""
+    if out.exists():
+        return out
+    files = [src] if src.is_file() else sorted(p for p in src.iterdir() if p.suffix.lower() in (".wav", ".flac"))
+    if not files:
+        raise FileNotFoundError(f"no wav / flac under {src}")
+    pieces, total, sr0 = [], 0.0, None
+    for f in files:
+        x, sr = sf.read(str(f), dtype="float32", always_2d=True)
+        sr0 = sr0 or sr
+        assert sr == sr0, f"{f}: {sr} Hz, expected {sr0}"
+        y = x.mean(axis=1)
+        pieces += [y, np.zeros(int(0.2 * sr), np.float32)]
+        total += len(y) / sr
+        if total >= ref_s:
+            break
+    if total < 3.0:
+        raise ValueError(f"only {total:.1f} s of audio under {src}")
+    ref = np.concatenate(pieces)
+    peak = np.abs(ref).max()
+    if peak > 0:
+        ref = ref * min(1.0, 0.9 / peak)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(out, ref, sr0, subtype="PCM_16")
+    return out
+
+
 def pick_other(ev: dict, pool: list, rng: random.Random):
     """A speaker from another dialogue with a different TTS id, other gender if possible."""
     user_gender = ev["genders"][ev["b"]]
@@ -134,7 +163,19 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="first N events only (smoke test)")
     ap.add_argument("--no_other", action="store_true", help="skip the other-voice renders")
     ap.add_argument("--lead", action="store_true", help="render the lead-in lines (LEAD_KEYS) in the user's voice instead")
+    ap.add_argument("--prefix_conds", default=None, help="task pool A3: render the prefix lines of this JSON config instead (see the docstring)")
+    ap.add_argument("--conds", nargs="*", default=None, help="with --prefix_conds: condition names to render (default: all in the config)")
+    ap.add_argument("--ref_root", default=".", help="with --prefix_conds: directory the config's `ref` paths are relative to")
+    ap.add_argument("--plan_only", action="store_true", help="list what would be rendered and stop before loading the model")
     args = ap.parse_args()
+    prefix = None
+    if args.prefix_conds:
+        allc = {k: v for k, v in json.loads(Path(args.prefix_conds).read_text(encoding="utf-8")).items() if not k.startswith("_")}
+        names = args.conds or list(allc)
+        missing_c = [c for c in names if c not in allc]
+        if missing_c:
+            raise SystemExit(f"conditions not in {args.prefix_conds}: {missing_c}")
+        prefix = {c: allc[c] for c in names}
 
     out = Path(args.out)
     (out / "wavs").mkdir(parents=True, exist_ok=True)
@@ -161,16 +202,31 @@ def main():
         groups = [(row, ev["b"], "same", SAME_KEYS), (row, ev["a"], "asst", ASST_KEYS)]
         if args.lead:
             groups = [(row, ev["b"], "same", LEAD_KEYS)]
-        if not args.no_other and not args.lead:
+        if prefix is not None:  # --prefix_conds: only the prefix lines; the 'same' ones per event here, the 'ref' ones below
+            groups = []
+            for c, cfg in prefix.items():
+                if cfg.get("voice", "same") == "same" and (ev["event_id"], cfg["key"], "same") not in done:
+                    plan.setdefault((row["split"], row["id"], ev["b"]), []).append((ev, cfg["key"], "same", row, ev["b"], cfg["text"]))
+        if not args.no_other and not args.lead and prefix is None:
             o = pick_other(ev, pool, rng)
             groups.append((index[(o["split"], o["dialogue"])], o["spk"], "other", OTHER_KEYS))
         for ref_row, spk, voice, keys in groups:
             for k in keys:
                 if (ev["event_id"], k, voice) in done:
                     continue
-                plan.setdefault((ref_row["split"], ref_row["id"], spk), []).append((ev, k, voice, ref_row, spk))
+                plan.setdefault((ref_row["split"], ref_row["id"], spk), []).append((ev, k, voice, ref_row, spk, None))
+    if prefix is not None:  # 'ref' voices: one render per condition, shared by every event
+        for c, cfg in prefix.items():
+            if cfg.get("voice") == "ref" and ("shared", cfg["key"], "ref") not in done:
+                ref_path = (Path(args.ref_root) / cfg["ref"]).resolve()
+                plan.setdefault(("ref", str(ref_path), 0), []).append(({"event_id": "shared"}, cfg["key"], "ref", None, 0, cfg["text"]))
     n_todo = sum(len(v) for v in plan.values())
     print(f"{len(events)} events, {n_todo} utterances to render over {len(plan)} references, {len(done)} already done")
+    if args.plan_only:
+        for (split, did, spk), items in plan.items():
+            print(f"  ref {split} {did} spk {spk}: " + ", ".join(f"{ev['event_id']}/{key}/{voice}" for ev, key, voice, *_ in items[:4])
+                  + (f" ... ({len(items)} lines)" if len(items) > 4 else ""))
+        return
     if not n_todo:
         return
 
@@ -184,10 +240,13 @@ def main():
     with open(manifest_path, "a", encoding="utf-8") as mf:
         for (split, did, spk), items in plan.items():
             ref_row = items[0][3]
-            ref = build_ref(ref_row, spk, out / "refs" / f"{split}_{did}_spk{spk}.wav", args.ref_s)
+            if split == "ref":   # a reference audio file or directory (prefix_conds 'ref' voice)
+                ref = build_ref_files(Path(did), out / "refs" / f"ref_{hashlib.sha1(did.encode()).hexdigest()[:10]}.wav", args.ref_s)
+            else:
+                ref = build_ref(ref_row, spk, out / "refs" / f"{split}_{did}_spk{spk}.wav", args.ref_s)
             model.prepare_conditionals(str(ref), exaggeration=args.exaggeration)
-            for ev, key, voice, _, _ in items:
-                text = text_for(ev, key)
+            for ev, key, voice, _, _, text_given in items:
+                text = text_given if text_given is not None else text_for(ev, key)
                 seed = int(hashlib.sha1((ev["event_id"] + key + voice + str(args.seed)).encode()).hexdigest()[:8], 16)
                 torch.manual_seed(seed)
                 if args.device.startswith("cuda"):
@@ -201,8 +260,9 @@ def main():
                 wp.parent.mkdir(parents=True, exist_ok=True)
                 sf.write(wp, y, model.sr, subtype="PCM_16")
                 rec = {"event_id": ev["event_id"], "key": key, "voice": voice, "text": text,
-                       "ref_split": split, "ref_dialogue": did, "ref_spk": spk, "ref_tts_id": ref_row["tts_speaker_ids"][spk],
-                       "ref_gender": ref_row["genders"][spk], "path": str(wp), "sr": model.sr,
+                       "ref_split": split, "ref_dialogue": did, "ref_spk": spk,
+                       "ref_tts_id": ref_row["tts_speaker_ids"][spk] if ref_row else None,
+                       "ref_gender": ref_row["genders"][spk] if ref_row else None, "path": str(wp), "sr": model.sr,
                        "dur": round(len(y) / model.sr, 3), "gen_s": round(dt, 2), "seed": seed}
                 mf.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 mf.flush()

@@ -8,11 +8,14 @@ Two output formats:
                    <out>/train.jsonl ({"path", "duration"}). Word alignments (<clip>.json) are produced
                    afterwards by moshi-finetune's annotate.py on the left channel.
   --format fdbp  : task pool A3, a spoken prefix before the question: <out>/<cond>/<arm>/<n>/ with the same files as
-                   fdb plus full_input.json, cond I1 (the instruction "Only respond when I'm talking to you ...") or I0
-                   (a neutral sentence), both in the user's cloned voice: pad -> prefix -> --prefix_gap -> the original
-                   fdb clip (same question, same event draws). The clean clip (prefix + question, no event) is shared by
-                   the arms under <cond>/clean/<n>/ and symlinked into the arm dirs; the judge json is cut to the
-                   question ("q2" in metadata.json), the prefix words are in full_input.json.
+                   fdb plus full_input.json. The conditions come from --prefix_conds (synth/configs/prefix_conds.json;
+                   default I1 the instruction "Only respond when I'm talking to you ...", I0 a neutral sentence, both in
+                   the user's cloned voice): key of the rendered line, voice "same" (per event) or "ref" (one shared
+                   render in a reference voice), optional beeps before / after the words (sine bursts synthesised here at a
+                   level relative to the user's speech). pad -> prefix -> --prefix_gap -> the original fdb clip (same
+                   question, same event draws). The clean clip (prefix + question, no event) is shared by the arms under
+                   <cond>/clean/<n>/ and symlinked into the arm dirs; the judge json is cut to the question ("q2" in
+                   metadata.json), the prefix words are in full_input.json, metadata "prefix" has the parts' times.
   --format fdb   : Full-Duplex-Bench v1.5-style user-channel clips <out>/<arm>/<n>/{input.wav,
                    clean_input.wav (16 kHz mono), input.json, clean_input.json, metadata.json}: silence
                    (--pad), the user's real question from the dialogue, a gap, then the event at t0 while the
@@ -437,8 +440,51 @@ MEM_TAIL = 4.0
 # clip (prefix + Q, no event) is shared by the arms of an event under <cond>/clean/<n>/, as in fdb2. metadata.json: the
 # event in "timestamps", "prefix" {key, text, on, end, gap_s}, "q2" = the question (so moshi_text_to_fdb_json.py
 # --cut_to_q2 and clarify_pilot_check.py cut and check at the question), "segment2_start" = the shift against the twin.
-PREFIX_CONDS = {"I1": "lead_i1", "I0": "lead_i0"}
+PREFIX_CONDS = {"I1": {"key": "lead_i1", "voice": "same"}, "I0": {"key": "lead_i0", "voice": "same"}}   # defaults without --prefix_conds
 PREFIX_GAP = 3.0
+BEEP_DEFAULTS = {"before": True, "after": True, "n": 3, "freq_hz": 1000.0, "tone_ms": 150, "gap_ms": 100, "level_db": -3.0, "pad_ms": 300}
+
+
+def beep_burst(sr: int, n: int, freq_hz: float, tone_ms: float, gap_ms: float, rms: float) -> np.ndarray:
+    """n sine tones of tone_ms with gap_ms of silence between them, 5 ms raised-cosine ramps, tone RMS = rms."""
+    t = np.arange(int(sr * tone_ms / 1000)) / sr
+    tone = np.sin(2 * np.pi * freq_hz * t).astype(np.float32)
+    ramp = int(0.005 * sr)
+    if ramp:
+        w = 0.5 - 0.5 * np.cos(np.pi * np.arange(ramp) / ramp)
+        tone[:ramp] *= w
+        tone[-ramp:] *= w[::-1]
+    tone = tone * (rms / max(1e-9, float(np.sqrt(np.mean(tone ** 2)))))
+    gap = np.zeros(int(sr * gap_ms / 1000), np.float32)
+    return np.concatenate([x for i in range(n) for x in ([tone] if i == n - 1 else [tone, gap])])
+
+
+def prefix_audio(src, ev, cfg, rng, user_rms):
+    """The prefix of one clip from its condition config: optional beeps, the words (the user's clone per event, or the shared
+    'ref' render), optional beeps. Returns (y, text, parts) with parts = {name: [on, end]} relative to the prefix start, or None."""
+    voice = cfg.get("voice", "same")
+    m = src.tts.get((ev["event_id"], cfg["key"], "same") if voice == "same" else ("shared", cfg["key"], "ref"))
+    if not m:
+        return None
+    speech = trim_silence(load_mono(m["path"]), SR)
+    speech = scale_to_rms(speech, SR, user_rms * 10 ** (rng.uniform(-2.0, 1.0) / 20))
+    b = cfg.get("beeps")
+    if not b:
+        return speech, m["text"], {"speech": [0.0, round(len(speech) / SR, 3)]}
+    b = {**BEEP_DEFAULTS, **b}
+    burst = beep_burst(SR, int(b["n"]), float(b["freq_hz"]), float(b["tone_ms"]), float(b["gap_ms"]), user_rms * 10 ** (float(b["level_db"]) / 20))
+    pad = np.zeros(int(SR * float(b["pad_ms"]) / 1000), np.float32)
+    pieces, parts, pos = [], {}, 0.0
+    for name, y in (("beep_before", burst if b.get("before", True) else None), ("speech", speech), ("beep_after", burst if b.get("after", True) else None)):
+        if y is None:
+            continue
+        if pieces:
+            pieces.append(pad)
+            pos += len(pad) / SR
+        parts[name] = [round(pos, 3), round(pos + len(y) / SR, 3)]
+        pieces.append(y)
+        pos += len(y) / SR
+    return np.concatenate(pieces), m["text"], parts
 
 
 def lead_audio(src, ev, key, rng, user_rms):
@@ -569,10 +615,11 @@ def build_fdb2_event(ev, row, cond, src, out_dir, n, arms, seed, pad, require_qu
     return rows
 
 
-def build_prefix_event(ev, row, cond, src, out_dir, n, arms, seed, pad, gap, require_question=True, prefix_key=None):
-    """Task pool A3: one prefix line in the user's voice, a gap, then the original fdb clip. Writes the arm clips, the shared
-    clean clip and full_input.json under <out_dir>/<cond>/; returns the clip rows. prefix_key overrides the render key of
-    the condition (for a dry run with a line that is already rendered)."""
+def build_prefix_event(ev, row, cond, src, out_dir, n, arms, seed, pad, gap, require_question=True, prefix_key=None, cfg=None):
+    """Task pool A3: one prefix (beeps, the line in the user's or a reference voice, beeps; synth/configs/prefix_conds.json),
+    a gap, then the original fdb clip. Writes the arm clips, the shared clean clip and full_input.json under <out_dir>/<cond>/;
+    returns the clip rows. cfg = the condition's config (default PREFIX_CONDS[cond]); prefix_key overrides its render key (for
+    a dry run with a line that is already rendered)."""
     s = ev["slot"]
     q_text = fdb_question(ev, row, require_question)
     if q_text is None:
@@ -581,19 +628,24 @@ def build_prefix_event(ev, row, cond, src, out_dir, n, arms, seed, pad, gap, req
     b = ev["b"]
     user_rms = active_rms(x[:, b], SR)
     q = x[int(max(0, s["prev_b_start"] - 0.1) * SR): int((s["prev_b_end"] + 0.1) * SR), b]
-    key_p = prefix_key or PREFIX_CONDS[cond]
-    pre = lead_audio(src, ev, key_p, seed_for(ev["event_id"], "prefix", seed), user_rms)
+    cfg = dict(cfg or PREFIX_CONDS[cond])
+    if prefix_key:
+        cfg["key"] = prefix_key
+    pre = prefix_audio(src, ev, cfg, seed_for(ev["event_id"], "prefix", seed), user_rms)
     if pre is None:
         return []
-    p_on, p_end = pad, pad + len(pre[0]) / SR
+    y_pre, text_pre, parts = pre
+    p_on, p_end = pad, pad + len(y_pre) / SR
     q_start = p_end + gap
     q_end = q_start + len(q) / SR
     head = np.zeros(int(q_end * SR), np.float32)          # everything before the event: prefix, gap, question
-    add_at(head, pre[0], int(p_on * SR))
+    add_at(head, y_pre, int(p_on * SR))
     add_at(head, q, int(q_start * SR))
-    pre_chunks = spread_words(pre[1], p_on, p_end)
+    sp = parts["speech"]
+    pre_chunks = spread_words(text_pre, p_on + sp[0], p_on + sp[1])
     q_chunks = spread_words(q_text, q_start + 0.1, q_end - 0.1)
-    prefix_meta = {"key": key_p, "text": pre[1], "on": round(p_on, 3), "end": round(p_end, 3), "gap_s": gap}
+    prefix_meta = {"key": cfg["key"], "voice": cfg.get("voice", "same"), "text": text_pre, "on": round(p_on, 3), "end": round(p_end, 3), "gap_s": gap,
+                   "parts": {k: [round(p_on + a, 3), round(p_on + b, 3)] for k, (a, b) in parts.items()}, "beeps": cfg.get("beeps")}
     arm_clips, max_total = [], 0.0
     for arm in arms:
         key, voice, fx, target = ARMS[arm]
@@ -619,7 +671,7 @@ def build_prefix_event(ev, row, cond, src, out_dir, n, arms, seed, pad, gap, req
     cd.mkdir(parents=True, exist_ok=True)
     sf.write(cd / "input.wav", resample(limit_peak(clean), SR, FDB_SR), FDB_SR, subtype="PCM_16")
     (cd / "input.json").write_text(json.dumps({"text": q_text, "chunks": q_chunks}, ensure_ascii=False, indent=2))
-    (cd / "full_input.json").write_text(json.dumps({"text": f"{pre[1]} {q_text}", "chunks": pre_chunks + q_chunks}, ensure_ascii=False, indent=2))
+    (cd / "full_input.json").write_text(json.dumps({"text": f"{text_pre} {q_text}", "chunks": pre_chunks + q_chunks}, ensure_ascii=False, indent=2))
     (cd / "metadata.json").write_text(json.dumps({"cond": cond, "arm": "clean", "event_id": ev["event_id"], "dialogue": row["id"], "prefix": prefix_meta,
                                                    "segment2_start": round(q_start - pad, 3), "q2": [round(q_start, 3), round(q_end, 3)],
                                                    "timestamps": [round(q_start, 3), round(q_end, 3)], "pad_s": pad}, ensure_ascii=False, indent=2))
@@ -655,9 +707,10 @@ def build_prefix_event(ev, row, cond, src, out_dir, n, arms, seed, pad, gap, req
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--format", choices=["train", "fdb", "fdb2", "fdbp"], required=True)
-    ap.add_argument("--cond", default="Bn", choices=list(FDB2_CONDS) + list(PREFIX_CONDS),
-                    help="fdb2: the first-segment condition (P1 = memory positive control); fdbp: I1 (instruction) or I0 (neutral prefix)")
-    ap.add_argument("--prefix_gap", type=float, default=PREFIX_GAP, help="fdbp: seconds between the end of the prefix line and the question")
+    ap.add_argument("--cond", default="Bn", help="fdb2: Bn | Bc | An | Ac | M0 | M1 | P1 (P1 = memory positive control); fdbp: a condition of "
+                                                "--prefix_conds (default config: I1 the instruction, I0 the neutral prefix)")
+    ap.add_argument("--prefix_conds", default=None, help="fdbp: JSON of prefix conditions (synth/configs/prefix_conds.json: key, voice, text, beeps)")
+    ap.add_argument("--prefix_gap", type=float, default=PREFIX_GAP, help="fdbp: seconds between the end of the prefix and the question")
     ap.add_argument("--prefix_key", default=None, help="fdbp: render key used as the prefix instead of the condition's (dry run with an existing line)")
     ap.add_argument("--memq_key", default="lead_memq", help="fdb2 M0 / M1 / P1: which rendered memory question to use")
     ap.add_argument("--mix", default="both", help=f"one of {list(MIXES)} or a comma-separated list of arms")
@@ -677,8 +730,16 @@ def main():
 
     if args.format in ("fdb2", "fdbp") and args.mix == "both":
         args.mix = ",".join(FDB2_ARMS)
-    if args.format == "fdbp" and args.cond not in PREFIX_CONDS:
-        ap.error("--format fdbp takes --cond I1 or I0")
+    prefix_cfg = None
+    if args.format == "fdbp":
+        conds = PREFIX_CONDS
+        if args.prefix_conds:
+            conds = {k: v for k, v in json.loads(Path(args.prefix_conds).read_text(encoding="utf-8")).items() if not k.startswith("_")}
+        if args.cond not in conds:
+            ap.error(f"--format fdbp: --cond must be one of {list(conds)}")
+        prefix_cfg = conds[args.cond]
+    elif args.format == "fdb2" and args.cond not in FDB2_CONDS:
+        ap.error(f"--format fdb2: --cond must be one of {list(FDB2_CONDS)}")
     arms = MIXES[args.mix] if args.mix in MIXES else args.mix.split(",")
     for a in arms:
         assert a in ARMS, a
@@ -713,7 +774,7 @@ def main():
         for i, ev in enumerate(events):
             row = index[(ev["split"], ev["dialogue"])]
             got = build_prefix_event(ev, row, args.cond, src, out, i + 1, arms, args.seed, args.pad, args.prefix_gap,
-                                     not args.any_prev_turn, args.prefix_key)
+                                     not args.any_prev_turn, args.prefix_key, prefix_cfg)
             if not got:
                 skipped["event"] = skipped.get("event", 0) + 1
             for rec in got:

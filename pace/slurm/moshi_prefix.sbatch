@@ -1,8 +1,9 @@
 #!/bin/bash
 # Task pool A3, the spoken instruction before the question (design/task_pool.md A3): one chained job, one H100, three steps.
-#   1. synth/scripts/tts_events.py --lead renders the two prefix lines of every event in the user's cloned voice (chatterbox
-#      venv): lead_i1 = the Gemini system instruction in the first person, lead_i0 = the neutral sentence. The other lead
-#      lines are already in the manifest and are skipped (about 20 min for 2 x 126 lines).
+#   1. synth/scripts/tts_events.py --prefix_conds renders the prefix lines of the conditions in CONDS (chatterbox venv;
+#      synth/configs/prefix_conds.json: I1 = the Gemini system instruction in the first person and I0 = the neutral sentence,
+#      both per event in the user's cloned voice; a 'ref' voice condition such as the I2 draft is rendered once from its
+#      reference audio). Lines already in the manifest are skipped (about 20 min for 2 x 126 lines).
 #   2. synth/scripts/render_set.py --format fdbp --cond I1 and I0 into $DATA (CPU, a few minutes): pad -> prefix -> GAP ->
 #      the original fdb_test_v0 clip (same question, same event draws); one shared clean clip per event and condition.
 #      Then a tar of the set with the clean-clip symlinks dereferenced ($DATA.tar) for the Gemini row (run from a laptop,
@@ -15,7 +16,8 @@
 #   full:   cd $W/logs && sbatch $W/pace/slurm/moshi_prefix.sbatch              # about 2 h: TTS 20 min, render 5 min, Moshi 2 x 45 min
 # Env (all optional): W (scratch root, default ~/scratch/ece6256), LIMIT (first N events, 0 = all 126), GAP (seconds between the
 #   prefix and the question, 3.0), DATA (default $W/data/synth/fdbp_test_v0, or fdbp_test_v0_gap<GAP> when GAP is not 3.0),
-#   CONDS ("I1 I0"), SKIP_TTS=1 (lines already rendered), SKIP_RENDER=1 (reuse $DATA), TAR=0 (no tar), KEEP_WAV=1 (keep the
+#   CONDS ("I1 I0"; any names of PREFIX_CONDS), PREFIX_CONDS (default $W/synth/configs/prefix_conds.json), SKIP_TTS=1 (lines
+#   already rendered), SKIP_RENDER=1 (reuse $DATA), TAR=0 (no tar), KEEP_WAV=1 (keep the
 #   wavs), LORA (<ckpt>/consolidated, optional). Rerunning skips nothing on the Moshi side (run_moshi_offline.py does: clips
 #   with an output.wav are skipped unless --overwrite), so a job killed by the quota can be resubmitted as is.
 #SBATCH -J moshi_prefix
@@ -31,6 +33,7 @@ W=${W:-$HOME/scratch/ece6256}
 LIMIT=${LIMIT:-0}
 GAP=${GAP:-3.0}
 CONDS=${CONDS:-"I1 I0"}
+PREFIX_CONDS=${PREFIX_CONDS:-$W/synth/configs/prefix_conds.json}
 SUFFIX=""
 [ "$LIMIT" != "0" ] && SUFFIX="_pilot$LIMIT"
 if [ -z "${DATA:-}" ]; then
@@ -60,10 +63,10 @@ INDEX="$W/data/behavior_sd/index/test.jsonl $W/data/behavior_sd/index/validation
 TTS="$W/data/synth/tts_test_v0"
 
 if [ "${SKIP_TTS:-0}" != "1" ]; then
-  echo "== 1. the two prefix lines in the user's voice (chatterbox; lines already in the manifest are skipped) =="
+  echo "== 1. the prefix lines of $CONDS ($PREFIX_CONDS; chatterbox; lines already in the manifest are skipped) =="
   source "$W/envs/chatterbox/bin/activate"
-  python -I "$W/synth/scripts/tts_events.py" --events "$EVENTS" --index $INDEX --out "$TTS" --seed 0 --lead $LIM
-  echo "== tts wall: $(( $(date +%s) - T0 )) s; manifest lines lead_i1 $(grep -c '"lead_i1"' "$TTS/manifest.jsonl"), lead_i0 $(grep -c '"lead_i0"' "$TTS/manifest.jsonl")"
+  python -I "$W/synth/scripts/tts_events.py" --events "$EVENTS" --index $INDEX --out "$TTS" --seed 0 --prefix_conds "$PREFIX_CONDS" --conds $CONDS --ref_root "$W" $LIM
+  echo "== tts wall: $(( $(date +%s) - T0 )) s; prefix lines in the manifest: $(grep -c '"lead_i' "$TTS/manifest.jsonl")"
 fi
 
 source "$W/envs/moshi-ft/bin/activate"
@@ -71,7 +74,7 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
   echo "== 2. render I1 / I0 into $DATA (prefix gap $GAP s) =="
   S=$(date +%s)
   for c in $CONDS; do
-    python -I "$W/synth/scripts/render_set.py" --format fdbp --cond "$c" --prefix_gap "$GAP" --events "$EVENTS" --index $INDEX \
+    python -I "$W/synth/scripts/render_set.py" --format fdbp --prefix_conds "$PREFIX_CONDS" --cond "$c" --prefix_gap "$GAP" --events "$EVENTS" --index $INDEX \
       --tts "$TTS/manifest.jsonl" --libri "$W/data/librispeech/LibriSpeech/dev-clean" --out "$DATA" $LIM | tail -4
   done
   echo "== render wall: $(( $(date +%s) - S )) s; $(find "$DATA" -type f | wc -l) files, $(du -sh "$DATA" | cut -f1)"
