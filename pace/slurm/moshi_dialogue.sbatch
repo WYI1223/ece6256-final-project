@@ -15,11 +15,15 @@
 #   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 1.0 since the pilot), HOLDS ("0.5 1.0 2.0":
 #   one Moshi pass per value on the same audio, runs/moshi_<SET>_<cond>_h<H>; the pilot sweeps H this way), MAX_WAIT (override of
 #   the script.json wait cap), LEVEL_DB (-16),
-#   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated),
+#   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated; the run is
+#   named runs/moshi_<SET>_<cond>_lora_<LORA_TAG>, LORA_TAG defaulting to the run directory's name),
 #   ARMS (the scenario-1 arms, default "st_unrelated st_related int clean"; ARMS=none for the reply arms only), REPLY_ARMS (the six
 #   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out).
 #   scenario-2 pilot on the existing set: cd $W/logs && ARMS=none sbatch $W/pace/slurm/moshi_dialogue.sbatch   # TTS of the 24 replies,
 #   re-layout (hold_s 1.0), Moshi over 6 x 12 = 72 clips, about 20 min
+#   an adapter on the full set's default condition (the three LoRA mixes of the first set, task pool step 1 of 11/18):
+#   cd $W/logs && SET=dlg_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default REPLY_ARMS="st_unrelated+r_far st_related+r_far" \
+#     LORA=$W/runs/lora_both_v0_s0_6912039/checkpoints/checkpoint_002000/consolidated LORA_TAG=both sbatch -t 02:30:00 $W/pace/slurm/moshi_dialogue.sbatch
 #   pilot:  cd $W/logs && HOLDS="0.5 1.0 2.0" sbatch $W/pace/slurm/moshi_dialogue.sbatch   # 12 scripts x 4 arms x 3 H = 144 clips, about 35 min
 #SBATCH -J moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
@@ -54,6 +58,7 @@ LORA_ARGS=""
 if [ -n "$LORA" ]; then
   [ -f "$LORA/lora.safetensors" ] && [ -f "$LORA/config.json" ] || { echo "LORA=$LORA has no lora.safetensors + config.json" >&2; exit 1; }
   LORA_ARGS="--lora_weight $LORA/lora.safetensors --config_path $LORA/config.json"
+  SUFFIX="${SUFFIX}_lora_${LORA_TAG:-$(basename "$(dirname "$(dirname "$(dirname "$LORA")")")")}"   # run name: runs/moshi_<SET>_<cond>_lora_<TAG>
 fi
 PC_CONDS=""
 for c in $CONDS; do [ "$c" != "default" ] && PC_CONDS="$PC_CONDS $c"; done
