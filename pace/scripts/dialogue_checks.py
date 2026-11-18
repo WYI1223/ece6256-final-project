@@ -214,9 +214,10 @@ def main():
     sc = defaultdict(dict)
     for r in rows:
         sc[r["script_id"]][r["arm"]] = r["valid"]
-    ev_arms = [a for a in args.arms if a != "clean"]
-    n_all = sum(1 for v in sc.values() if v.get("clean") == 1 and all(v.get(a) == 1 for a in ev_arms))
-    L += ["", f"Scripts valid in the clean clip and every event arm: {n_all} / {len(sc)}.", "", "Cost readings (medians):", "",
+    present = [a for a in args.arms if any(r["arm"] == a for r in rows)]
+    ev_arms = [a for a in present if a != "clean"]
+    n_all = sum(1 for v in sc.values() if all(v.get(a) == 1 for a in present))
+    L += ["", f"Scripts valid in every arm of this run ({', '.join(present)}): {n_all} / {len(sc)}.", "", "Cost readings (medians):", "",
           "| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | clean answer s | clean answer words |",
           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for arm in args.arms:

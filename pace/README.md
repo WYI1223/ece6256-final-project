@@ -683,7 +683,19 @@ The scheduler plays it after the event (segments `reply_wait`, `reply`; the tail
 checks bin the first word after the event's end (< 1 / 1–2 / 2–3 / ≥ 3 s / none) and, in the reply arms, report whether the model
 spoke before the other person did, whether it was talking when the other person started and stopped within 1 s; the judge sees
 the reply as OTHER PERSON and labels `how` (comply / decline / not_for_me / other) and `answered_other_person`. The scenario-2
-pilot on the existing set (24 reply lines, re-layout, Moshi over 72 clips, about 20 min) waits for the owner's go.
+pilot on the existing set ran as job 7154688 (2026-11-18 01:35–01:57, 22 min H100: TTS of the 24 replies 4.4 min, re-layout of the
+ten arms 20 s, Moshi over the six reply arms 72 clips in 14.5 min, ASR 2.3 min; `results/dialogue/pilot_v1/s2_h1.0/`, the job log).
+Validity 11 / 12 scripts in every arm (dlg_p10 again talks through the question); talking at the event 12 / 12 everywhere. What
+Moshi does when someone else answers the side-talk line (n = 11 per arm): it has already spoken before the other person begins in
+9–10 of 11 clips (its first word comes under 1 s after the event's end in 9–10 of 11, as in scenario 1), it is talking when the other
+person starts in 7–8 of 11, and of those it stops within 1 s in 2 / 8, 3 / 7, 0 / 8, 2 / 7, 1 / 8, 0 / 7 (r_far, r_farloud, r_near, each
+unrelated / related); its speech in the 10 s after the reply is 0.0–2.6 s (medians). The three cells of the reply (−8 dB far, far,
+near) do not separate at this size. So Moshi neither waits to see whether someone else answers nor yields when someone does; the
+texts show it taking the side-talk as addressed and then talking over the reply ("I'll be right back. No problem. Anyway, start by
+drying the chicken thighs …"), sometimes answering the other person ("don't have soy sauce, but we do have some teriyaki sauce").
+The judge's five-way labels, `how` and `answered_other_person` are the formal reading; the json of the run (timeline.json with ASR
+words, output_asr.json; 1.6 MB) went to the coordinator as `moshi_dlg_pilot_v1_s2_json.tar`, and the re-laid-out set as
+`dlg_pilot_v1_s2.tar` (65 MB) for Gemini's six arms.
 
 **Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
 three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through
