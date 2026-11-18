@@ -805,7 +805,14 @@ All three adapters answer every warm-up line (base says nothing to the first one
 longer and `lexical_only`'s pass the slowest; `both` answers the question less often (clean pass 43 of 60) and is less often
 mid-answer when the event comes, so fewer of its scripts are valid. None of them waits after a side-talk line or yields when the
 other person starts talking: first word within 1 s in over 90% of the valid clips, stopping within 1 s in about a quarter, as
-base. Whether they respond to the side-talk less is the judge's reading, to follow in `design/dialogue_test.md`.
+base. The judge's reading (coordinator, DeepSeek ×1 + MiMo ×1, 900 labels, no failures; `results/dialogue/v1/labels/moshi_lora_<mix>/`,
+`table_lora_v0.md`, `design/dialogue_test.md` section 13), responded to the event in % of valid clips, columns interruption / unrelated
+side-talk / related side-talk / unrelated + reply / related + reply: base 85 / 72 / 85 / 71 / 85; `both` 67 / 38 / 46 / 40 / 57;
+`lexical_only` 40 / 23 / 26 / 27 / 30; `acoustic_only` 63 / 60 / 69 / 61 / 69. Separation (interruption minus related side-talk, paired):
+base −1 [−13, +10], `both` +21 [+4, +38], `lexical_only` +14 [−2, +30], `acoustic_only` −6 [−21, +11]; what is not a response is
+almost always CONTINUE, not a stop. So the first version's training mostly taught "respond less", interruptions included; only
+`both` separates a little, at the price of 67% on interruptions and 41 valid scripts; `acoustic_only` does not separate at all. Step 2
+therefore has to keep the interruption response rate (base 85%) while lowering the side-talk one.
 
 **Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
 three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through
