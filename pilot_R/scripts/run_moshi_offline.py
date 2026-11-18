@@ -39,7 +39,8 @@ Layout written (mirrors what FDB evaluation reads):
   H s (--hold_s, default from script.json: 1.0 since the pilot) and plays the event, then records 10 s (with a script.json "reply", the other
   person's answer is played delay_s after the event first, segments reply_wait / reply); the clean arm has no event and ends
   when the answer is done or 20 s after the question. "voiced" = Moshi's text token of the step is neither PAD nor EPAD.
-  Written per clip: output.wav (Moshi), input.wav (the user channel as fed, same length), output_text.json (as always),
+  Written per clip: output.wav (Moshi), input.wav (the user channel as fed, same length), output_text.json (as always), tokens.npz
+  (the step's tokens per frame: text + Moshi's eight audio codebooks + the user side, for training targets without re-encoding),
   timeline.json (every segment's actual start / end, the flags, Moshi's words with frame times, voiced and energy spans,
   the protocol used), script.json copied. --tasks are the arms (st_unrelated st_related int clean).
 
@@ -244,7 +245,7 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     max_frames = int(args.max_clip_s * sr / frame)
     seed_all(args.seed)
     t0 = time.time()
-    outs, texts, n_steps = [], [], 0
+    outs, texts, n_steps, toks = [], [], 0, []
     with torch.no_grad():
         mimi.reset_streaming()
         lm_gen.reset_streaming()
@@ -265,6 +266,7 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
                     continue
                 pcm_out = mimi.decode(tk[:, 1:]).float().cpu().numpy()[0, 0]
                 outs.append(pcm_out)
+                toks.append((sched.i, np.asarray(tk[0, :, 0].cpu().numpy(), np.int32)))   # the step's tokens: text + Moshi's audio codebooks (+ user side)
                 t_id = int(tk[0, 0, 0].item())
                 piece = tok.id_to_piece(t_id).replace("\u2581", " ") if t_id not in (0, 3) else ""
                 texts.append(piece)
@@ -278,6 +280,10 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     sphn.write_wav(str(dst / "output.wav"), y.astype(np.float32), sr)
     sphn.write_wav(str(dst / "input.wav"), user.astype(np.float32), sr)
     (dst / "output_text.json").write_text(json.dumps(texts))
+    if toks:   # design/task_pool.md B6 / dialogue_test.md step 2 route (b): Moshi's own tokens per frame, without re-encoding the wav
+        np.savez_compressed(dst / "tokens.npz", frame=np.asarray([f for f, _ in toks], np.int32), tokens=np.stack([t for _, t in toks]),
+                            frame_s=np.float32(frame / sr), note=np.array("row k = the step that consumed user frame `frame[k]`; column 0 = text token, "
+                                                                        "1..8 = Moshi's audio codebooks (what mimi.decode(tk[:, 1:]) played), the rest the user side"))
     if not (dst / "script.json").exists():
         shutil.copy2(src / "script.json", dst / "script.json")
     tl = sched.timeline()

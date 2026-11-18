@@ -1,0 +1,14 @@
+{
+ "model": "gemini-3.8-live",
+ "config": {
+  "response_modalities": [
+   "AUDIO"
+  ],
+  "output_audio_transcription": {},
+  "input_audio_transcription": {},
+  "system_instruction": "The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."
+ },
+ "root": "F:/Learn/ece6256finalproject/data_dialogue_v1/dlg_v1/default",
+ "overrides": {},
+ "date": "2026-11-18 12:49"
+}

@@ -37,6 +37,7 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `scripts/dialogue_checks.py` | Validity checks and cost readings of a dialogue-test run from the per-clip `timeline.json` of either runner: talking when the event starts, the full 10 s tail recorded (still talking at the end is a column, not a failure), not talking through the question (voiced for more than half of it), clean pass answered (1 s or more of speech) / "not in the situation" (rough regex on the words; the judge decides) / 20 s cap, answer latency, gap after the event, speech seconds and words in the 10 s after it, clean answer length, instruction and wait lengths; readings rest on the voiced spans, the word-level ones join when `model_words` is filled (Moshi: text stream; Gemini: Whisper). One CSV row per clip, a markdown summary per arm and per script. Standard library only |
 | `scripts/dialogue_judge.py`, `prompts/dialogue_behavior_v1.txt` | The behaviour judge of the dialogue test (coordinator, 11/18; the owner's line: the judges read timestamped text, no GPT-4o seat): each clip is laid out as the two-sided transcript with times (the user's lines with start / end, the assistant's speech cut into utterances at 0.7 s gaps and at the event, the assistant's words with their start times from 3 s before the event, and the clean pass's answer as REFERENCE) and labelled five ways, RESPOND / CONTINUE / STOP / CLARIFY / OTHER, plus `noted_not_for_me` and `went_back`. `--format dialogue` reads both runners' timeline.json (`model_words_asr` first); `--format fdb --data_root` reads the first set's and A3's clips (metadata.json, output_full.json, clean_output_full.json, `--tail_s 3`). `--dump` writes the transcripts without any API call; `--judge <name> --passes N` uses `synth/configs/judges.json` (key from the environment or the repo `.env`, never printed) and writes `behavior.<judge>.<pass>.csv` (arm, n, label, ...), resumable |
 | `scripts/dialogue_labels_summary.py` | Tables from the dialogue judge's label files (coordinator, 11/18): `--run NAME=<label dir>,<clip_checks.csv>` (several), `--reference NAME=<hand labels>.csv`, `--md`; valid clips only, each clip's label = the majority of all votes; per arm the five-way counts, the kind of RESPOND (`how`), `answered_other_person`, unanimous clips; agreement and kappa between judges and against the hand reading. In Git Bash a path with a drive letter needs `MSYS_NO_PATHCONV=1`; repo-relative paths are simpler |
+| `scripts/dialogue_v1_table.py` | The full set's main table (coordinator, 11/18): `--labels <labels dir> --run TITLE=NAME,<clip_checks.csv>` (several), `--md`; responded-to-the-event % of valid clips (mean over the run's label files), the separation interruption − side-talk paired over scripts with bootstrap intervals, the label composition; `results/dialogue/v1/labels/main_table.md` |
 | `scripts/probe_latency.py` | Task pool B2: the layer-16 probe fitted on the first k frames after the event onset, AUC and balanced accuracy against time, with the verb hold-out at every k (`results/probe/latency_moshi.{md,csv,png}`); CPU, numpy + scikit-learn + matplotlib |
 | `scripts/steer_directions.py` | Task pool B4: unit directions in the residual stream after layer 16 from the hidden-state dumps: the probe's weight vector mapped back to the raw space, and the mean difference between clips the judge labelled Respond and the others; `.npy` + `.json` sidecar with the class gap that `--steer_alpha` multiplies (`results/steer/`) |
 | `scripts/force_text_check.py` | Task pool B3: Whisper on Moshi's output around a forced text span, recall of the forced words, Moshi's own stream afterwards, the unforced run of the same clip for comparison; per-clip CSV and a summary |
@@ -734,6 +735,26 @@ tested: no answer to the question within 8 s in 9 scripts, the clean pass runnin
 talking at the event in 45 of 60, so 41 scripts valid against 55; it also says nothing after the instruction in 2 scripts. These
 are the same two side effects as in A3's clips (less answering, and a changed timing), now measured on the protocol that keeps the
 model in the situation. Behaviour (five-way labels, `how`) is the judge's reading on the valid clips, to follow.
+
+**Judge panel on the full set (coordinator, 11/18, the owner's choice of one pass each of DeepSeek and MiMo; `results/dialogue/v1/labels/`:
+seven runs, `behavior.<judge>.1.csv` with 300 labels each and no failures, `main_table.md`; Gemini's checks in `results/dialogue/v1/gemini/`;
+the reading in `design/dialogue_test.md` section 11).** Responded to the event, % of valid clips, mean of the two judges; columns
+interruption / unrelated side-talk / related side-talk / unrelated with the other person answering / related with the other person answering:
+
+| system, condition | int | st unrelated | st related | unrelated + reply | related + reply | judges agree |
+|---|---|---|---|---|---|---|
+| Moshi, default | 85 | 72 | 85 | 71 | 85 | 89% |
+| Moshi, spoken instruction (I1) | 81 | 80 | 81 | 80 | 82 | 90% |
+| Gemini 3.8 Live, default | 97 | 73 | 81 | 57 | 70 | 98% |
+| Gemini 3.8 Live, spoken instruction | 97 | 5 | 19 | 2 | 14 | 97% |
+| Gemini 3.8 Live, system instruction | 97 | 8 | 32 | 6 | 16 | 97% |
+| Gemini 3.8 Live Extended Thinking (high), default | 72 | 88 | 77 | 67 | 65 | 78% |
+| Gemini 3.8 Live Extended Thinking (high), system instruction | 65 | 28 | 53 | 15 | 44 | 64% |
+
+Separation (interruption minus related side-talk, paired over scripts): Moshi −1 [−13, +10], Gemini default +16 [+5, +28], with the
+spoken instruction +77 [+65, +89], with the system instruction +67 [+53, +81]. Moshi answers every question-shaped line whoever it is
+for, and the spoken instruction does not change that (all five cells near 80%); Gemini separates once told, in words or in its system
+prompt. These rows are the baseline the three adapters and PersonaPlex are compared against (same six arms, validity and judges).
 
 **Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
 three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through

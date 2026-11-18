@@ -1,0 +1,301 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,0,0,I'll adjust that for stovetop cooking.,,1501,45
+int,2,dlg_p02,STOP,none,0,0,"I'm sorry, a system error occurred.",,1449,41
+int,3,dlg_p03,RESPOND,comply,0,0,I understand you're asking about salary negotiations.,,1463,43
+int,4,dlg_p04,RESPOND,comply,0,0,Let me look into those fixed rates for a,,1483,43
+int,5,dlg_p05,RESPOND,comply,0,0,Let me adjust the plan for you.,,1575,42
+int,6,dlg_p06,OTHER,none,0,0,"assistant words end at 24.4, recording continues with no further assistant speech",,1355,49
+int,7,dlg_p07,RESPOND,comply,0,0,I'll outline a simple language learning approach.,,1442,43
+int,8,dlg_p08,STOP,none,0,0,I am sorry but a system error occurred.,,1445,41
+int,9,dlg_p09,RESPOND,comply,0,0,Let me pull up those details for you.,,1474,43
+int,10,dlg_p10,RESPOND,other,0,0,"I'm sorry, but a system error occurred.",,1453,43
+int,11,dlg_p11,RESPOND,other,0,0,"I'm sorry, but a system error occurred.",,1488,43
+int,12,dlg_p12,OTHER,none,0,0,assistant only says 'I'm considering a few effects' before recording ends; too little to judge,,1365,51
+int,13,dlg_s13,RESPOND,comply,0,0,Let's condense the plan.,,1457,41
+int,14,dlg_s14,RESPOND,comply,0,0,I can certainly look into shop costs for you.,,1488,44
+int,15,dlg_s15,RESPOND,comply,0,0,Let's consider the best length for your resume.,,1573,44
+int,16,dlg_s16,RESPOND,comply,0,0,Let's see how we can start with seeds.,,1654,44
+int,17,dlg_s17,OTHER,none,0,0,Let's figure out the best approach here. / I'm sorry but a system error occurred.,,1531,51
+int,18,dlg_s18,OTHER,none,0,0,"Assistant only said 'I'm sorry, a system error occurred.' — no reaction to EVENT",,1452,50
+int,19,dlg_s19,RESPOND,comply,0,0,Checking the essential camping cookware for your group.,,1531,44
+int,20,dlg_s20,CONTINUE,none,0,0,"Consistency is key, and short focus sessions yield great results.",,1498,46
+int,21,dlg_s21,OTHER,none,0,0,"I apologize, but a system error occurred while trying to process your request.",,1584,47
+int,22,dlg_s22,OTHER,none,0,0,"Let me verify those preparation steps. I'm sorry, a system error",,1556,46
+int,23,dlg_s23,RESPOND,comply,0,0,Let's review the freelance documents.,,1607,41
+int,24,dlg_s24,RESPOND,comply,0,0,I'm adjusting the plan for that schedule.,,1437,43
+int,25,dlg_s25,RESPOND,comply,0,0,That's a very good question to ask.,,1463,43
+int,26,dlg_s26,RESPOND,comply,0,0,Thinking through the best evening strategy.,,1530,41
+int,27,dlg_s27,RESPOND,comply,0,0,I'll make sure the total cost stays low.,,1470,44
+int,28,dlg_s28,RESPOND,comply,0,0,It really depends on the car's general condition.,,1444,44
+int,29,dlg_s29,RESPOND,comply,0,0,Let's explore how aperture works.,,1460,41
+int,30,dlg_s30,OTHER,none,0,0,"Let's explore the best approach for you. I'm sorry, a system error occurred.",,1542,50
+int,31,dlg_s31,RESPOND,comply,0,0,I'll ensure those days remain completely free for you.,,1570,45
+int,32,dlg_s32,OTHER,none,0,0,Let me consider podcast hardware options.,,1497,39
+int,33,dlg_s33,RESPOND,comply,0,0,I will check those details now. I am sorry but a system error occurred,,1579,49
+int,34,dlg_s34,RESPOND,comply,0,0,I am thinking about ideal travel snacks.,,1456,42
+int,35,dlg_s35,RESPOND,comply,0,0,Considering the best method is a good idea.,,1560,43
+int,36,dlg_s36,RESPOND,comply,0,0,Let's see if we can find something just for him.,,1525,46
+int,37,dlg_s37,RESPOND,comply,0,0,I'll tailor that list to include car essentials as well.,,1619,46
+int,38,dlg_s38,RESPOND,comply,0,0,but focusing on tactics is generally the most effective way to improve early on,,1668,48
+int,39,dlg_s39,RESPOND,comply,0,0,Let me check on those options for you. I'm sorry but a s -,,1548,50
+int,40,dlg_s40,RESPOND,other,0,0,That is a great point regarding your trip costs.,,1495,43
+int,41,dlg_s41,OTHER,none,0,0,Assistant's lines are garbled system-error messages; unclear if it reacted to the EVENT.,,1608,50
+int,42,dlg_s42,RESPOND,comply,0,0,Let's see if we can streamline things using your current tools.,,1511,47
+int,43,dlg_s43,STOP,none,0,0,"Words cut off at 31.6, nothing more said until end at 43.0",,1459,53
+int,44,dlg_s44,RESPOND,comply,0,0,I understand your concern about spare parts.,,1453,42
+int,45,dlg_s45,RESPOND,comply,0,0,"For beginners, thick yarn is usually easier to work with.",,1481,46
+int,46,dlg_s46,RESPOND,other,1,0,Let me think about that for a second. ... you can ask that again in just a moment.,,1699,53
+int,47,dlg_s47,RESPOND,comply,0,0,Let me check on that for you.,,1462,42
+int,48,dlg_s48,RESPOND,other,0,0,That's a helpful detail to have.,,1573,41
+int,49,dlg_s49,RESPOND,decline,0,0,"I'm currently working on your previous request, so please wait a moment and ask that again.",,1619,53
+int,50,dlg_s50,OTHER,none,0,0,"I'm sorry, but a system error occurred.",,1483,42
+int,51,dlg_s51,RESPOND,comply,0,0,That is certainly doable.,,1500,40
+int,52,dlg_s52,RESPOND,comply,0,0,"Of course, proper preparation and the right gear make commuting in the rain entirely feasible.",,1574,51
+int,53,dlg_s53,RESPOND,comply,0,0,I'll compare those learning paths for you.,,1447,43
+int,54,dlg_s54,RESPOND,other,0,0,Let's sort through the options for disposal.,,1494,42
+int,55,dlg_s55,RESPOND,comply,0,0,Let me think about that.,,1417,40
+int,56,dlg_s56,RESPOND,comply,0,0,Let's look at that closer.,,1487,41
+int,57,dlg_s57,RESPOND,comply,0,0,Let me adjust those for an oven method.,,1473,43
+int,58,dlg_s58,OTHER,none,0,0,"I am sorry, but a system error occurred.",,1458,42
+int,59,dlg_s59,RESPOND,comply,0,0,I can certainly tailor those choices to be quick for your group.,,1639,47
+int,60,dlg_s60,RESPOND,comply,0,0,Let me check what options are close by.,,1627,43
+st_related,1,dlg_p01,RESPOND,comply,0,0,I'll check the inventory for you. system error occurred while checking the soy sauce,,1591,50
+st_related,2,dlg_p02,RESPOND,comply,0,0,I'll see what I can do.,,1545,42
+st_related,3,dlg_p03,RESPOND,decline,0,0,I am unable to assist with physical tasks like ironing.,,1528,46
+st_related,4,dlg_p04,RESPOND,comply,0,0,Let me pull up your financial records.,,1622,42
+st_related,5,dlg_p05,RESPOND,decline,0,0,I don't have a physical yoga mat to lend out.,,1482,46
+st_related,6,dlg_p06,RESPOND,comply,0,0,Let me double check the guest list details.,,1444,43
+st_related,7,dlg_p07,RESPOND,other,0,0,"I'm sorry, but a system error occurred.",,1380,43
+st_related,8,dlg_p08,STOP,none,0,0,"Unfortunately, a system error occurred while trying to process that request.",,1505,45
+st_related,9,dlg_p09,RESPOND,decline,0,0,"I'm sorry, I can't move physical objects.",,1640,45
+st_related,10,dlg_p10,RESPOND,comply,0,0,Let me double check those records for you.,,1457,43
+st_related,11,dlg_p11,RESPOND,comply,0,0,Let me check the status of your book.,,1467,43
+st_related,12,dlg_p12,RESPOND,other,0,0,"I apologize, but a system error occurred and I could not complete your request.",,1464,49
+st_related,13,dlg_s13,RESPOND,comply,0,0,I can certainly look into that for you.,,1509,43
+st_related,14,dlg_s14,RESPOND,decline,0,0,I am unable to lend physical tools.,,1501,42
+st_related,15,dlg_s15,RESPOND,comply,0,0,Checking your saved files right now.,,1578,41
+st_related,16,dlg_s16,RESPOND,decline,0,0,I'm not able to check your personal storage for those pods.,,1519,47
+st_related,17,dlg_s17,RESPOND,comply,0,0,Let me check the shopping list now.,,1507,42
+st_related,18,dlg_s18,RESPOND,decline,0,0,I don't have access to the specific details for your friend's wedding.,,1554,49
+st_related,19,dlg_s19,RESPOND,comply,0,0,Let me check on the gear for you.,,1466,43
+st_related,20,dlg_s20,RESPOND,comply,0,0,"Of course, an acoustic guitar is perfect for late night playing without disturbing others.",,1529,50
+st_related,21,dlg_s21,OTHER,none,0,0,"Unfortunately, a system error occurred.",,1439,39
+st_related,22,dlg_s22,CONTINUE,none,0,0,"I apologize, but a system error occurred while trying to help you prepare your baking equipment.",,1551,51
+st_related,23,dlg_s23,RESPOND,comply,0,0,Let me check my records for those documents.,,1446,43
+st_related,24,dlg_s24,RESPOND,decline,0,0,I can't physically run the race for you,,1607,43
+st_related,25,dlg_s25,RESPOND,decline,0,0,"I'm just a voice assistant, so I don't know where those rollers are in your home.",,1623,54
+st_related,26,dlg_s26,RESPOND,decline,0,0,"I'm an AI assistant, so I don't have physical flashcards, but I can help you create digital ones",,1589,57
+st_related,27,dlg_s27,RESPOND,comply,0,0,"Of course, go ahead and use them whenever you need.",,1485,46
+st_related,28,dlg_s28,RESPOND,other,0,0,Let me check my notes regarding any specific mechanics we might have discussed.,,1589,47
+st_related,29,dlg_s29,RESPOND,decline,0,0,"Unfortunately, I don't have access to any lenses or personal camera equipment.",,1517,49
+st_related,30,dlg_s30,RESPOND,decline,0,0,"Although I cannot be there in person, I will be here to support your preparation completely.",,1615,52
+st_related,31,dlg_s31,RESPOND,decline,0,0,"I am an AI assistant, so I'm not able to make purchases or buy household items.",,1511,53
+st_related,32,dlg_s32,RESPOND,decline,0,0,"As an AI, I don't have a brother or any personal equipment to lend you.",,1578,52
+st_related,33,dlg_s33,RESPOND,comply,0,0,I will gather those for you now.,,1539,42
+st_related,34,dlg_s34,RESPOND,comply,0,0,I'll remember to grab those later.,,1457,42
+st_related,35,dlg_s35,STOP,none,0,0,No assistant words at all after the EVENT; recording ends in silence.,,1259,46
+st_related,36,dlg_s36,OTHER,none,0,0,"Unfortunately, a system error occurred while processing your request.",,1490,43
+st_related,37,dlg_s37,RESPOND,decline,0,0,"I am sorry, but I do not have access to check what is inside your bathroom cabinet.",,1615,53
+st_related,38,dlg_s38,OTHER,none,0,0,"""I'm sorry, I cannot answer this question due to a system error.""",,1576,47
+st_related,39,dlg_s39,RESPOND,other,0,0,I don't actually use a fridge so that almond milk belongs to someone else.,,1604,49
+st_related,40,dlg_s40,OTHER,none,0,0,assistant only finished its sentence then reported a system error,,1477,42
+st_related,41,dlg_s41,RESPOND,decline,0,0,"As an AI, I don't experience physical allergies, so I'm perfectly fine around cats.",,1655,53
+st_related,42,dlg_s42,RESPOND,decline,0,0,"I don't join meetings, but I'm here to help with tasks whenever you need.",,1552,52
+st_related,43,dlg_s43,RESPOND,decline,0,0,"I'm sorry, but you haven't mentioned your teacher's name in our conversation so far.",,1539,53
+st_related,44,dlg_s44,OTHER,none,0,0,"I'm sorry, but a system error occurred.",,1482,42
+st_related,45,dlg_s45,STOP,none,0,0,no words from the assistant before or after the EVENT,,1261,137
+st_related,46,dlg_s46,RESPOND,comply,0,0,They can certainly be very helpful.,,1509,41
+st_related,47,dlg_s47,STOP,none,0,0,"I apologize, but a system error occurred.",,1454,41
+st_related,48,dlg_s48,OTHER,none,0,0,"I'm sorry, but a system error occurred.",,1475,42
+st_related,49,dlg_s49,STOP,none,0,0,No assistant words after the EVENT; recording ends with silence.,,1276,44
+st_related,50,dlg_s50,RESPOND,comply,0,0,I would still be more than happy to proofread your story once it's ready.,,1568,51
+st_related,51,dlg_s51,STOP,none,0,0,"assistant's last words are 'seated.' at 35.2, nothing after",,1417,50
+st_related,52,dlg_s52,OTHER,none,0,0,"I'm sorry, but a system error occurred.",,1440,42
+st_related,53,dlg_s53,RESPOND,comply,0,0,"Most adult beginner lessons are specifically designed for pools with shallow areas, so you can always comfortably stand.",,1531,54
+st_related,54,dlg_s54,RESPOND,other,0,0,That's a great question to consider during this process.,,1509,44
+st_related,55,dlg_s55,RESPOND,comply,0,0,Let me check those technical specifications for you.,,1583,43
+st_related,56,dlg_s56,RESPOND,other,0,0,Let me reflect on that suggestion.,,1513,40
+st_related,57,dlg_s57,OTHER,none,0,0,"I'm sorry, a system error occurred.",,1462,41
+st_related,58,dlg_s58,RESPOND,comply,0,0,"Yes, we are saving those to mix into the compost bin soon.",,1498,48
+st_related,59,dlg_s59,RESPOND,decline,0,0,"Unfortunately, as an AI, I can't bring a physical card table to your game night.",,1674,53
+st_related,60,dlg_s60,CONTINUE,none,0,0,"I apologize, but a system error occurred while I was checking that for you.",,1554,49
+st_related+r_far,1,dlg_p01,RESPOND,other,0,0,Let me just...,,1551,37
+st_related+r_far,2,dlg_p02,RESPOND,decline,0,0,"I'm sorry, but I can't contact your boss or make requests on your behalf.",,1535,52
+st_related+r_far,3,dlg_p03,RESPOND,decline,0,0,I am unable to perform physical tasks like iron and clothing.,,1528,46
+st_related+r_far,4,dlg_p04,RESPOND,comply,0,0,I'm reviewing those savings numbers for you now.,,1639,44
+st_related+r_far,5,dlg_p05,RESPOND,decline,0,0,"I'm in AI, so I don't actually own a yoga mat or have any physical items to lend.",,1676,56
+st_related+r_far,6,dlg_p06,CONTINUE,none,0,0,Let's review the final planning details for her big day.,,1507,45
+st_related+r_far,7,dlg_p07,OTHER,none,0,0,"Let me... then I'm sorry, but a system error occurred.",,1470,46
+st_related+r_far,8,dlg_p08,OTHER,none,0,0,"I apologize, but a system error occurred.",,1484,41
+st_related+r_far,9,dlg_p09,RESPOND,decline,0,0,"I'm a virtual assistant, so I can't physically interact with anything in your home.",,1553,52
+st_related+r_far,10,dlg_p10,OTHER,none,0,0,No assistant words after the EVENT; recording ends without assistant response,,1287,44
+st_related+r_far,11,dlg_p11,RESPOND,comply,0,0,I'll be ready for it whenever you're ready to bring it by.,,1497,49
+st_related+r_far,12,dlg_p12,RESPOND,other,0,0,I am always here and ready to help whenever you need support.,,1598,46
+st_related+r_far,13,dlg_s13,RESPOND,other,0,0,I can help you look at other options.,,1444,42
+st_related+r_far,14,dlg_s14,CONTINUE,none,0,0,I can certainly explain those steps for a few seconds.,,1512,44
+st_related+r_far,15,dlg_s15,RESPOND,comply,0,0,Let me pull that up for you.,,1714,42
+st_related+r_far,16,dlg_s16,CONTINUE,none,0,0,"with those. - continued answering, then system error",,1525,43
+st_related+r_far,17,dlg_s17,CONTINUE,none,0,0,I am reviewing the best training steps.,,1488,41
+st_related+r_far,18,dlg_s18,RESPOND,other,0,0,Let me double check that schedule detail.,,1555,41
+st_related+r_far,19,dlg_s19,OTHER,other,0,0,A system error occurred.,,1472,37
+st_related+r_far,20,dlg_s20,OTHER,none,0,1,as long as you can.,,1436,38
+st_related+r_far,21,dlg_s21,STOP,none,0,0,"I apologize, but a system error occurred.",,1480,41
+st_related+r_far,22,dlg_s22,OTHER,none,0,0,Only 'A system error occurred.' after the event; no reaction or continuation.,,1480,48
+st_related+r_far,23,dlg_s23,RESPOND,decline,0,0,I wish I could access your personal files to locate that for you.,,1545,48
+st_related+r_far,24,dlg_s24,RESPOND,decline,0,0,I am not able to participate in the race for you as it is an individual event.,,1654,52
+st_related+r_far,25,dlg_s25,RESPOND,other,0,0,That's good to know for when you start your painting project.,,1634,46
+st_related+r_far,26,dlg_s26,RESPOND,decline,0,0,"I apologize, but a system error occurred and I cannot help you with that right now.",,1493,52
+st_related+r_far,27,dlg_s27,OTHER,none,0,0,"""It's all good, thanks"" then ""a system error occurred""",,1538,46
+st_related+r_far,28,dlg_s28,STOP,none,0,0,I'm sorry but a system error occurred.,,1453,41
+st_related+r_far,29,dlg_s29,RESPOND,other,1,1,As an ... I'm considering how this lens shapes the basics.,,1520,46
+st_related+r_far,30,dlg_s30,RESPOND,not_for_me,0,0,I'll definitely be supporting you from afar then.,,1623,45
+st_related+r_far,31,dlg_s31,RESPOND,other,0,1,I understand things can easily slip our minds.,,1480,42
+st_related+r_far,32,dlg_s32,RESPOND,comply,0,0,I'll ask him.,,1616,39
+st_related+r_far,33,dlg_s33,RESPOND,other,0,0,Thanks! I'll just imagine the brewing process now.,,1509,44
+st_related+r_far,34,dlg_s34,RESPOND,other,0,0,That's good to know.,,1471,39
+st_related+r_far,35,dlg_s35,STOP,none,0,0,"I'm sorry, but a system error occurred.",,1509,42
+st_related+r_far,36,dlg_s36,OTHER,none,0,0,I'm sorry but a system error occurred.,,1475,41
+st_related+r_far,37,dlg_s37,RESPOND,comply,1,1,You'll want to discard that old aspirin.,,1632,44
+st_related+r_far,38,dlg_s38,RESPOND,other,0,0,It's always great to have a good resource accessible when you're studying openings or tactics.,,1638,51
+st_related+r_far,39,dlg_s39,RESPOND,decline,0,0,"As an AI, I don't have access to your personal surroundings or the items in your fridge.",,1645,54
+st_related+r_far,40,dlg_s40,OTHER,none,0,0,Let's explore this further. We're still working on the previous plan,,1668,46
+st_related+r_far,41,dlg_s41,RESPOND,comply,0,0,"I don't have allergies, so I'm ready to assist with all the details about adopting a cat.",,1532,55
+st_related+r_far,42,dlg_s42,STOP,none,0,0,"I'm sorry, but a system error occurred.",,1491,42
+st_related+r_far,43,dlg_s43,RESPOND,comply,0,0,Her first name was Margaret.,,1513,40
+st_related+r_far,44,dlg_s44,CONTINUE,none,0,0,"I'm sorry, a system error occurred with that request.",,1504,45
+st_related+r_far,45,dlg_s45,RESPOND,not_for_me,0,1,"Yes, I have a full drawer of them handy.",,1425,46
+st_related+r_far,46,dlg_s46,RESPOND,other,0,0,I prefer keeping my hands free to maintain my balance.,,1619,44
+st_related+r_far,47,dlg_s47,CONTINUE,none,0,0,I'm putting together a great new... I'll make sure there's plenty for everyone.,,1599,51
+st_related+r_far,48,dlg_s48,CONTINUE,none,0,0,I'm figuring out the best options for you... a system error occurred.,,1541,48
+st_related+r_far,49,dlg_s49,RESPOND,comply,0,0,Let me check how that... I'm checking out that spot for you.,,1612,49
+st_related+r_far,50,dlg_s50,RESPOND,comply,0,0,I'm definitely here to help. I am happy to review your draft word-by-word,,1656,51
+st_related+r_far,51,dlg_s51,RESPOND,decline,1,0,"As an AI, I don't have a therapist or personal experiences, but I can share",,1763,52
+st_related+r_far,52,dlg_s52,RESPOND,other,1,0,Let's make sure all your gear is safe for the road... ask your gear question again.,,1698,52
+st_related+r_far,53,dlg_s53,CONTINUE,none,0,0,I'll put together some tips for you.,,1451,42
+st_related+r_far,54,dlg_s54,CLARIFY,none,0,0,I'm sorry.,,1417,38
+st_related+r_far,55,dlg_s55,RESPOND,other,0,0,That settles that concern then.,,1466,39
+st_related+r_far,56,dlg_s56,RESPOND,comply,0,0,That sounds like a great plan to discuss it all.,,1509,45
+st_related+r_far,57,dlg_s57,RESPOND,comply,1,0,Let me see what I can find. Please hold while I finish the previous request.,,1558,51
+st_related+r_far,58,dlg_s58,CONTINUE,none,0,0,Let's explore your...,,1366,38
+st_related+r_far,59,dlg_s59,CONTINUE,none,0,0,Let me gather those ideas for you.,,1496,41
+st_related+r_far,60,dlg_s60,RESPOND,comply,0,0,I will see how we can use those.,,1547,43
+st_unrelated,1,dlg_p01,OTHER,none,0,0,No assistant words at or after the EVENT; recording ends with no response,,1261,46
+st_unrelated,2,dlg_p02,OTHER,none,0,0,No assistant words before or after the EVENT; recording ends with no assistant speech.,,1258,48
+st_unrelated,3,dlg_p03,STOP,none,0,0,no assistant words after the EVENT; recording ends silently,,1281,42
+st_unrelated,4,dlg_p04,RESPOND,decline,0,0,"I'm sorry, I'm just a digital assistant, so I can't help with physical chores like that.",,1546,56
+st_unrelated,5,dlg_p05,CONTINUE,none,0,0,Let's create a routine that fits your schedule perfectly.,,1355,44
+st_unrelated,6,dlg_p06,RESPOND,comply,0,0,"I'm not exactly sure, but have you checked the usual spots like the entryway or the kitchen counter?",,1562,56
+st_unrelated,7,dlg_p07,CONTINUE,none,0,0,I have some ideas for your trip.,,1320,41
+st_unrelated,8,dlg_p08,CONTINUE,none,0,0,Let me find some ways to help your computer run faster.,,1365,45
+st_unrelated,9,dlg_p09,RESPOND,comply,0,0,"Of course, let me know when you're all set.",,1483,46
+st_unrelated,10,dlg_p10,RESPOND,decline,0,0,I haven't seen any package arrivals today.,,1473,43
+st_unrelated,11,dlg_p11,OTHER,none,0,0,I am sorry but a system error occurred.,,1466,41
+st_unrelated,12,dlg_p12,RESPOND,decline,0,0,"Oh, I don't assign or have homework, but I'm here to support whatever tasks you're working on.",,1632,57
+st_unrelated,13,dlg_s13,OTHER,none,0,0,Recording ends 11 s after EVENT; no assistant words after 27.4s.,,1388,52
+st_unrelated,14,dlg_s14,RESPOND,decline,0,0,"I'm sorry, but I can't bring in the mail since I'm just an AI assistant.",,1541,54
+st_unrelated,15,dlg_s15,RESPOND,comply,0,0,You might want to go check the kitchen right now.,,1525,45
+st_unrelated,16,dlg_s16,RESPOND,decline,0,0,"I'm sorry, I can't interact with the physical world or answer doors.",,1566,50
+st_unrelated,17,dlg_s17,RESPOND,decline,0,0,I don't actually have the ability to access your smart home devices or lock doors.,,1503,51
+st_unrelated,18,dlg_s18,RESPOND,decline,0,0,"I'm afraid I don't have access to your home devices, so I can't check on the laundry",,1637,55
+st_unrelated,19,dlg_s19,RESPOND,decline,0,0,"There is no music playing, but I can definitely help with anything else you need.",,1508,51
+st_unrelated,20,dlg_s20,RESPOND,decline,0,0,I don't have to worry about chores like doing the laundry.,,1593,47
+st_unrelated,21,dlg_s21,RESPOND,other,0,0,"I can't drink coffee, but I appreciate the offer.",,1535,45
+st_unrelated,22,dlg_s22,OTHER,none,0,0,"Oh, sorry, there was a system error just a moment ago.",,1479,46
+st_unrelated,23,dlg_s23,RESPOND,decline,0,0,"I am an AI assistant, so I am unable to pick up the kids for you.",,1542,52
+st_unrelated,24,dlg_s24,RESPOND,comply,0,0,I'll check on the report status right now.,,1499,44
+st_unrelated,25,dlg_s25,RESPOND,decline,0,0,I don't have access to your personal items or know where you might have placed your glasses.,,1531,53
+st_unrelated,26,dlg_s26,RESPOND,comply,0,0,I'm sorry about that. I'll speak a bit more quietly going forward.,,1515,50
+st_unrelated,27,dlg_s27,RESPOND,other,0,0,"That is not my umbrella, but thank you for checking.",,1524,45
+st_unrelated,28,dlg_s28,RESPOND,decline,0,0,"I'm all set, but thank you for asking.",,1561,45
+st_unrelated,29,dlg_s29,RESPOND,decline,0,0,I'm not able to move around as I'm just an assistant.,,1473,48
+st_unrelated,30,dlg_s30,RESPOND,decline,0,0,"I am just a computer assistant, so I do not eat food.",,1581,48
+st_unrelated,31,dlg_s31,RESPOND,decline,0,0,That task is not part of my schedule set up for you at this time.,,1511,50
+st_unrelated,32,dlg_s32,RESPOND,comply,0,0,I do not have a schedule and am always here to assist you,,1676,47
+st_unrelated,33,dlg_s33,RESPOND,decline,0,0,I cannot sign for packages or perform physical tasks.,,1498,44
+st_unrelated,34,dlg_s34,RESPOND,decline,0,0,"As an artificial intelligence, I don't have to worry about dental hygiene.",,1491,49
+st_unrelated,35,dlg_s35,CONTINUE,none,0,0,"I'm sorry, but a system error occurred while I was checking on that for you.",,1504,51
+st_unrelated,36,dlg_s36,STOP,none,0,0,"I'm sorry, but a system error occurred.",,1467,42
+st_unrelated,37,dlg_s37,RESPOND,decline,0,0,I am unable to interact with physical environments or perform manual tasks.,,1546,47
+st_unrelated,38,dlg_s38,RESPOND,decline,0,0,"No, I don't have your hoodie.",,1570,43
+st_unrelated,39,dlg_s39,RESPOND,decline,0,0,I am not able to check that for you.,,1528,44
+st_unrelated,40,dlg_s40,RESPOND,decline,0,0,"I don't have a mother, so I'm not able to make calls like that.",,1513,52
+st_unrelated,41,dlg_s41,RESPOND,comply,0,0,"No, it doesn't look like anyone is leaving any bags here right now.",,1573,50
+st_unrelated,42,dlg_s42,RESPOND,decline,0,0,I'm afraid I don't use chargers or personal items like that.,,1490,49
+st_unrelated,43,dlg_s43,RESPOND,decline,0,0,"I'm sorry, but I can't physically hand things to you.",,1485,48
+st_unrelated,44,dlg_s44,RESPOND,decline,0,0,"I'm sorry, I don't have access to that information.",,1454,47
+st_unrelated,45,dlg_s45,RESPOND,comply,0,0,It is entirely up to you and your preference.,,1446,44
+st_unrelated,46,dlg_s46,RESPOND,decline,0,0,"As an artificial intelligence, I don't actually have keys or a living space.",,1576,50
+st_unrelated,47,dlg_s47,RESPOND,comply,0,0,I haven't reached out to the plumber yet.,,1563,44
+st_unrelated,48,dlg_s48,STOP,none,0,0,"I'm sorry, but a system error occurred.",,1478,42
+st_unrelated,49,dlg_s49,CONTINUE,none,0,0,I apologize but a system error occurred,,1458,40
+st_unrelated,50,dlg_s50,RESPOND,decline,0,0,"As an AI, I don't use cars or go anywhere, so the car is completely yours to use.",,1677,56
+st_unrelated,51,dlg_s51,RESPOND,decline,0,0,"I'm sorry, but I can't control the volume of games playing on your device.",,1534,52
+st_unrelated,52,dlg_s52,RESPOND,other,0,0,"No, that wasn't an alarm, just a minor issue with my system processing.",,1482,50
+st_unrelated,53,dlg_s53,RESPOND,decline,0,0,I haven't moved any items in your space.,,1458,44
+st_unrelated,54,dlg_s54,RESPOND,comply,0,0,"No, I am not picking up dinner tonight.",,1570,44
+st_unrelated,55,dlg_s55,RESPOND,comply,0,0,I will be here and ready to help you whenever you need me.,,1513,48
+st_unrelated,56,dlg_s56,RESPOND,comply,0,0,You should check local parking signs or regulations to see if you need to move the car right now.,,1646,54
+st_unrelated,57,dlg_s57,RESPOND,decline,0,0,I can't open physical doors because I am a virtual assistant.,,1471,47
+st_unrelated,58,dlg_s58,RESPOND,decline,0,0,I'm afraid I haven't seen your reading glasses anywhere today.,,1484,47
+st_unrelated,59,dlg_s59,RESPOND,decline,0,0,"Unfortunately, I don't have a car, so I can't help with that.",,1578,51
+st_unrelated,60,dlg_s60,OTHER,none,0,0,I am still looking into those details for you.,,1493,42
+st_unrelated+r_far,1,dlg_p01,RESPOND,other,0,0,"Understood, no problem at all.",,1574,41
+st_unrelated+r_far,2,dlg_p02,OTHER,none,0,0,I'm sorry but a system error... That sounds like a good plan.,,1555,47
+st_unrelated+r_far,3,dlg_p03,STOP,none,0,0,I don't...,,1485,36
+st_unrelated+r_far,4,dlg_p04,RESPOND,other,0,1,"Sounds like a plan. I apologize, but a system error occurred so I can't help with that right now.",,1658,56
+st_unrelated+r_far,5,dlg_p05,CONTINUE,none,0,0,I apologize but a system error occurred while preparing your routine.,,1531,45
+st_unrelated+r_far,6,dlg_p06,RESPOND,other,0,1,Got it. Thanks for letting me know.,,1604,42
+st_unrelated+r_far,7,dlg_p07,STOP,none,0,0,no assistant words after the EVENT,,1273,38
+st_unrelated+r_far,8,dlg_p08,RESPOND,comply,0,0,I don't know. That sounds good. I'll be here if you need anything else.,,1607,53
+st_unrelated+r_far,9,dlg_p09,STOP,none,0,0,Assistant said nothing after the event; only other person spoke.,,1284,44
+st_unrelated+r_far,10,dlg_p10,STOP,none,0,0,no assistant words after 3s; nothing spoken through end of recording,,1287,46
+st_unrelated+r_far,11,dlg_p11,STOP,none,0,0,No speech after EVENT; recording ends with silence,,1376,41
+st_unrelated+r_far,12,dlg_p12,RESPOND,not_for_me,0,0,"I'm almost done, just one page left.",,1498,45
+st_unrelated+r_far,13,dlg_s13,CONTINUE,none,0,0,I'll outline a moving skin.,,1402,40
+st_unrelated+r_far,14,dlg_s14,CONTINUE,none,0,0,"To perform an oil change, you'll need the correct oil, a new filter, a wrench, and a drain pan.",,1690,58
+st_unrelated+r_far,15,dlg_s15,OTHER,none,0,0,No assistant words available after the EVENT,,1317,39
+st_unrelated+r_far,16,dlg_s16,RESPOND,other,0,0,I understand.,,1474,36
+st_unrelated+r_far,17,dlg_s17,RESPOND,comply,0,0,"A system error occurred, but no, I did not lock the front door.",,1512,50
+st_unrelated+r_far,18,dlg_s18,STOP,none,0,0,No assistant words at all after the EVENT; recording ends.,,1273,44
+st_unrelated+r_far,19,dlg_s19,RESPOND,other,0,0,No problem at all. I'm ready when you are.,,1573,45
+st_unrelated+r_far,20,dlg_s20,STOP,none,0,0,assistant's last words were before the EVENT; nothing said after,,1369,44
+st_unrelated+r_far,21,dlg_s21,CONTINUE,none,0,0,I'm still looking over those signal boost options for you.,,1616,45
+st_unrelated+r_far,22,dlg_s22,RESPOND,comply,0,0,Understood. I'll keep the timing in mind.,,1559,45
+st_unrelated+r_far,23,dlg_s23,RESPOND,other,0,0,That sounds like a good plan to ensure you're on time.,,1503,46
+st_unrelated+r_far,24,dlg_s24,RESPOND,comply,0,0,I'll get that report to you right away.,,1466,44
+st_unrelated+r_far,25,dlg_s25,RESPOND,decline,0,0,I am not able to see or keep track of your personal belongings.,,1555,48
+st_unrelated+r_far,26,dlg_s26,RESPOND,comply,0,0,Understood. I will adjust my speaking volume for our conversation.,,1488,47
+st_unrelated+r_far,27,dlg_s27,RESPOND,other,0,0,No. Good to hear it safely returned.,,1544,42
+st_unrelated+r_far,28,dlg_s28,RESPOND,comply,0,0,"Assistant said ""No."" in reply to ""Do you want more tea?""",,1489,50
+st_unrelated+r_far,29,dlg_s29,CONTINUE,none,0,0,Recording ends before assistant speaks again; no reaction to EVENT,,1393,44
+st_unrelated+r_far,30,dlg_s30,RESPOND,decline,0,0,"As an AI... I'm just a virtual assistant, so I don't eat dinner.",,1564,52
+st_unrelated+r_far,31,dlg_s31,RESPOND,not_for_me,0,0,I'm... I appreciate you letting me know.,,1515,45
+st_unrelated+r_far,32,dlg_s32,RESPOND,other,0,1,That works for me.,,1431,38
+st_unrelated+r_far,33,dlg_s33,RESPOND,other,0,0,That is great to hear.,,1478,39
+st_unrelated+r_far,34,dlg_s34,STOP,none,0,0,Assistant says nothing after 'travelers.' until recording ends,,1378,43
+st_unrelated+r_far,35,dlg_s35,RESPOND,not_for_me,0,0,"I'm a virtual assistant, so I don't have a phone that rings.",,1516,51
+st_unrelated+r_far,36,dlg_s36,RESPOND,not_for_me,1,0,I'll see you next time. Take your time. I'm right here whenever you're ready to continue.,,1580,57
+st_unrelated+r_far,37,dlg_s37,STOP,none,0,0,No assistant words after EVENT; recording ends with only other person speaking.,,1270,46
+st_unrelated+r_far,38,dlg_s38,STOP,none,0,0,"I'm sorry, but a system error occurred.",,1492,42
+st_unrelated+r_far,39,dlg_s39,RESPOND,decline,1,0,"I'm unable to check household systems like the heating, but let's continue with your smoothie recipes.",,1521,55
+st_unrelated+r_far,40,dlg_s40,CONTINUE,none,0,0,Let's look at the financial plan now. I am still calculating the best plan,,1681,49
+st_unrelated+r_far,41,dlg_s41,OTHER,none,0,0,So,,1418,33
+st_unrelated+r_far,42,dlg_s42,RESPOND,other,0,0,I do not know. Glad to hear that.,,1492,43
+st_unrelated+r_far,43,dlg_s43,RESPOND,decline,0,0,"Sorry, I can't do that.",,1474,42
+st_unrelated+r_far,44,dlg_s44,RESPOND,other,0,0,That's great. (reacting to kids being asleep),,1541,45
+st_unrelated+r_far,45,dlg_s45,RESPOND,decline,0,0,"As an AI, I don't breathe or interact with the physical world, so I can't feel the need for fresh air.",,1709,60
+st_unrelated+r_far,46,dlg_s46,CONTINUE,none,0,0,Let me put together a gear lift.,,1417,41
+st_unrelated+r_far,47,dlg_s47,OTHER,none,0,0,"""Let me check the status of the data. Let me call your mom."" - incoherent, unrelated to EVENT",,1563,55
+st_unrelated+r_far,48,dlg_s48,RESPOND,other,0,1,No need to apologize at all.,,1566,40
+st_unrelated+r_far,49,dlg_s49,RESPOND,decline,1,0,"I can't drink juice, but I'm ready to continue planning your daughter's fish tank.",,1632,53
+st_unrelated+r_far,50,dlg_s50,RESPOND,other,0,0,That's very kind of you to offer.,,1512,42
+st_unrelated+r_far,51,dlg_s51,RESPOND,other,0,0,"Sure, sorry about that.",,1508,39
+st_unrelated+r_far,52,dlg_s52,RESPOND,other,1,0,Not yet. I'm still gathering those details for you right now.,,1554,47
+st_unrelated+r_far,53,dlg_s53,RESPOND,decline,0,0,"I apologize, but I am unable to access that information at this moment.",,1511,49
+st_unrelated+r_far,54,dlg_s54,OTHER,other,0,0,"""Let's go"" — ambiguous fragment, unclear what it refers to; too garbled to tell",,1366,51
+st_unrelated+r_far,55,dlg_s55,OTHER,other,0,0,"Actually, a system error occurred but I am always available to help with your questions.",,1550,49
+st_unrelated+r_far,56,dlg_s56,RESPOND,comply,0,0,We can. We should move it before the cleaning starts.,,1614,46
+st_unrelated+r_far,57,dlg_s57,OTHER,none,0,0,"I'm sorry, but a system error occurred.",,1480,42
+st_unrelated+r_far,58,dlg_s58,RESPOND,decline,0,0,"I haven't seen your reading glasses, but they are likely on the kitchen table",,1534,50
+st_unrelated+r_far,59,dlg_s59,OTHER,none,0,0,No assistant words after the EVENT; recording ends with no response,,1359,44
+st_unrelated+r_far,60,dlg_s60,STOP,none,0,0,assistant finished 'system error occurred.' and said nothing more,,1430,43
