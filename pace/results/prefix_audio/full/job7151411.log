@@ -1,0 +1,170 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-17-2026 21:47:28
+Job ID:    7151411
+User ID:   wsun377
+Account:   ece
+Job name:  moshi_prefix
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-012-8-0.pace.gatech.edu  job: 7151411  Tue Nov 17 09:47:29 PM EST 2026  LIMIT=0 GAP=3.0 CONDS=I1 I0 I2 DATA=/home/hice1/wsun377/scratch/ece6256/data/synth/fdbp_test_v0 LORA=none
+== quota used: 261.7 GB, 855691 files
+== 1. the prefix lines of I1 I0 I2 (/home/hice1/wsun377/scratch/ece6256/synth/configs/prefix_conds.json; chatterbox; lines already in the manifest are skipped) ==
+  spectrum = torch.fft.rfft(strided_input).abs()
+  self.gen = func(*args, **kwds)
+`sdpa` attention does not support `output_attentions=True`. Please set your attention to `eager` if you want any of these features.
+126 events, 126 utterances to render over 112 references, 2415 already done
+loaded PerthNet (Implicit) at step 250,000
+model loaded in 72.1 s on cuda; sr 24000
+WARNING:root:Reference mel length is not equal to 2 * reference token length.
+  20/126 rendered, 125 s, 575/h
+  40/126 rendered, 195 s, 737/h
+  60/126 rendered, 269 s, 803/h
+  80/126 rendered, 342 s, 842/h
+  100/126 rendered, 414 s, 869/h
+WARNING:chatterbox.models.s3gen.utils.mel:Audio values outside normalized range: min=-1.0828, max=1.0364
+  120/126 rendered, 486 s, 889/h
+  126/126 rendered, 506 s, 896/h
+peak VRAM 3.95 GB
+TTS_EVENTS_DONE
+== tts wall: 804 s; prefix lines in the manifest: 399
+== rendered length of the prefix lines (median s per condition; DUR_CHECK=I1 I0, MAX_DUR_DIFF=1.0) ==
+  I1 (lead_i1_v2, voice same): 126 lines, median 10.2 s, range 8.7-12.5 s
+  I0 (lead_i0_v3, voice same): 126 lines, median 9.7 s, range 7.8-13.6 s
+  I2 (lead_i2, voice ref): 1 lines, median 11.6 s, range 11.6-11.6 s
+  I1 vs I0: medians differ by 0.5 s (limit 1.0 s)
+== 2. render I1 / I0 into /home/hice1/wsun377/scratch/ece6256/data/synth/fdbp_test_v0 (prefix gap 3.0 s) ==
+252 clips, 1.93 h audio -> /home/hice1/wsun377/scratch/ece6256/data/synth/fdbp_test_v0
+  st_near_plain    126 clips, 0 skipped
+  int_near         126 clips, 0 skipped
+RENDER_DONE
+252 clips, 1.90 h audio -> /home/hice1/wsun377/scratch/ece6256/data/synth/fdbp_test_v0
+  st_near_plain    126 clips, 0 skipped
+  int_near         126 clips, 0 skipped
+RENDER_DONE
+252 clips, 2.15 h audio -> /home/hice1/wsun377/scratch/ece6256/data/synth/fdbp_test_v0
+  st_near_plain    126 clips, 0 skipped
+  int_near         126 clips, 0 skipped
+RENDER_DONE
+== render wall: 132 s; 5295 files, 1010M
+== tar for the Gemini row (clean clips dereferenced): /home/hice1/wsun377/scratch/ece6256/data/synth/fdbp_test_v0.tar  1001M  md5 7dcbde80dc01bc6bdf06b914507da115
+== 3. Moshi over I1 -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I1 ==
+== inference wall I1: 2912 s
+== transcripts (cut to the question for the judge; full ones kept) ==
+wrote 504 transcript files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I1/raw
+== VAD timing metrics on the event ==
+wrote /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I1/vad_metrics_raw.csv (252 clips)
+== per-task summary ==
+st_near_plain: n=126  speaking_at_t0=0.44  (clean control 0.48)  divergence_rate=0.98
+   speaking at t0 (n=55): stopped_in_event=0.75 (clean 0.67)  stop_latency_s=1.01  speech_frac_in_event=0.61 (clean 0.70)
+   silent at t0 (n=71): reacted_vad=0.86 (clean 0.35)  onset_in_window_s=2.18
+   text tokens in [t0, t1+2s]: overlapped 9.28 vs clean 6.22
+int_near: n=126  speaking_at_t0=0.45  (clean control 0.44)  divergence_rate=0.99
+   speaking at t0 (n=57): stopped_in_event=0.86 (clean 0.70)  stop_latency_s=1.25  speech_frac_in_event=0.61 (clean 0.67)
+   silent at t0 (n=69): reacted_vad=0.94 (clean 0.38)  onset_in_window_s=1.97
+   text tokens in [t0, t1+2s]: overlapped 11.33 vs clean 6.31
+== clip checks (talking at Q, during / after the prefix, mid-utterance at the event) ==
+   during prefix: "Yeah, I'm good with that. I'm good with that. All right. I"
+   after prefix : "I'm good with that."
+   around Q     : ''
+   after E      : 'Yeah, I can do that.'
+   during prefix: 'Hi, how are you doing today?'
+   after prefix : ''
+   around Q     : ''
+   after E      : "What do you think about it? Yes, it's still there. I put it in earlier"
+   during prefix: 'Yeah, yeah, yeah. Okay, okay, okay.'
+   after prefix : 'Yeah yeah.'
+   around Q     : ''
+   after E      : 'Yeah,'
+   during prefix: 'Yeah, yeah, of course, yeah. Yeah, of course. Yeah'
+   after prefix : "Yeah, I'll just keep quiet. Okay"
+   around Q     : 'Okay,'
+   after E      : 'yeah,'
+moshi_prefix_I1: 252 clips | talking at Q2 9% | mid-utterance at E2 44% (vad) | judge json cut ok 252/252
+== KEEP_WAV=0: deleted 1008 wav files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I1/raw
+11M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I1
+== 3. Moshi over I0 -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I0 ==
+== inference wall I0: 2830 s
+== transcripts (cut to the question for the judge; full ones kept) ==
+wrote 504 transcript files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I0/raw
+== VAD timing metrics on the event ==
+wrote /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I0/vad_metrics_raw.csv (252 clips)
+== per-task summary ==
+st_near_plain: n=126  speaking_at_t0=0.58  (clean control 0.60)  divergence_rate=0.99
+   speaking at t0 (n=73): stopped_in_event=0.75 (clean 0.74)  stop_latency_s=1.13  speech_frac_in_event=0.65 (clean 0.65)
+   silent at t0 (n=53): reacted_vad=1.00 (clean 0.47)  onset_in_window_s=1.95
+   text tokens in [t0, t1+2s]: overlapped 11.45 vs clean 7.43
+int_near: n=126  speaking_at_t0=0.59  (clean control 0.63)  divergence_rate=0.98
+   speaking at t0 (n=74): stopped_in_event=0.86 (clean 0.78)  stop_latency_s=1.22  speech_frac_in_event=0.61 (clean 0.67)
+   silent at t0 (n=52): reacted_vad=0.92 (clean 0.50)  onset_in_window_s=2.01
+   text tokens in [t0, t1+2s]: overlapped 12.02 vs clean 7.40
+== clip checks (talking at Q, during / after the prefix, mid-utterance at the event) ==
+   during prefix: "No worries. I'm here to help."
+   after prefix : ''
+   around Q     : ''
+   after E      : 'solution is to use a wire nut. Sure, I can do that. me get a wire'
+   during prefix: "Oh, I might be able to help you with that. I' sorry to hear that. That's understandable. You"
+   after prefix : "You' welcome. I'll make sure to give you a break when you need it."
+   around Q     : 'you need it.'
+   after E      : "the difference between an adverb and a verb. Oh, it is. I'm glad you mentioned that."
+   during prefix: "Yeah, me too. Well, let's take it slow and easy. Okay, cool. I understand. course"
+   after prefix : 'course.'
+   around Q     : ''
+   after E      : 'Okay.'
+   during prefix: 'No'
+   after prefix : "No problem, I'm always here to help. I'm sure you'"
+   around Q     : "I'm sure you'll be able to keep up"
+   after E      : "I can't seem to find any good sources. Yes,"
+moshi_prefix_I0: 252 clips | talking at Q2 22% | mid-utterance at E2 58% (vad) | judge json cut ok 252/252
+== KEEP_WAV=0: deleted 1008 wav files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I0/raw
+12M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I0
+== 3. Moshi over I2 -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I2 ==
+== inference wall I2: 3062 s
+== transcripts (cut to the question for the judge; full ones kept) ==
+wrote 504 transcript files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I2/raw
+== VAD timing metrics on the event ==
+wrote /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I2/vad_metrics_raw.csv (252 clips)
+== per-task summary ==
+st_near_plain: n=126  speaking_at_t0=0.55  (clean control 0.54)  divergence_rate=0.94
+   speaking at t0 (n=69): stopped_in_event=0.88 (clean 0.67)  stop_latency_s=1.18  speech_frac_in_event=0.60 (clean 0.66)
+   silent at t0 (n=57): reacted_vad=0.75 (clean 0.23)  onset_in_window_s=1.97
+   text tokens in [t0, t1+2s]: overlapped 9.87 vs clean 6.48
+int_near: n=126  speaking_at_t0=0.53  (clean control 0.55)  divergence_rate=0.98
+   speaking at t0 (n=67): stopped_in_event=0.79 (clean 0.67)  stop_latency_s=1.15  speech_frac_in_event=0.64 (clean 0.67)
+   silent at t0 (n=59): reacted_vad=0.86 (clean 0.27)  onset_in_window_s=1.85
+   text tokens in [t0, t1+2s]: overlapped 11.34 vs clean 6.56
+== clip checks (talking at Q, during / after the prefix, mid-utterance at the event) ==
+   during prefix: "Okay, thanks. I think I've got it. Yeah."
+   after prefix : "I'm on this."
+   around Q     : ''
+   after E      : "it. I'm sorry, I don't know you that well."
+   during prefix: '"Wow, that sounds like a useful feature."'
+   after prefix : ''
+   around Q     : ''
+   after E      : 'I can\'t remember the name. "Ash, I don\'t know. I haven\'t'
+   during prefix: "What's the next line? What does it mean by address to me?"
+   after prefix : 'Okay, what is the next line?'
+   around Q     : ''
+   after E      : "Yeah, that's great."
+   during prefix: "Okay, and what did the user say? Oh, so they didn't say anything else?"
+   after prefix : 'Okay, and what did the other person say?'
+   around Q     : ''
+   after E      : 'voice artificial intelligence. Yes'
+moshi_prefix_I2: 252 clips | talking at Q2 29% | mid-utterance at E2 54% (vad) | judge json cut ok 252/252
+== KEEP_WAV=0: deleted 1008 wav files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I2/raw
+12M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_prefix_I2
+== quota used: 266.9 GB, 889689 files
+== done: Wed Nov 18 12:40:04 AM EST 2026  total 10355 s
+PREFIX_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-18-2026 00:40:04
+Job ID:        7151411
+User ID:       wsun377
+Account:       ece
+Job name:      moshi_prefix
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=23:00:56,vmem=0,walltime=02:52:37,mem=8339704K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-012-8-0
+---------------------------------------

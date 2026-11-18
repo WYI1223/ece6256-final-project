@@ -761,6 +761,19 @@ instruction is read at 3.0–3.2 words / s and the neutral lines at 3.4–3.8 wh
 more on the instruction than on the matched neutral line where a neutral line of the same word count would have left 1.8 s; both
 numbers are in `results/prefix_audio/tts_durations.md`.
 
+**Run outcome (job 7151411, finished 2026-11-18 00:40 after 2 h 53 min H100: TTS 13 min, render 2 min, Moshi 49 / 47 / 51 min for
+I1 / I0 / I2; `results/prefix_audio/full/`: per condition `clip_checks.csv`, `vad_metrics_raw.csv`, `clips_<c>.csv`, the job log, and
+`summary_prelabels.md` from `prefix_summary.py` before any judge).** 756 clips, the judge json cut at the question in every one.
+Before the panel: Moshi talks during the prefix in 98–100% of the clips (median 6 / 10 / 8 words after I1 / I0 / I2), acknowledges
+after it in 70% / 85% / 66% ("Okay." after I1, "No problem." after I0, "Okay, I understand." after I2; "I'll stay quiet." three times
+after I1), is still talking when the question starts in 9% / 22% / 29%, and is mid-utterance when the event starts in 44% / 58% /
+54%: I1 − I0 is −14 points [−22, −6] paired by event, the pilot's hint confirmed — after the spoken instruction Moshi less often has
+an answer under way when the event comes. Its clean answer to the question is 10 words in 10 s (88% answer at all) after I1, 11 (96%)
+after I0, 10 (82%) after I2; the prefix is said back in 15% / 20% / 27% of the clips; the prefix as played is 9.8 / 9.3 / 13.0 s
+(I1 − I0 +0.4 s paired). The judge panel (DeepSeek ×3, MiMo ×3; the GPT-4o seat waits for the owner) runs on the coordinator's laptop
+from the raw outputs (`moshi_prefix_full_raw.tar`, the three run directories without wavs) and `fdbp_test_v0.tar`; the behaviour
+tables follow from `prefix_summary.py --labels` once the label files are in.
+
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)
 
