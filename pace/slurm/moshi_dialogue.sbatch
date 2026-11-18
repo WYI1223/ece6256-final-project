@@ -87,7 +87,9 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
   PC_ARGS=""
   [ -n "$PC_CONDS" ] && PC_ARGS="--prefix_conds $PREFIX_CONDS"
   S=$(date +%s)
-  python -I "$W/synth/scripts/render_dialogue.py" --scripts "$SCRIPTS" --tts "$TTS/manifest.jsonl" --out "$DATA" --cond $CONDS $PC_ARGS --level_db "$LEVEL_DB" $LIM || exit 2
+  ARM_ARGS=""
+  [ -n "$ARMS" ] && ARM_ARGS="--arms $ARMS"            # only the arms this job runs (the full set of 11/18 was laid out with all ten)
+  python -I "$W/synth/scripts/render_dialogue.py" --scripts "$SCRIPTS" --tts "$TTS/manifest.jsonl" --out "$DATA" --cond $CONDS $PC_ARGS --level_db "$LEVEL_DB" $ARM_ARGS $LIM || exit 2
   echo "== render wall: $(( $(date +%s) - S )) s; $(find "$DATA" -type f | wc -l) files, $(du -sh "$DATA" | cut -f1)"
   if [ "${TAR:-1}" = "1" ]; then
     tar -chf "$DATA.tar" -C "$(dirname "$DATA")" "$(basename "$DATA")"
