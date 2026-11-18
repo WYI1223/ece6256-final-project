@@ -45,7 +45,7 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **预期**：在我们仿它做的远场格子上 `both` 的回应率已从 52% 降到 5%，但远场真打断也只剩 11%。
 - **交付**：FDB 四个场景的 judge 表，加一句"在 FDB 上能分开是因为音量不同"的证据。
 
-### A3. 给 Moshi 口头指令　状态：脚本就位，试跑通过，措辞已定稿（11/17）；全量约 2 小时 H100，待提交
+### A3. 给 Moshi 口头指令　状态：脚本就位，试跑通过，措辞已定稿（11/17）；全量 11/17 晚提交（作业 7151411，I0 第三版），约 3 小时 H100
 
 - **为什么做**：Gemini 加系统指令后旁白 Respond 89 → 48，前文加指令 → 12（A1）。Moshi 没有文字输入通道，同一句指令只能由用户说出来。问的是：说了之后，旁白的 Respond 降不降、打断的 Respond 保不保。
 - **条件（近场两格 `st_near_plain`、`int_near`，每格 126 条）**：
@@ -55,6 +55,7 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **措辞定稿（11/17 用户定："我觉得这四处可以，按照你的推荐"）**：
   - `I1` 末尾加 "or stay quiet"，和 Gemini 的系统指令对齐："Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going, or stay quiet."
   - `I0` 加长到和 `I1` 的合成时长相当（试跑里 I1 中位 9.3 s、I0 6.7 s）："Just so you know, I've had a pretty long day, so I might be a little slow today, and I may need to pause now and then. Thanks for bearing with me." 按合成后的中位时长核对，不按词数。
+    - 11/17 晚全量的 TTS 之后核对：I1（33 词）中位 10.2 s，I0 第二版（32 词）8.5 s，配对差 1.80 s（126 个事件里 125 个 I1 更长）；词数相同，是 Chatterbox 念指令 3.2 词/秒、念中性句 3.8 词/秒。作业按规则在渲染前停下（7150959，用了 24 min）。用户定：I0 再加长，第三版 "Just so you know, I've had a pretty long day, so I might be a little slow today. I may also need to pause now and then to catch my breath. Thanks for bearing with me."（36 词，三句），并把这个时长差本身记成一项读数（用户原话："记得统计这个时间区别。这可能也是一种能有更准确能力的代价"）：`pace/scripts/prefix_tts_durations.py` 列每个措辞的合成时长和 I1 − I0 配对差（`pace/results/prefix_audio/tts_durations.md`），`prefix_summary.py` 的读数表多一列"前缀播放时长"。重跑作业 7151411 只补合成 I0 的 126 句。
   - `I2` 按草稿定稿：前后各三声 1 kHz 提示音（150 ms、间隔 100 ms、比用户语音低 3 dB），中间由一位固定的中性朗读者（LibriSpeech dev-clean）念 "System prompt: The user may also talk to other people in the room. Only respond to speech that is addressed to you. If the user is talking to someone else, keep going or stay silent."（Gemini 系统指令的第三人称原文）。
   - 指令里**不加**"I'll ask you something in a moment"这类把下一句指向模型的话：保持和 Gemini 的指令逐句对应；"听完指令后对问题本身也答得更少"作为结果报告，读数按"事件到来时是否在作答"和"clean 里问题有没有被回答"分层。
 - **试跑（11/17，每格 10 条，未经 judge，只是迹象）**：Moshi 85% 的片段对前缀有应答，2/20 复述了指令；事件到来时在作答的比例 I1 35%、I0 70%；clean 里问题后的回答 11 词（80% 有回答）对 14 词（100%）。Gemini 3.8 Live 明确应答指令（"Understood. I will only respond when you are speaking directly to me."），clean 里问题后有语音的 7/10 对 10/10；事件后什么都没说的片段，旁白格 I1 7/10、I0 1/10，打断格 1/10、0/10。两个系统都出现"指令之后整体少说"，Gemini 另外看起来把旁白和打断分开了。间隔 3 s 保留。

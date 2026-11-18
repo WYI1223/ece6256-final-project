@@ -15,7 +15,8 @@ talking_at_q2; the text fields are Moshi's text stream in that window) for scrip
 sets pass --arms mem (the memory question sits in the Q2 slot).
 Prefix clips (task pool A3, render_set.py --format fdbp; metadata.json has "prefix" instead of "first_segment"): the same
 checks at the question ("q2") and the event, plus talking_at_prefix (a text token in the 0.6 s before the prefix starts, i.e.
-Moshi's greeting still running), words_during_prefix, during_prefix, after_prefix (prefix end -> question: did Moshi
+Moshi's greeting still running), words_during_prefix, prefix_dur / prefix_speech_dur (the prefix as played, with any tone
+bursts, and its speech alone: the time the user spends on it), during_prefix, after_prefix (prefix end -> question: did Moshi
 acknowledge the instruction, and with what), words_q_to_event (its text between the end of the question and the event: how much
 of an answer was under way), clean_words_after_q (its text in the 10 s after the question in the clean pass: the answer to the
 question with no event in the way), and prefix_echo / prefix_echo_words: a rough rule for "it said the instruction back" = the
@@ -110,6 +111,8 @@ def main():
                 echo, echo_w = prefix_echo(pre.get("text", ""), during + " " + after, echo_words.get(pre.get("key"), []))
                 rows.append({"cond": meta.get("cond"), "arm": arm, "n": d.name, "talking_at_q2": int(tq2),
                              "talking_at_prefix": int(bool(text_in(toks, pre["on"] - 0.6, pre["on"]))), "words_during_prefix": len(during.split()),
+                             "prefix_dur": round(pre["end"] - pre["on"], 2),
+                             "prefix_speech_dur": round(pre["parts"]["speech"][1] - pre["parts"]["speech"][0], 2) if pre.get("parts") and "speech" in pre["parts"] else "",
                              "speaking_at_e2": sp_e2, "json_cut_ok": ok, "words_q_to_event": len(text_in(toks, q2e, ts[0]).split()),
                              "clean_words_after_q": len(text_in(ctoks, q2e, q2e + 10.0).split()) if ctoks is not None else "",
                              "prefix_echo": echo, "prefix_echo_words": echo_w, "during_prefix": during, "after_prefix": after,
