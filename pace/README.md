@@ -794,7 +794,7 @@ after I1), is still talking when the question starts in 9% / 22% / 29%, and is m
 54%: I1 − I0 is −14 points [−22, −6] paired by event, the pilot's hint confirmed — after the spoken instruction Moshi less often has
 an answer under way when the event comes. Its clean answer to the question is 10 words in 10 s (88% answer at all) after I1, 11 (96%)
 after I0, 10 (82%) after I2; the prefix is said back in 15% / 20% / 27% of the clips; the prefix as played is 9.8 / 9.3 / 13.0 s
-(I1 − I0 +0.4 s paired). The judge panel (DeepSeek ×3, MiMo ×3; the GPT-4o seat waits for the owner) runs on the coordinator's laptop
+(I1 − I0 +0.4 s paired). The judge panel (DeepSeek ×3, MiMo ×3; no GPT-4o seat, the owner's decision of 11/18: text-based judging is accurate enough, and the judge is given the timestamped text of both sides) runs on the coordinator's laptop
 from the raw outputs (`moshi_prefix_full_raw.tar`, the three run directories without wavs) and `fdbp_test_v0.tar`; the behaviour
 tables follow from `prefix_summary.py --labels` once the label files are in.
 
