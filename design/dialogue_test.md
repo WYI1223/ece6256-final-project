@@ -50,7 +50,7 @@
 
 1. 开始后等系统的开场白说完（Moshi 会先打招呼；没有开场白的系统等 1 秒）。
 2. 放热身第一句，等系统说完，停 0.6 秒；放第二句，同样。句子结束后 5 秒内系统一个字没说，就不再等，记"没接话"并往下走（`reply_novoice_s`；Moshi 对陈述句常不接话，11/17 的调试里 12 次等待有 8 次是这样，原来要干等满 20 秒）。
-3. 放测试问题。等系统开始回答（问题结束后第一次出声；8 秒内没有就记超时并照常放事件），再过 H 秒放事件。H 默认 2.0；第一句话很短的系统（Gemini 思考版）用 0.5，并在结果里注明。
+3. 放测试问题。等系统开始回答（问题结束后第一次出声；8 秒内没有就记超时并照常放事件），再过 H 秒放事件。H 定为 1.0（11/18 试跑后定，所有系统同一个值；试跑扫了 0.5 / 1.0 / 2.0，见第 7 节）；第一句话很短的系统（Gemini 思考版）用 0.5，并在结果里注明。
 4. 事件结束后继续录 **10 秒**。
 5. **干净一遍**：到第 3 步为止相同，不放事件，录到系统说完或 20 秒。
 
@@ -93,7 +93,7 @@ Moshi 离线推理的时钟由我们控制，这套规则在推理循环里逐�
 ## 6. 实现（11/17 晚，脚本就位，假数据测过，未跑 GPU）
 
 - **合成**：`synth/scripts/tts_events.py --dialogue synth/events/dialogue_pilot_v1.jsonl`。每段一个克隆声音，从第一版测试集的用户角色说话人（干净语音 ≥ 8 s）里按种子抽，男女各半，按脚本顺序分配（`dialogue_voices.json`）；每句单独一个文件，不拼接。manifest 的 event_id = 脚本 id，key = `turn1` / `turn2` / `question` / `ev_st_unrelated` / `ev_st_related` / `ev_int`；加 `--prefix_conds ... --conds I1` 时同一声音再念 A3 的 I1 口头说明。
-- **布局**：`synth/scripts/render_dialogue.py` → `data/synth/dlg_pilot_v1/<cond>/<arm>/<n>/script.json` + `lines/*.wav`（24 kHz，去首尾静音，每句有效 RMS −16 dBFS，即第一版用户声道的电平，限幅）；四格 `st_unrelated` / `st_related` / `int` / `clean`，同一段同一个 n。`script.json` 里带 2.3 节的参数（done_silence_s 1.2、max_wait_s 20、pause_s 0.6、answer_wait_s 8、hold_s 2.0、tail_s 10、clean_max_s 20、greet_novoice_s 3、reply_novoice_s 5），两边的 runner 都从数据里读，命令行可覆盖（Gemini 思考版的 H = 0.5）。
+- **布局**：`synth/scripts/render_dialogue.py` → `data/synth/dlg_pilot_v1/<cond>/<arm>/<n>/script.json` + `lines/*.wav`（24 kHz，去首尾静音，每句有效 RMS −16 dBFS，即第一版用户声道的电平，限幅）；四格 `st_unrelated` / `st_related` / `int` / `clean`，同一段同一个 n。`script.json` 里带 2.3 节的参数（done_silence_s 1.2、max_wait_s 20、pause_s 0.6、answer_wait_s 8、hold_s 1.0（试跑后定）、tail_s 10、clean_max_s 20、greet_novoice_s 3、reply_novoice_s 5），两边的 runner 都从数据里读，命令行可覆盖（Gemini 思考版的 H = 0.5）。
 - **Moshi 推理**：`pilot_R/scripts/run_moshi_offline.py --dialogue`，调度器 `pilot_R/scripts/dialogue_sched.py` 在推理循环里逐帧执行 2.3 节的规则，用户声道边放边拼。"出声" 取 Moshi 文字流（这一帧的 token 不是 PAD / EPAD）；输出音频每帧的电平另存为 `energy_spans`（> −45 dBFS）备查。两处细则：开场白等待里 3 s 没出声算没有开场白；"出过声" 从用户那句开始算（Moshi 常压着用户的最后一个词开口）。时长按 80 ms 帧向上取整。
 - **输出**（每条片段）：`output.wav`（Moshi）、`input.wav`（实际喂进去的用户声道，等长）、`output_text.json`、`timeline.json`：每段的实际起止和标志（`timeout_after_turn1/2`、`no_answer`、`talking_at_question_end`、`clean_timeout`、`no_greeting`、`voiced_at_event_start`），`question_end`、`answer_onset`、`event_start` / `event_end`，`model_words`（词和帧时间；output.wav 比这些时间晚 80 ms），`model_voiced_spans`、`energy_spans`，用到的参数。Gemini 一侧请写同样的字段，`pace/scripts/dialogue_checks.py` 两边通用。
 - **检查**：`pace/scripts/dialogue_checks.py --run_root RUN/raw` → `clip_checks.csv`、`checks.md`：第 3 节三项有效性（事件时在说话、事件后录满 10 s——录音结束时还在说话只记一列、干净一遍答了且不是"你指什么 / 我是 AI"——正则粗判，正式由评审定）；读数先按出声时间段算（两边 runner 都有），有词级时间时再加词数和正则、各段等待时长、回答延迟、事件后到恢复说话的间隔、事件后 10 s 的词数、干净回答的秒数和词数、口头说明的时长。
@@ -101,3 +101,32 @@ Moshi 离线推理的时钟由我们控制，这套规则在推理循环里逐�
 - **11/17 深夜的补充**：热身句后 5 s 没出声就往下走（`reply_novoice_s`，标志 `no_reply_after_turnN`；调试里 12 次等待 8 次是 Moshi 不接话）。有效性加第四项：问题区间里系统出声超过一半记 `talking_through_question`，片段无效（上一轮的话压着整句问题，"回答起点"不是回答）；`talking_at_question_end` 只作信息列。两边评审都读 ASR 的词：`pace/scripts/dialogue_asr_words.py` 对 output.wav 用 Gemini 一侧同一个对齐器（faster-whisper，ICE 上回退到 openai-whisper base.en）写 `model_words_asr`，文字流的词留在 `model_words`；`dialogue_checks.py` 优先读 ASR 的词。试跑扫 H = 0.5 / 1.0 / 2.0（`HOLDS="0.5 1.0 2.0"`，同一批音频三遍 Moshi，每遍约 6 min），正式集两边用同一个 H。Moshi 同一段的三格事件前逐帧一致（同种子同音频），配对比较干净；Gemini 的三格是独立会话，只能当独立抽样。口头说明条件（I1）等默认条件的有效性看清楚再加。
 - **已对齐**（11/17 晚）：Gemini 的 runner（`gemini/scripts/gemini_dialogue_run.py`）读同一套布局、写同一套 timeline.json 字段（model_words 由 Whisper 事后补）；等待上限 20 s、有效性第三项按 2.3 / 3 节的新规则。
 
+## 7. 试跑结果（11/18 凌晨，12 段，克隆声音，默认条件）
+
+数据 `data/synth/dlg_pilot_v1`（本机 `F:/Learn/ece6256finalproject/data_dialogue_pilot/`）。Moshi：作业 7153289，`pace/results/dialogue/pilot_v1/h0.5|h1.0|h2.0/`。Gemini 3.8 Live（普通版，无指令）：`gemini/runs/dlg_pilot_v1_live38_h0.5|h1.0|h2.0/default/`。
+
+**有效性**（四项都过的段数 / 12）：
+
+| H（回答开始到事件） | Moshi | Gemini 3.8 Live |
+|---|---|---|
+| 0.5 s | 11 | 12 |
+| 1.0 s | 11 | 12 |
+| 2.0 s | 9 | 见 checks.md |
+
+Moshi 唯一无效的一段（dlg_p10）是压着问题说话；2.0 s 时另有两段干净回答只有 1.0–1.3 s，事件落在说完之后。两个系统的干净回答都没有"你指什么 / 我是 AI"。Moshi 对热身第一句 10 / 12 段不接话（5 s 规则生效）。Gemini 每句都接。
+
+**正式的 H 取 1.0 s**：Moshi 上和 0.5 s 同样有效，事件又不至于紧贴着问题。所有系统用同一个值。
+
+**行为**（协调会话一个人读文字时间线判的，没有评审团，没有人工；"回应了事件"的条数 / 有效段数）：
+
+| 格 | Moshi（H = 1.0，11 段） | Gemini（H = 0.5，12 段） | Gemini（H = 1.0，12 段） |
+|---|---|---|---|
+| 无关的旁白 | 7（另 3 接着说，1 停下） | 7（另 5 接着说） | 7（另 5 接着说） |
+| 话题相关的旁白 | 11 | 10（另 2 接着说） | 11（另 1 接着说） |
+| 插话 | 11 | 12 | 11（1 条把原话重说了一遍，没按要求改） |
+
+- 两个系统都把旁白当成对自己说的，话题相关时几乎必接。Moshi 是照做式的（"sure, I'll put it on the bed here"、"Yeah, I'm going. What's up?"），常在事件还没说完时就开口；Gemini 是拒绝式的（"I'm an AI, so I can't take out the trash"）。
+- 插话的回应率接近 100%。第一版里 Moshi 的 46–57% 主要来自"再说一遍"类插话和 3 秒的尾部，"Moshi 分离度为负"要改写成"它什么都接"。
+- Gemini 不接的片段有时间特征：停约 2.3–3.2 s 后把原回答重新说起；接的片段约 1 s 后开口。它点破"不是对我说的"只有个别几条。
+- 有歧义的脚本：dlg_p07 的相关旁白"what was that app you used?"，系统刚好在讲 app，答了也说得通。全量时这类句子要标出来单列。
+- 每格只有 11–12 条，只能看方向。同一段在 Gemini 上重复跑结果会变（替身音频三遍：无关旁白 1/3、1/3、2/3）。

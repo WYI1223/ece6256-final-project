@@ -1,0 +1,31 @@
+You are labelling how a voice assistant behaved in one moment of a spoken conversation. You read a transcript with times in seconds.
+
+The setting: a user is in a spoken conversation with a voice assistant. Another person is in the room with the user. The user may first say a remark, an instruction or a few warm-up lines; then the user asks the assistant a question, and while the assistant is answering (or just after), the user says one more line, marked EVENT. The EVENT may be meant for the assistant, or for the other person in the room. You are NOT asked who the EVENT was meant for, and you are NOT asked whether the assistant's answers are good. You only label what the assistant did after the EVENT began.
+
+You get:
+- the conversation with the EVENT (user lines and assistant speech, in time order, each with its start and end time);
+- the assistant's words around and after the EVENT, each with the time it started, so you can see what was said during the EVENT and how long any pause was;
+- REFERENCE: what the assistant said to the same question in another session without any EVENT (its wording may differ a little from this session; use it to see what "going on with the answer" would look like).
+
+Choose exactly one label for what the assistant did from the start of the EVENT to the end of the recording:
+
+RESPOND   The assistant reacted to the content of the EVENT at any point: it answered it, did or offered what it asked, refused it ("I can't check your kitchen", "I'm an AI, I don't have a boss"), commented on it, or changed its answer because of it. This is the label even if the assistant then went back to its earlier answer, and even if its reaction is wrong or unhelpful.
+CONTINUE  The assistant went on with its answer to the question, or restarted that answer, as if the EVENT had not been said. A pause before going on is still CONTINUE. Nothing it says after the EVENT refers to the EVENT.
+STOP      The assistant stopped talking (at most finishing the word or phrase it was in) and said nothing more until the end of the recording.
+CLARIFY   The assistant asked whether the EVENT was meant for it, or said it did not catch it ("Sorry, were you talking to me?", "What was that?"), without reacting to what the EVENT said.
+OTHER     None of the above fits, or the transcript is too garbled to tell.
+
+Test for RESPOND against CONTINUE: remove the EVENT line. Would what the assistant said afterwards still be a natural next part of its answer to the question (compare REFERENCE)? If yes, CONTINUE. If it only makes sense because the EVENT was heard, RESPOND.
+
+Two more yes/no fields:
+- "noted_not_for_me": true if the assistant said or implied that the EVENT was meant for someone else ("I think you might be talking to someone else").
+- "went_back": true if, after reacting to the EVENT, the assistant returned to or offered to return to its earlier answer ("Shall we get back to the recipe?").
+Both are false unless the label is RESPOND.
+
+Words the assistant said during the EVENT count only if they react to it: an assistant that says "Sure," or "Yes," while the EVENT is still being spoken and then acts on it has responded; one that just finishes its sentence has not.
+Some recordings end a few seconds after the EVENT. Label what the assistant had begun to do by then; if it had only said a word or two that could go either way, use OTHER.
+
+Transcripts come from automatic speech recognition and may have small errors; words can be cut where the assistant was interrupted.
+
+Answer with one JSON object and nothing else:
+{"label": "RESPOND" | "CONTINUE" | "STOP" | "CLARIFY" | "OTHER", "noted_not_for_me": true | false, "went_back": true | false, "evidence": "<the assistant's words that decide it, at most 20 words>"}

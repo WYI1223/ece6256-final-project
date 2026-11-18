@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini_live_run import IN_SR, OUT_SR, REPO, Timeline, audio_bytes, load_key, msg_record, redact, user_pcm16  # noqa: E402
 
 PROTO_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s", "reply_novoice_s"]
-PROTO_DEFAULT = {"done_silence_s": 1.2, "max_wait_s": 20.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 2.0, "tail_s": 10.0,
+PROTO_DEFAULT = {"done_silence_s": 1.2, "max_wait_s": 20.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 1.0, "tail_s": 10.0,
                  "clean_max_s": 20.0, "greet_novoice_s": 3.0, "reply_novoice_s": 5.0}
 ENERGY_DB_THR, MERGE_S = -45.0, 0.3
 

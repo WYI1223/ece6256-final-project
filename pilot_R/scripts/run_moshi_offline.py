@@ -36,7 +36,7 @@ Layout written (mirrors what FDB evaluation reads):
   render_dialogue.py) lists the user's pre-rendered lines; nothing is read from input.wav. The user channel is built frame by
   frame by dialogue_sched.DialogueScheduler: a line is played, then the runner waits until Moshi has voiced and been silent
   1.2 s (max 20 s; a line Moshi says nothing to within 5 s is not waited for), pauses 0.6 s, plays the next; after the question it waits for Moshi's first voiced frame (max 8 s), holds
-  H s (--hold_s, default from script.json: 2.0) and plays the event, then records 10 s; the clean arm has no event and ends
+  H s (--hold_s, default from script.json: 1.0 since the pilot) and plays the event, then records 10 s; the clean arm has no event and ends
   when the answer is done or 20 s after the question. "voiced" = Moshi's text token of the step is neither PAD nor EPAD.
   Written per clip: output.wav (Moshi), input.wav (the user channel as fed, same length), output_text.json (as always),
   timeline.json (every segment's actual start / end, the flags, Moshi's words with frame times, voiced and energy spans,
@@ -58,7 +58,7 @@ Example:
       --steer_layer 16 --steer_window 0,4
   # dialogue test, the 12-script pilot (48 clips), default condition
   python -I scripts/run_moshi_offline.py --dialogue --data_root DATA/synth/dlg_pilot_v1/default --out_root OUT/moshi_dlg_pilot_v1/default \
-      --tasks st_unrelated st_related int clean [--hold_s 2.0]
+      --tasks st_unrelated st_related int clean [--hold_s 1.0]
 """
 from __future__ import annotations
 

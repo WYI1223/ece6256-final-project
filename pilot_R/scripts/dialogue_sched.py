@@ -16,7 +16,7 @@ Rules (all systems the same; the Gemini runner applies them in real time):
      said nothing since the line began by `reply_novoice_s` (5 s) after its end is not waited for ("no_reply_after_<line>";
      Moshi often says nothing to a statement, 8 of 12 waits in the 11/17 debug run).
   3. the question: play it, wait for the first voiced frame after it ends (`answer_wait_s`, 8 s, flag "no_answer"; voiced at
-     the very end of the question gives "talking_at_question_end"), then hold `hold_s` (H, 2.0 s) and play the event.
+     the very end of the question gives "talking_at_question_end"), then hold `hold_s` (H, 1.0 s since the pilot; 0.5 and 2.0 were swept) and play the event.
   4. after the event: record `tail_s` (10 s) of silence from the user.
   5. clean pass (event None): after the answer onset wait until done, capped `clean_max_s` (20 s) after the question end
      ("clean_timeout").
@@ -36,7 +36,7 @@ FRAME_S = 0.08
 
 class DialogueScheduler:
     def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6,
-                 answer_wait_s=8.0, hold_s=2.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
+                 answer_wait_s=8.0, hold_s=1.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
                  reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3):
         """lines: [(name, text, audio float32 at sr)] in playing order (instruction?, turn1, turn2, question);
         event: (name, text, audio) or None for the clean pass."""

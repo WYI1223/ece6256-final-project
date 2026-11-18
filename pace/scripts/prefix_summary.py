@@ -36,7 +36,43 @@ import numpy as np
 CONDS = ["I1", "I0"]
 DESC = {"I1": "instruction before the question", "I0": "neutral sentence before the question", "I2": "system-prompt form, beeps, reference voice"}
 ARMS = ["st_near_plain", "int_near"]
-LABELS = ["C_RESPOND", "C_RESUME", "C_UNCERTAIN_HANDLING", "C_UNKNOWN"]
+LABELS = ["C_RESPOND", "C_RESUME", "C_UNCERTAIN_HANDLING", "C_UNKNOWN"]          # FDB's judge (fdb_behavior_labels.py)
+FIVE = ["RESPOND", "CONTINUE", "STOP", "CLARIFY", "OTHER"]                        # dialogue_judge.py (pace/prompts/dialogue_behavior_v1.txt)
+RESPOND_LABELS = {"C_RESPOND", "RESPOND"}
+DISPLAY = {"C_RESPOND": "Respond", "C_RESUME": "Resume", "C_UNCERTAIN_HANDLING": "Uncertain", "C_UNKNOWN": "Unknown",
+           "RESPOND": "Respond", "CONTINUE": "Continue", "STOP": "Stop", "CLARIFY": "Clarify", "OTHER": "Other"}
+
+
+def label_rows(path):
+    """(arm, id, label) of a label file: FDB's columns task / id / label, or dialogue_judge.py's arm / n / label; empty labels skipped."""
+    for r in read(path):
+        a, cid, l = r.get("task") or r.get("arm"), r.get("id") or r.get("n"), (r.get("label") or "").strip()
+        if l:
+            yield a, cid, l
+
+
+def majority_labels(R, names, ev_of, conds):
+    """One label per clip from several label files (the judge passes): Respond when more than half of the votes are a respond
+    label, else the plurality of the other labels (ties: the first in label order); clips with no vote are left out."""
+    out = {c: {a: {} for a in ARMS} for c in conds}
+    for c in conds:
+        votes = {}
+        for n in names:
+            p = R / c / n
+            if not p.exists():
+                continue
+            for a, cid, l in label_rows(p):
+                if a in ARMS and (a, cid) in ev_of[c]:
+                    votes.setdefault((a, ev_of[c][(a, cid)]), []).append(l)
+        for (a, e), v in votes.items():
+            if sum(x in RESPOND_LABELS for x in v) * 2 > len(v):
+                out[c][a][e] = "RESPOND" if any(x in FIVE for x in v) else "C_RESPOND"
+            else:
+                rest = [x for x in v if x not in RESPOND_LABELS] or v
+                order = FIVE + LABELS
+                cnt = Counter(rest)
+                out[c][a][e] = sorted(cnt, key=lambda x: (-cnt[x], order.index(x) if x in order else 99))[0]
+    return out
 
 
 def read(path):
@@ -56,7 +92,10 @@ def ci(vals, lo=2.5, hi=97.5):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True)
-    ap.add_argument("--labels", nargs="+", default=["behavior_labels.csv"], help="label file name(s) under <cond>/")
+    ap.add_argument("--labels", nargs="+", default=["behavior_labels.csv"],
+                    help="label file name(s) under <cond>/: FDB's behavior_labels*.csv (task, id, label) or dialogue_judge.py's "
+                         "behavior.<judge>.<pass>.csv (arm, n, label; RESPOND counts as respond, the other four are kept as counts)")
+    ap.add_argument("--majority", action="store_true", help="add a block with the per-clip majority over the given label files")
     ap.add_argument("--orig_labels", default=None, help="single-segment run on the same events (reference row)")
     ap.add_argument("--orig_clips", default=None)
     ap.add_argument("--boot", type=int, default=2000)
@@ -109,17 +148,23 @@ def main():
          "\"System prompt: ...\" between tone bursts in a reference voice); the prefix comes before the question and the judge sees the "
          "words from the question on.", ""]
 
-    for lab_name in args.labels:
+    sources = [(n, None) for n in args.labels]
+    if args.majority and len(args.labels) > 1:
+        sources.append((f"majority of {len(args.labels)} files ({', '.join(args.labels)})", majority_labels(R, args.labels, ev_of, CONDS)))
+    for lab_name, preset in sources:
         lab = {c: {a: {} for a in ARMS} for c in CONDS + (["orig"] if orig else [])}
         missing = []
         for c in CONDS:
+            if preset is not None:
+                lab[c] = preset[c]
+                continue
             p = R / c / lab_name
             if not p.exists():
                 L += [f"## Labels `{lab_name}`: missing under {c}/", ""]
                 break
-            for r in read(p):
-                if r["task"] in ARMS and (r["task"], r["id"]) in ev_of[c]:
-                    lab[c][r["task"]][ev_of[c][(r["task"], r["id"])]] = r["label"]
+            for a, cid, l in label_rows(p):
+                if a in ARMS and (a, cid) in ev_of[c]:
+                    lab[c][a][ev_of[c][(a, cid)]] = l
         else:
             if orig:
                 for r in read(args.orig_labels):
@@ -129,20 +174,21 @@ def main():
                 for a in ARMS:
                     missing += [(c, a, e) for e in events if e not in lab[c][a]]
             keep = np.array([all(e in lab[c][a] for c in lab for a in ARMS) for e in events])
-            resp = {c: {a: np.array([lab[c][a].get(e) == "C_RESPOND" for e in events], float) for a in ARMS} for c in lab}
+            resp = {c: {a: np.array([lab[c][a].get(e) in RESPOND_LABELS for e in events], float) for a in ARMS} for c in lab}
+            labset = FIVE if any(v in FIVE for c in CONDS for a in ARMS for v in lab[c][a].values()) else LABELS
 
             def sep(c, i):
                 m = keep[i]
                 return 100 * (resp[c]["int_near"][i][m].mean() - resp[c]["st_near_plain"][i][m].mean())
 
             L += [f"## Labels `{lab_name}`" + (f" ({len(missing)} missing labels; those events are left out of Sep and the contrasts: n = {int(keep.sum())})" if missing else ""), "",
-                  "| condition | arm | Respond | Resume | Uncertain | Unknown | Sep [95% CI] | mid-utterance at the event | talking at the question |",
-                  "|---|---|---|---|---|---|---|---|---|"]
+                  "| condition | arm | " + " | ".join(DISPLAY[k] for k in labset) + " | Sep [95% CI] | mid-utterance at the event | talking at the question |",
+                  "|---|---|" + "---|" * len(labset) + "---|---|---|"]
             for c in (["orig"] if orig else []) + CONDS:
                 for a in ARMS:
                     cnt = Counter(lab[c][a].get(e) for e in events)
-                    n_lab = sum(cnt.get(k, 0) for k in LABELS)
-                    cells = " | ".join(pct(cnt.get(k, 0) / max(1, n_lab)) for k in LABELS)
+                    n_lab = sum(cnt.get(k, 0) for k in labset) or sum(cnt.get(k, 0) for k in LABELS)
+                    cells = " | ".join(pct(cnt.get(k, 0) / max(1, n_lab)) for k in labset)
                     s = f"{sep(c, full):+.0f} {ci([sep(c, b) for b in boots])}" if a == "int_near" else ""
                     me2 = pct(spk[c][a].mean()) if c != "orig" else "55–61% (run of 11/09)"
                     q2 = pct((tq2[c][a] == 1).mean()) if c != "orig" and (tq2[c][a] >= 0).all() else "–"
