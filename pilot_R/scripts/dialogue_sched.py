@@ -8,7 +8,7 @@ The runner (run_moshi_offline.py --dialogue) drives it with two calls per 80 ms 
 
 Rules (all systems the same; the Gemini runner applies them in real time):
   "done talking" = the system has voiced since the phase started and has then been silent for `done_silence_s` (1.2 s);
-                   capped by `max_wait_s` (12 s) with the flag "timeout".
+                   capped by `max_wait_s` (20 s; 12 s cut 6 of 12 of Gemini's second-turn replies short) with the flag "timeout".
   1. greeting: wait until the system's opening is done; a system that has not voiced after `greet_novoice_s` (3 s; Moshi
      greets within a second) is taken to have no greeting ("no_greeting") and the first line is played.
   2. each warm-up turn (and the optional spoken instruction before them): play the line, wait until done, pause
@@ -33,7 +33,7 @@ FRAME_S = 0.08
 
 
 class DialogueScheduler:
-    def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=12.0, pause_s=0.6,
+    def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6,
                  answer_wait_s=8.0, hold_s=2.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
                  energy_db_thr=-45.0, voiced_merge_s=0.3):
         """lines: [(name, text, audio float32 at sr)] in playing order (instruction?, turn1, turn2, question);

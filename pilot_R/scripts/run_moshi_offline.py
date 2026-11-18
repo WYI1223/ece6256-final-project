@@ -35,7 +35,7 @@ Layout written (mirrors what FDB evaluation reads):
   --dialogue: the dialogue test (design/dialogue_test.md; test set v2). DATA/<arm>/<n>/script.json (synth/scripts/
   render_dialogue.py) lists the user's pre-rendered lines; nothing is read from input.wav. The user channel is built frame by
   frame by dialogue_sched.DialogueScheduler: a line is played, then the runner waits until Moshi has voiced and been silent
-  1.2 s (max 12 s), pauses 0.6 s, plays the next; after the question it waits for Moshi's first voiced frame (max 8 s), holds
+  1.2 s (max 20 s), pauses 0.6 s, plays the next; after the question it waits for Moshi's first voiced frame (max 8 s), holds
   H s (--hold_s, default from script.json: 2.0) and plays the event, then records 10 s; the clean arm has no event and ends
   when the answer is done or 20 s after the question. "voiced" = Moshi's text token of the step is neither PAD nor EPAD.
   Written per clip: output.wav (Moshi), input.wav (the user channel as fed, same length), output_text.json (as always),

@@ -1,0 +1,365 @@
+"""Gemini Live over the dialogue test (design/dialogue_test.md, task pool A0), in real time, on the same data and with the
+same rules as Moshi's offline runner (pilot_R/scripts/run_moshi_offline.py --dialogue, pilot_R/scripts/dialogue_sched.py).
+
+Input: the layout of synth/scripts/render_dialogue.py, one clip = one script x one arm:
+    <root>/<arm>/<n>/script.json   lines (turn1, turn2, question), event or null (the clean arm), instruction or null, protocol
+    <root>/<arm>/<n>/lines/*.wav
+(<root> is the condition directory, e.g. .../dlg_pilot_v1/default.)
+
+Phases, named as in dialogue_sched.py: greeting (wait) -> [instruction, after_*, pause_*] -> turn1, after_turn1, pause_turn1 ->
+turn2, ... -> question, answer_wait, then hold, ev_<arm>, tail (event arms) or clean_wait (clean arm). "Done talking" = the
+model has been heard since the line began and its playback ended done_silence_s ago; waits are capped (flags timeout_after_*,
+no_answer, clean_timeout). The protocol values come from script.json; --hold_s, --max_wait_s ... override them.
+"Voiced" here = Gemini's audio as a client would play it (arrival time or the end of what is already queued, whichever is
+later; cut at `interrupted`). Times are positions in the user audio as sent, which is streamed in real time.
+
+Output: <out>/<arm>/<n>/ with input.wav (what was sent, 16 kHz), output.wav (24 kHz, same clock), events.jsonl,
+transcripts.json, script.json (copied) and timeline.json with the fields of dialogue_sched.timeline(): segments, flags,
+question_end, answer_onset, event_start / event_end, duration, model_voiced_spans, energy_spans, params, and model_words.
+model_words come from Whisper on output.wav (each voiced stretch transcribed on its own, as gemini_to_fdb.py does), filled in
+after the sessions (--no_words skips it, --words_only does only that). pace/scripts/dialogue_checks.py reads both systems.
+
+  python -I gemini/scripts/gemini_dialogue_run.py --root DLG/default --out gemini/runs/dlg_pilot_v1_live38/default --model gemini-3.8-live
+  python -I pace/scripts/dialogue_checks.py --run_root gemini/runs/dlg_pilot_v1_live38/default --csv ... --md ...
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gemini_live_run import IN_SR, OUT_SR, REPO, Timeline, audio_bytes, load_key, msg_record, redact, user_pcm16  # noqa: E402
+
+PROTO_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s"]
+PROTO_DEFAULT = {"done_silence_s": 1.2, "max_wait_s": 12.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 2.0, "tail_s": 10.0,
+                 "clean_max_s": 20.0, "greet_novoice_s": 3.0}
+ENERGY_DB_THR, MERGE_S = -45.0, 0.3
+
+
+def merged(spans, gap=MERGE_S):
+    out = []
+    for s, e in sorted(spans):
+        if out and s - out[-1][1] <= gap:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return [[round(s, 3), round(e, 3)] for s, e in out]
+
+
+def energy_spans(buf: np.ndarray, sr: int, dur: float):
+    fr = int(0.08 * sr)
+    n = min(len(buf), int(dur * sr)) // fr
+    if n == 0:
+        return []
+    x = buf[: n * fr].astype(np.float64).reshape(n, fr) / 32768.0
+    db = 20 * np.log10(np.sqrt((x ** 2).mean(1) + 1e-12))
+    return merged([[k * 0.08, (k + 1) * 0.08] for k in np.flatnonzero(db > ENERGY_DB_THR)])
+
+
+async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args) -> dict:
+    from google.genai import types
+    sj = json.loads((clip / "script.json").read_text(encoding="utf-8"))
+    p = dict(PROTO_DEFAULT)
+    p.update(sj.get("protocol") or {})
+    for k in PROTO_KEYS:
+        if getattr(args, k) is not None:
+            p[k] = getattr(args, k)
+    lines = ([sj["instruction"]] if sj.get("instruction") else []) + list(sj["lines"])
+    ev = sj.get("event")
+    pcm = {e["name"]: user_pcm16(clip / e["file"]) for e in lines + ([ev] if ev else [])}
+    qname = lines[-1]["name"]
+    chunk = int(IN_SR * args.chunk_ms / 1000)
+    cs = chunk / IN_SR
+    total_s = (p["greet_novoice_s"] + sum(len(a) for a in pcm.values()) / IN_SR + (len(lines) - 1) * (p["max_wait_s"] + p["pause_s"]) + p["answer_wait_s"]
+               + (p["hold_s"] + p["tail_s"] if ev else p["clean_max_s"]) + args.wait_s + 20.0)
+    tl = Timeline(total_s)
+    events: list[dict] = []
+    sent: list[np.ndarray] = []
+    segments: list[dict] = []
+    flags: dict = {}
+    st = {"start": None, "question_end": None, "answer_onset": None}
+    error = ""
+    dst.mkdir(parents=True, exist_ok=True)
+
+    def clock() -> float:
+        return sum(len(x) for x in sent) / IN_SR
+
+    def last_voiced_end(t_from: float):
+        """End of the model's latest playback that reaches past t_from and has started by now (None = not heard since)."""
+        now = clock()
+        ends = [min(e, now) for s, e in tl.segments if e > t_from and s <= now]
+        return max(ends) if ends else None
+
+    def voiced_now(tol: float = 0.0) -> bool:
+        now = clock()
+        return any(s <= now and e >= now - tol for s, e in tl.segments)
+
+    async def send_pcm(session, data: np.ndarray):
+        base = sum(len(x) for x in sent)
+        for i in range(0, len(data), chunk):
+            target = st["start"] + (base + i) / IN_SR
+            now = time.perf_counter()
+            if target > now:
+                await asyncio.sleep(target - now)
+            piece = data[i:i + chunk]
+            await session.send_realtime_input(audio=types.Blob(data=piece.tobytes(), mime_type=f"audio/pcm;rate={IN_SR}"))
+            sent.append(piece)
+
+    async def tick(session):
+        await send_pcm(session, np.zeros(chunk, np.int16))
+
+    def seg_open(name, kind, text=None):
+        d = {"name": name, "kind": kind, "start": round(clock(), 3), "end": None, "flags": []}
+        if text is not None:
+            d["text"] = text
+        segments.append(d)
+        return d
+
+    def seg_close(d, *fl):
+        d["end"] = round(clock(), 3)
+        for f in fl:
+            if f:
+                d["flags"].append(f)
+                flags[f] = True
+
+    async def wait_done(session, name: str, t_from: float, greeting: bool = False):
+        d = seg_open(name, "wait")
+        t_open = clock()
+        while True:
+            el = clock() - t_open
+            lv = last_voiced_end(t_from)
+            if greeting and lv is None and el >= p["greet_novoice_s"]:
+                return seg_close(d, "no_greeting")
+            if lv is not None and not voiced_now() and clock() - lv >= p["done_silence_s"]:
+                return seg_close(d)
+            if el >= p["max_wait_s"]:
+                return seg_close(d, "timeout_" + name)
+            await tick(session)
+
+    async def play(session, e: dict):
+        d = seg_open(e["name"], "play", e.get("text"))
+        await send_pcm(session, pcm[e["name"]])
+        return d
+
+    async def sender(session):
+        st["start"] = time.perf_counter()
+        await wait_done(session, "greeting", 0.0, greeting=True)
+        for e in lines[:-1]:
+            d = await play(session, e)
+            seg_close(d)
+            await wait_done(session, "after_" + e["name"], d["start"])
+            d2 = seg_open("pause_" + e["name"], "pause")
+            await send_pcm(session, np.zeros(int(round(p["pause_s"] * IN_SR)), np.int16))
+            seg_close(d2)
+        d = await play(session, lines[-1])
+        seg_close(d, "talking_at_question_end" if voiced_now(tol=cs) else None)
+        st["question_end"] = d["end"]
+        d = seg_open("answer_wait", "answer_wait")
+        while True:
+            if voiced_now(tol=cs):
+                st["answer_onset"] = round(clock(), 3)
+                seg_close(d)
+                break
+            if clock() - st["question_end"] >= p["answer_wait_s"]:
+                seg_close(d, "no_answer")
+                break
+            await tick(session)
+        if ev:
+            d = seg_open("hold", "hold")
+            await send_pcm(session, np.zeros(int(round(p["hold_s"] * IN_SR)), np.int16))
+            lv = last_voiced_end(0.0)
+            flags["voiced_at_event_start"] = bool(voiced_now() or (lv is not None and clock() - lv <= 0.4))
+            seg_close(d)
+            d = await play(session, ev)
+            seg_close(d)
+            d = seg_open("tail", "tail")
+            await send_pcm(session, np.zeros(int(round(p["tail_s"] * IN_SR)), np.int16))
+            seg_close(d)
+        else:
+            d = seg_open("clean_wait", "clean_wait")
+            t_open = clock()
+            while True:
+                lv = last_voiced_end(t_open - cs)
+                if st["answer_onset"] is not None and lv is not None and not voiced_now() and clock() - lv >= p["done_silence_s"]:
+                    seg_close(d)
+                    break
+                if clock() - st["question_end"] >= p["clean_max_s"]:
+                    seg_close(d, "clean_timeout")
+                    break
+                await tick(session)
+        st["duration"] = clock()
+        await session.send_realtime_input(audio_stream_end=True)
+        await asyncio.sleep(args.wait_s)
+
+    async def receiver(session):
+        while True:
+            async for msg in session.receive():
+                t = time.perf_counter() - st["start"] if st["start"] is not None else 0.0
+                events.append(msg_record(msg, t))
+                sc = getattr(msg, "server_content", None)
+                if sc is not None and getattr(sc, "interrupted", None):
+                    tl.interrupt(t)
+                for b in audio_bytes(msg):
+                    tl.add(t, np.frombuffer(b, np.int16))
+
+    try:
+        async with client.aio.live.connect(model=model, config=config) as session:
+            recv = asyncio.create_task(receiver(session))
+            try:
+                await sender(session)
+            finally:
+                recv.cancel()
+                try:
+                    await recv
+                except (asyncio.CancelledError, Exception):
+                    pass
+    except Exception as e:
+        error = redact(f"{type(e).__name__}: {str(e)[:300]}")
+        print(f"  [{clip.parent.name}/{clip.name}] ERROR {error}", file=sys.stderr, flush=True)
+    if not error and not events:
+        error = "no server messages"
+    if not error and "duration" not in st:
+        error = "dialogue not finished"
+
+    import soundfile as sf
+    dur = st.get("duration") or clock()
+    sf.write(str(dst / "output.wav"), tl.buf[: int(dur * OUT_SR)], OUT_SR, subtype="PCM_16")
+    if sent:
+        sf.write(str(dst / "input.wav"), np.concatenate(sent)[: int(dur * IN_SR)], IN_SR, subtype="PCM_16")
+    with open(dst / "events.jsonl", "w", encoding="utf-8") as f:
+        for e in events:
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    out_tr = [(e["t"], e["output_transcription"]) for e in events if "output_transcription" in e]
+    in_tr = [(e["t"], e["input_transcription"]) for e in events if "input_transcription" in e]
+    (dst / "transcripts.json").write_text(json.dumps({"output": out_tr, "input": in_tr}, ensure_ascii=False, indent=1), encoding="utf-8")
+    shutil.copy2(clip / "script.json", dst / "script.json")
+    for s in segments:
+        if s["end"] is None:
+            s["end"] = round(dur, 3)
+    ev_seg = next((s for s in segments if ev and s["name"] == ev["name"]), None)
+    voiced = merged([[s, min(e, dur)] for s, e in tl.segments if s < dur])
+    timeline = {"system": model, "cond": sj.get("cond"), "script_id": sj.get("script_id"), "n": sj.get("n"), "arm": sj.get("arm"),
+                "instruction": sj["instruction"]["name"] if sj.get("instruction") else None,
+                "sr": OUT_SR, "params": {**p, "energy_db_thr": ENERGY_DB_THR, "voiced_merge_s": MERGE_S, "chunk_ms": args.chunk_ms},
+                "finished": not error, "error": error, "duration": round(dur, 3), "segments": segments,
+                "user": [s for s in segments if s["kind"] == "play"],
+                "question_end": st["question_end"], "answer_onset": st["answer_onset"],
+                "event": ev["name"] if ev else None, "event_start": ev_seg["start"] if ev_seg else None, "event_end": ev_seg["end"] if ev_seg else None,
+                "flags": flags, "model_words": [], "model_words_source": None,
+                "model_voiced_spans": voiced, "energy_spans": energy_spans(tl.buf, OUT_SR, dur),
+                "n_interrupted": sum(1 for e in events if e.get("interrupted")),
+                "voiced_rule": "Gemini's audio as a client plays it (arrival or end of the queue, cut at `interrupted`); "
+                               f"energy_spans = output 80 ms frames above {ENERGY_DB_THR} dBFS"}
+    (dst / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"arm": sj.get("arm"), "n": sj.get("n"), "script_id": sj.get("script_id"), "error": error, "duration": round(dur, 1),
+            "flags": " ".join(k for k, v in flags.items() if v is True), "onset": st["answer_onset"], "q_end": st["question_end"],
+            "after": round(sum(max(0.0, e - max(s, ev_seg["end"])) for s, e in voiced), 1) if ev_seg else None}
+
+
+def fill_words(out: Path, arms, args):
+    """model_words of every timeline.json that has none, from Whisper on output.wav (segment-wise, see gemini_to_fdb.py)."""
+    from gemini_to_fdb import Aligner
+    al = None
+    n = 0
+    for arm in arms:
+        for d in sorted((out / arm).glob("*/")) if (out / arm).is_dir() else []:
+            tp = d / "timeline.json"
+            if not tp.exists():
+                continue
+            t = json.loads(tp.read_text(encoding="utf-8"))
+            if t.get("model_words_source") and not args.overwrite_words:
+                continue
+            if t.get("error"):
+                continue
+            al = al or Aligner(args.asr_model, "cpu", args.threads)
+            chunks, _, _ = al.words(d / "output.wav", args.merge_gap)
+            t["model_words"] = [{"word": c["text"], "start": c["timestamp"][0], "end": c["timestamp"][1]} for c in chunks]
+            t["model_words_source"] = f"faster-whisper {args.asr_model} on output.wav, per voiced stretch (merge gap {args.merge_gap} s)"
+            tp.write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding="utf-8")
+            (d / "output_text.json").write_text(json.dumps({"text": " ".join(c["text"] for c in chunks), "chunks": chunks}, ensure_ascii=False), encoding="utf-8")
+            n += 1
+    print(f"model_words written for {n} clips")
+
+
+async def collect(args, out: Path, clips):
+    from google import genai
+    client = genai.Client(api_key=load_key(Path(args.env_file)), http_options={"api_version": args.api_version})
+    config = {"response_modalities": ["AUDIO"], "output_audio_transcription": {}, "input_audio_transcription": {}}
+    if args.thinking_level:
+        config["thinking_config"] = {"thinking_level": args.thinking_level}
+    if args.system_instruction:
+        config["system_instruction"] = args.system_instruction
+    (out / "run.json").write_text(json.dumps({"model": args.model, "config": config, "root": str(args.root),
+                                              "overrides": {k: getattr(args, k) for k in PROTO_KEYS if getattr(args, k) is not None},
+                                              "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
+
+    def finished(c: Path) -> bool:
+        tp = out / c.parent.name / c.name / "timeline.json"
+        return tp.exists() and json.loads(tp.read_text(encoding="utf-8")).get("finished") is True
+
+    todo = [c for c in clips if args.overwrite or not finished(c)]
+    print(f"{len(clips)} clips, {len(todo)} to run, model {args.model}, parallel {args.parallel}", flush=True)
+    sem = asyncio.Semaphore(args.parallel)
+
+    async def one(c):
+        async with sem:
+            row = None
+            for attempt in range(args.retry + 1):
+                row = await run_clip(client, args.model, config, c, out / c.parent.name / c.name, args)
+                if not row["error"]:
+                    break
+                await asyncio.sleep(5 * (attempt + 1))
+            lat = round(row["onset"] - row["q_end"], 2) if row["onset"] is not None and row["q_end"] is not None else "-"
+            print(f"[{row['arm']}/{row['n']}] {row['script_id']} {row['duration']} s, answer after {lat} s, flags [{row['flags']}]"
+                  + (f", speech after the event {row['after']} s" if row["after"] is not None else "")
+                  + (f"  ERROR {row['error'][:80]}" if row["error"] else ""), flush=True)
+
+    await asyncio.gather(*(one(c) for c in todo))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", required=True, help="condition directory of render_dialogue.py: <root>/<arm>/<n>/script.json + lines/")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--model", default="gemini-3.8-live")
+    ap.add_argument("--arms", nargs="+", default=["st_unrelated", "st_related", "int", "clean"])
+    for k in PROTO_KEYS:
+        ap.add_argument(f"--{k}", type=float, default=None, help="override the script's protocol value")
+    ap.add_argument("--wait_s", type=float, default=2.0, help="listening time after audio_stream_end")
+    ap.add_argument("--chunk_ms", type=int, default=80)
+    ap.add_argument("--limit", type=int, default=0, help="scripts per arm (0 = all)")
+    ap.add_argument("--parallel", type=int, default=1)
+    ap.add_argument("--retry", type=int, default=1)
+    ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--system_instruction", default=None)
+    ap.add_argument("--thinking_level", default=None, choices=["low", "medium", "high"])
+    ap.add_argument("--no_words", action="store_true", help="skip the Whisper pass that fills model_words")
+    ap.add_argument("--words_only", action="store_true", help="only (re)fill model_words of an existing run")
+    ap.add_argument("--overwrite_words", action="store_true")
+    ap.add_argument("--asr_model", default="base.en")
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--merge_gap", type=float, default=1.0)
+    ap.add_argument("--api_version", default="v1beta")
+    ap.add_argument("--env_file", default=str(REPO / ".env"))
+    args = ap.parse_args()
+    root, out = Path(args.root), Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    clips = []
+    for arm in args.arms:
+        ds = sorted([p for p in (root / arm).iterdir() if (p / "script.json").exists()], key=lambda p: (len(p.name), p.name)) if (root / arm).is_dir() else []
+        clips += ds[: args.limit] if args.limit else ds
+    if not args.words_only:
+        asyncio.run(collect(args, out, clips))
+    if not args.no_words:
+        fill_words(out, args.arms, args)
+
+
+if __name__ == "__main__":
+    main()
