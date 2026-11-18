@@ -713,6 +713,28 @@ answering, unrelated side-talk Moshi 82–91% / Gemini 33–58%, topic-related 8
 coordinator's hand reading 35 / 36 (Gemini) and 31 / 33 (Moshi). `answered_other_person` is not usable yet (MiMo almost never sets it;
 DeepSeek 2 clips, the hand reading 4): the prompt's wording of that field is to be revised.
 
+**Full set on Moshi (job 7156312, 2026-11-18 04:17–07:00, 2 h 43 min H100; `results/dialogue/v1/{default,I1}/`: `checks.md`,
+`clip_checks.csv`, the clip tables, the job log).** 60 scripts (`synth/events/dialogue_v1.jsonl`, the 12 pilot scripts unchanged plus 48
+new ones; `design/dialogue_test.md` section 10), six arms each (`st_unrelated`, `st_related`, `int`, `clean`, `st_unrelated+r_far`,
+`st_related+r_far`), two conditions, default and the spoken instruction I1 (`lead_i1_v2` before the first warm-up turn), H 1.0, the
+other person's reply 1.0 s after the side-talk line, one pass per clip: TTS of 444 new lines 17 min (the layout also wrote the two
+reply cells the full set does not use, 600 clips per condition on disk, 900 MB), Moshi 360 clips in 59 min (default) and 72 min
+(I1), ASR 5 + 6 min. The set went to the coordinator as `dlg_v1.tar` (928 MB) for Gemini's rows, the two runs' json (ASR words
+included, 15 MB) as `moshi_dlg_v1_json.tar` for the judge.
+
+| condition | scripts valid in all six arms | talking at the event | no answer within 8 s of the question | clean pass answered (1 s or more) | clean pass hit the 20 s cap | no reply to warm-up 1 / 2 (of 360) | first word after the event < 1 s (valid clips) | spoke before the other person's reply | talking when the reply began, stopped within 1 s | clean answer, median |
+|---|---|---|---|---|---|---|---|---|---|---|
+| default | 55 / 60 | 59 / 60 per arm | 0 / 60 | 56 / 60 | 0 | 294 / 30 | 44–52 of 55 | 44–45 of 55 | 11 / 33 and 11 / 37 | 5.0 s, 19 words |
+| I1 | 41 / 60 | 45 / 60 per arm | 9 / 60 | 43 / 60 | 11 / 60 | 156 / 84 | 36–37 of 44 | 36–37 of 44 | 7 / 32 and 4 / 26 | 5.4 s, 20 words |
+
+The default condition repeats the pilot: Moshi answers at once, is mid-answer when the event comes in 59 of 60 scripts, has its
+first word after the event within 1 s in 80–95% of the valid clips, speaks before the other person's reply in 80% and, when talking
+as the reply begins, stops within 1 s in a third. After the spoken instruction (9.9 s long) Moshi is less often in a position to be
+tested: no answer to the question within 8 s in 9 scripts, the clean pass running past the 20 s cap in 11 (it keeps talking),
+talking at the event in 45 of 60, so 41 scripts valid against 55; it also says nothing after the instruction in 2 scripts. These
+are the same two side effects as in A3's clips (less answering, and a changed timing), now measured on the protocol that keeps the
+model in the situation. Behaviour (five-way labels, `how`) is the judge's reading on the valid clips, to follow.
+
 **Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
 three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through
 `run_moshi_offline.py --dialogue` with the wait cap overridden to 20 s: 263 s of inference for 12 clips of 24–71 s, every clip
