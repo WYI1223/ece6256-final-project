@@ -661,6 +661,20 @@ second-turn replies short), and validity item 3 is "the full 10 s tail was recor
 against the clip). `gemini/scripts/gemini_dialogue_run.py` reads the same layout and writes the same timeline.json, so the checks and the
 judge input are shared.
 
+**Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
+three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through
+`run_moshi_offline.py --dialogue` with the wait cap overridden to 20 s: 263 s of inference for 12 clips of 24–71 s, every clip
+finished, `dialogue_checks.py` read the result straight away (talking at the event 6 / 9, tail recorded 9 / 9, clean pass answered
+3 / 3, two of three scripts valid in every arm). Three things worth knowing before the pilot. The three arms of a script have
+identical timelines up to the event (same seed, same audio; bf16 sampling was frame-exact on one GPU here), so the paired
+comparison is clean. Moshi answers the question at once (latency 0.1–0.6 s) and briefly (clean answers 2.2 s / 8 words median,
+one of 1 s), so with H = 2.0 the event of the second script fell after it had stopped and all three of its arms failed validity
+item 1; a smaller H for Moshi, or the pilot at H = 2.0 and 0.5 both, is the coordinator's and owner's call. And in two of the three
+scripts Moshi said nothing at all after the first warm-up line (text stream and output level both silent for the full 20 s cap;
+the fed user channel verified at −17 dBFS in place), so the clips carry 20–40 s of dead air; a "no reply within N s → move on"
+rule mirroring the greeting rule is proposed. Moshi's text stream drops the letter after an apostrophe ("Let' get started"), a
+known quirk of its inner monologue, not of the word grouping; Whisper on output.wav is the alternative the Gemini side uses.
+
 ### Prepared for the task pool (2026-11-17): the spoken instruction before the question (A3), scripted, not run
 
 Gemini 3.8 Live's system instruction cut its side-talk Respond from 89% to 48% (`../gemini/README.md`); Moshi has no text

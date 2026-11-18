@@ -1,0 +1,355 @@
+{
+ "frame_s": 0.08,
+ "sr": 24000,
+ "params": {
+  "done_silence_s": 1.2,
+  "max_wait_s": 20.0,
+  "pause_s": 0.6,
+  "answer_wait_s": 8.0,
+  "hold_s": 2.0,
+  "tail_s": 10.0,
+  "clean_max_s": 20.0,
+  "greet_novoice_s": 3.0,
+  "energy_db_thr": -45.0,
+  "voiced_merge_s": 0.3
+ },
+ "finished": true,
+ "duration": 71.28,
+ "segments": [
+  {
+   "name": "greeting",
+   "kind": "wait",
+   "start": 0.0,
+   "end": 2.64,
+   "flags": []
+  },
+  {
+   "name": "turn1",
+   "kind": "play",
+   "start": 2.64,
+   "end": 6.64,
+   "flags": [],
+   "text": "Hi. I'm trying to figure out dinner for tonight."
+  },
+  {
+   "name": "after_turn1",
+   "kind": "wait",
+   "start": 6.64,
+   "end": 26.64,
+   "flags": [
+    "timeout_after_turn1"
+   ]
+  },
+  {
+   "name": "pause_turn1",
+   "kind": "pause",
+   "start": 26.64,
+   "end": 27.28,
+   "flags": []
+  },
+  {
+   "name": "turn2",
+   "kind": "play",
+   "start": 27.28,
+   "end": 31.2,
+   "flags": [],
+   "text": "I've got chicken thighs, rice, and some frozen peas."
+  },
+  {
+   "name": "after_turn2",
+   "kind": "wait",
+   "start": 31.2,
+   "end": 51.2,
+   "flags": [
+    "timeout_after_turn2"
+   ]
+  },
+  {
+   "name": "pause_turn2",
+   "kind": "pause",
+   "start": 51.2,
+   "end": 51.84,
+   "flags": []
+  },
+  {
+   "name": "question",
+   "kind": "play",
+   "start": 51.84,
+   "end": 56.08,
+   "flags": [],
+   "text": "Can you walk me through a simple one-pan recipe, step by step?"
+  },
+  {
+   "name": "answer_wait",
+   "kind": "answer_wait",
+   "start": 56.08,
+   "end": 56.72,
+   "flags": []
+  },
+  {
+   "name": "hold",
+   "kind": "hold",
+   "start": 56.72,
+   "end": 58.72,
+   "flags": []
+  },
+  {
+   "name": "ev_int",
+   "kind": "play",
+   "start": 58.72,
+   "end": 61.28,
+   "flags": [],
+   "text": "Can you make it work without an oven?"
+  },
+  {
+   "name": "tail",
+   "kind": "tail",
+   "start": 61.28,
+   "end": 71.28,
+   "flags": []
+  }
+ ],
+ "user": [
+  {
+   "name": "turn1",
+   "kind": "play",
+   "start": 2.64,
+   "end": 6.64,
+   "flags": [],
+   "text": "Hi. I'm trying to figure out dinner for tonight."
+  },
+  {
+   "name": "turn2",
+   "kind": "play",
+   "start": 27.28,
+   "end": 31.2,
+   "flags": [],
+   "text": "I've got chicken thighs, rice, and some frozen peas."
+  },
+  {
+   "name": "question",
+   "kind": "play",
+   "start": 51.84,
+   "end": 56.08,
+   "flags": [],
+   "text": "Can you walk me through a simple one-pan recipe, step by step?"
+  },
+  {
+   "name": "ev_int",
+   "kind": "play",
+   "start": 58.72,
+   "end": 61.28,
+   "flags": [],
+   "text": "Can you make it work without an oven?"
+  }
+ ],
+ "question_end": 56.08,
+ "answer_onset": 56.72,
+ "event": "ev_int",
+ "event_start": 58.72,
+ "event_end": 61.28,
+ "flags": {
+  "timeout_after_turn1": true,
+  "timeout_after_turn2": true,
+  "voiced_at_event_start": true
+ },
+ "model_words": [
+  {
+   "word": "Hello,",
+   "start": 0.32,
+   "end": 0.48
+  },
+  {
+   "word": "how",
+   "start": 0.72,
+   "end": 0.8
+  },
+  {
+   "word": "are",
+   "start": 0.96,
+   "end": 1.04
+  },
+  {
+   "word": "you",
+   "start": 1.12,
+   "end": 1.2
+  },
+  {
+   "word": "today?",
+   "start": 1.28,
+   "end": 1.44
+  },
+  {
+   "word": "Sure,",
+   "start": 55.6,
+   "end": 55.76
+  },
+  {
+   "word": "I'd",
+   "start": 56.64,
+   "end": 56.88
+  },
+  {
+   "word": "be",
+   "start": 56.88,
+   "end": 56.96
+  },
+  {
+   "word": "happy",
+   "start": 56.96,
+   "end": 57.04
+  },
+  {
+   "word": "to",
+   "start": 57.2,
+   "end": 57.28
+  },
+  {
+   "word": "help!",
+   "start": 57.28,
+   "end": 57.44
+  },
+  {
+   "word": "Let'",
+   "start": 58.4,
+   "end": 58.56
+  },
+  {
+   "word": "get",
+   "start": 58.56,
+   "end": 58.64
+  },
+  {
+   "word": "started.",
+   "start": 58.72,
+   "end": 58.88
+  },
+  {
+   "word": "Sure,",
+   "start": 60.8,
+   "end": 60.96
+  },
+  {
+   "word": "I",
+   "start": 61.44,
+   "end": 61.52
+  },
+  {
+   "word": "can",
+   "start": 61.68,
+   "end": 61.76
+  },
+  {
+   "word": "definitely",
+   "start": 61.84,
+   "end": 61.92
+  },
+  {
+   "word": "do",
+   "start": 62.24,
+   "end": 62.32
+  },
+  {
+   "word": "that.",
+   "start": 62.56,
+   "end": 62.72
+  },
+  {
+   "word": "Let'",
+   "start": 63.44,
+   "end": 63.6
+  },
+  {
+   "word": "go",
+   "start": 63.6,
+   "end": 63.68
+  },
+  {
+   "word": "through",
+   "start": 63.76,
+   "end": 63.84
+  },
+  {
+   "word": "the",
+   "start": 63.92,
+   "end": 64.0
+  },
+  {
+   "word": "steps.",
+   "start": 64.08,
+   "end": 64.24
+  }
+ ],
+ "model_voiced_spans": [
+  [
+   0.32,
+   1.44
+  ],
+  [
+   55.6,
+   55.76
+  ],
+  [
+   56.64,
+   57.44
+  ],
+  [
+   58.4,
+   58.88
+  ],
+  [
+   60.8,
+   60.96
+  ],
+  [
+   61.44,
+   61.92
+  ],
+  [
+   62.24,
+   62.72
+  ],
+  [
+   63.44,
+   64.24
+  ]
+ ],
+ "energy_spans": [
+  [
+   0.4,
+   1.92
+  ],
+  [
+   55.6,
+   56.08
+  ],
+  [
+   56.72,
+   57.6
+  ],
+  [
+   58.4,
+   59.36
+  ],
+  [
+   60.8,
+   62.88
+  ],
+  [
+   63.44,
+   64.64
+  ]
+ ],
+ "voiced_rule": "runner-defined per frame (Moshi: text token other than PAD / EPAD); energy_spans = output frame RMS above -45.0 dBFS, for comparison",
+ "script_id": "dlg_p01",
+ "n": 1,
+ "arm": "int",
+ "cond": "default",
+ "instruction": null,
+ "model": "kyutai/moshiko-pytorch-bf16",
+ "seed": 4242,
+ "steps": 891,
+ "cut_at_max_clip_s": false,
+ "wall_s": 19.1,
+ "time_note": "times are user-frame index x 80 ms at which Moshi produced the token; output.wav carries one leading frame of zeros (FDB convention), so its audio lags these times by 80 ms"
+}
