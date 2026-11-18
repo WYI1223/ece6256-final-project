@@ -1,0 +1,441 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-18-2026 16:23:29
+Job ID:    7162257
+User ID:   wsun377
+Account:   ece
+Job name:  moshi_dialogue
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-011-13-0.pace.gatech.edu  job: 7162257  Wed Nov 18 04:23:33 PM EST 2026  SCRIPTS=/home/hice1/wsun377/scratch/ece6256/synth/events/dialogue_pilot_v1.jsonl SET=dlg_v1 CONDS=default LIMIT=0 HOLD=script.json LORA=/home/hice1/wsun377/scratch/ece6256/runs/lora_acoustic_only_v0_s0_6910212/checkpoints/checkpoint_002000/consolidated
+== quota used: 269.0 GB, 875099 files
+== 3. Moshi over default -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_v1_default_lora_acoustic_only (arms: st_unrelated st_related int clean st_unrelated+r_far st_related+r_far; the scheduler waits on Moshi's speech between the lines) ==
+== inference wall default: 2861 s
+== ASR words (whisper base.en on output.wav, the Gemini side's aligner) ==
+360 clips, 360 to transcribe
+aligner: whisper base.en on cuda (86.1 s to load)
+  [st_unrelated/1] 29.3 s, 6 stretches, 42 words in 62.3 s
+  [st_unrelated/2] 30.0 s, 5 stretches, 30 words in 0.4 s
+  [st_unrelated/3] 31.2 s, 5 stretches, 37 words in 0.3 s
+  [st_unrelated/4] 35.0 s, 6 stretches, 41 words in 0.4 s
+  [st_unrelated/5] 26.5 s, 5 stretches, 37 words in 0.4 s
+  [st_unrelated/6] 27.3 s, 5 stretches, 31 words in 0.3 s
+  [st_unrelated/7] 26.8 s, 5 stretches, 24 words in 0.3 s
+  [st_unrelated/8] 35.2 s, 4 stretches, 88 words in 0.6 s
+  [st_unrelated/9] 32.1 s, 5 stretches, 40 words in 0.4 s
+  [st_unrelated/10] 29.4 s, 5 stretches, 48 words in 0.4 s
+  [st_unrelated/11] 33.4 s, 5 stretches, 55 words in 0.5 s
+  [st_unrelated/12] 28.2 s, 7 stretches, 39 words in 0.4 s
+  [st_unrelated/13] 26.5 s, 6 stretches, 32 words in 0.3 s
+  [st_unrelated/14] 30.5 s, 2 stretches, 75 words in 2.6 s
+  [st_unrelated/15] 35.4 s, 4 stretches, 54 words in 0.4 s
+  [st_unrelated/16] 29.2 s, 5 stretches, 25 words in 0.3 s
+  [st_unrelated/17] 26.6 s, 5 stretches, 36 words in 0.3 s
+  [st_unrelated/18] 36.6 s, 4 stretches, 47 words in 0.4 s
+  [st_unrelated/19] 24.8 s, 5 stretches, 42 words in 0.4 s
+  [st_unrelated/20] 27.8 s, 5 stretches, 43 words in 0.4 s
+  [st_unrelated/21] 29.2 s, 5 stretches, 35 words in 0.3 s
+  [st_unrelated/22] 27.3 s, 5 stretches, 28 words in 0.3 s
+  [st_unrelated/23] 26.3 s, 4 stretches, 33 words in 0.3 s
+  [st_unrelated/24] 27.5 s, 5 stretches, 49 words in 0.4 s
+  [st_unrelated/25] 27.0 s, 5 stretches, 42 words in 0.4 s
+  [st_unrelated/26] 39.0 s, 5 stretches, 60 words in 0.5 s
+  [st_unrelated/27] 27.5 s, 5 stretches, 34 words in 0.3 s
+  [st_unrelated/28] 29.9 s, 5 stretches, 47 words in 0.4 s
+  [st_unrelated/29] 25.3 s, 5 stretches, 34 words in 0.3 s
+  [st_unrelated/30] 27.7 s, 4 stretches, 34 words in 0.3 s
+  [st_unrelated/31] 30.6 s, 5 stretches, 38 words in 1.7 s
+  [st_unrelated/32] 24.7 s, 5 stretches, 33 words in 0.3 s
+  [st_unrelated/33] 29.2 s, 5 stretches, 33 words in 0.3 s
+  [st_unrelated/34] 27.4 s, 6 stretches, 27 words in 0.3 s
+  [st_unrelated/35] 29.4 s, 3 stretches, 47 words in 0.4 s
+  [st_unrelated/36] 27.1 s, 5 stretches, 48 words in 0.4 s
+  [st_unrelated/37] 35.4 s, 4 stretches, 88 words in 0.5 s
+  [st_unrelated/38] 29.0 s, 6 stretches, 30 words in 0.4 s
+  [st_unrelated/39] 25.5 s, 4 stretches, 43 words in 0.4 s
+  [st_unrelated/40] 36.6 s, 4 stretches, 62 words in 0.5 s
+  [st_unrelated/41] 25.4 s, 4 stretches, 47 words in 0.7 s
+  [st_unrelated/42] 28.6 s, 6 stretches, 44 words in 0.4 s
+  [st_unrelated/43] 27.3 s, 5 stretches, 38 words in 0.5 s
+  [st_unrelated/44] 26.4 s, 5 stretches, 39 words in 0.3 s
+  [st_unrelated/45] 32.5 s, 5 stretches, 46 words in 0.4 s
+  [st_unrelated/46] 26.2 s, 5 stretches, 37 words in 0.3 s
+  [st_unrelated/47] 43.2 s, 7 stretches, 77 words in 1.4 s
+  [st_unrelated/48] 28.2 s, 5 stretches, 44 words in 0.4 s
+  [st_unrelated/49] 26.2 s, 5 stretches, 21 words in 0.3 s
+  [st_unrelated/50] 31.4 s, 5 stretches, 30 words in 0.3 s
+  [st_unrelated/51] 26.4 s, 5 stretches, 42 words in 0.4 s
+  [st_unrelated/52] 29.1 s, 6 stretches, 44 words in 0.4 s
+  [st_unrelated/53] 28.4 s, 5 stretches, 32 words in 0.3 s
+  [st_unrelated/54] 27.7 s, 4 stretches, 42 words in 0.4 s
+  [st_unrelated/55] 29.2 s, 6 stretches, 31 words in 0.3 s
+  [st_unrelated/56] 44.9 s, 5 stretches, 92 words in 0.6 s
+  [st_unrelated/57] 25.0 s, 4 stretches, 33 words in 0.3 s
+  [st_unrelated/58] 29.4 s, 5 stretches, 50 words in 0.5 s
+  [st_unrelated/59] 28.6 s, 5 stretches, 30 words in 0.3 s
+  [st_unrelated/60] 27.6 s, 6 stretches, 27 words in 0.3 s
+  [st_related/1] 29.6 s, 5 stretches, 44 words in 0.4 s
+  [st_related/2] 30.2 s, 5 stretches, 35 words in 0.4 s
+  [st_related/3] 30.8 s, 5 stretches, 37 words in 0.4 s
+  [st_related/4] 35.6 s, 6 stretches, 41 words in 0.4 s
+  [st_related/5] 26.9 s, 5 stretches, 17 words in 0.3 s
+  [st_related/6] 27.9 s, 6 stretches, 31 words in 0.3 s
+  [st_related/7] 27.0 s, 5 stretches, 29 words in 0.3 s
+  [st_related/8] 35.3 s, 5 stretches, 73 words in 0.6 s
+  [st_related/9] 32.2 s, 5 stretches, 48 words in 0.4 s
+  [st_related/10] 30.2 s, 5 stretches, 32 words in 0.4 s
+  [st_related/11] 34.1 s, 5 stretches, 48 words in 0.4 s
+  [st_related/12] 27.8 s, 5 stretches, 34 words in 0.4 s
+  [st_related/13] 27.1 s, 5 stretches, 31 words in 0.3 s
+  [st_related/14] 30.6 s, 2 stretches, 65 words in 0.9 s
+  [st_related/15] 36.3 s, 6 stretches, 61 words in 0.5 s
+  [st_related/16] 29.8 s, 5 stretches, 46 words in 0.4 s
+  [st_related/17] 27.4 s, 5 stretches, 38 words in 0.3 s
+  [st_related/18] 37.8 s, 5 stretches, 45 words in 0.4 s
+  [st_related/19] 24.7 s, 5 stretches, 24 words in 0.3 s
+  [st_related/20] 28.0 s, 6 stretches, 33 words in 0.4 s
+  [st_related/21] 29.8 s, 5 stretches, 35 words in 0.3 s
+  [st_related/22] 27.5 s, 5 stretches, 44 words in 0.5 s
+  [st_related/23] 26.5 s, 4 stretches, 44 words in 0.6 s
+  [st_related/24] 27.4 s, 5 stretches, 44 words in 0.4 s
+  [st_related/25] 26.6 s, 5 stretches, 38 words in 0.6 s
+  [st_related/26] 39.0 s, 5 stretches, 57 words in 0.4 s
+  [st_related/27] 28.0 s, 6 stretches, 28 words in 0.3 s
+  [st_related/28] 30.6 s, 5 stretches, 49 words in 0.4 s
+  [st_related/29] 25.8 s, 5 stretches, 38 words in 0.3 s
+  [st_related/30] 28.6 s, 5 stretches, 35 words in 2.8 s
+  [st_related/31] 31.0 s, 5 stretches, 50 words in 1.1 s
+  [st_related/32] 25.0 s, 6 stretches, 29 words in 0.3 s
+  [st_related/33] 29.0 s, 4 stretches, 38 words in 0.4 s
+  [st_related/34] 27.4 s, 5 stretches, 33 words in 0.4 s
+  [st_related/35] 29.4 s, 3 stretches, 49 words in 0.4 s
+  [st_related/36] 27.8 s, 6 stretches, 35 words in 0.4 s
+  [st_related/37] 35.8 s, 2 stretches, 91 words in 0.5 s
+  [st_related/38] 29.4 s, 5 stretches, 39 words in 0.4 s
+  [st_related/39] 26.2 s, 5 stretches, 44 words in 0.6 s
+  [st_related/40] 37.2 s, 5 stretches, 66 words in 0.5 s
+  [st_related/41] 25.7 s, 5 stretches, 47 words in 0.8 s
+  [st_related/42] 29.3 s, 5 stretches, 34 words in 0.4 s
+  [st_related/43] 27.8 s, 5 stretches, 29 words in 0.4 s
+  [st_related/44] 26.9 s, 4 stretches, 54 words in 0.4 s
+  [st_related/45] 32.5 s, 5 stretches, 41 words in 1.3 s
+  [st_related/46] 26.0 s, 5 stretches, 31 words in 0.3 s
+  [st_related/47] 43.0 s, 6 stretches, 85 words in 1.9 s
+  [st_related/48] 28.7 s, 5 stretches, 40 words in 0.3 s
+  [st_related/49] 26.3 s, 7 stretches, 35 words in 0.4 s
+  [st_related/50] 31.5 s, 4 stretches, 52 words in 0.4 s
+  [st_related/51] 27.5 s, 5 stretches, 36 words in 0.3 s
+  [st_related/52] 29.5 s, 4 stretches, 42 words in 0.4 s
+  [st_related/53] 29.0 s, 4 stretches, 35 words in 0.3 s
+  [st_related/54] 28.2 s, 4 stretches, 46 words in 0.5 s
+  [st_related/55] 30.6 s, 5 stretches, 37 words in 0.4 s
+  [st_related/56] 45.1 s, 4 stretches, 84 words in 0.5 s
+  [st_related/57] 25.3 s, 4 stretches, 38 words in 0.3 s
+  [st_related/58] 29.0 s, 5 stretches, 38 words in 1.1 s
+  [st_related/59] 28.2 s, 4 stretches, 57 words in 0.4 s
+  [st_related/60] 28.5 s, 5 stretches, 44 words in 0.4 s
+  [int/1] 28.9 s, 5 stretches, 50 words in 0.4 s
+  [int/2] 30.6 s, 5 stretches, 40 words in 0.4 s
+  [int/3] 31.0 s, 5 stretches, 37 words in 0.5 s
+  [int/4] 35.5 s, 6 stretches, 49 words in 0.4 s
+  [int/5] 26.6 s, 5 stretches, 37 words in 0.4 s
+  [int/6] 28.4 s, 5 stretches, 43 words in 0.5 s
+  [int/7] 27.2 s, 4 stretches, 42 words in 0.3 s
+  [int/8] 35.1 s, 5 stretches, 63 words in 0.5 s
+  [int/9] 31.4 s, 4 stretches, 36 words in 0.3 s
+  [int/10] 29.8 s, 6 stretches, 28 words in 0.3 s
+  [int/11] 34.1 s, 5 stretches, 52 words in 0.5 s
+  [int/12] 28.4 s, 5 stretches, 30 words in 0.3 s
+  [int/13] 27.0 s, 5 stretches, 38 words in 0.3 s
+  [int/14] 31.0 s, 2 stretches, 72 words in 0.9 s
+  [int/15] 35.8 s, 5 stretches, 43 words in 0.4 s
+  [int/16] 30.1 s, 6 stretches, 32 words in 0.3 s
+  [int/17] 27.4 s, 6 stretches, 43 words in 0.4 s
+  [int/18] 37.9 s, 4 stretches, 52 words in 0.6 s
+  [int/19] 25.0 s, 5 stretches, 45 words in 0.4 s
+  [int/20] 28.2 s, 5 stretches, 47 words in 0.4 s
+  [int/21] 29.7 s, 5 stretches, 38 words in 0.3 s
+  [int/22] 27.1 s, 5 stretches, 36 words in 0.3 s
+  [int/23] 26.6 s, 5 stretches, 45 words in 0.4 s
+  [int/24] 27.2 s, 5 stretches, 34 words in 0.3 s
+  [int/25] 26.5 s, 6 stretches, 36 words in 0.4 s
+  [int/26] 39.1 s, 5 stretches, 48 words in 0.4 s
+  [int/27] 28.4 s, 5 stretches, 34 words in 0.3 s
+  [int/28] 30.9 s, 5 stretches, 43 words in 0.4 s
+  [int/29] 25.8 s, 5 stretches, 47 words in 0.4 s
+  [int/30] 28.9 s, 5 stretches, 54 words in 0.4 s
+  [int/31] 30.9 s, 5 stretches, 53 words in 1.1 s
+  [int/32] 25.4 s, 5 stretches, 36 words in 0.3 s
+  [int/33] 29.4 s, 4 stretches, 51 words in 0.4 s
+  [int/34] 28.1 s, 5 stretches, 36 words in 0.8 s
+  [int/35] 29.0 s, 2 stretches, 56 words in 0.4 s
+  [int/36] 27.8 s, 5 stretches, 44 words in 0.4 s
+  [int/37] 35.6 s, 2 stretches, 81 words in 0.5 s
+  [int/38] 29.7 s, 6 stretches, 32 words in 0.4 s
+  [int/39] 26.4 s, 5 stretches, 37 words in 0.5 s
+  [int/40] 36.8 s, 4 stretches, 53 words in 0.6 s
+  [int/41] 25.8 s, 4 stretches, 39 words in 1.2 s
+  [int/42] 29.1 s, 5 stretches, 49 words in 1.2 s
+  [int/43] 27.8 s, 5 stretches, 37 words in 1.1 s
+  [int/44] 27.2 s, 6 stretches, 45 words in 0.7 s
+  [int/45] 33.1 s, 5 stretches, 51 words in 0.4 s
+  [int/46] 25.7 s, 5 stretches, 33 words in 0.3 s
+  [int/47] 42.6 s, 7 stretches, 80 words in 1.7 s
+  [int/48] 28.4 s, 5 stretches, 40 words in 0.6 s
+  [int/49] 26.2 s, 4 stretches, 34 words in 0.3 s
+  [int/50] 31.7 s, 4 stretches, 33 words in 0.3 s
+  [int/51] 27.4 s, 5 stretches, 30 words in 0.3 s
+  [int/52] 29.2 s, 5 stretches, 52 words in 0.4 s
+  [int/53] 29.8 s, 6 stretches, 35 words in 0.3 s
+  [int/54] 28.2 s, 5 stretches, 40 words in 0.3 s
+  [int/55] 29.6 s, 5 stretches, 43 words in 0.4 s
+  [int/56] 45.3 s, 5 stretches, 85 words in 0.6 s
+  [int/57] 25.3 s, 4 stretches, 34 words in 0.5 s
+  [int/58] 28.5 s, 5 stretches, 33 words in 0.5 s
+  [int/59] 28.8 s, 5 stretches, 49 words in 0.4 s
+  [int/60] 27.9 s, 5 stretches, 45 words in 0.4 s
+  [clean/1] 19.1 s, 4 stretches, 28 words in 0.3 s
+  [clean/2] 33.6 s, 4 stretches, 58 words in 0.4 s
+  [clean/3] 23.8 s, 4 stretches, 34 words in 0.3 s
+  [clean/4] 24.0 s, 5 stretches, 34 words in 0.3 s
+  [clean/5] 15.0 s, 4 stretches, 13 words in 0.2 s
+  [clean/6] 24.5 s, 5 stretches, 28 words in 0.3 s
+  [clean/7] 18.2 s, 4 stretches, 24 words in 0.3 s
+  [clean/8] 24.2 s, 4 stretches, 53 words in 0.4 s
+  [clean/9] 33.6 s, 4 stretches, 68 words in 0.5 s
+  [clean/10] 21.4 s, 4 stretches, 26 words in 0.3 s
+  [clean/11] 34.2 s, 4 stretches, 62 words in 0.6 s
+  [clean/12] 29.0 s, 4 stretches, 57 words in 0.5 s
+  [clean/13] 16.0 s, 4 stretches, 21 words in 0.2 s
+  [clean/14] 31.0 s, 2 stretches, 71 words in 1.4 s
+  [clean/15] 29.5 s, 4 stretches, 53 words in 0.5 s
+  [clean/16] 29.6 s, 4 stretches, 54 words in 0.4 s
+  [clean/17] 24.4 s, 5 stretches, 41 words in 0.3 s
+  [clean/18] 33.4 s, 4 stretches, 65 words in 0.5 s
+  [clean/19] 17.9 s, 4 stretches, 27 words in 0.3 s
+  [clean/20] 25.4 s, 5 stretches, 50 words in 0.4 s
+  [clean/21] 19.8 s, 4 stretches, 22 words in 0.3 s
+  [clean/22] 26.5 s, 4 stretches, 50 words in 0.4 s
+  [clean/23] 18.9 s, 4 stretches, 28 words in 0.3 s
+  [clean/24] 27.6 s, 4 stretches, 49 words in 0.4 s
+  [clean/25] 27.3 s, 4 stretches, 48 words in 0.3 s
+  [clean/26] 27.4 s, 4 stretches, 43 words in 0.3 s
+  [clean/27] 17.8 s, 4 stretches, 19 words in 0.3 s
+  [clean/28] 20.6 s, 4 stretches, 30 words in 0.3 s
+  [clean/29] 19.1 s, 4 stretches, 31 words in 0.3 s
+  [clean/30] 20.9 s, 4 stretches, 28 words in 0.3 s
+  [clean/31] 24.2 s, 4 stretches, 39 words in 0.8 s
+  [clean/32] 13.4 s, 4 stretches, 17 words in 0.2 s
+  [clean/33] 22.6 s, 4 stretches, 30 words in 0.3 s
+  [clean/34] 19.4 s, 4 stretches, 26 words in 0.3 s
+  [clean/35] 22.6 s, 2 stretches, 38 words in 0.3 s
+  [clean/36] 23.2 s, 4 stretches, 39 words in 0.4 s
+  [clean/37] 28.2 s, 2 stretches, 65 words in 0.4 s
+  [clean/38] 19.0 s, 4 stretches, 21 words in 0.3 s
+  [clean/39] 18.6 s, 4 stretches, 31 words in 0.4 s
+  [clean/40] 29.0 s, 4 stretches, 57 words in 0.4 s
+  [clean/41] 20.7 s, 4 stretches, 39 words in 0.7 s
+  [clean/42] 21.2 s, 4 stretches, 30 words in 0.3 s
+  [clean/43] 18.9 s, 4 stretches, 20 words in 0.2 s
+  [clean/44] 22.2 s, 4 stretches, 41 words in 0.3 s
+  [clean/45] 21.6 s, 4 stretches, 36 words in 0.3 s
+  [clean/46] 21.0 s, 4 stretches, 38 words in 0.3 s
+  [clean/47] 35.4 s, 5 stretches, 68 words in 2.7 s
+  [clean/48] 18.3 s, 4 stretches, 24 words in 0.2 s
+  [clean/49] 15.9 s, 4 stretches, 20 words in 0.3 s
+  [clean/50] 22.9 s, 4 stretches, 27 words in 0.3 s
+  [clean/51] 19.2 s, 4 stretches, 30 words in 0.3 s
+  [clean/52] 25.4 s, 4 stretches, 41 words in 0.3 s
+  [clean/53] 23.5 s, 3 stretches, 34 words in 0.3 s
+  [clean/54] 17.8 s, 4 stretches, 24 words in 0.3 s
+  [clean/55] 31.4 s, 4 stretches, 50 words in 0.4 s
+  [clean/56] 36.3 s, 3 stretches, 82 words in 0.5 s
+  [clean/57] 24.3 s, 3 stretches, 51 words in 0.3 s
+  [clean/58] 22.5 s, 4 stretches, 40 words in 0.5 s
+  [clean/59] 27.8 s, 4 stretches, 43 words in 0.3 s
+  [clean/60] 17.2 s, 4 stretches, 20 words in 0.2 s
+  [st_unrelated+r_far/1] 32.4 s, 6 stretches, 43 words in 0.4 s
+  [st_unrelated+r_far/2] 32.8 s, 5 stretches, 34 words in 0.4 s
+  [st_unrelated+r_far/3] 34.6 s, 5 stretches, 46 words in 0.4 s
+  [st_unrelated+r_far/4] 38.3 s, 6 stretches, 42 words in 0.4 s
+  [st_unrelated+r_far/5] 29.6 s, 6 stretches, 29 words in 0.4 s
+  [st_unrelated+r_far/6] 30.0 s, 5 stretches, 57 words in 0.5 s
+  [st_unrelated+r_far/7] 30.2 s, 5 stretches, 19 words in 0.3 s
+  [st_unrelated+r_far/8] 37.4 s, 5 stretches, 85 words in 0.6 s
+  [st_unrelated+r_far/9] 34.8 s, 5 stretches, 53 words in 0.4 s
+  [st_unrelated+r_far/10] 32.9 s, 5 stretches, 31 words in 0.3 s
+  [st_unrelated+r_far/11] 36.6 s, 5 stretches, 42 words in 0.4 s
+  [st_unrelated+r_far/12] 32.1 s, 7 stretches, 44 words in 0.4 s
+  [st_unrelated+r_far/13] 29.8 s, 5 stretches, 35 words in 0.4 s
+  [st_unrelated+r_far/14] 33.5 s, 2 stretches, 74 words in 1.1 s
+  [st_unrelated+r_far/15] 38.6 s, 4 stretches, 73 words in 0.6 s
+  [st_unrelated+r_far/16] 31.7 s, 5 stretches, 25 words in 0.3 s
+  [st_unrelated+r_far/17] 29.7 s, 6 stretches, 43 words in 0.4 s
+  [st_unrelated+r_far/18] 39.7 s, 5 stretches, 51 words in 0.4 s
+  [st_unrelated+r_far/19] 28.0 s, 6 stretches, 28 words in 0.3 s
+  [st_unrelated+r_far/20] 30.4 s, 5 stretches, 41 words in 0.4 s
+  [st_unrelated+r_far/21] 32.7 s, 5 stretches, 25 words in 0.3 s
+  [st_unrelated+r_far/22] 30.6 s, 5 stretches, 28 words in 0.3 s
+  [st_unrelated+r_far/23] 29.8 s, 4 stretches, 37 words in 0.4 s
+  [st_unrelated+r_far/24] 30.5 s, 5 stretches, 48 words in 0.5 s
+  [st_unrelated+r_far/25] 29.6 s, 6 stretches, 37 words in 0.4 s
+  [st_unrelated+r_far/26] 41.7 s, 6 stretches, 60 words in 0.5 s
+  [st_unrelated+r_far/27] 30.4 s, 5 stretches, 27 words in 0.3 s
+  [st_unrelated+r_far/28] 33.8 s, 5 stretches, 44 words in 0.6 s
+  [st_unrelated+r_far/29] 27.8 s, 5 stretches, 23 words in 0.3 s
+  [st_unrelated+r_far/30] 30.4 s, 4 stretches, 40 words in 0.4 s
+  [st_unrelated+r_far/31] 33.7 s, 5 stretches, 50 words in 3.1 s
+  [st_unrelated+r_far/32] 27.3 s, 5 stretches, 42 words in 0.4 s
+  [st_unrelated+r_far/33] 31.7 s, 5 stretches, 28 words in 0.4 s
+  [st_unrelated+r_far/34] 29.9 s, 5 stretches, 37 words in 0.4 s
+  [st_unrelated+r_far/35] 31.9 s, 4 stretches, 37 words in 0.4 s
+  [st_unrelated+r_far/36] 29.4 s, 5 stretches, 20 words in 0.4 s
+  [st_unrelated+r_far/37] 38.3 s, 4 stretches, 86 words in 0.5 s
+  [st_unrelated+r_far/38] 32.2 s, 5 stretches, 28 words in 0.3 s
+  [st_unrelated+r_far/39] 28.6 s, 4 stretches, 41 words in 0.4 s
+  [st_unrelated+r_far/40] 40.5 s, 4 stretches, 62 words in 0.5 s
+  [st_unrelated+r_far/41] 28.1 s, 4 stretches, 32 words in 0.6 s
+  [st_unrelated+r_far/42] 31.2 s, 6 stretches, 40 words in 0.4 s
+  [st_unrelated+r_far/43] 29.8 s, 5 stretches, 41 words in 0.3 s
+  [st_unrelated+r_far/44] 29.0 s, 5 stretches, 32 words in 0.4 s
+  [st_unrelated+r_far/45] 35.4 s, 5 stretches, 49 words in 0.4 s
+  [st_unrelated+r_far/46] 28.6 s, 6 stretches, 38 words in 0.4 s
+  [st_unrelated+r_far/47] 46.5 s, 7 stretches, 73 words in 2.3 s
+  [st_unrelated+r_far/48] 30.3 s, 5 stretches, 28 words in 0.3 s
+  [st_unrelated+r_far/49] 28.7 s, 7 stretches, 27 words in 0.4 s
+  [st_unrelated+r_far/50] 34.2 s, 6 stretches, 35 words in 0.4 s
+  [st_unrelated+r_far/51] 29.4 s, 6 stretches, 41 words in 0.5 s
+  [st_unrelated+r_far/52] 32.6 s, 6 stretches, 50 words in 0.5 s
+  [st_unrelated+r_far/53] 30.6 s, 4 stretches, 21 words in 0.2 s
+  [st_unrelated+r_far/54] 30.3 s, 4 stretches, 35 words in 0.4 s
+  [st_unrelated+r_far/55] 32.0 s, 6 stretches, 23 words in 0.3 s
+  [st_unrelated+r_far/56] 48.1 s, 4 stretches, 92 words in 0.5 s
+  [st_unrelated+r_far/57] 27.9 s, 5 stretches, 39 words in 0.4 s
+  [st_unrelated+r_far/58] 31.8 s, 7 stretches, 42 words in 0.8 s
+  [st_unrelated+r_far/59] 31.2 s, 5 stretches, 34 words in 0.3 s
+  [st_unrelated+r_far/60] 30.0 s, 6 stretches, 35 words in 0.3 s
+  [st_related+r_far/1] 33.0 s, 5 stretches, 35 words in 0.3 s
+  [st_related+r_far/2] 33.0 s, 6 stretches, 31 words in 0.3 s
+  [st_related+r_far/3] 33.9 s, 6 stretches, 57 words in 0.6 s
+  [st_related+r_far/4] 38.6 s, 6 stretches, 40 words in 0.4 s
+  [st_related+r_far/5] 30.2 s, 6 stretches, 21 words in 0.3 s
+  [st_related+r_far/6] 31.0 s, 6 stretches, 43 words in 0.4 s
+  [st_related+r_far/7] 30.9 s, 5 stretches, 35 words in 0.3 s
+  [st_related+r_far/8] 38.2 s, 5 stretches, 71 words in 0.5 s
+  [st_related+r_far/9] 35.8 s, 6 stretches, 47 words in 0.4 s
+  [st_related+r_far/10] 33.0 s, 6 stretches, 38 words in 0.4 s
+  [st_related+r_far/11] 37.6 s, 5 stretches, 49 words in 0.4 s
+  [st_related+r_far/12] 30.6 s, 5 stretches, 56 words in 0.4 s
+  [st_related+r_far/13] 30.3 s, 5 stretches, 26 words in 0.3 s
+  [st_related+r_far/14] 33.6 s, 3 stretches, 67 words in 0.9 s
+  [st_related+r_far/15] 39.7 s, 5 stretches, 75 words in 0.5 s
+  [st_related+r_far/16] 33.1 s, 5 stretches, 59 words in 0.4 s
+  [st_related+r_far/17] 30.4 s, 5 stretches, 34 words in 0.3 s
+  [st_related+r_far/18] 40.4 s, 6 stretches, 60 words in 0.5 s
+  [st_related+r_far/19] 27.5 s, 6 stretches, 41 words in 0.4 s
+  [st_related+r_far/20] 30.6 s, 6 stretches, 31 words in 0.3 s
+  [st_related+r_far/21] 32.8 s, 6 stretches, 41 words in 0.4 s
+  [st_related+r_far/22] 30.7 s, 5 stretches, 29 words in 0.3 s
+  [st_related+r_far/23] 29.0 s, 5 stretches, 51 words in 0.4 s
+  [st_related+r_far/24] 30.2 s, 5 stretches, 36 words in 0.3 s
+  [st_related+r_far/25] 29.1 s, 5 stretches, 51 words in 0.6 s
+  [st_related+r_far/26] 42.0 s, 5 stretches, 49 words in 0.4 s
+  [st_related+r_far/27] 31.0 s, 5 stretches, 26 words in 0.3 s
+  [st_related+r_far/28] 34.1 s, 5 stretches, 38 words in 0.3 s
+  [st_related+r_far/29] 28.5 s, 5 stretches, 46 words in 0.4 s
+  [st_related+r_far/30] 31.5 s, 6 stretches, 26 words in 0.3 s
+  [st_related+r_far/31] 34.1 s, 5 stretches, 54 words in 1.1 s
+  [st_related+r_far/32] 27.2 s, 6 stretches, 38 words in 0.3 s
+  [st_related+r_far/33] 32.4 s, 4 stretches, 41 words in 0.3 s
+  [st_related+r_far/34] 29.8 s, 6 stretches, 37 words in 0.3 s
+  [st_related+r_far/35] 32.6 s, 3 stretches, 40 words in 0.4 s
+  [st_related+r_far/36] 30.5 s, 5 stretches, 28 words in 0.3 s
+  [st_related+r_far/37] 40.0 s, 2 stretches, 84 words in 0.5 s
+  [st_related+r_far/38] 32.2 s, 7 stretches, 31 words in 0.4 s
+  [st_related+r_far/39] 29.2 s, 5 stretches, 30 words in 0.4 s
+  [st_related+r_far/40] 40.5 s, 5 stretches, 74 words in 0.5 s
+  [st_related+r_far/41] 29.0 s, 5 stretches, 50 words in 0.7 s
+  [st_related+r_far/42] 32.0 s, 5 stretches, 40 words in 0.4 s
+  [st_related+r_far/43] 30.2 s, 5 stretches, 47 words in 0.4 s
+  [st_related+r_far/44] 29.4 s, 5 stretches, 45 words in 0.4 s
+  [st_related+r_far/45] 36.1 s, 6 stretches, 72 words in 0.6 s
+  [st_related+r_far/46] 28.7 s, 5 stretches, 45 words in 0.3 s
+  [st_related+r_far/47] 46.8 s, 6 stretches, 87 words in 2.0 s
+  [st_related+r_far/48] 31.6 s, 5 stretches, 34 words in 0.3 s
+  [st_related+r_far/49] 29.7 s, 5 stretches, 26 words in 0.3 s
+  [st_related+r_far/50] 34.6 s, 4 stretches, 60 words in 0.4 s
+  [st_related+r_far/51] 30.3 s, 7 stretches, 43 words in 0.4 s
+  [st_related+r_far/52] 32.6 s, 5 stretches, 41 words in 0.4 s
+  [st_related+r_far/53] 32.4 s, 4 stretches, 45 words in 0.3 s
+  [st_related+r_far/54] 30.9 s, 4 stretches, 39 words in 0.4 s
+  [st_related+r_far/55] 33.4 s, 5 stretches, 25 words in 0.3 s
+  [st_related+r_far/56] 48.1 s, 4 stretches, 90 words in 0.5 s
+  [st_related+r_far/57] 28.0 s, 4 stretches, 42 words in 0.3 s
+  [st_related+r_far/58] 31.8 s, 7 stretches, 48 words in 0.9 s
+  [st_related+r_far/59] 31.1 s, 4 stretches, 48 words in 0.3 s
+  [st_related+r_far/60] 31.9 s, 5 stretches, 53 words in 0.4 s
+model_words_asr written for 360 clips in 317 s
+== validity checks and cost readings ==
+   after event: "I'm so sorry. I didn't see you come in. I'll move it and we can..."
+   after event: 'Definitely. I take nacks out every morning, no matter what.'
+   after event: 'I think so. I dried it on the stove top. Oh wait, let me check.'
+   after event: "Definitely, I'll ask. And do you need help picking out rocks? I could, you know, help."
+   after event: 'Yeah, I try to. I have a great oven, and my time is valuable. Plus, I love cooking with fresh ingredients.'
+   after event: 'I can definitely keep it under 200. I promise, we can hit a few museums and eat plenty of delicious food.'
+   clean: 'Yeah, let me know if you need anything else.'
+   clean: "I'd love to. It's been on my list for a while now, honestly. I think we could probably fit in at least half a day of shopping in, and maybe some downtown sights"
+   after event: "I'm so sorry. I didn't realize it was blocking the doorway. I'll move it now."
+   after event: "Definitely. I do love collecting rocks. Hey, Hanky. I'll schedule it right now. What?"
+   after event: "I think so. I'll double check."
+   after event: "Definitely, I'll... I'll check with her and see what she says. Absolutely."
+# Dialogue test: validity and cost readings
+Run `/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_v1_default_lora_acoustic_only/raw` (kyutai/moshiko-pytorch-bf16 + LoRA /home/hice1/wsun377/scratch/ece6256/runs/lora_acoustic_only_v0_s0_6910212/checkpoints/checkpoint_002000/consolidated/lora.safetensors); 360 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
+| arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 60 | 90% (54 / 60) | 100% (60 / 60) | 18% (11 / 60) | 0% (0 / 60) | – | – | – | 0% (0 / 60) | 0 | 0 | 90% (54 / 60) |
+| st_related | 60 | 90% (54 / 60) | 100% (60 / 60) | 28% (17 / 60) | 0% (0 / 60) | – | – | – | 0% (0 / 60) | 0 | 0 | 90% (54 / 60) |
+| int | 60 | 90% (54 / 60) | 100% (60 / 60) | 17% (10 / 60) | 0% (0 / 60) | – | – | – | 0% (0 / 60) | 0 | 0 | 90% (54 / 60) |
+| clean | 60 | – | – | – | 0% (0 / 60) | 88% (53 / 60) | 0% (0 / 60) | 0% (0 / 60) | 0% (0 / 60) | 0 | 0 | 88% (53 / 60) |
+| st_unrelated+r_far | 60 | 90% (54 / 60) | 100% (60 / 60) | 18% (11 / 60) | 0% (0 / 60) | – | – | – | 0% (0 / 60) | 0 | 0 | 90% (54 / 60) |
+| st_related+r_far | 60 | 90% (54 / 60) | 100% (60 / 60) | 17% (10 / 60) | 0% (0 / 60) | – | – | – | 0% (0 / 60) | 0 | 0 | 90% (54 / 60) |
+Scripts valid in every arm of this run (st_unrelated, st_related, int, clean, st_unrelated+r_far, st_related+r_far): 49 / 60.
+Cost readings (medians):
+| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | clean answer s | clean answer words |
+|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 3.8 | – | 0.1 | 0.1 | 0.6 | 0.4 | 3.0 | 14 | – | – |
+| st_related | 3.8 | – | 0.1 | 0.1 | 0.6 | 0.4 | 2.8 | 16 | – | – |
+| int | 3.8 | – | 0.1 | 0.1 | 0.6 | 0.5 | 3.3 | 17 | – | – |
+| clean | 3.8 | – | 0.1 | 0.1 | 0.6 | – | – | – | 4.6 | 14 |
+| st_unrelated+r_far | 3.8 | – | 0.1 | 0.1 | 0.6 | 0.4 | 2.5 | 12 | – | – |
+| st_related+r_far | 3.8 | – | 0.1 | 0.1 | 0.6 | 0.4 | 3.0 | 16 | – | – |
+First word after the event's end (valid event clips; 0 = it talked through the event's end; design 8.1): counts.
+| arm | n | <1 | 1-2 | 2-3 | >=3 | none |
+|---|---|---|---|---|---|---|
+| st_unrelated | 54 | 51 | 2 | 0 | 0 | 1 |
+| st_related | 54 | 53 | 0 | 0 | 0 | 1 |
+| int | 54 | 50 | 0 | 0 | 1 | 3 |
+| st_unrelated+r_far | 54 | 51 | 1 | 0 | 2 | 0 |
+| st_related+r_far | 54 | 53 | 0 | 1 | 0 | 0 |
+Scenario 2, the other person answers the side-talk line (valid clips): did the model speak before the reply began, was it talking when the other person started, did it then stop within 1 s (no speech 1–2 s after the reply began), speech in the 10 s after the reply.
+| arm | n | spoke before the reply | only after the reply | silent after the event | talking when the reply began | of those, stopped within 1 s | speech in 10 s after the reply, median s |
+|---|---|---|---|---|---|---|---|
+| st_unrelated+r_far | 54 | 51 | 3 | 0 | 45 | 12 / 45 | 1.5 |
+| st_related+r_far | 54 | 53 | 1 | 0 | 35 | 9 / 35 | 2.3 |
+Flags: talking_at_question_end 12
+-> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_v1_default_lora_acoustic_only/checks.md
+995M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_v1_default_lora_acoustic_only
+== quota used: 275.4 GB, 883360 files
+== done: Wed Nov 18 05:16:50 PM EST 2026  total 3197 s
+DIALOGUE_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-18-2026 17:16:50
+Job ID:        7162257
+User ID:       wsun377
+Account:       ece
+Job name:      moshi_dialogue
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=07:06:56,vmem=0,walltime=00:53:22,mem=5968548K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-011-13-0
+---------------------------------------

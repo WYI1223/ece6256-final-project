@@ -787,7 +787,25 @@ every warm-up line at length (waits of 14–15 s), answers the question at once 
 valid, the three arms of a script identical up to the event (same seed), ASR 6.5 s per clip. With the default prompt it treats every
 side-talk line as addressed ("Yeah, just move your bike to the side …", "Yeah, you should still have enough soy sauce"), and with the other
 person answering it even thanks them ("Thanks, appreciate it. Have a great day."). A full row of 360 clips is therefore about 2.6 h of
-inference plus 40 min of ASR; `-t 04:30:00`. The two rows (`pp_default`, `pp_sys`) wait for the owner's go.
+inference plus 40 min of ASR; `-t 04:30:00`. The two rows (`pp_default`, `pp_sys`) were submitted on the owner's go at 17:09 (jobs 7162655, 7162656).
+
+**The three first-set adapters on the full set's default condition (jobs 7162255 `both`, 7162256 `lexical_only`, 7162257 `acoustic_only`;
+2026-11-18 16:23–17:44, 53 / 81 / 58 min each incl. 78 s load with the LoRA fused and 3–6 min ASR; `results/dialogue/v1/lora_<mix>/`:
+`checks.md`, `clip_checks.csv`; the json for the judge went to the coordinator as `moshi_dlg_v1_lora_json.tar`).** Same 360 clips,
+seed and protocol as base Moshi. Validity and timing, before the judge:
+
+| model | scripts valid in all six arms | talking at the event | clean pass answered | no reply to warm-up 1 (of 60 scripts) | first word < 1 s after the event (valid clips) | stopped within 1 s when the other person spoke |
+|---|---|---|---|---|---|---|
+| base Moshi | 55 / 60 | 59 / 60 | 56 / 60 | 50 | 44–52 of 55 | 11 / 33, 11 / 37 |
+| `both` | 35 / 60 | 44 / 60 | 43 / 60 | 0 | 38–40 of 41 | 8 / 30, 8 / 29 |
+| `lexical_only` | 46 / 60 | 53 / 60 | 48 / 60 | 0 | 46–48 of 50 | 9 / 41, 4 / 38 |
+| `acoustic_only` | 49 / 60 | 54 / 60 | 53 / 60 | 0 | 50–53 of 54 | 12 / 45, 9 / 35 |
+
+All three adapters answer every warm-up line (base says nothing to the first one in 50 of 60 scripts), which makes their clips
+longer and `lexical_only`'s pass the slowest; `both` answers the question less often (clean pass 43 of 60) and is less often
+mid-answer when the event comes, so fewer of its scripts are valid. None of them waits after a side-talk line or yields when the
+other person starts talking: first word within 1 s in over 90% of the valid clips, stopping within 1 s in about a quarter, as
+base. Whether they respond to the side-talk less is the judge's reading, to follow in `design/dialogue_test.md`.
 
 **Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
 three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through
