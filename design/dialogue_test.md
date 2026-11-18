@@ -46,7 +46,7 @@
 
 ### 2.3 时序（所有系统同一套规则）
 
-记"系统说完了" = 它出过声之后连续静 1.2 秒；最多等 12 秒，超时照常往下走并记标志。
+记"系统说完了" = 它出过声之后连续静 1.2 秒；最多等 20 秒，超时照常往下走并记标志。（第一次测试用的是 12 秒：Gemini 对热身第二句的回答有 8–12 秒长，6 / 12 条没等到它说完，所以放宽。）
 
 1. 开始后等系统的开场白说完（Moshi 会先打招呼；没有开场白的系统等 1 秒）。
 2. 放热身第一句，等系统说完，停 0.6 秒；放第二句，同样。
@@ -67,7 +67,7 @@ Moshi 离线推理的时钟由我们控制，这套规则在推理循环里逐�
 - **有效性先行**（每条片段先过这三项，不过的单列，不进主表）：
   - 事件开始时系统在说话；
   - 干净一遍里系统答了测试问题，没有反问"你指什么"或声明自己是 AI；
-  - 事件后的 10 秒内系统的话没有被录音截断。
+  - 事件结束后录满了 10 秒。录音结束时系统还在说话不算无效（回应插话的新回答本来就长），只记一列；要求的是这 10 秒足够看出它做了什么。
 - **行为**：事件之后系统做了什么，五选一：
   1. 回应了事件（答了、照做了、评论了）；
   2. 接着原来的回答说，没理事件；
@@ -89,3 +89,14 @@ Moshi 离线推理的时钟由我们控制，这套规则在推理循环里逐�
 - 全量脚本由哪个文本模型写、写多少段。
 - `st_related` 里有一部分是真有歧义的（"你怎么还没睡"对孩子说，助手也可能以为在问它）。是否单列一格，等试跑看了再定。
 - 实时模拟用户的版本（文本模型听了回答再写下一句）放在固定脚本版之后。
+
+## 6. 实现（11/17 晚，脚本就位，假数据测过，未跑 GPU）
+
+- **合成**：`synth/scripts/tts_events.py --dialogue synth/events/dialogue_pilot_v1.jsonl`。每段一个克隆声音，从第一版测试集的用户角色说话人（干净语音 ≥ 8 s）里按种子抽，男女各半，按脚本顺序分配（`dialogue_voices.json`）；每句单独一个文件，不拼接。manifest 的 event_id = 脚本 id，key = `turn1` / `turn2` / `question` / `ev_st_unrelated` / `ev_st_related` / `ev_int`；加 `--prefix_conds ... --conds I1` 时同一声音再念 A3 的 I1 口头说明。
+- **布局**：`synth/scripts/render_dialogue.py` → `data/synth/dlg_pilot_v1/<cond>/<arm>/<n>/script.json` + `lines/*.wav`（24 kHz，去首尾静音，每句有效 RMS −16 dBFS，即第一版用户声道的电平，限幅）；四格 `st_unrelated` / `st_related` / `int` / `clean`，同一段同一个 n。`script.json` 里带 2.3 节的参数（done_silence_s 1.2、max_wait_s 12、pause_s 0.6、answer_wait_s 8、hold_s 2.0、tail_s 10、clean_max_s 20、greet_novoice_s 3），两边的 runner 都从数据里读，命令行可覆盖（Gemini 思考版的 H = 0.5）。
+- **Moshi 推理**：`pilot_R/scripts/run_moshi_offline.py --dialogue`，调度器 `pilot_R/scripts/dialogue_sched.py` 在推理循环里逐帧执行 2.3 节的规则，用户声道边放边拼。"出声" 取 Moshi 文字流（这一帧的 token 不是 PAD / EPAD）；输出音频每帧的电平另存为 `energy_spans`（> −45 dBFS）备查。两处细则：开场白等待里 3 s 没出声算没有开场白；"出过声" 从用户那句开始算（Moshi 常压着用户的最后一个词开口）。时长按 80 ms 帧向上取整。
+- **输出**（每条片段）：`output.wav`（Moshi）、`input.wav`（实际喂进去的用户声道，等长）、`output_text.json`、`timeline.json`：每段的实际起止和标志（`timeout_after_turn1/2`、`no_answer`、`talking_at_question_end`、`clean_timeout`、`no_greeting`、`voiced_at_event_start`），`question_end`、`answer_onset`、`event_start` / `event_end`，`model_words`（词和帧时间；output.wav 比这些时间晚 80 ms），`model_voiced_spans`、`energy_spans`，用到的参数。Gemini 一侧请写同样的字段，`pace/scripts/dialogue_checks.py` 两边通用。
+- **检查**：`pace/scripts/dialogue_checks.py --run_root RUN/raw` → `clip_checks.csv`、`checks.md`：第 3 节三项有效性（事件时在说话、录音未截断、干净一遍答了且不是"你指什么 / 我是 AI"——正则粗判，正式由评审定）、各段等待时长、回答延迟、事件后到恢复说话的间隔、事件后 10 s 的词数、干净回答的秒数和词数、口头说明的时长。
+- **作业**：`pace/slurm/moshi_dialogue.sbatch`（合成 → 布局 → tar → Moshi 四格 → 检查，试跑约 25 min H100；`CONDS="default I1"` 加口头说明条件）。等用户在相关会话里说了再提交。
+- **待协调会话确认**：上面两处细则、−16 dBFS 的电平、Gemini runner 的 timeline.json 字段。
+

@@ -1,0 +1,106 @@
+#!/bin/bash
+# Dialogue test (test set v2, design/dialogue_test.md), one chained job on one H100. PREPARED, NOT RUN: waits for the owner's go.
+#   1. synth/scripts/tts_events.py --dialogue renders the user lines of the scripts (chatterbox venv): one cloned voice per script,
+#      half male / half female from the first set's user speakers; lines already in the manifest are skipped; with a prefix
+#      condition in CONDS (e.g. I1) its spoken-instruction line is rendered per script as well.
+#   2. synth/scripts/render_dialogue.py lays the clips out: $DATA/<cond>/<arm>/<n>/{script.json, lines/*.wav}, every line at
+#      LEVEL_DB active RMS (-16 dBFS, the first set's user level); then a tar of the set for the Gemini side.
+#   3. pilot_R/scripts/run_moshi_offline.py --dialogue over the four arms (st_unrelated st_related int clean): the scheduler
+#      (pilot_R/scripts/dialogue_sched.py) plays the lines one at a time and waits on Moshi's speech between them; writes
+#      output.wav / input.wav / output_text.json / timeline.json per clip. Then pace/scripts/dialogue_checks.py (validity and
+#      cost readings -> clip_checks.csv, checks.md). Wavs are KEPT by default (few clips; the labelling page wants the audio).
+# Env (all optional): W, SCRIPTS ($W/synth/events/dialogue_pilot_v1.jsonl), SET (dlg_pilot_v1 -> $W/data/synth/$SET and
+#   $W/runs/moshi_$SET_<cond>), CONDS ("default"; add prefix conditions of PREFIX_CONDS, e.g. "default I1"), PREFIX_CONDS,
+#   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 2.0), LEVEL_DB (-16),
+#   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated).
+#   pilot:  cd $W/logs && sbatch $W/pace/slurm/moshi_dialogue.sbatch        # 12 scripts x 4 arms = 48 clips, about 25 min
+#SBATCH -J moshi_dialogue
+#SBATCH -o moshi_dialogue_%j.out
+#SBATCH -N 1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:H100:1
+#SBATCH --mem=64G
+#SBATCH -t 01:00:00
+W=${W:-$HOME/scratch/ece6256}
+SCRIPTS=${SCRIPTS:-$W/synth/events/dialogue_pilot_v1.jsonl}
+SET=${SET:-dlg_pilot_v1}
+CONDS=${CONDS:-default}
+PREFIX_CONDS=${PREFIX_CONDS:-$W/synth/configs/prefix_conds.json}
+LIMIT=${LIMIT:-0}
+LEVEL_DB=${LEVEL_DB:--16}
+TTS=${TTS:-$W/data/synth/tts_dialogue_v1}
+DATA=${DATA:-$W/data/synth/$SET}
+ARMS="st_unrelated st_related int clean"
+SUFFIX=""
+[ "$LIMIT" != "0" ] && SUFFIX="_first$LIMIT"
+LIM=""
+[ "$LIMIT" != "0" ] && LIM="--limit $LIMIT"
+HOLD_ARGS=""
+[ -n "${HOLD:-}" ] && HOLD_ARGS="--hold_s $HOLD"
+LORA=${LORA:-}
+LORA_ARGS=""
+if [ -n "$LORA" ]; then
+  [ -f "$LORA/lora.safetensors" ] && [ -f "$LORA/config.json" ] || { echo "LORA=$LORA has no lora.safetensors + config.json" >&2; exit 1; }
+  LORA_ARGS="--lora_weight $LORA/lora.safetensors --config_path $LORA/config.json"
+fi
+PC_CONDS=""
+for c in $CONDS; do [ "$c" != "default" ] && PC_CONDS="$PC_CONDS $c"; done
+export HF_HOME="$W/hf" HF_HUB_OFFLINE=1 XDG_CACHE_HOME="$W/.cache" PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8
+if ! command -v module >/dev/null 2>&1; then
+  for f in /etc/profile.d/z00_lmod_pace.sh /etc/profile.d/modules.sh; do [ -r "$f" ] && source "$f" && break; done
+fi
+module load python/3.11.9
+quota() { lfs quota -u "$USER" /storage/ice1 | tail -1 | awk '{printf "%.1f GB, %s files", $2 / 1048576, $6}'; }
+echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  SCRIPTS=$SCRIPTS SET=$SET CONDS=$CONDS LIMIT=$LIMIT HOLD=${HOLD:-script.json} LORA=${LORA:-none}"
+echo "== quota used: $(quota)"
+T0=$(date +%s)
+EVENTS="$W/synth/events/test_v0.jsonl"
+INDEX="$W/data/behavior_sd/index/test.jsonl $W/data/behavior_sd/index/validation.jsonl"
+[ -f "$SCRIPTS" ] || { echo "no scripts file $SCRIPTS" >&2; exit 1; }
+
+if [ "${SKIP_TTS:-0}" != "1" ]; then
+  echo "== 1. the user lines of $(grep -c '"id"' "$SCRIPTS") scripts (chatterbox; one cloned voice per script; lines already in the manifest are skipped) =="
+  source "$W/envs/chatterbox/bin/activate"
+  PC_ARGS=""
+  [ -n "$PC_CONDS" ] && PC_ARGS="--prefix_conds $PREFIX_CONDS --conds $PC_CONDS"
+  S=$(date +%s)
+  python -I "$W/synth/scripts/tts_events.py" --events "$EVENTS" --index $INDEX --out "$TTS" --seed 0 --dialogue "$SCRIPTS" $PC_ARGS $LIM || exit 2
+  echo "== tts wall: $(( $(date +%s) - S )) s; lines in the manifest: $(grep -c '"event_id"' "$TTS/manifest.jsonl")"
+  deactivate
+fi
+
+source "$W/envs/moshi-ft/bin/activate"
+if [ "${SKIP_RENDER:-0}" != "1" ]; then
+  echo "== 2. lay out $CONDS into $DATA (level $LEVEL_DB dBFS) =="
+  PC_ARGS=""
+  [ -n "$PC_CONDS" ] && PC_ARGS="--prefix_conds $PREFIX_CONDS"
+  S=$(date +%s)
+  python -I "$W/synth/scripts/render_dialogue.py" --scripts "$SCRIPTS" --tts "$TTS/manifest.jsonl" --out "$DATA" --cond $CONDS $PC_ARGS --level_db "$LEVEL_DB" $LIM || exit 2
+  echo "== render wall: $(( $(date +%s) - S )) s; $(find "$DATA" -type f | wc -l) files, $(du -sh "$DATA" | cut -f1)"
+  if [ "${TAR:-1}" = "1" ]; then
+    tar -chf "$DATA.tar" -C "$(dirname "$DATA")" "$(basename "$DATA")"
+    echo "== tar for the Gemini side: $DATA.tar  $(du -h "$DATA.tar" | cut -f1)  md5 $(md5sum "$DATA.tar" | cut -d' ' -f1)"
+  fi
+fi
+
+cd "$W/pilot_R/scripts"
+for c in $CONDS; do
+  RUN="$W/runs/moshi_${SET}_${c}${SUFFIX}"
+  mkdir -p "$RUN"
+  echo "== 3. Moshi over $c -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
+  S=$(date +%s)
+  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $LORA_ARGS || exit 2
+  echo "== inference wall $c: $(( $(date +%s) - S )) s"
+  echo "== validity checks and cost readings =="
+  python -I "$W/pace/scripts/dialogue_checks.py" --run_root "$RUN/raw" --arms $ARMS --csv "$RUN/clip_checks.csv" --md "$RUN/checks.md" --show 2
+  cp "$DATA/clips_$c.csv" "$RUN/"
+  if [ "${KEEP_WAV:-1}" = "0" ]; then
+    n=$(find "$RUN/raw" -name '*.wav' -type f -print -delete | wc -l)
+    echo "== KEEP_WAV=0: deleted $n wav files under $RUN/raw"
+  fi
+  du -sh "$RUN"
+done
+echo "== quota used: $(quota)"
+echo "== done: $(date)  total $(( $(date +%s) - T0 )) s"
+echo DIALOGUE_DONE

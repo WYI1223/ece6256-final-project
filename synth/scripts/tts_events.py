@@ -29,6 +29,15 @@ Usage:
            Chatterbox cloned from the audio in `ref` (a wav / flac, or a directory whose files are concatenated up to
            --ref_s seconds, e.g. a LibriSpeech dev-clean reader), stored under event_id "shared", voice "ref". Beeps are
            not rendered here (render_set.py synthesises them).
+  --dialogue synth/events/dialogue_pilot_v1.jsonl : the user lines of the dialogue test (design/dialogue_test.md, 2.2) instead
+           of event lines: per script its warm-up turns (turn1, turn2, ...), the question and the event lines (ev_st_unrelated,
+           ev_st_related, ev_int), all in ONE cloned voice per script. The voices are user-role speakers of the first test
+           set (--events / --index as always: the reference is the speaker's clean speech, `<split>_<dialogue>_spk<b>.wav`),
+           half male, half female, drawn with --seed and assigned in script order (dialogue_voices.json next to the
+           manifest). With --prefix_conds CFG --conds I1 the spoken-instruction line of those conditions is rendered per
+           script as well (same voice; a `ref` condition once, shared). Manifest records: event_id = the script id, key = the
+           line name, voice "same". --limit = first N scripts. Rendered separately per line, nothing concatenated here
+           (render_dialogue.py lays the lines out; the runner plays them one at a time).
 """
 from __future__ import annotations
 
@@ -139,6 +148,46 @@ def build_ref_files(src: Path, out: Path, ref_s: float) -> Path:
     return out
 
 
+def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -> None:
+    """--dialogue: one cloned user voice per script, half male / half female, drawn from the user-role speakers of the first
+    test set (--events) with at least 8 s of clean speech; the lines of each script go into `plan` under that speaker."""
+    scripts = [r for r in load_jsonl(args.dialogue) if "id" in r]
+    if args.limit:
+        scripts = scripts[:args.limit]
+    all_events = [e for e in load_jsonl(args.events) if "event_id" in e]
+    users = sorted({(e["split"], e["dialogue"], e["b"], e["genders"][e["b"]]) for e in all_events
+                    if (e["split"], e["dialogue"]) in index and index[(e["split"], e["dialogue"])]["clean_s"][str(e["b"])] >= 8.0})
+    rng = random.Random(args.seed)
+    by_g = {g: [u for u in users if u[3] == g] for g in ("male", "female")}
+    n = len(scripts)
+    need = {"male": (n + 1) // 2, "female": n // 2}
+    pick = {}
+    for g, k in need.items():
+        pool_g = by_g[g][:]
+        rng.shuffle(pool_g)
+        while len(pool_g) < k:          # more scripts than speakers: cycle
+            pool_g += pool_g
+        pick[g] = pool_g[:k]
+    voices = {}
+    for i, sc in enumerate(scripts):
+        split, did, spk, g = pick["male" if i % 2 == 0 else "female"][i // 2]
+        row = index[(split, did)]
+        voices[sc["id"]] = {"split": split, "dialogue": did, "spk": spk, "gender": g, "tts_id": row["tts_speaker_ids"][spk],
+                            "ref": f"{split}_{did}_spk{spk}.wav"}
+        lines = [(f"turn{j + 1}", t) for j, t in enumerate(sc["turns"])] + [("question", sc["question"])]
+        lines += [("ev_" + k, v) for k, v in sc["events"].items()]
+        if prefix:
+            lines += [(cfg["key"], cfg["text"]) for cfg in prefix.values() if cfg.get("voice", "same") == "same"]
+        for key, text in lines:
+            if (sc["id"], key, "same") in done:
+                continue
+            plan.setdefault((split, did, spk), []).append(({"event_id": sc["id"]}, key, "same", row, spk, text))
+    (out / "dialogue_voices.json").write_text(json.dumps({"scripts": args.dialogue, "events": args.events, "seed": args.seed,
+                                                           "voices": voices}, indent=1), encoding="utf-8")
+    print(f"dialogue: {len(scripts)} scripts, {need['male']} male / {need['female']} female voices from {len(users)} user speakers "
+          f"({len(by_g['male'])} m / {len(by_g['female'])} f) of {args.events}")
+
+
 def pick_other(ev: dict, pool: list, rng: random.Random):
     """A speaker from another dialogue with a different TTS id, other gender if possible."""
     user_gender = ev["genders"][ev["b"]]
@@ -167,6 +216,7 @@ def main():
     ap.add_argument("--conds", nargs="*", default=None, help="with --prefix_conds: condition names to render (default: all in the config)")
     ap.add_argument("--ref_root", default=".", help="with --prefix_conds: directory the config's `ref` paths are relative to")
     ap.add_argument("--plan_only", action="store_true", help="list what would be rendered and stop before loading the model")
+    ap.add_argument("--dialogue", default=None, help="dialogue test: scripts jsonl (see the docstring); renders their user lines instead")
     args = ap.parse_args()
     prefix = None
     if args.prefix_conds:
@@ -196,6 +246,9 @@ def main():
 
     # Plan: (event, key, voice, ref_row, ref_spk) grouped by reference so conditionals are prepared once.
     plan = {}
+    if args.dialogue:
+        plan_dialogue(args, index, prefix, done, plan, out)
+        events = []   # no per-event lines; the shared 'ref' prefix lines below still apply
     for ev in events:
         rng = random.Random(int(hashlib.sha1((ev["event_id"] + str(args.seed)).encode()).hexdigest()[:8], 16))
         row = index[(ev["split"], ev["dialogue"])]

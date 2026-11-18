@@ -32,6 +32,8 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `slurm/moshi_prefix.sbatch` | Task pool A3, the spoken instruction before the question: one chained job (the prefix lines of the conditions rendered by `synth/scripts/tts_events.py --prefix_conds`, the user's cloned voice per event or one shared reference voice → `render_set.py --format fdbp` per condition → a tar of the set with the clean clips dereferenced, for the Gemini row → Moshi over both conditions, the arms and the shared clean clip, clean outputs linked, transcripts cut to the question for the judge, VAD metrics, clip checks; wavs deleted). `LIMIT=10` for the pilot, `CONDS` for the conditions (default `I1 I0`), `GAP` for the prefix-to-question gap (3.0 s), `SKIP_TTS` / `SKIP_RENDER` to reuse what exists; after the TTS step it compares the median rendered lengths of the `DUR_CHECK` conditions and stops (exit 3) when they differ by more than `MAX_DUR_DIFF` (1 s) unless `FORCE=1`. Pilot 11/17 (17 min), full run 11/17 evening (jobs 7150959, stopped at the length check, and 7151411) |
 | `scripts/prefix_summary.py` | The tables of the A3 run: judge labels per condition and arm, one block per label file (so the panel's judges can be read side by side), Sep and the paired I1 − I0 contrast with event bootstraps (the single-segment run as an optional reference row), Respond stratified by mid-utterance at the event, by talking at the question and by whether the clean pass answered the question at all, what Moshi did with the prefix (acknowledgement after it, words during it, talking when the question arrives), and the readings beyond the judge (mid-utterance at the event, answer length, echo of the instruction, the prefix length as played with its I1 − I0 paired difference) |
 | `scripts/prefix_tts_durations.py` | Rendered length of every prefix wording in the TTS manifest: words, lines, median / mean / range, words per second, the length as played with beeps and gap, and the per-event paired difference against I1 with an event bootstrap; the stop rule of `moshi_prefix.sbatch` in table form, kept as a reading (the owner's request: the time an instruction costs). Standard library only; `results/prefix_audio/tts_durations.md` |
+| `slurm/moshi_dialogue.sbatch` | The dialogue test (test set v2, `design/dialogue_test.md`): one chained job, TTS of the scripts' user lines (`synth/scripts/tts_events.py --dialogue`) → layout (`synth/scripts/render_dialogue.py`) → tar for the Gemini side → Moshi over the four arms with the segment scheduler (`pilot_R/scripts/run_moshi_offline.py --dialogue`) → `dialogue_checks.py`. `CONDS` ("default", add `I1` for the spoken instruction before the warm-up), `HOLD` (H), `LIMIT`, `SKIP_TTS` / `SKIP_RENDER`; wavs kept. 12 scripts × 4 arms = 48 clips, about 25 min H100. Scripted, not run |
+| `scripts/dialogue_checks.py` | Validity checks and cost readings of a dialogue-test run from the per-clip `timeline.json`: talking when the event starts, truncated recording, clean pass answered / "not in the situation" (rough regex; the judge decides) / 20 s cap, answer latency, gap after the event, words in the 10 s after it, clean answer length, instruction and wait lengths; one CSV row per clip, a markdown summary per arm and per script. Standard library only; reads the Gemini runner's timeline.json too once it writes the same fields |
 | `scripts/probe_latency.py` | Task pool B2: the layer-16 probe fitted on the first k frames after the event onset, AUC and balanced accuracy against time, with the verb hold-out at every k (`results/probe/latency_moshi.{md,csv,png}`); CPU, numpy + scikit-learn + matplotlib |
 | `scripts/steer_directions.py` | Task pool B4: unit directions in the residual stream after layer 16 from the hidden-state dumps: the probe's weight vector mapped back to the raw space, and the mean difference between clips the judge labelled Respond and the others; `.npy` + `.json` sidecar with the class gap that `--steer_alpha` multiplies (`results/steer/`) |
 | `scripts/force_text_check.py` | Task pool B3: Whisper on Moshi's output around a forced text span, recall of the forced words, Moshi's own stream afterwards, the unforced run of the same clip for comparison; per-clip CSV and a summary |
@@ -627,6 +629,33 @@ environment variables so that another account runs them from its own copy of the
   clips = 240 passes, about 50 min of H100 (3 h with NO_CUDA_GRAPH=1). Open: whether one or two class gaps at one layer move
   the behaviour at all before they damage the speech (listen to the output), and which direction to use (`probe` first;
   `respond` is the alternative).
+
+### Prepared for the dialogue test (test set v2, `design/dialogue_test.md`), 2026-11-17 evening: scripted and tested on fabricated data, not run
+
+The user's lines are pre-rendered and played one at a time; the waits between them follow the system's own speech, so every
+system hears the same audio and only the silences differ. Files: `synth/scripts/tts_events.py --dialogue` (one cloned voice per
+script, drawn half male / half female with the seed from the user-role speakers of the first set with 8 s or more of clean speech,
+`dialogue_voices.json` next to the manifest; records event_id = the script id, keys `turn1`, `turn2`, `question`, `ev_st_unrelated`,
+`ev_st_related`, `ev_int`, plus the instruction key of a prefix condition), `synth/scripts/render_dialogue.py` (lays out
+`<set>/<cond>/<arm>/<n>/script.json` + `lines/*.wav`: 24 kHz, trimmed, every line at −16 dBFS active RMS, the first set's user
+channel, peak-limited; arms `st_unrelated` / `st_related` / `int` / `clean`, the same n across arms; `clips_<cond>.csv`; the protocol
+parameters in script.json so both runners read them from the data), `pilot_R/scripts/dialogue_sched.py` (the scheduler: the rules of
+section 2.3 frame by frame; durations round up to whole 80 ms frames), `pilot_R/scripts/run_moshi_offline.py --dialogue` (builds the
+user channel on the fly from the scheduler and writes `output.wav`, `input.wav` as fed, `output_text.json`, `timeline.json`),
+`scripts/dialogue_checks.py` (validity checks and cost readings → `clip_checks.csv`, `checks.md`), `slurm/moshi_dialogue.sbatch` (TTS →
+layout → tar → Moshi over the four arms → checks; about 25 min for the 12-script pilot, 48 clips).
+
+Choices made where the design left them open: "voiced" for Moshi is the text token of the step being neither PAD nor EPAD (its inner
+monologue is word-aligned with its audio within about a frame); the output level per frame is kept as `energy_spans` (above −45 dBFS)
+for comparison. A system that has not voiced 3 s after the start is taken to have no greeting (Moshi greets within a second). Voicing
+during a user line counts for the wait that follows (Moshi answers over the user's last word). `timeline.json` has the segments with
+their actual start / end and flags (`timeout_after_turn1`, `no_answer`, `talking_at_question_end`, `clean_timeout`, `no_greeting`,
+`voiced_at_event_start`), `question_end`, `answer_onset`, `event_start` / `event_end`, `model_words` [{word, start, end}] from the text
+stream (times are the user-frame index × 80 ms; `output.wav` carries one leading frame of zeros, so its audio lags these times by
+80 ms), `model_voiced_spans`, `energy_spans`, the protocol used; the Gemini runner should write the same fields so `dialogue_checks.py`
+reads both. `CONDS="default I1"` adds the spoken-instruction condition of section 2.4: A3's I1 line before the first warm-up turn.
+Tested without a GPU: the scheduler against a scripted fake system (phase order, waits, timeouts, flags), the layout script on tone
+wavs, and the runner's dialogue branch with stubbed Moshi objects end to end into `dialogue_checks.py`.
 
 ### Prepared for the task pool (2026-11-17): the spoken instruction before the question (A3), scripted, not run
 

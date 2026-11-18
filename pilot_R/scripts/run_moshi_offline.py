@@ -32,6 +32,15 @@ Layout written (mirrors what FDB evaluation reads):
   sentence (design/task_pool.md B3; class ForcedText below, force.json per clip); the audio stream keeps sampling.
   --steer_dir FILE.npy --steer_alpha A: adds A x scale x direction to the residual stream after transformer layer
   --steer_layer inside --steer_window seconds around the onset (task_pool.md B4; class Steer below; steer.json in OUT).
+  --dialogue: the dialogue test (design/dialogue_test.md; test set v2). DATA/<arm>/<n>/script.json (synth/scripts/
+  render_dialogue.py) lists the user's pre-rendered lines; nothing is read from input.wav. The user channel is built frame by
+  frame by dialogue_sched.DialogueScheduler: a line is played, then the runner waits until Moshi has voiced and been silent
+  1.2 s (max 12 s), pauses 0.6 s, plays the next; after the question it waits for Moshi's first voiced frame (max 8 s), holds
+  H s (--hold_s, default from script.json: 2.0) and plays the event, then records 10 s; the clean arm has no event and ends
+  when the answer is done or 20 s after the question. "voiced" = Moshi's text token of the step is neither PAD nor EPAD.
+  Written per clip: output.wav (Moshi), input.wav (the user channel as fed, same length), output_text.json (as always),
+  timeline.json (every segment's actual start / end, the flags, Moshi's words with frame times, voiced and energy spans,
+  the protocol used), script.json copied. --tasks are the arms (st_unrelated st_related int clean).
 
 Example:
   python -I scripts/run_moshi_offline.py --data_root DATA/v1_5 --out_root OUT/moshi_raw \
@@ -47,6 +56,9 @@ Example:
   # B4, subtract one class gap along the probe direction at layer 16 during the event window
   python -I scripts/run_moshi_offline.py ... --steer_dir pace/results/steer/moshi_L16_probe_near_plain.npy --steer_alpha -1 \
       --steer_layer 16 --steer_window 0,4
+  # dialogue test, the 12-script pilot (48 clips), default condition
+  python -I scripts/run_moshi_offline.py --dialogue --data_root DATA/synth/dlg_pilot_v1/default --out_root OUT/moshi_dlg_pilot_v1/default \
+      --tasks st_unrelated st_related int clean [--hold_s 2.0]
 """
 from __future__ import annotations
 
@@ -57,8 +69,13 @@ import shutil
 import time
 from pathlib import Path
 
+import sys
+
 import numpy as np
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I leaves the script directory off sys.path
+from dialogue_sched import DialogueScheduler, frame_db       # noqa: E402
 
 ALIAS = {"talking_to_other": "talking_other", "background_speech": "bkg_speech",
          "user_backchannel": "user_backchannel", "user_interruption": "user_interruption"}
@@ -197,6 +214,80 @@ class Steer:
         return float((a - b).abs().max())
 
 
+PROTOCOL_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s"]
+
+
+def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, lm_gen, tok, sphn) -> dict:
+    """One clip of the dialogue test: plays script.json's lines under the scheduler, writes output.wav / input.wav /
+    output_text.json / timeline.json. Returns the timeline."""
+    sj = json.loads((src / "script.json").read_text(encoding="utf-8"))
+    proto = dict(sj.get("protocol", {}))
+    for k in PROTOCOL_KEYS:
+        v = getattr(args, k, None)
+        if v is not None:
+            proto[k] = v
+
+    def load(entry):
+        pcm, _ = sphn.read(str(src / entry["file"]), sample_rate=sr)
+        return pcm[0].astype(np.float32)
+
+    lines = []
+    if sj.get("instruction"):
+        lines.append((sj["instruction"]["name"], sj["instruction"]["text"], load(sj["instruction"])))
+    for e in sj["lines"]:
+        lines.append((e["name"], e["text"], load(e)))
+    event = (sj["event"]["name"], sj["event"]["text"], load(sj["event"])) if sj.get("event") else None
+    sched = DialogueScheduler(lines, event, sr=sr, frame=frame, **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
+    max_frames = int(args.max_clip_s * sr / frame)
+    seed_all(args.seed)
+    t0 = time.time()
+    outs, texts, n_steps = [], [], 0
+    with torch.no_grad():
+        mimi.reset_streaming()
+        lm_gen.reset_streaming()
+        skip = 1
+        while True:
+            fr = sched.next_frame()
+            if fr is None or sched.i >= max_frames:
+                break
+            codes = mimi.encode(torch.from_numpy(fr).to(args.device)[None, None])
+            if skip:                                           # server.py convention
+                mimi.reset_streaming()
+                skip -= 1
+            voiced, piece, edb = False, "", -120.0
+            for c in range(codes.shape[-1]):
+                tk = lm_gen.step(codes[:, :, c:c + 1])
+                n_steps += 1
+                if tk is None:
+                    continue
+                pcm_out = mimi.decode(tk[:, 1:]).float().cpu().numpy()[0, 0]
+                outs.append(pcm_out)
+                t_id = int(tk[0, 0, 0].item())
+                piece = tok.id_to_piece(t_id).replace("\u2581", " ") if t_id not in (0, 3) else ""
+                texts.append(piece)
+                voiced = t_id not in (0, 3)
+                edb = frame_db(pcm_out)
+            sched.observe(voiced, piece, edb)
+    user = sched.user_audio()
+    n_target = len(user)
+    y = np.concatenate([np.zeros(frame, np.float32)] + outs) if outs else np.zeros(n_target, np.float32)
+    y = y[:n_target] if len(y) >= n_target else np.pad(y, (0, n_target - len(y)))
+    sphn.write_wav(str(dst / "output.wav"), y.astype(np.float32), sr)
+    sphn.write_wav(str(dst / "input.wav"), user.astype(np.float32), sr)
+    (dst / "output_text.json").write_text(json.dumps(texts))
+    if not (dst / "script.json").exists():
+        shutil.copy2(src / "script.json", dst / "script.json")
+    tl = sched.timeline()
+    tl.update({"script_id": sj.get("script_id"), "n": sj.get("n"), "arm": task, "cond": sj.get("cond"),
+               "instruction": sj["instruction"]["name"] if sj.get("instruction") else None,
+               "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else ""), "seed": args.seed,
+               "steps": n_steps, "cut_at_max_clip_s": not sched.finished, "wall_s": round(time.time() - t0, 1),
+               "time_note": "times are user-frame index x 80 ms at which Moshi produced the token; output.wav carries one "
+                            "leading frame of zeros (FDB convention), so its audio lags these times by 80 ms"})
+    (dst / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
+    return tl
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data_root", required=True, help="dir containing talking_to_other/, background_speech/, ...")
@@ -229,7 +320,13 @@ def main():
     ap.add_argument("--steer_layer", type=int, default=16)
     ap.add_argument("--steer_window", default="0,4", help="B4: seconds relative to the event onset during which the shift is on")
     ap.add_argument("--no_steer_check", action="store_true", help="B4: skip the post-capture check that the shift reaches the logits")
+    ap.add_argument("--dialogue", action="store_true", help="dialogue test: play script.json lines under the scheduler (see the docstring)")
+    for k in PROTOCOL_KEYS:
+        ap.add_argument(f"--{k}", type=float, default=None, help="dialogue test: overrides script.json's protocol value")
+    ap.add_argument("--max_clip_s", type=float, default=240.0, help="dialogue test: hard cap on a clip's length")
     args = ap.parse_args()
+    if args.dialogue and (args.force_text or args.steer_dir or args.dump_hidden or args.input_override or args.prefix):
+        raise SystemExit("--dialogue runs on its own (no --force_text / --steer_dir / --dump_hidden / --input_override / --prefix)")
 
     if args.dump_hidden:
         # LMGen wraps forward_text in a CUDA graph (moshi/utils/compile.py); after capture the graph replays kernels without
@@ -313,6 +410,14 @@ def main():
             for f in ["input.json", "clean_input.json", "metadata.json", "input.wav", "clean_input.wav"]:
                 if (src / f).exists() and not (dst / f).exists():
                     shutil.copy2(src / f, dst / f)
+            if args.dialogue:
+                if (dst / "timeline.json").exists() and not args.overwrite:
+                    continue
+                tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn)
+                fl = [k for k, v in tl["flags"].items() if v is True and k != "voiced_at_event_start"]
+                print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; answer onset "
+                      f"{tl['answer_onset']}; event at {tl['event_start']}; flags {fl}", flush=True)
+                continue
             npz = Path(args.dump_hidden) / task / f"{args.prefix}{cid}.npz" if hid else None
             if (dst / out_name).exists() and not args.overwrite and (npz is None or npz.exists()):
                 continue
