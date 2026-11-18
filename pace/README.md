@@ -696,6 +696,12 @@ drying the chicken thighs …"), sometimes answering the other person ("don't ha
 The judge's five-way labels, `how` and `answered_other_person` are the formal reading; the json of the run (timeline.json with ASR
 words, output_asr.json; 1.6 MB) went to the coordinator as `moshi_dlg_pilot_v1_s2_json.tar`, and the re-laid-out set as
 `dlg_pilot_v1_s2.tar` (65 MB) for Gemini's six arms.
+Gemini 3.8 Live's six arms (coordinator, same night; `gemini/runs/dlg_pilot_v1_live38_h1.0/default/`, git-ignored audio; its checks are
+copied to `results/dialogue/pilot_v1/gemini_live38_h1.0/`): 71 of 72 clips valid; its first word after the event comes at 1–2 s in
+about half of the clips and after 3 s in the other half, i.e. about half the time it waits for the other person to finish, whereas
+Moshi has spoken before the reply begins in 9–10 of 11; the two systems' readings side by side, and what the coordinator read in the
+texts (Gemini stopped by the reply on unrelated side-talk, not on topic-related side-talk, sometimes using the other person's answer as
+information), are in `design/dialogue_test.md` section 8.6. The three reply cells separate on neither system at this size.
 
 **Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
 three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through

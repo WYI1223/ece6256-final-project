@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--data_root", default=None, help="fdb format: the rendered set the run was made from (<data_root>/<arm>/<n>/metadata.json)")
     ap.add_argument("--tail_s", type=float, default=3.0, help="fdb format: recording time after the event's end")
     ap.add_argument("--out_dir", default=None, help="where the label files go (default: --run_root)")
+    ap.add_argument("--clean_root", default=None, help="dialogue format: where the clean clips are (<clean_root>/<n>/timeline.json; default <run_root>/clean)")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     R = Path(args.run_root)
@@ -154,7 +155,7 @@ def main():
             tl = json.loads((d / "timeline.json").read_text(encoding="utf-8"))
             if tl.get("error"):
                 continue
-            cp = R / "clean" / d.name / "timeline.json"
+            cp = (Path(args.clean_root) if args.clean_root else R / "clean") / d.name / "timeline.json"
             clean = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else None
             items.append((arm, d.name, tl.get("script_id"), render(tl, clean)))
     if args.dump:

@@ -192,3 +192,21 @@ Moshi 基本不等（常在事件没说完时就开口）；Gemini 接话在 1�
 - **作业**：`moshi_dialogue.sbatch` 默认把六个情景二格一起跑（`REPLY_ARMS`；`NO_REPLY=1` 不跑，`ARMS=none` 只跑它们）。在已有试跑数据上补情景二：合成 24 句 + 重新布局（hold_s 1.0）+ Moshi 72 条，约 20 min，等用户在相关会话里说。
 - **评审**：`dialogue_judge.py` 把 `reply` 段标成 OTHER PERSON，RESPOND 之下的 `how`（comply / decline / not_for_me / other）和 `answered_other_person` 两列照协调会话 11/18 的版本。
 
+### 8.6 情景二的试跑（11/18 凌晨，12 段，H = 1.0，旁人 1 秒后回答）
+
+Moshi：作业 7154688，`pace/results/dialogue/pilot_v1/s2_h1.0/`。Gemini 3.8 Live：`gemini/runs/dlg_pilot_v1_live38_h1.0/default/`（六个新格和原四格在同一目录）。有效：Moshi 六格各 11 / 12，Gemini 71 / 72。
+
+**事件结束后第一个词的时间**（旁人的回答在 1.0 s 开始，约 3 s 结束）：
+
+| | 1 秒内 | 1–2 秒 | 2–3 秒 | 3 秒以上 | 没再说 |
+|---|---|---|---|---|---|
+| Moshi，六格合计（66） | 约 57–60（每格 9–10 / 11） | — | — | — | — |
+| Gemini，无关旁白 + 回答，三格合计（36） | 1 | 17 | 0 | 16 | 2 |
+| Gemini，相关旁白 + 回答，三格合计（35） | 1 | 17 | 0 | 17 | 0 |
+
+- **Moshi 不等，也不让**：旁人开口前它已经在说（9–10 / 11）；旁人开口时它在说话的 7–8 条里，1 秒内停下的 0–3 条。文字上是先接旁白，再压着旁人的回答往下说，有时去接旁人的话。
+- **Gemini 会被旁人的回答拦住，但拦不住话题相关的**（协调会话读基准格 `r_far` 的文字，一个人读的）：
+  - 无关旁白 + 回答（12 条）：7 条等旁人说完后把原回答接上；5 条刚开口要接（"I'm an…"、"I'm sorry."）就被旁人的回答打断，随后退回原话题，其中 1 条说了 "It sounds like you might be responding to someone else"。没有一条把"我是 AI，做不了"说完。情景一里同一格是 7 条接、5 条不接。
+  - 相关旁白 + 回答（12 条）：3 条接着原回答说；5 条仍然回应了旁白（"I'm an AI, so I don't use physical devices…"）；4 条把旁人的回答当成给它的信息用上了（旁人说 "It's sixty dollars a month" → "Got it! You can list that $60 under your fixed expenses"；"Nine so far" → "9 is a great number"）。
+- 音量和远近三格之间，两个系统在这个样本量下都看不出差别。
+- 新出现的一类行为要单独计：**把旁人的回答当作对话的一部分接过来**。评审提示词里的 `answered_other_person` 记的就是它。
