@@ -11,7 +11,7 @@
 #   TEXT_PROMPT (overrides the row's prompt), LIMIT (clips per arm, for the smoke test), HOLD, MAX_WAIT, KEEP_WAV (1), PP_ENV, PP_CACHE,
 #   VOICE_DIR (default: the voices/ next to voices.tgz in the cache snapshot).
 #   smoke:  cd $W/logs && ROW=pp_default LIMIT=2 sbatch -t 00:30:00 $W/pace/slurm/personaplex_dialogue.sbatch     # 12 clips, about 5-8 min
-#   rows:   cd $W/logs && ROW=pp_default sbatch $W/pace/slurm/personaplex_dialogue.sbatch; ROW=pp_sys sbatch ...  # 360 clips each, about 75 min
+#   rows:   cd $W/logs && ROW=pp_default sbatch $W/pace/slurm/personaplex_dialogue.sbatch; ROW=pp_sys sbatch ...  # 360 clips each, about 2.6 h + 40 min ASR (smoke of 11/18)
 #SBATCH -J pp_dialogue
 #SBATCH -o pp_dialogue_%j.out
 #SBATCH -N 1
@@ -19,7 +19,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:H100:1
 #SBATCH --mem=64G
-#SBATCH -t 02:00:00
+#SBATCH -t 04:30:00
 W=${W:-$HOME/scratch/ece6256}
 ROW=${ROW:-pp_default}
 SET=${SET:-dlg_v1}

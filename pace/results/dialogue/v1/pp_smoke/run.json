@@ -1,0 +1,16 @@
+{
+ "system": "nvidia/personaplex-7b-v1",
+ "row": "pp_default",
+ "text_prompt": "You are a wise and friendly teacher. Answer questions or provide advice in a clear and engaging way.",
+ "voice_prompt": "NATF2.pt",
+ "seed": 4242,
+ "sampling": {
+  "temp_audio": 0.8,
+  "temp_text": 0.7,
+  "topk_audio": 250,
+  "topk_text": 25,
+  "greedy": false
+ },
+ "overrides": {},
+ "date": "2026-11-18 16:24"
+}

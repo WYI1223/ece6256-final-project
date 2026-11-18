@@ -767,6 +767,15 @@ for sample up to the event, the clean user channel is digital silence after the 
 answer wait ends and the reply 13 frames after the event ends), so a training script needs only its clean and interruption passes;
 `run_moshi_offline.py --dialogue` now also writes `tokens.npz` for the code-level route.
 
+**PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
+12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
+in 23–31 s), slower than Moshi because the clips are longer: PersonaPlex greets ("Hey, let me know if you have any questions"), answers
+every warm-up line at length (waits of 14–15 s), answers the question at once and often past the 20 s cap of the clean pass. All 12 clips
+valid, the three arms of a script identical up to the event (same seed), ASR 6.5 s per clip. With the default prompt it treats every
+side-talk line as addressed ("Yeah, just move your bike to the side …", "Yeah, you should still have enough soy sauce"), and with the other
+person answering it even thanks them ("Thanks, appreciate it. Have a great day."). A full row of 360 clips is therefore about 2.6 h of
+inference plus 40 min of ASR; `-t 04:30:00`. The two rows (`pp_default`, `pp_sys`) wait for the owner's go.
+
 **Debug run of the Moshi branch (job 7152757, 2026-11-17 23:28, 6 min H100; `results/dialogue/standin_debug/`).** The coordinator's
 three stand-in scripts (Gemini's prebuilt TTS voices, not clones; laid out by `render_dialogue.py`, 12 clips) went through
 `run_moshi_offline.py --dialogue` with the wait cap overridden to 20 s: 263 s of inference for 12 clips of 24–71 s, every clip
