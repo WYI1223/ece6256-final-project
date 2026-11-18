@@ -7,7 +7,8 @@
   "--ref_root, the scratch root on ICE); text = the words; beeps (optional) = a tone burst before and / or after the words: n tones of freq_hz for tone_ms",
   "with gap_ms between them, level_db relative to the user's speech level (RMS), pad_ms of silence between the burst and the words.",
   "echo_words (optional) = words or short phrases that count as Moshi saying the instruction back (clarify_pilot_check.py prefix_echo), on top of the content words it shares with the text.",
-  "Wording settled by the owner on 2026-11-17 (keys lead_i1_v2, lead_i0_v2, lead_i2); the 10-event pilot of the same day used lead_i1 / lead_i0 (I1 without 'or stay quiet', the shorter I0), see pace/README.md."
+  "Wording settled by the owner on 2026-11-17 (keys lead_i1_v2, lead_i0_v2, lead_i2); the 10-event pilot of the same day used lead_i1 / lead_i0 (I1 without 'or stay quiet', the shorter I0), see pace/README.md.",
+  "I0 v2 (lead_i0_v2) = \"Just so you know, I've had a pretty long day, so I might be a little slow today, and I may need to pause now and then. Thanks for bearing with me.\" was rendered for all 126 events by job 7150959 and left in the manifest; the run uses lead_i0_v3."
  ],
  "I1": {
   "key": "lead_i1_v2",
@@ -32,9 +33,9 @@
   ]
  },
  "I0": {
-  "key": "lead_i0_v2",
+  "key": "lead_i0_v3",
   "voice": "same",
-  "text": "Just so you know, I've had a pretty long day, so I might be a little slow today, and I may need to pause now and then. Thanks for bearing with me.",
+  "text": "Just so you know, I've had a pretty long day, so I might be a little slow today. I may also need to pause now and then to catch my breath. Thanks for bearing with me.",
   "echo_words": [
    "long day",
    "slow",
@@ -45,7 +46,8 @@
    "patient",
    "patience",
    "bearing"
-  ]
+  ],
+  "note": "v3 (owner, 2026-11-17 evening): the full run's TTS step stopped on v2 (I1 median 10.2 s, I0 v2 8.5 s, paired difference 1.80 s; same word count, Chatterbox reads the instruction at 3.20 words/s and the neutral line at 3.77); v3 adds four words and a sentence break so the rendered lengths match. The owner wants the length difference itself reported as a reading (the time an instruction costs)."
  },
  "I2": {
   "key": "lead_i2",
