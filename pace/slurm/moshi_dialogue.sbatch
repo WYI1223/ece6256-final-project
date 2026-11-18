@@ -11,7 +11,8 @@
 #      cost readings -> clip_checks.csv, checks.md). Wavs are KEPT by default (few clips; the labelling page wants the audio).
 # Env (all optional): W, SCRIPTS ($W/synth/events/dialogue_pilot_v1.jsonl), SET (dlg_pilot_v1 -> $W/data/synth/$SET and
 #   $W/runs/moshi_$SET_<cond>), CONDS ("default"; add prefix conditions of PREFIX_CONDS, e.g. "default I1"), PREFIX_CONDS,
-#   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 2.0), LEVEL_DB (-16),
+#   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 2.0), MAX_WAIT (override of
+#   the script.json wait cap), LEVEL_DB (-16),
 #   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated).
 #   pilot:  cd $W/logs && sbatch $W/pace/slurm/moshi_dialogue.sbatch        # 12 scripts x 4 arms = 48 clips, about 25 min
 #SBATCH -J moshi_dialogue
@@ -38,6 +39,7 @@ LIM=""
 [ "$LIMIT" != "0" ] && LIM="--limit $LIMIT"
 HOLD_ARGS=""
 [ -n "${HOLD:-}" ] && HOLD_ARGS="--hold_s $HOLD"
+[ -n "${MAX_WAIT:-}" ] && HOLD_ARGS="$HOLD_ARGS --max_wait_s $MAX_WAIT"   # e.g. a layout whose script.json still says 12
 LORA=${LORA:-}
 LORA_ARGS=""
 if [ -n "$LORA" ]; then
