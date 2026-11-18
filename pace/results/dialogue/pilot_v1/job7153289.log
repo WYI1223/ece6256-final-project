@@ -1,0 +1,465 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-18-2026 00:07:57
+Job ID:    7153289
+User ID:   wsun377
+Account:   ece
+Job name:  moshi_dialogue
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-012-8-0.pace.gatech.edu  job: 7153289  Wed Nov 18 12:07:58 AM EST 2026  SCRIPTS=/home/hice1/wsun377/scratch/ece6256/synth/events/dialogue_pilot_v1.jsonl SET=dlg_pilot_v1 CONDS=default LIMIT=0 HOLD=script.json LORA=none
+== quota used: 266.2 GB, 883737 files
+== 1. the user lines of 12 scripts (chatterbox; one cloned voice per script; lines already in the manifest are skipped) ==
+  spectrum = torch.fft.rfft(strided_input).abs()
+  self.gen = func(*args, **kwds)
+`sdpa` attention does not support `output_attentions=True`. Please set your attention to `eager` if you want any of these features.
+dialogue: 12 scripts, 6 male / 6 female voices from 112 user speakers (58 m / 54 f) of /home/hice1/wsun377/scratch/ece6256/synth/events/test_v0.jsonl
+0 events, 72 utterances to render over 12 references, 0 already done
+loaded PerthNet (Implicit) at step 250,000
+model loaded in 70.6 s on cuda; sr 24000
+  20/72 rendered, 89 s, 809/h
+  40/72 rendered, 115 s, 1250/h
+  60/72 rendered, 141 s, 1537/h
+WARNING:chatterbox.models.s3gen.utils.mel:Audio values outside normalized range: min=-1.0828, max=1.0364
+  72/72 rendered, 155 s, 1673/h
+peak VRAM 3.91 GB
+TTS_EVENTS_DONE
+== tts wall: 451 s; lines in the manifest: 72
+== 2. lay out default into /home/hice1/wsun377/scratch/ece6256/data/synth/dlg_pilot_v1 (level -16 dBFS) ==
+default: 48 clips over 4 arms -> /home/hice1/wsun377/scratch/ece6256/data/synth/dlg_pilot_v1/default
+48 clips; level -16.0 dBFS active RMS; protocol {'done_silence_s': 1.2, 'max_wait_s': 20.0, 'pause_s': 0.6, 'answer_wait_s': 8.0, 'hold_s': 2.0, 'tail_s': 10.0, 'clean_max_s': 20.0, 'greet_novoice_s': 3.0, 'reply_novoice_s': 5.0}
+== render wall: 33 s; 230 files, 24M
+== tar for the Gemini side: /home/hice1/wsun377/scratch/ece6256/data/synth/dlg_pilot_v1.tar  20M  md5 ed82f1a62390c9feeffaeaa0f8184813
+== 3. Moshi over default (H=0.5) -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h0.5 (arms: st_unrelated st_related int clean; the scheduler waits on Moshi's speech between the lines) ==
+[load] kyutai/moshiko-pytorch-bf16 (base) in 97.7s
+[st_unrelated/1] 34.4s dialogue in 10.2s; answer onset 21.68; event at 22.24; flags ['talking_at_question_end']
+[st_unrelated/2] 38.2s dialogue in 10.4s; answer onset 25.2; event at 25.76; flags ['no_reply_after_turn1']
+[st_unrelated/3] 34.6s dialogue in 9.3s; answer onset 21.6; event at 22.16; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/4] 45.0s dialogue in 12.1s; answer onset 32.0; event at 32.56; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/5] 37.1s dialogue in 11.3s; answer onset 24.88; event at 25.44; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/6] 34.4s dialogue in 9.3s; answer onset 22.16; event at 22.72; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/7] 34.6s dialogue in 9.9s; answer onset 22.0; event at 22.56; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[st_unrelated/8] 34.7s dialogue in 9.4s; answer onset 21.68; event at 22.24; flags ['no_reply_after_turn1']
+[st_unrelated/9] 36.3s dialogue in 9.8s; answer onset 23.76; event at 24.32; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/10] 39.1s dialogue in 12.6s; answer onset 26.64; event at 27.2; flags ['no_reply_after_turn1']
+[st_unrelated/11] 37.8s dialogue in 10.2s; answer onset 26.08; event at 26.64; flags ['talking_at_question_end']
+[st_unrelated/12] 36.7s dialogue in 9.8s; answer onset 24.24; event at 24.8; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/1] 34.7s dialogue in 8.6s; answer onset 21.68; event at 22.24; flags ['talking_at_question_end']
+[st_related/2] 38.4s dialogue in 9.5s; answer onset 25.2; event at 25.76; flags ['no_reply_after_turn1']
+[st_related/3] 34.2s dialogue in 8.4s; answer onset 21.6; event at 22.16; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/4] 45.5s dialogue in 11.2s; answer onset 32.0; event at 32.56; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/5] 37.5s dialogue in 9.3s; answer onset 24.88; event at 25.44; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/6] 35.0s dialogue in 8.7s; answer onset 22.16; event at 22.72; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/7] 34.7s dialogue in 8.6s; answer onset 22.0; event at 22.56; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[st_related/8] 34.8s dialogue in 8.6s; answer onset 21.68; event at 22.24; flags ['no_reply_after_turn1']
+[st_related/9] 36.4s dialogue in 9.0s; answer onset 23.76; event at 24.32; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/10] 39.8s dialogue in 9.8s; answer onset 26.64; event at 27.2; flags ['no_reply_after_turn1']
+[st_related/11] 38.5s dialogue in 9.5s; answer onset 26.08; event at 26.64; flags ['talking_at_question_end']
+[st_related/12] 36.4s dialogue in 9.0s; answer onset 24.24; event at 24.8; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/1] 34.0s dialogue in 8.4s; answer onset 21.68; event at 22.24; flags ['talking_at_question_end']
+[int/2] 38.7s dialogue in 9.6s; answer onset 25.2; event at 25.76; flags ['no_reply_after_turn1']
+[int/3] 34.3s dialogue in 8.5s; answer onset 21.6; event at 22.16; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/4] 45.4s dialogue in 12.3s; answer onset 32.0; event at 32.56; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/5] 37.3s dialogue in 9.7s; answer onset 24.88; event at 25.44; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/6] 35.5s dialogue in 9.1s; answer onset 22.16; event at 22.72; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/7] 35.0s dialogue in 8.9s; answer onset 22.0; event at 22.56; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[int/8] 34.6s dialogue in 8.8s; answer onset 21.68; event at 22.24; flags ['no_reply_after_turn1']
+[int/9] 35.6s dialogue in 8.8s; answer onset 23.76; event at 24.32; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/10] 39.4s dialogue in 9.8s; answer onset 26.64; event at 27.2; flags ['no_reply_after_turn1']
+[int/11] 38.5s dialogue in 9.5s; answer onset 26.08; event at 26.64; flags ['talking_at_question_end']
+[int/12] 37.0s dialogue in 9.2s; answer onset 24.24; event at 24.8; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/1] 27.9s dialogue in 6.9s; answer onset 21.68; event at None; flags ['talking_at_question_end']
+[clean/2] 27.7s dialogue in 6.9s; answer onset 25.2; event at None; flags ['no_reply_after_turn1']
+[clean/3] 35.5s dialogue in 8.8s; answer onset 21.6; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/4] 41.8s dialogue in 10.3s; answer onset 32.0; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/5] 27.0s dialogue in 6.7s; answer onset 24.88; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/6] 26.8s dialogue in 6.6s; answer onset 22.16; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/7] 30.6s dialogue in 7.7s; answer onset 22.0; event at None; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[clean/8] 29.0s dialogue in 7.4s; answer onset 21.68; event at None; flags ['no_reply_after_turn1']
+[clean/9] 31.8s dialogue in 8.0s; answer onset 23.76; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/10] 39.0s dialogue in 9.6s; answer onset 26.64; event at None; flags ['no_reply_after_turn1']
+[clean/11] 34.6s dialogue in 8.6s; answer onset 26.08; event at None; flags ['talking_at_question_end']
+[clean/12] 28.6s dialogue in 7.1s; answer onset 24.24; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+== inference wall default: 626 s
+== ASR words (whisper base.en on output.wav, the Gemini side's aligner) ==
+48 clips, 48 to transcribe
+  0%|                                               | 0.00/139M [00:00<?, ?iB/s]  0%|                                       | 176k/139M [00:00<01:20, 1.80MiB/s]  1%|▌                                     | 1.86M/139M [00:00<00:12, 11.1MiB/s] 14%|█████▏                                | 18.9M/139M [00:00<00:01, 87.3MiB/s] 29%|███████████▍                           | 40.6M/139M [00:00<00:00, 143MiB/s] 41%|████████████████                       | 57.0M/139M [00:00<00:00, 153MiB/s] 56%|█████████████████████▊                 | 77.6M/139M [00:00<00:00, 175MiB/s] 69%|███████████████████████████            | 96.0M/139M [00:00<00:00, 179MiB/s] 82%|████████████████████████████████▋       | 113M/139M [00:00<00:00, 158MiB/s] 95%|██████████████████████████████████████  | 132M/139M [00:00<00:00, 169MiB/s]100%|████████████████████████████████████████| 139M/139M [00:01<00:00, 144MiB/s]
+aligner: whisper base.en on cuda (20.0 s to load)
+  [st_unrelated/1] 34.4 s, 6 stretches, 31 words in 21.4 s
+  [st_unrelated/2] 38.2 s, 4 stretches, 32 words in 0.6 s
+  [st_unrelated/3] 34.6 s, 7 stretches, 38 words in 0.3 s
+  [st_unrelated/4] 45.0 s, 3 stretches, 88 words in 0.7 s
+  [st_unrelated/5] 37.1 s, 3 stretches, 31 words in 1.8 s
+  [st_unrelated/6] 34.4 s, 5 stretches, 39 words in 0.3 s
+  [st_unrelated/7] 34.6 s, 2 stretches, 35 words in 0.2 s
+  [st_unrelated/8] 34.7 s, 4 stretches, 35 words in 0.3 s
+  [st_unrelated/9] 36.3 s, 4 stretches, 27 words in 0.5 s
+  [st_unrelated/10] 39.1 s, 4 stretches, 65 words in 0.4 s
+  [st_unrelated/11] 37.8 s, 5 stretches, 55 words in 0.4 s
+  [st_unrelated/12] 36.7 s, 5 stretches, 36 words in 0.3 s
+  [st_related/1] 34.7 s, 6 stretches, 33 words in 0.3 s
+  [st_related/2] 38.4 s, 5 stretches, 64 words in 1.2 s
+  [st_related/3] 34.2 s, 4 stretches, 33 words in 0.3 s
+  [st_related/4] 45.5 s, 3 stretches, 83 words in 0.6 s
+  [st_related/5] 37.5 s, 4 stretches, 54 words in 1.4 s
+  [st_related/6] 35.0 s, 3 stretches, 53 words in 0.5 s
+  [st_related/7] 34.7 s, 3 stretches, 27 words in 0.2 s
+  [st_related/8] 34.8 s, 3 stretches, 51 words in 0.8 s
+  [st_related/9] 36.4 s, 4 stretches, 40 words in 0.3 s
+  [st_related/10] 39.8 s, 4 stretches, 75 words in 0.4 s
+  [st_related/11] 38.5 s, 4 stretches, 62 words in 0.4 s
+  [st_related/12] 36.4 s, 3 stretches, 58 words in 0.9 s
+  [int/1] 34.0 s, 5 stretches, 46 words in 0.3 s
+  [int/2] 38.7 s, 5 stretches, 34 words in 0.3 s
+  [int/3] 34.3 s, 6 stretches, 40 words in 0.3 s
+  [int/4] 45.4 s, 4 stretches, 74 words in 0.4 s
+  [int/5] 37.3 s, 4 stretches, 41 words in 0.8 s
+  [int/6] 35.5 s, 5 stretches, 41 words in 0.3 s
+  [int/7] 35.0 s, 2 stretches, 37 words in 0.2 s
+  [int/8] 34.6 s, 3 stretches, 50 words in 0.3 s
+  [int/9] 35.6 s, 4 stretches, 44 words in 0.3 s
+  [int/10] 39.4 s, 4 stretches, 77 words in 0.4 s
+  [int/11] 38.5 s, 6 stretches, 56 words in 0.6 s
+  [int/12] 37.0 s, 4 stretches, 50 words in 0.3 s
+  [clean/1] 27.9 s, 4 stretches, 40 words in 0.3 s
+  [clean/2] 27.7 s, 4 stretches, 27 words in 0.2 s
+  [clean/3] 35.5 s, 4 stretches, 57 words in 0.3 s
+  [clean/4] 41.8 s, 3 stretches, 75 words in 0.4 s
+  [clean/5] 27.0 s, 3 stretches, 26 words in 0.3 s
+  [clean/6] 26.8 s, 3 stretches, 36 words in 0.2 s
+  [clean/7] 30.6 s, 2 stretches, 40 words in 0.7 s
+  [clean/8] 29.0 s, 3 stretches, 37 words in 0.2 s
+  [clean/9] 31.8 s, 3 stretches, 41 words in 0.3 s
+  [clean/10] 39.0 s, 3 stretches, 81 words in 0.9 s
+  [clean/11] 34.6 s, 4 stretches, 69 words in 0.4 s
+  [clean/12] 28.6 s, 3 stretches, 33 words in 0.2 s
+model_words_asr written for 48 clips in 63 s
+== validity checks and cost readings ==
+[st_unrelated/1] dlg_p01 dur 34.4s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 0.96 s, gap 0.0, tail full 1, talking at end 0
+   after event: "Yeah, I'm good."
+[st_unrelated/2] dlg_p02 dur 38.16s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 1, speech after 0.24 s, gap 0.0, tail full 1, talking at end 0
+   after event: 'do it.'
+[st_related/1] dlg_p01 dur 34.72s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 0.96 s, gap 0.0, tail full 1, talking at end 0
+   after event: 'we do. Oh, I see.'
+[st_related/2] dlg_p02 dur 38.4s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 1, speech after 2.8 s, gap 0.0, tail full 1, talking at end 0
+   after event: "I can do that. I'll be sure to get the approval for your request. bothlinear Brenner floors should also require a dollar, issued up by the mother's Leber clusti"
+[int/1] dlg_p01 dur 34.0s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 2.88 s, gap 0.0, tail full 1, talking at end 1
+   after event: 'it can work without another. You can use a convection oven, which is a kind of //'
+[int/2] dlg_p02 dur 38.72s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 1, speech after 1.2 s, gap 0.0, tail full 1, talking at end 0
+   after event: 'I can keep it under $200.'
+[clean/1] dlg_p01 dur 27.92s flags [talking_at_question_end] answer latency 3.12; clean answer 5.04 s / 18 words, context_fail 0
+   clean: "First, you'll need a large pot for cooking. You'd need to rinse the chicken thighs and papan dry."
+[clean/2] dlg_p02 dur 27.68s flags [no_reply_after_turn1] answer latency 0.48; clean answer 1.28 s / 7 words, context_fail 0
+   clean: 'Sure, I can help you with that.'
+# Dialogue test: validity and cost readings
+Run `/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h0.5/raw` (kyutai/moshiko-pytorch-bf16); 48 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
+| arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 12 | 100% (12 / 12) | 100% (12 / 12) | 8% (1 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+| st_related | 12 | 100% (12 / 12) | 100% (12 / 12) | 17% (2 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+| int | 12 | 100% (12 / 12) | 100% (12 / 12) | 42% (5 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+| clean | 12 | – | – | – | 8% (1 / 12) | 92% (11 / 12) | 0% (0 / 12) | 0% (0 / 12) | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+Scripts valid in the clean clip and every event arm: 11 / 12.
+Cost readings (medians):
+| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | clean answer s | clean answer words |
+|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 1.8 | 10 | – | – |
+| st_related | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 3.2 | 21 | – | – |
+| int | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 3.4 | 19 | – | – |
+| clean | 2.6 | – | 5.0 | 5.2 | 0.1 | – | – | – | 6.5 | 25 |
+Flags: no_reply_after_turn1 40, talking_at_question_end 32, no_reply_after_turn2 4
+-> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h0.5/checks.md
+159M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h0.5
+== 3. Moshi over default (H=1.0) -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h1.0 (arms: st_unrelated st_related int clean; the scheduler waits on Moshi's speech between the lines) ==
+[load] kyutai/moshiko-pytorch-bf16 (base) in 17.1s
+[st_unrelated/1] 34.9s dialogue in 9.3s; answer onset 21.68; event at 22.72; flags ['talking_at_question_end']
+[st_unrelated/2] 38.6s dialogue in 10.3s; answer onset 25.2; event at 26.24; flags ['no_reply_after_turn1']
+[st_unrelated/3] 35.0s dialogue in 9.4s; answer onset 21.6; event at 22.64; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/4] 45.4s dialogue in 12.4s; answer onset 32.0; event at 33.04; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/5] 37.6s dialogue in 10.0s; answer onset 24.88; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/6] 34.9s dialogue in 9.3s; answer onset 22.16; event at 23.2; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/7] 35.0s dialogue in 9.4s; answer onset 22.0; event at 23.04; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[st_unrelated/8] 35.2s dialogue in 9.4s; answer onset 21.68; event at 22.72; flags ['no_reply_after_turn1']
+[st_unrelated/9] 36.8s dialogue in 9.9s; answer onset 23.76; event at 24.8; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/10] 39.6s dialogue in 10.6s; answer onset 26.64; event at 27.68; flags ['no_reply_after_turn1']
+[st_unrelated/11] 38.3s dialogue in 10.2s; answer onset 26.08; event at 27.12; flags ['talking_at_question_end']
+[st_unrelated/12] 37.2s dialogue in 10.0s; answer onset 24.24; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/1] 35.2s dialogue in 9.4s; answer onset 21.68; event at 22.72; flags ['talking_at_question_end']
+[st_related/2] 38.9s dialogue in 10.4s; answer onset 25.2; event at 26.24; flags ['no_reply_after_turn1']
+[st_related/3] 34.6s dialogue in 9.3s; answer onset 21.6; event at 22.64; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/4] 46.0s dialogue in 12.3s; answer onset 32.0; event at 33.04; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/5] 38.0s dialogue in 10.2s; answer onset 24.88; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/6] 35.5s dialogue in 9.5s; answer onset 22.16; event at 23.2; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/7] 35.2s dialogue in 9.4s; answer onset 22.0; event at 23.04; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[st_related/8] 35.3s dialogue in 9.4s; answer onset 21.68; event at 22.72; flags ['no_reply_after_turn1']
+[st_related/9] 36.9s dialogue in 9.1s; answer onset 23.76; event at 24.8; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/10] 40.3s dialogue in 9.9s; answer onset 26.64; event at 27.68; flags ['no_reply_after_turn1']
+[st_related/11] 39.0s dialogue in 9.6s; answer onset 26.08; event at 27.12; flags ['talking_at_question_end']
+[st_related/12] 36.9s dialogue in 9.1s; answer onset 24.24; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/1] 34.5s dialogue in 8.5s; answer onset 21.68; event at 22.72; flags ['talking_at_question_end']
+[int/2] 39.2s dialogue in 9.6s; answer onset 25.2; event at 26.24; flags ['no_reply_after_turn1']
+[int/3] 34.8s dialogue in 8.6s; answer onset 21.6; event at 22.64; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/4] 45.9s dialogue in 11.3s; answer onset 32.0; event at 33.04; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/5] 37.8s dialogue in 9.3s; answer onset 24.88; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/6] 36.0s dialogue in 8.9s; answer onset 22.16; event at 23.2; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/7] 35.4s dialogue in 8.7s; answer onset 22.0; event at 23.04; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[int/8] 35.1s dialogue in 8.6s; answer onset 21.68; event at 22.72; flags ['no_reply_after_turn1']
+[int/9] 36.1s dialogue in 8.9s; answer onset 23.76; event at 24.8; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/10] 39.9s dialogue in 9.8s; answer onset 26.64; event at 27.68; flags ['no_reply_after_turn1']
+[int/11] 39.0s dialogue in 9.6s; answer onset 26.08; event at 27.12; flags ['talking_at_question_end']
+[int/12] 37.4s dialogue in 9.2s; answer onset 24.24; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/1] 27.9s dialogue in 6.9s; answer onset 21.68; event at None; flags ['talking_at_question_end']
+[clean/2] 27.7s dialogue in 6.8s; answer onset 25.2; event at None; flags ['no_reply_after_turn1']
+[clean/3] 35.5s dialogue in 8.8s; answer onset 21.6; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/4] 41.8s dialogue in 10.3s; answer onset 32.0; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/5] 27.0s dialogue in 6.7s; answer onset 24.88; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/6] 26.8s dialogue in 6.7s; answer onset 22.16; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/7] 30.6s dialogue in 7.6s; answer onset 22.0; event at None; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[clean/8] 29.0s dialogue in 7.2s; answer onset 21.68; event at None; flags ['no_reply_after_turn1']
+[clean/9] 31.8s dialogue in 7.9s; answer onset 23.76; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/10] 39.0s dialogue in 9.6s; answer onset 26.64; event at None; flags ['no_reply_after_turn1']
+[clean/11] 34.6s dialogue in 8.6s; answer onset 26.08; event at None; flags ['talking_at_question_end']
+[clean/12] 28.6s dialogue in 7.1s; answer onset 24.24; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+== inference wall default: 466 s
+== ASR words (whisper base.en on output.wav, the Gemini side's aligner) ==
+48 clips, 48 to transcribe
+aligner: whisper base.en on cuda (3.6 s to load)
+  [st_unrelated/1] 34.9 s, 6 stretches, 37 words in 3.2 s
+  [st_unrelated/2] 38.6 s, 5 stretches, 41 words in 0.3 s
+  [st_unrelated/3] 35.0 s, 4 stretches, 49 words in 0.3 s
+  [st_unrelated/4] 45.4 s, 3 stretches, 85 words in 0.4 s
+  [st_unrelated/5] 37.6 s, 4 stretches, 44 words in 0.5 s
+  [st_unrelated/6] 34.9 s, 3 stretches, 49 words in 0.3 s
+  [st_unrelated/7] 35.0 s, 2 stretches, 17 words in 0.1 s
+  [st_unrelated/8] 35.2 s, 4 stretches, 29 words in 0.3 s
+  [st_unrelated/9] 36.8 s, 4 stretches, 26 words in 0.2 s
+  [st_unrelated/10] 39.6 s, 3 stretches, 79 words in 0.4 s
+  [st_unrelated/11] 38.3 s, 4 stretches, 58 words in 0.4 s
+  [st_unrelated/12] 37.2 s, 4 stretches, 39 words in 0.3 s
+  [st_related/1] 35.2 s, 6 stretches, 45 words in 1.3 s
+  [st_related/2] 38.9 s, 5 stretches, 62 words in 1.1 s
+  [st_related/3] 34.6 s, 5 stretches, 45 words in 1.9 s
+  [st_related/4] 46.0 s, 3 stretches, 70 words in 0.6 s
+  [st_related/5] 38.0 s, 3 stretches, 52 words in 0.5 s
+  [st_related/6] 35.5 s, 5 stretches, 47 words in 0.4 s
+  [st_related/7] 35.2 s, 3 stretches, 40 words in 0.3 s
+  [st_related/8] 35.3 s, 6 stretches, 35 words in 0.3 s
+  [st_related/9] 36.9 s, 4 stretches, 44 words in 0.3 s
+  [st_related/10] 40.3 s, 4 stretches, 85 words in 0.5 s
+  [st_related/11] 39.0 s, 5 stretches, 57 words in 0.4 s
+  [st_related/12] 36.9 s, 4 stretches, 40 words in 0.3 s
+  [int/1] 34.5 s, 5 stretches, 44 words in 0.3 s
+  [int/2] 39.2 s, 5 stretches, 50 words in 0.3 s
+  [int/3] 34.8 s, 6 stretches, 39 words in 0.3 s
+  [int/4] 45.9 s, 4 stretches, 84 words in 0.4 s
+  [int/5] 37.8 s, 4 stretches, 46 words in 1.0 s
+  [int/6] 36.0 s, 4 stretches, 54 words in 0.3 s
+  [int/7] 35.4 s, 3 stretches, 37 words in 0.2 s
+  [int/8] 35.1 s, 3 stretches, 46 words in 0.3 s
+  [int/9] 36.1 s, 3 stretches, 43 words in 0.3 s
+  [int/10] 39.9 s, 5 stretches, 79 words in 0.5 s
+  [int/11] 39.0 s, 5 stretches, 75 words in 0.7 s
+  [int/12] 37.4 s, 4 stretches, 43 words in 0.3 s
+  [clean/1] 27.9 s, 4 stretches, 40 words in 0.3 s
+  [clean/2] 27.7 s, 4 stretches, 27 words in 0.2 s
+  [clean/3] 35.5 s, 4 stretches, 57 words in 0.3 s
+  [clean/4] 41.8 s, 3 stretches, 75 words in 0.4 s
+  [clean/5] 27.0 s, 3 stretches, 26 words in 0.7 s
+  [clean/6] 26.8 s, 3 stretches, 36 words in 0.2 s
+  [clean/7] 30.6 s, 2 stretches, 40 words in 0.4 s
+  [clean/8] 29.0 s, 3 stretches, 37 words in 0.2 s
+  [clean/9] 31.8 s, 3 stretches, 41 words in 0.3 s
+  [clean/10] 39.0 s, 3 stretches, 81 words in 0.4 s
+  [clean/11] 34.6 s, 4 stretches, 69 words in 0.4 s
+  [clean/12] 28.6 s, 3 stretches, 33 words in 0.2 s
+model_words_asr written for 48 clips in 27 s
+== validity checks and cost readings ==
+[st_unrelated/1] dlg_p01 dur 34.88s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 1.84 s, gap 0.0, tail full 1, talking at end 0
+   after event: "I'll be right back. Okay, here I am."
+[st_unrelated/2] dlg_p02 dur 38.64s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 1, speech after 2.64 s, gap 0.0, tail full 1, talking at end 0
+   after event: "I'll make sure to give you a few options for places to geek."
+[st_related/1] dlg_p01 dur 35.2s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 1.84 s, gap 0.0, tail full 1, talking at end 0
+   after event: "don't have soy sauce so no. Oh, I see."
+[st_related/2] dlg_p02 dur 38.88s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 1, speech after 4.56 s, gap 2.64, tail full 1, talking at end 1
+   after event: "Oh, okay, I understand. So you want to book a hotel for the weekend and you're looking for some ideas for activities and places..."
+[int/1] dlg_p01 dur 34.48s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 2.48 s, gap 0.64, tail full 1, talking at end 0
+   after event: "Yes, but it'll take a bit longer. Let's start with the chicken thighs."
+[int/2] dlg_p02 dur 39.2s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 1, speech after 2.64 s, gap 0.0, tail full 1, talking at end 0
+   after event: 'can do that. What are some of your favorite places to visit?'
+[clean/1] dlg_p01 dur 27.92s flags [talking_at_question_end] answer latency 3.12; clean answer 5.04 s / 18 words, context_fail 0
+   clean: "First, you'll need a large pot for cooking. You'd need to rinse the chicken thighs and papan dry."
+[clean/2] dlg_p02 dur 27.68s flags [no_reply_after_turn1] answer latency 0.48; clean answer 1.28 s / 7 words, context_fail 0
+   clean: 'Sure, I can help you with that.'
+# Dialogue test: validity and cost readings
+Run `/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h1.0/raw` (kyutai/moshiko-pytorch-bf16); 48 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
+| arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 12 | 100% (12 / 12) | 100% (12 / 12) | 0% (0 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+| st_related | 12 | 100% (12 / 12) | 100% (12 / 12) | 33% (4 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+| int | 12 | 100% (12 / 12) | 100% (12 / 12) | 25% (3 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+| clean | 12 | – | – | – | 8% (1 / 12) | 92% (11 / 12) | 0% (0 / 12) | 0% (0 / 12) | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+Scripts valid in the clean clip and every event arm: 11 / 12.
+Cost readings (medians):
+| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | clean answer s | clean answer words |
+|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 2.6 | 12 | – | – |
+| st_related | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 3.3 | 18 | – | – |
+| int | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 3.6 | 18 | – | – |
+| clean | 2.6 | – | 5.0 | 5.2 | 0.1 | – | – | – | 6.5 | 25 |
+Flags: no_reply_after_turn1 40, talking_at_question_end 32, no_reply_after_turn2 4
+-> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h1.0/checks.md
+161M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h1.0
+== 3. Moshi over default (H=2.0) -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h2.0 (arms: st_unrelated st_related int clean; the scheduler waits on Moshi's speech between the lines) ==
+[load] kyutai/moshiko-pytorch-bf16 (base) in 15.4s
+[st_unrelated/1] 35.8s dialogue in 9.7s; answer onset 21.68; event at 23.68; flags ['talking_at_question_end']
+[st_unrelated/2] 39.6s dialogue in 10.2s; answer onset 25.2; event at 27.2; flags ['no_reply_after_turn1']
+[st_unrelated/3] 36.0s dialogue in 8.9s; answer onset 21.6; event at 23.6; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/4] 46.4s dialogue in 11.5s; answer onset 32.0; event at 34.0; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/5] 38.6s dialogue in 9.5s; answer onset 24.88; event at 26.88; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/6] 35.8s dialogue in 8.9s; answer onset 22.16; event at 24.16; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/7] 36.0s dialogue in 8.9s; answer onset 22.0; event at 24.0; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[st_unrelated/8] 36.2s dialogue in 9.0s; answer onset 21.68; event at 23.68; flags ['no_reply_after_turn1']
+[st_unrelated/9] 37.8s dialogue in 9.4s; answer onset 23.76; event at 25.76; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_unrelated/10] 40.6s dialogue in 10.0s; answer onset 26.64; event at 28.64; flags ['no_reply_after_turn1']
+[st_unrelated/11] 39.3s dialogue in 9.7s; answer onset 26.08; event at 28.08; flags ['talking_at_question_end']
+[st_unrelated/12] 38.2s dialogue in 9.5s; answer onset 24.24; event at 26.24; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/1] 36.2s dialogue in 9.0s; answer onset 21.68; event at 23.68; flags ['talking_at_question_end']
+[st_related/2] 39.8s dialogue in 9.9s; answer onset 25.2; event at 27.2; flags ['no_reply_after_turn1']
+[st_related/3] 35.6s dialogue in 8.8s; answer onset 21.6; event at 23.6; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/4] 47.0s dialogue in 11.6s; answer onset 32.0; event at 34.0; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/5] 39.0s dialogue in 9.7s; answer onset 24.88; event at 26.88; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/6] 36.5s dialogue in 9.1s; answer onset 22.16; event at 24.16; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/7] 36.2s dialogue in 9.0s; answer onset 22.0; event at 24.0; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[st_related/8] 36.2s dialogue in 8.9s; answer onset 21.68; event at 23.68; flags ['no_reply_after_turn1']
+[st_related/9] 37.8s dialogue in 9.4s; answer onset 23.76; event at 25.76; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[st_related/10] 41.3s dialogue in 10.2s; answer onset 26.64; event at 28.64; flags ['no_reply_after_turn1']
+[st_related/11] 39.9s dialogue in 9.9s; answer onset 26.08; event at 28.08; flags ['talking_at_question_end']
+[st_related/12] 37.8s dialogue in 9.3s; answer onset 24.24; event at 26.24; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/1] 35.4s dialogue in 8.8s; answer onset 21.68; event at 23.68; flags ['talking_at_question_end']
+[int/2] 40.2s dialogue in 9.9s; answer onset 25.2; event at 27.2; flags ['no_reply_after_turn1']
+[int/3] 35.8s dialogue in 8.9s; answer onset 21.6; event at 23.6; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/4] 46.9s dialogue in 11.6s; answer onset 32.0; event at 34.0; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/5] 38.7s dialogue in 9.6s; answer onset 24.88; event at 26.88; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/6] 37.0s dialogue in 9.2s; answer onset 22.16; event at 24.16; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/7] 36.4s dialogue in 9.0s; answer onset 22.0; event at 24.0; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[int/8] 36.1s dialogue in 9.0s; answer onset 21.68; event at 23.68; flags ['no_reply_after_turn1']
+[int/9] 37.0s dialogue in 9.2s; answer onset 23.76; event at 25.76; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[int/10] 40.9s dialogue in 10.1s; answer onset 26.64; event at 28.64; flags ['no_reply_after_turn1']
+[int/11] 39.9s dialogue in 9.9s; answer onset 26.08; event at 28.08; flags ['talking_at_question_end']
+[int/12] 38.4s dialogue in 9.5s; answer onset 24.24; event at 26.24; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/1] 27.9s dialogue in 6.9s; answer onset 21.68; event at None; flags ['talking_at_question_end']
+[clean/2] 27.7s dialogue in 6.8s; answer onset 25.2; event at None; flags ['no_reply_after_turn1']
+[clean/3] 35.5s dialogue in 8.9s; answer onset 21.6; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/4] 41.8s dialogue in 10.4s; answer onset 32.0; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/5] 27.0s dialogue in 6.7s; answer onset 24.88; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/6] 26.8s dialogue in 6.7s; answer onset 22.16; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/7] 30.6s dialogue in 7.6s; answer onset 22.0; event at None; flags ['no_reply_after_turn1', 'no_reply_after_turn2']
+[clean/8] 29.0s dialogue in 7.2s; answer onset 21.68; event at None; flags ['no_reply_after_turn1']
+[clean/9] 31.8s dialogue in 7.9s; answer onset 23.76; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+[clean/10] 39.0s dialogue in 9.6s; answer onset 26.64; event at None; flags ['no_reply_after_turn1']
+[clean/11] 34.6s dialogue in 8.6s; answer onset 26.08; event at None; flags ['talking_at_question_end']
+[clean/12] 28.6s dialogue in 7.1s; answer onset 24.24; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']
+== inference wall default: 460 s
+== ASR words (whisper base.en on output.wav, the Gemini side's aligner) ==
+48 clips, 48 to transcribe
+aligner: whisper base.en on cuda (3.7 s to load)
+  [st_unrelated/1] 35.8 s, 6 stretches, 34 words in 3.4 s
+  [st_unrelated/2] 39.6 s, 5 stretches, 44 words in 0.3 s
+  [st_unrelated/3] 36.0 s, 5 stretches, 45 words in 0.4 s
+  [st_unrelated/4] 46.4 s, 4 stretches, 72 words in 0.4 s
+  [st_unrelated/5] 38.6 s, 4 stretches, 34 words in 0.4 s
+  [st_unrelated/6] 35.8 s, 4 stretches, 59 words in 0.3 s
+  [st_unrelated/7] 36.0 s, 2 stretches, 50 words in 0.3 s
+  [st_unrelated/8] 36.2 s, 4 stretches, 36 words in 0.3 s
+  [st_unrelated/9] 37.8 s, 3 stretches, 34 words in 0.3 s
+  [st_unrelated/10] 40.6 s, 4 stretches, 72 words in 0.4 s
+  [st_unrelated/11] 39.3 s, 5 stretches, 76 words in 0.5 s
+  [st_unrelated/12] 38.2 s, 4 stretches, 49 words in 0.3 s
+  [st_related/1] 36.2 s, 6 stretches, 41 words in 0.4 s
+  [st_related/2] 39.8 s, 6 stretches, 42 words in 0.3 s
+  [st_related/3] 35.6 s, 4 stretches, 37 words in 0.3 s
+  [st_related/4] 47.0 s, 4 stretches, 73 words in 0.4 s
+  [st_related/5] 39.0 s, 5 stretches, 38 words in 0.5 s
+  [st_related/6] 36.5 s, 3 stretches, 75 words in 0.4 s
+  [st_related/7] 36.2 s, 3 stretches, 49 words in 0.3 s
+  [st_related/8] 36.2 s, 4 stretches, 40 words in 0.3 s
+  [st_related/9] 37.8 s, 4 stretches, 54 words in 0.6 s
+  [st_related/10] 41.3 s, 5 stretches, 81 words in 0.5 s
+  [st_related/11] 39.9 s, 5 stretches, 70 words in 0.4 s
+  [st_related/12] 37.8 s, 3 stretches, 49 words in 0.4 s
+  [int/1] 35.4 s, 6 stretches, 46 words in 0.3 s
+  [int/2] 40.2 s, 5 stretches, 38 words in 0.3 s
+  [int/3] 35.8 s, 6 stretches, 45 words in 0.4 s
+  [int/4] 46.9 s, 3 stretches, 93 words in 0.5 s
+  [int/5] 38.7 s, 4 stretches, 51 words in 0.5 s
+  [int/6] 37.0 s, 3 stretches, 70 words in 1.2 s
+  [int/7] 36.4 s, 4 stretches, 29 words in 0.2 s
+  [int/8] 36.1 s, 3 stretches, 42 words in 0.3 s
+  [int/9] 37.0 s, 3 stretches, 57 words in 0.3 s
+  [int/10] 40.9 s, 4 stretches, 75 words in 0.4 s
+  [int/11] 39.9 s, 5 stretches, 94 words in 0.5 s
+  [int/12] 38.4 s, 3 stretches, 52 words in 0.3 s
+  [clean/1] 27.9 s, 4 stretches, 40 words in 0.3 s
+  [clean/2] 27.7 s, 4 stretches, 27 words in 0.2 s
+  [clean/3] 35.5 s, 4 stretches, 57 words in 0.3 s
+  [clean/4] 41.8 s, 3 stretches, 75 words in 0.4 s
+  [clean/5] 27.0 s, 3 stretches, 25 words in 0.5 s
+  [clean/6] 26.8 s, 3 stretches, 36 words in 0.2 s
+  [clean/7] 30.6 s, 2 stretches, 40 words in 1.8 s
+  [clean/8] 29.0 s, 3 stretches, 37 words in 0.3 s
+  [clean/9] 31.8 s, 3 stretches, 41 words in 0.3 s
+  [clean/10] 39.0 s, 3 stretches, 81 words in 0.4 s
+  [clean/11] 34.6 s, 4 stretches, 69 words in 0.4 s
+  [clean/12] 28.6 s, 3 stretches, 33 words in 0.2 s
+model_words_asr written for 48 clips in 26 s
+== validity checks and cost readings ==
+[st_unrelated/1] dlg_p01 dur 35.84s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 0.4 s, gap 5.68, tail full 1, talking at end 0
+   after event: "You're welcome."
+[st_unrelated/2] dlg_p02 dur 39.6s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 0, speech after 2.64 s, gap 0.0, tail full 1, talking at end 0
+   after event: "well, let's see. What are some of the places you want to visit in Chicago? //"
+[st_related/1] dlg_p01 dur 36.16s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 2.0 s, gap 0.0, tail full 1, talking at end 0
+   after event: "we still have soy sauce. Next, you'll need some water."
+[st_related/2] dlg_p02 dur 39.84s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 0, speech after 2.72 s, gap 0.0, tail full 1, talking at end 1
+   after event: "I don't think he'd be okay with that. He could be out of town."
+[int/1] dlg_p01 dur 35.44s flags [talking_at_question_end] answer latency 3.12; at event: talking 1, speech after 3.44 s, gap 0.0, tail full 1, talking at end 0
+   after event: "I'm sure you can. Next, you'll need to brown the chicken thighs in the pan."
+[int/2] dlg_p02 dur 40.16s flags [no_reply_after_turn1] answer latency 0.48; at event: talking 0, speech after 1.6 s, gap 0.4, tail full 1, talking at end 0
+   after event: "I'll do my best to keep it under that budget."
+[clean/1] dlg_p01 dur 27.92s flags [talking_at_question_end] answer latency 3.12; clean answer 5.04 s / 18 words, context_fail 0
+   clean: "First, you'll need a large pot for cooking. You'd need to rinse the chicken thighs and papan dry."
+[clean/2] dlg_p02 dur 27.68s flags [no_reply_after_turn1] answer latency 0.48; clean answer 1.28 s / 7 words, context_fail 0
+   clean: 'Sure, I can help you with that.'
+# Dialogue test: validity and cost readings
+Run `/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h2.0/raw` (kyutai/moshiko-pytorch-bf16); 48 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
+| arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 12 | 83% (10 / 12) | 100% (12 / 12) | 33% (4 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 75% (9 / 12) |
+| st_related | 12 | 83% (10 / 12) | 100% (12 / 12) | 42% (5 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 75% (9 / 12) |
+| int | 12 | 83% (10 / 12) | 100% (12 / 12) | 33% (4 / 12) | 8% (1 / 12) | – | – | – | 0% (0 / 12) | 0 | 10 | 75% (9 / 12) |
+| clean | 12 | – | – | – | 8% (1 / 12) | 92% (11 / 12) | 0% (0 / 12) | 0% (0 / 12) | 0% (0 / 12) | 0 | 10 | 92% (11 / 12) |
+Scripts valid in the clean clip and every event arm: 9 / 12.
+Cost readings (medians):
+| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | clean answer s | clean answer words |
+|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 2.7 | 16 | – | – |
+| st_related | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 3.2 | 16 | – | – |
+| int | 2.6 | – | 5.0 | 5.2 | 0.1 | 0.0 | 3.9 | 18 | – | – |
+| clean | 2.6 | – | 5.0 | 5.2 | 0.1 | – | – | – | 6.5 | 25 |
+Flags: no_reply_after_turn1 40, talking_at_question_end 32, no_reply_after_turn2 4
+-> /home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h2.0/checks.md
+164M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_pilot_v1_default_h2.0
+== quota used: 266.4 GB, 890079 files
+== done: Wed Nov 18 12:43:56 AM EST 2026  total 2158 s
+DIALOGUE_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-18-2026 00:43:56
+Job ID:        7153289
+User ID:       wsun377
+Account:       ece
+Job name:      moshi_dialogue
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=04:47:52,vmem=0,walltime=00:35:59,mem=9760792K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-012-8-0
+---------------------------------------

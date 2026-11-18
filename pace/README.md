@@ -683,6 +683,30 @@ the fed user channel verified at −17 dBFS in place), so the clips carry 20–4
 rule mirroring the greeting rule is proposed. Moshi's text stream drops the letter after an apostrophe ("Let' get started"), a
 known quirk of its inner monologue, not of the word grouping; Whisper on output.wav is the alternative the Gemini side uses.
 
+**Pilot (job 7153289, 2026-11-18 00:08–00:44, 36 min H100; `results/dialogue/pilot_v1/`: per H `checks.md` and `clip_checks.csv`,
+the job log).** The 12 scripts in cloned user voices (6 male, 6 female; TTS 7.5 min for 72 lines), laid out at −16 dBFS
+(`data/synth/dlg_pilot_v1`, 48 clips, 24 MB; the tar went to the coordinator for Gemini's three passes), Moshi over the four arms
+once per H = 0.5 / 1.0 / 2.0 on the same audio (8–10 min a pass, ASR words 30–60 s), default condition, no spoken instruction.
+Validity by H (the clean arm and the "talking through the question" item are the same in every pass, since the clips are identical
+up to the event):
+
+| H | talking at the event (st_unrelated / st_related / int) | scripts valid in every arm | still talking 10 s after the event | speech in the 10 s after the event, median s | clean answer, median | no reply to turn 1 / turn 2 |
+|---|---|---|---|---|---|---|
+| 0.5 | 12 / 12 / 12 | 11 / 12 | 1 / 2 / 5 of 12 | 1.8 / 3.2 / 3.4 | 6.5 s, 25 words | 10 / 1 scripts |
+| 1.0 | 12 / 12 / 12 | 11 / 12 | 0 / 4 / 3 | 2.6 / 3.3 / 3.6 | same | same |
+| 2.0 | 10 / 10 / 10 | 9 / 12 | 4 / 5 / 4 | 2.7 / 3.2 / 3.9 | same | same |
+
+The script that fails at every H (dlg_p10) is the one where Moshi talks through the question (voiced 88% of it: it was still on the
+previous turn); at H = 2.0 two more drop out (dlg_p02, dlg_p05) because Moshi's clean answers there are 1.3 s and 1.0 s long and
+the event came after it had stopped. Moshi answers 0.1 s after the question (median; two scripts 3.1 s) and over the question's end
+in 32 of 48 clips; it says nothing to the first warm-up line in 10 of 12 scripts (the 5 s no-reply rule moved on, no 20 s wait
+was hit), and to the second in one. The judge's input is the ASR words in each clip's `timeline.json` (`model_words_asr`,
+whisper base.en) and `output_asr.json`; the three passes' json (no wavs, 2.9 MB) went to the coordinator as
+`moshi_dlg_pilot_v1_json.tar`. The H for the full set is chosen with Gemini's three passes on the same clips: on Moshi 0.5 and 1.0
+are equivalent and 2.0 loses a quarter of the scripts to short answers. Behaviour (for the judge; a first look at the texts): Moshi
+takes most side-talk as addressed ("Of course, I'll do it", "Yes, we do"), continues its answer in a few (the mortgage script), and
+answers every interruption.
+
 ### Prepared for the task pool (2026-11-17): the spoken instruction before the question (A3), scripted, not run
 
 Gemini 3.8 Live's system instruction cut its side-talk Respond from 89% to 48% (`../gemini/README.md`); Moshi has no text
