@@ -467,6 +467,8 @@ async def main_async(args):
     config ={"response_modalities": ["AUDIO"], "output_audio_transcription": {}, "input_audio_transcription": {}}
     if args.proactive in ("on", "off"):
         config["proactivity"] = {"proactive_audio": args.proactive == "on"}
+    if args.thinking_level:
+        config["thinking_config"] = {"thinking_level": args.thinking_level}
     if args.system_instruction:
         config["system_instruction"] = args.system_instruction
     if args.vad != "default":
@@ -532,6 +534,8 @@ def main():
     ap.add_argument("--retry", type=int, default=1)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--system_instruction", default=None)
+    ap.add_argument("--thinking_level", default=None, choices=["low", "medium", "high"],
+                    help="required by gemini-3.8-live-extended-thinking (it refuses a session without one); gemini-3.8-live rejects it")
     ap.add_argument("--context", type=int, default=0, help="text context: the last N dialogue turns before the question (0 = none)")
     ap.add_argument("--context_mode", default="history", choices=["history", "system"],
                     help="history (default): the turns go in as user / model turns with send_client_content before any audio; "
