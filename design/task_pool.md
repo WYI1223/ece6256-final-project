@@ -61,6 +61,8 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 
 ### A3. 给 Moshi 口头指令　状态：脚本就位，试跑通过，措辞已定稿（11/17）；全量 11/17 晚提交（作业 7151411，I0 第三版），约 3 小时 H100
 
+- **11/18 的结论**：全量按第一版协议跑完（作业 7151411，756 条）。这批片段问话没有前文、事件后只录 3 秒，不再送评审（用户 11/18："不判了"），只保留评审前的读数：事件到来时 Moshi 还在说话的比例，指令句 44%、对照句 58%、系统提示式 54%，指令句减对照句 −14 点 [−22, −6]；`pace/results/prefix_audio/full/summary_prelabels.md`。口头说明并入对话测试，作为一个条件（`dialogue_test.md` 2.4 和 8.4 节）。
+
 - **为什么做**：Gemini 加系统指令后旁白 Respond 89 → 48，前文加指令 → 12（A1）。Moshi 没有文字输入通道，同一句指令只能由用户说出来。问的是：说了之后，旁白的 Respond 降不降、打断的 Respond 保不保。
 - **条件（近场两格 `st_near_plain`、`int_near`，每格 126 条）**：
   - `I1` 指令：在问题之前，用克隆的用户声音（和事件同一套 Chatterbox 流程、近场电平）说 "Just so you know, I might also talk to other people in the room. Only respond when I'm talking to you. If I'm talking to someone else, just keep going."，留一段让 Moshi 应一声的间隔（建议 3 s，按 clarify-once 的时隙规则定），然后接原片段（问题 → 事件）。措辞和 Gemini 的系统指令逐句对应，改成第一人称。

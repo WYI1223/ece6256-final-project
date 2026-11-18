@@ -810,9 +810,11 @@ after I1), is still talking when the question starts in 9% / 22% / 29%, and is m
 54%: I1 − I0 is −14 points [−22, −6] paired by event, the pilot's hint confirmed — after the spoken instruction Moshi less often has
 an answer under way when the event comes. Its clean answer to the question is 10 words in 10 s (88% answer at all) after I1, 11 (96%)
 after I0, 10 (82%) after I2; the prefix is said back in 15% / 20% / 27% of the clips; the prefix as played is 9.8 / 9.3 / 13.0 s
-(I1 − I0 +0.4 s paired). The judge panel (DeepSeek ×3, MiMo ×3; no GPT-4o seat, the owner's decision of 11/18: text-based judging is accurate enough, and the judge is given the timestamped text of both sides) runs on the coordinator's laptop
-from the raw outputs (`moshi_prefix_full_raw.tar`, the three run directories without wavs) and `fdbp_test_v0.tar`; the behaviour
-tables follow from `prefix_summary.py --labels` once the label files are in.
+(I1 − I0 +0.4 s paired). These 756 clips of the first protocol (3 s tail, a question cut from a dialogue without its context) are not sent to the judge
+panel: the owner decided so on 11/18 ("不判了"), after the dialogue test's pilot had shown what the first protocol's clips look like;
+the pre-judge readings above stand (the instruction 44%, the neutral line 58%, the system-prompt form 54% mid-utterance at the
+event; −14 points [−22, −6]), and the spoken instruction goes on as a condition of the dialogue test (`design/dialogue_test.md`
+section 8.4). The raw outputs stay on the laptop (`moshi_prefix_full_raw.tar`) and on ICE should anyone want them.
 
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)
