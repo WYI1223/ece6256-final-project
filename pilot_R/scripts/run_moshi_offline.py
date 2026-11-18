@@ -36,7 +36,8 @@ Layout written (mirrors what FDB evaluation reads):
   render_dialogue.py) lists the user's pre-rendered lines; nothing is read from input.wav. The user channel is built frame by
   frame by dialogue_sched.DialogueScheduler: a line is played, then the runner waits until Moshi has voiced and been silent
   1.2 s (max 20 s; a line Moshi says nothing to within 5 s is not waited for), pauses 0.6 s, plays the next; after the question it waits for Moshi's first voiced frame (max 8 s), holds
-  H s (--hold_s, default from script.json: 1.0 since the pilot) and plays the event, then records 10 s; the clean arm has no event and ends
+  H s (--hold_s, default from script.json: 1.0 since the pilot) and plays the event, then records 10 s (with a script.json "reply", the other
+  person's answer is played delay_s after the event first, segments reply_wait / reply); the clean arm has no event and ends
   when the answer is done or 20 s after the question. "voiced" = Moshi's text token of the step is neither PAD nor EPAD.
   Written per clip: output.wav (Moshi), input.wav (the user channel as fed, same length), output_text.json (as always),
   timeline.json (every segment's actual start / end, the flags, Moshi's words with frame times, voiced and energy spans,
@@ -237,7 +238,9 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     for e in sj["lines"]:
         lines.append((e["name"], e["text"], load(e)))
     event = (sj["event"]["name"], sj["event"]["text"], load(sj["event"])) if sj.get("event") else None
-    sched = DialogueScheduler(lines, event, sr=sr, frame=frame, **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
+    rp = sj.get("reply") if event is not None else None          # design section 8: the other person's answer, same channel
+    reply = (rp["name"], rp["text"], load(rp), float(rp.get("delay_s", 1.0))) if rp else None
+    sched = DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
     max_frames = int(args.max_clip_s * sr / frame)
     seed_all(args.seed)
     t0 = time.time()

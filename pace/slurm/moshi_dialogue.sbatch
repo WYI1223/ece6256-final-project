@@ -15,7 +15,11 @@
 #   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 1.0 since the pilot), HOLDS ("0.5 1.0 2.0":
 #   one Moshi pass per value on the same audio, runs/moshi_<SET>_<cond>_h<H>; the pilot sweeps H this way), MAX_WAIT (override of
 #   the script.json wait cap), LEVEL_DB (-16),
-#   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated).
+#   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated),
+#   ARMS (the scenario-1 arms, default "st_unrelated st_related int clean"; ARMS=none for the reply arms only), REPLY_ARMS (the six
+#   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out).
+#   scenario-2 pilot on the existing set: cd $W/logs && ARMS=none sbatch $W/pace/slurm/moshi_dialogue.sbatch   # TTS of the 24 replies,
+#   re-layout (hold_s 1.0), Moshi over 6 x 12 = 72 clips, about 20 min
 #   pilot:  cd $W/logs && HOLDS="0.5 1.0 2.0" sbatch $W/pace/slurm/moshi_dialogue.sbatch   # 12 scripts x 4 arms x 3 H = 144 clips, about 35 min
 #SBATCH -J moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
@@ -34,7 +38,10 @@ LIMIT=${LIMIT:-0}
 LEVEL_DB=${LEVEL_DB:--16}
 TTS=${TTS:-$W/data/synth/tts_dialogue_v1}
 DATA=${DATA:-$W/data/synth/$SET}
-ARMS="st_unrelated st_related int clean"
+REPLY_ARMS=${REPLY_ARMS:-"st_unrelated+r_far st_related+r_far st_unrelated+r_farloud st_related+r_farloud st_unrelated+r_near st_related+r_near"}
+ARMS=${ARMS:-"st_unrelated st_related int clean"}
+[ "$ARMS" = "none" ] && ARMS=""                       # ARMS=none: only the reply arms
+[ "${NO_REPLY:-0}" != "1" ] && ARMS="$ARMS $REPLY_ARMS"   # design section 8: the other person answers the side-talk line
 SUFFIX=""
 [ "$LIMIT" != "0" ] && SUFFIX="_first$LIMIT"
 LIM=""

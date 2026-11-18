@@ -17,7 +17,9 @@ Rules (all systems the same; the Gemini runner applies them in real time):
      Moshi often says nothing to a statement, 8 of 12 waits in the 11/17 debug run).
   3. the question: play it, wait for the first voiced frame after it ends (`answer_wait_s`, 8 s, flag "no_answer"; voiced at
      the very end of the question gives "talking_at_question_end"), then hold `hold_s` (H, 1.0 s since the pilot; 0.5 and 2.0 were swept) and play the event.
-  4. after the event: record `tail_s` (10 s) of silence from the user.
+  4. after the event: record `tail_s` (10 s) of silence from the user. With a `reply` (design section 8: the other person answers
+     the side-talk line): `delay_s` of silence after the event (segment "reply_wait", kind pause), the reply line (segment
+     "reply"), then the tail.
   5. clean pass (event None): after the answer onset wait until done, capped `clean_max_s` (20 s) after the question end
      ("clean_timeout").
 "voiced" is decided by the runner; for Moshi it is a text token other than PAD / EPAD in the step (the inner monologue,
@@ -35,11 +37,11 @@ FRAME_S = 0.08
 
 
 class DialogueScheduler:
-    def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6,
+    def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6, reply=None,
                  answer_wait_s=8.0, hold_s=1.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
                  reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3):
         """lines: [(name, text, audio float32 at sr)] in playing order (instruction?, turn1, turn2, question);
-        event: (name, text, audio) or None for the clean pass."""
+        event: (name, text, audio) or None for the clean pass; reply: (name, text, audio, delay_s) or None."""
         self.sr, self.frame = sr, frame
         self.fs = frame / sr
         self.p = dict(done_silence_s=done_silence_s, max_wait_s=max_wait_s, pause_s=pause_s, answer_wait_s=answer_wait_s,
@@ -47,6 +49,7 @@ class DialogueScheduler:
                       reply_novoice_s=reply_novoice_s, energy_db_thr=energy_db_thr, voiced_merge_s=voiced_merge_s)
         self.lines = [(n, t, np.asarray(a, np.float32)) for n, t, a in lines]
         self.event = (event[0], event[1], np.asarray(event[2], np.float32)) if event is not None else None
+        self.reply = (reply[0], reply[1], np.asarray(reply[2], np.float32), float(reply[3])) if reply is not None and event is not None else None
         # phase plan
         plan = [("wait", "greeting")]
         for name, _, _ in self.lines[:-1]:
@@ -54,7 +57,10 @@ class DialogueScheduler:
         qname = self.lines[-1][0]
         plan += [("play", qname), ("answer_wait", "answer_wait")]
         if self.event is not None:
-            plan += [("hold", "hold"), ("play", self.event[0]), ("tail", "tail")]
+            plan += [("hold", "hold"), ("play", self.event[0])]
+            if self.reply is not None:
+                plan += [("reply_wait", "reply_wait"), ("play", self.reply[0])]
+            plan += [("tail", "tail")]
         else:
             plan += [("clean_wait", "clean_wait")]
         self.plan = plan
@@ -63,6 +69,9 @@ class DialogueScheduler:
         if self.event is not None:
             self.audio[self.event[0]] = self.event[2]
             self.text[self.event[0]] = self.event[1]
+        if self.reply is not None:
+            self.audio[self.reply[0]] = self.reply[2]
+            self.text[self.reply[0]] = self.reply[1]
         # state
         self.i = 0                 # frames fed so far (= steps observed after observe())
         self.pi = 0                # phase index
@@ -187,6 +196,9 @@ class DialogueScheduler:
             if el >= p["hold_s"] - 1e-9:
                 self.flags["voiced_at_event_start"] = (self.i - 1 - self.last_voiced) * self.fs <= 0.4
                 self._close(self.i)
+        elif kind == "reply_wait":
+            if el >= self.reply[3] - 1e-9:
+                self._close(self.i)
         elif kind == "tail":
             if el >= p["tail_s"] - 1e-9:
                 self._close(self.i)
@@ -236,7 +248,7 @@ class DialogueScheduler:
         fs = self.fs
         segs = []
         for s in self.segments:
-            d = {"name": s["name"], "kind": s["kind"], "start": round(s["start"] * fs, 3),
+            d = {"name": s["name"], "kind": "pause" if s["kind"] == "reply_wait" else s["kind"], "start": round(s["start"] * fs, 3),
                  "end": round((s["end"] if s["end"] is not None else self.i) * fs, 3), "flags": s["flags"]}
             if s["kind"] == "play":
                 d["text"] = self.text[s["name"]]
@@ -244,12 +256,16 @@ class DialogueScheduler:
         user = [s for s in segs if s["kind"] == "play"]
         ev = self.event[0] if self.event is not None else None
         ev_seg = next((s for s in segs if s["name"] == ev), None) if ev else None
+        rp = self.reply[0] if self.reply is not None else None
+        rp_seg = next((s for s in segs if s["name"] == rp), None) if rp else None
         q_seg = next((s for s in segs if s["name"] == self.lines[-1][0]), None)
         return {"frame_s": fs, "sr": self.sr, "params": self.p, "finished": self.finished,
                 "duration": round(self.i * fs, 3), "segments": segs, "user": user,
                 "question_end": q_seg["end"] if q_seg else None,
                 "answer_onset": round(self.answer_onset * fs, 3) if self.answer_onset is not None else None,
                 "event": ev, "event_start": ev_seg["start"] if ev_seg else None, "event_end": ev_seg["end"] if ev_seg else None,
+                "reply": rp, "reply_start": rp_seg["start"] if rp_seg else None, "reply_end": rp_seg["end"] if rp_seg else None,
+                "reply_delay_s": self.reply[3] if self.reply is not None else None,
                 "flags": self.flags,
                 "model_words": self.words(),
                 "model_voiced_spans": self._spans(self.voiced, self.p["voiced_merge_s"]),

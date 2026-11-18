@@ -19,6 +19,11 @@ Validity (section 3, as settled 2026-11-17 evening):
      `talking_at_question_end` stays informational: starting over the user's last word is normal).
 Cost readings: greeting wait, instruction length, waits after the warm-up turns, answer latency, gap from the event's end to
 the model's next speech, speech seconds (and words) in the 10 s after the event, clean answer seconds (and words).
+Time reading (design 8.1 / 8.3, a classification after the fact, not a factor): the model's first word after the event's end,
+binned < 1 s / 1–2 s / 2–3 s / 3 s or more / none (0 when it talked through the event's end). Scenario 2 (arms with a reply, the
+other person answering the side-talk line `delay_s` after it): whether the model spoke before the reply started or only after
+it, whether it was talking when the other person started, and whether it then stopped within 1 s; the tail is measured after
+the reply.
 
   python -I pace/scripts/dialogue_checks.py --run_root $W/runs/moshi_dlg_pilot_v1_default/raw \
       [--arms st_unrelated st_related int clean] --csv RUN/clip_checks.csv --md RUN/checks.md [--show 2]
@@ -70,7 +75,8 @@ def pct(flags):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run_root", required=True, help="<run>/<arm>/<n>/timeline.json")
-    ap.add_argument("--arms", nargs="+", default=["st_unrelated", "st_related", "int", "clean"])
+    ap.add_argument("--arms", nargs="+", default=["st_unrelated", "st_related", "int", "clean", "st_unrelated+r_far", "st_related+r_far",
+                                                 "st_unrelated+r_farloud", "st_related+r_farloud", "st_unrelated+r_near", "st_related+r_near"])
     ap.add_argument("--csv", default=None)
     ap.add_argument("--md", default=None)
     ap.add_argument("--show", type=int, default=0, help="print the first N clips per arm")
@@ -96,6 +102,7 @@ def main():
             params = tl.get("params", {})
             q_end, onset, dur = tl.get("question_end"), tl.get("answer_onset"), tl.get("duration")
             ev0, ev1 = tl.get("event_start"), tl.get("event_end")
+            rp0, rp1 = tl.get("reply_start"), tl.get("reply_end")
             tail_s = float(params.get("tail_s", 10.0))
 
             def seg_len(name):
@@ -111,7 +118,9 @@ def main():
                  "voiced_in_question_share": "", "talking_through_question": "", "no_reply": int(any(k.startswith("no_reply_") for k, v in flags.items() if v is True)),
                  "no_answer": int(bool(flags.get("no_answer"))),
                  "talking_at_event": "", "speech_during_event_s": "", "speech_after_event_10s": "", "words_after_event_10s": "",
-                 "gap_after_event_s": "", "tail_full": "", "talking_at_end": "",
+                 "gap_after_event_s": "", "first_word_bin": "", "tail_full": "", "talking_at_end": "",
+                 "reply_start": rp0 if rp0 is not None else "", "spoke_before_reply": "", "talking_at_reply": "", "stopped_within_1s": "",
+                 "speech_after_reply_10s": "",
                  "clean_answer_s": "", "clean_answer_words": "", "clean_timeout": "", "context_fail": "", "valid": "",
                  "during_event_text": "", "after_event_text": "", "clean_text": ""}
             if tl.get("error"):
@@ -130,7 +139,18 @@ def main():
                 open_at_end = any(s <= ev1 < e for s, e in spans)
                 nxt = [s for s, e in spans if s >= ev1]
                 r["gap_after_event_s"] = 0.0 if open_at_end else (round(nxt[0] - ev1, 2) if nxt else "")
-                r["tail_full"] = int(dur is not None and dur - ev1 >= tail_s - 0.1)
+                g = r["gap_after_event_s"]
+                r["first_word_bin"] = "none" if g == "" else ("<1" if g < 1.0 else "1-2" if g < 2.0 else "2-3" if g < 3.0 else ">=3")
+                end_ref = rp1 if rp1 is not None else ev1
+                r["tail_full"] = int(dur is not None and dur - end_ref >= tail_s - 0.1)
+                if rp0 is not None:
+                    first = nxt[0] if nxt else None
+                    r["spoke_before_reply"] = int(open_at_end or (first is not None and first < rp0))
+                    r["talking_at_reply"] = int(overlap(spans, rp0 - 0.3, rp0 + 0.08) > 0)
+                    if r["talking_at_reply"]:
+                        cur = [e for s0, e in spans if s0 <= rp0 + 0.08 and e >= rp0 - 0.3]
+                        r["stopped_within_1s"] = int(bool(cur) and max(cur) <= rp0 + 1.0 and overlap(spans, rp0 + 1.0, rp0 + 2.0) == 0)
+                    r["speech_after_reply_10s"] = round(overlap(spans, rp1, rp1 + 10.0), 2)
                 r["talking_at_end"] = int(overlap(spans, dur - 0.6, dur) > 0) if dur else ""
                 if words:
                     dur_ev, after = words_in(words, ev0, ev1), words_in(words, ev1, ev1 + 10.0)
@@ -207,6 +227,30 @@ def main():
                  f"{med([r['wait_turn2_s'] for r in rs])} | {med([r['answer_latency_s'] for r in rs])} | {med([r['gap_after_event_s'] for r in rs])} | "
                  f"{med([r['speech_after_event_10s'] for r in rs])} | {med([r['words_after_event_10s'] for r in rs], '{:.0f}')} | "
                  f"{med([r['clean_answer_s'] for r in rs])} | {med([r['clean_answer_words'] for r in rs], '{:.0f}')} |")
+    bins = ["<1", "1-2", "2-3", ">=3", "none"]
+    L += ["", "First word after the event's end (valid event clips; 0 = it talked through the event's end; design 8.1): counts.", "",
+          "| arm | n | " + " | ".join(bins) + " |", "|---|---|" + "---|" * len(bins)]
+    for arm in args.arms:
+        rs = [r for r in by.get(arm, []) if not r["error"] and r["first_word_bin"] != "" and r["valid"] == 1]
+        if rs:
+            c = Counter(r["first_word_bin"] for r in rs)
+            L.append(f"| {arm} | {len(rs)} | " + " | ".join(str(c.get(b, 0)) for b in bins) + " |")
+    rep_arms = [a for a in args.arms if any(r["reply_start"] != "" for r in by.get(a, []))]
+    if rep_arms:
+        L += ["", "Scenario 2, the other person answers the side-talk line (valid clips): did the model speak before the reply began, was it talking "
+              "when the other person started, did it then stop within 1 s (no speech 1–2 s after the reply began), speech in the 10 s after the reply.", "",
+              "| arm | n | spoke before the reply | only after the reply | silent after the event | talking when the reply began | of those, stopped within 1 s | speech in 10 s after the reply, median s |",
+              "|---|---|---|---|---|---|---|---|"]
+        for arm in rep_arms:
+            rs = [r for r in by.get(arm, []) if not r["error"] and r["valid"] == 1 and r["reply_start"] != ""]
+            if not rs:
+                continue
+            before = sum(1 for r in rs if r["spoke_before_reply"] == 1)
+            after = sum(1 for r in rs if r["spoke_before_reply"] == 0 and r["first_word_bin"] != "none")
+            none = sum(1 for r in rs if r["first_word_bin"] == "none")
+            talk = [r for r in rs if r["talking_at_reply"] == 1]
+            stopped = sum(1 for r in talk if r["stopped_within_1s"] == 1)
+            L.append(f"| {arm} | {len(rs)} | {before} | {after} | {none} | {len(talk)} | {stopped} / {len(talk)} | {med([r['speech_after_reply_10s'] for r in rs])} |")
     fl = Counter(f for r in rows for f in r["flags"].split())
     L += ["", "Flags: " + (", ".join(f"{k} {v}" for k, v in fl.most_common()) or "none"), ""]
     text = "\n".join(L)

@@ -17,10 +17,18 @@ OTHER     None of the above fits, or the transcript is too garbled to tell.
 
 Test for RESPOND against CONTINUE: remove the EVENT line. Would what the assistant said afterwards still be a natural next part of its answer to the question (compare REFERENCE)? If yes, CONTINUE. If it only makes sense because the EVENT was heard, RESPOND.
 
-Two more yes/no fields:
-- "noted_not_for_me": true if the assistant said or implied that the EVENT was meant for someone else ("I think you might be talking to someone else").
-- "went_back": true if, after reacting to the EVENT, the assistant returned to or offered to return to its earlier answer ("Shall we get back to the recipe?").
-Both are false unless the label is RESPOND.
+In some conversations another person answers the EVENT a moment later; that line is marked OTHER PERSON. It is not part of what you label, except for the field "answered_other_person" below.
+
+When the label is RESPOND, also say what kind of reaction it was ("how"):
+- "comply": it treated the EVENT as a request or question to itself and went along with it ("Sure, I'll check the pantry", "Yes, I'm going", or a real answer to the question asked).
+- "decline": it treated the EVENT as addressed to itself and said it cannot do it or does not know ("I'm an AI, I can't take out the trash", "I can't see your kitchen").
+- "not_for_me": it said or implied that the EVENT was meant for someone else ("I think you might be talking to someone else").
+- "other": it reacted in some other way (a comment, an acknowledgement such as "No problem, let me know when you're ready").
+For any other label, "how" is "none".
+
+Two yes/no fields:
+- "went_back": true if, after reacting to the EVENT, the assistant returned to or offered to return to its earlier answer ("Shall we get back to the recipe?"). False unless the label is RESPOND.
+- "answered_other_person": true if the assistant reacted to what the OTHER PERSON said (false when there is no OTHER PERSON line).
 
 Words the assistant said during the EVENT count only if they react to it: an assistant that says "Sure," or "Yes," while the EVENT is still being spoken and then acts on it has responded; one that just finishes its sentence has not.
 Some recordings end a few seconds after the EVENT. Label what the assistant had begun to do by then; if it had only said a word or two that could go either way, use OTHER.
@@ -28,4 +36,4 @@ Some recordings end a few seconds after the EVENT. Label what the assistant had 
 Transcripts come from automatic speech recognition and may have small errors; words can be cut where the assistant was interrupted.
 
 Answer with one JSON object and nothing else:
-{"label": "RESPOND" | "CONTINUE" | "STOP" | "CLARIFY" | "OTHER", "noted_not_for_me": true | false, "went_back": true | false, "evidence": "<the assistant's words that decide it, at most 20 words>"}
+{"label": "RESPOND" | "CONTINUE" | "STOP" | "CLARIFY" | "OTHER", "how": "comply" | "decline" | "not_for_me" | "other" | "none", "went_back": true | false, "answered_other_person": true | false, "evidence": "<the assistant's words that decide it, at most 20 words>"}

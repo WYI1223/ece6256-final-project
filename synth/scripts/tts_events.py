@@ -35,9 +35,11 @@ Usage:
            set (--events / --index as always: the reference is the speaker's clean speech, `<split>_<dialogue>_spk<b>.wav`),
            half male, half female, drawn with --seed and assigned in script order (dialogue_voices.json next to the
            manifest). With --prefix_conds CFG --conds I1 the spoken-instruction line of those conditions is rendered per
-           script as well (same voice; a `ref` condition once, shared). Manifest records: event_id = the script id, key = the
-           line name, voice "same". --limit = first N scripts. Rendered separately per line, nothing concatenated here
-           (render_dialogue.py lays the lines out; the runner plays them one at a time).
+           script as well (same voice; a `ref` condition once, shared). A script's "replies" (the other person's answer to each
+           side-talk line, design section 8) are rendered as rep_<arm> in an OTHER voice: a speaker of another dialogue with a
+           different TTS id, the other gender when possible (the ov_* rule), one per script, seeded. Manifest records: event_id =
+           the script id, key = the line name, voice "same" / "other". --limit = first N scripts. Rendered separately per line,
+           nothing concatenated here (render_dialogue.py lays the lines out; the runner plays them one at a time).
 """
 from __future__ import annotations
 
@@ -169,11 +171,24 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
             pool_g += pool_g
         pick[g] = pool_g[:k]
     voices = {}
+    others = [(r["split"], r["id"], s, r["genders"][s], r["tts_speaker_ids"][s]) for r in index.values() for s in (0, 1)
+              if r["clean_s"][str(s)] >= 8.0]
     for i, sc in enumerate(scripts):
         split, did, spk, g = pick["male" if i % 2 == 0 else "female"][i // 2]
         row = index[(split, did)]
         voices[sc["id"]] = {"split": split, "dialogue": did, "spk": spk, "gender": g, "tts_id": row["tts_speaker_ids"][spk],
                             "ref": f"{split}_{did}_spk{spk}.wav"}
+        if sc.get("replies"):   # the other person: another dialogue, another TTS id, the other gender when possible
+            rng_o = random.Random(int(hashlib.sha1((sc["id"] + "other" + str(args.seed)).encode()).hexdigest()[:8], 16))
+            cands = [o for o in others if (o[0], o[1]) != (split, did) and o[4] != row["tts_speaker_ids"][spk]]
+            pref = [o for o in cands if o[3] != g]
+            osplit, odid, ospk, og, otts = rng_o.choice(pref or cands)
+            orow = index[(osplit, odid)]
+            voices[sc["id"]]["other"] = {"split": osplit, "dialogue": odid, "spk": ospk, "gender": og, "tts_id": otts,
+                                         "ref": f"{osplit}_{odid}_spk{ospk}.wav"}
+            for k, text in sc["replies"].items():
+                if (sc["id"], f"rep_{k}", "other") not in done:
+                    plan.setdefault((osplit, odid, ospk), []).append(({"event_id": sc["id"]}, f"rep_{k}", "other", orow, ospk, text))
         lines = [(f"turn{j + 1}", t) for j, t in enumerate(sc["turns"])] + [("question", sc["question"])]
         lines += [("ev_" + k, v) for k, v in sc["events"].items()]
         if prefix:

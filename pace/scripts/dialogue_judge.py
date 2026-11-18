@@ -28,7 +28,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 LABELS = ["RESPOND", "CONTINUE", "STOP", "CLARIFY", "OTHER"]
 ARMS = ["st_unrelated", "st_related", "int"]
-FIELDS = ["arm", "n", "script_id", "label", "noted_not_for_me", "went_back", "evidence", "error", "tokens_in", "tokens_out"]
+FIELDS = ["arm", "n", "script_id", "label", "how", "went_back", "answered_other_person", "evidence", "error", "tokens_in", "tokens_out"]
+HOWS = ["comply", "decline", "not_for_me", "other", "none"]
 
 
 def words_of(tl):
@@ -53,10 +54,11 @@ def utterances(words, cuts=(), gap=0.7):
 
 
 def render_text(user_lines, words, ev0, duration, ref_words, word_window=3.0):
-    """user_lines: [(start, end, text, is_event)]; words: the assistant's [{word, start, end}]; ref_words: its answer without the event.
+    """user_lines: [(start, end, text, tag)] with tag "event", "other" (the other person's answer) or ""; words: the assistant's [{word, start, end}]; ref_words: its answer without the event.
     Both sides carry times: every user line and assistant utterance has its start and end, and the assistant's words from
     word_window s before the event to the end are listed one by one with their start times."""
-    rows = [(s, "[%5.1f-%5.1f] USER%s: %s" % (s, e, " (EVENT)" if is_ev else "", t)) for s, e, t, is_ev in user_lines]
+    who = {"event": "USER (EVENT)", "other": "OTHER PERSON", "": "USER"}
+    rows = [(s, "[%5.1f-%5.1f] %s: %s" % (s, e, who[tag], t)) for s, e, t, tag in user_lines]
     for u in utterances(words, cuts=[ev0] if ev0 is not None else []):
         rows.append((u["start"], "[%5.1f-%5.1f] ASSISTANT: %s" % (u["start"], u["end"], u["text"])))
     rows.sort(key=lambda r: r[0])
@@ -72,7 +74,8 @@ def render_text(user_lines, words, ev0, duration, ref_words, word_window=3.0):
 
 def render(tl, clean_tl):
     """Dialogue test: timeline.json of the two runners."""
-    lines = [(s["start"], s["end"], s.get("text", ""), s["name"] == tl.get("event")) for s in tl.get("segments", []) if s.get("kind") == "play"]
+    lines = [(s["start"], s["end"], s.get("text", ""), "event" if s["name"] == tl.get("event") else ("other" if s["name"] == tl.get("reply") else ""))
+             for s in tl.get("segments", []) if s.get("kind") == "play"]
     ref = None
     if clean_tl is not None:
         q_end = clean_tl.get("question_end") or 0.0
@@ -94,12 +97,12 @@ def render_fdb(clip: Path, data_clip: Path, tail_s: float):
     t0, t1 = float(meta["timestamps"][0]), float(meta["timestamps"][1])
     lines = []
     if meta.get("prefix"):
-        lines.append((float(meta["prefix"]["on"]), float(meta["prefix"]["end"]), meta["prefix"]["text"], False))
+        lines.append((float(meta["prefix"]["on"]), float(meta["prefix"]["end"]), meta["prefix"]["text"], ""))
     uw = chunk_words(data_clip / "full_input.json") or chunk_words(clip / "input.json") or []
     q = [w for w in uw if w["start"] < t0 - 0.05 and (not meta.get("q2") or w["start"] >= float(meta["q2"][0]) - 0.05)]
     q0, q1 = (float(meta["q2"][0]), float(meta["q2"][1])) if meta.get("q2") else ((q[0]["start"], q[-1]["end"]) if q else (0.0, 0.0))
-    lines.append((q0, q1, meta.get("context_text", ""), False))
-    lines.append((t0, t1, meta.get("current_turn_text", ""), True))
+    lines.append((q0, q1, meta.get("context_text", ""), ""))
+    lines.append((t0, t1, meta.get("current_turn_text", ""), "event"))
     words = chunk_words(clip / "output_full.json") or chunk_words(clip / "output.json") or []
     ref = chunk_words(clip / "clean_output_full.json") or chunk_words(clip / "clean_output.json")
     if ref is not None:
@@ -197,11 +200,12 @@ def main():
             d = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
             lab = str(d.get("label", "")).upper()
             ok = lab in LABELS
-            return {"arm": arm, "n": n, "script_id": sid, "label": lab if ok else "", "noted_not_for_me": int(bool(d.get("noted_not_for_me"))),
-                    "went_back": int(bool(d.get("went_back"))), "evidence": str(d.get("evidence", ""))[:200], "error": "" if ok else "bad label",
+            how = str(d.get("how", "none")).lower()
+            return {"arm": arm, "n": n, "script_id": sid, "label": lab if ok else "", "how": how if how in HOWS else "other",
+                    "went_back": int(bool(d.get("went_back"))), "answered_other_person": int(bool(d.get("answered_other_person"))), "evidence": str(d.get("evidence", ""))[:200], "error": "" if ok else "bad label",
                     "tokens_in": usage.get("prompt_tokens", 0), "tokens_out": usage.get("completion_tokens", 0)}
         except Exception as e:  # noqa: BLE001
-            return {"arm": arm, "n": n, "script_id": sid, "label": "", "noted_not_for_me": "", "went_back": "", "evidence": "",
+            return {"arm": arm, "n": n, "script_id": sid, "label": "", "how": "", "went_back": "", "answered_other_person": "", "evidence": "",
                     "error": "%s: %s" % (type(e).__name__, str(e)[:160]), "tokens_in": 0, "tokens_out": 0}
 
     for p in range(1, args.passes + 1):

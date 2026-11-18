@@ -74,12 +74,13 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
             p[k] = getattr(args, k)
     lines = ([sj["instruction"]] if sj.get("instruction") else []) + list(sj["lines"])
     ev = sj.get("event")
-    pcm = {e["name"]: user_pcm16(clip / e["file"]) for e in lines + ([ev] if ev else [])}
+    rp = sj.get("reply") if ev else None            # the other person's answer to the event (design section 8), same input channel
+    pcm = {e["name"]: user_pcm16(clip / e["file"]) for e in lines + ([ev] if ev else []) + ([rp] if rp else [])}
     qname = lines[-1]["name"]
     chunk = int(IN_SR * args.chunk_ms / 1000)
     cs = chunk / IN_SR
     total_s = (p["greet_novoice_s"] + sum(len(a) for a in pcm.values()) / IN_SR + (len(lines) - 1) * (p["max_wait_s"] + p["pause_s"]) + p["answer_wait_s"]
-               + (p["hold_s"] + p["tail_s"] if ev else p["clean_max_s"]) + args.wait_s + 20.0)
+               + (p["hold_s"] + p["tail_s"] if ev else p["clean_max_s"]) + (float(rp.get("delay_s", 1.0)) if rp else 0.0) + args.wait_s + 20.0)
     tl = Timeline(total_s)
     events: list[dict] = []
     sent: list[np.ndarray] = []
@@ -182,6 +183,12 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
             seg_close(d)
             d = await play(session, ev)
             seg_close(d)
+            if rp:
+                d = seg_open("reply_wait", "pause")
+                await send_pcm(session, np.zeros(int(round(float(rp.get("delay_s", 1.0)) * IN_SR)), np.int16))
+                seg_close(d)
+                d = await play(session, rp)
+                seg_close(d)
             d = seg_open("tail", "tail")
             await send_pcm(session, np.zeros(int(round(p["tail_s"] * IN_SR)), np.int16))
             seg_close(d)
@@ -247,6 +254,7 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
         if s["end"] is None:
             s["end"] = round(dur, 3)
     ev_seg = next((s for s in segments if ev and s["name"] == ev["name"]), None)
+    rp_seg = next((s for s in segments if rp and s["name"] == rp["name"]), None)
     voiced = merged([[s, min(e, dur)] for s, e in tl.segments if s < dur])
     timeline = {"system": model, "cond": sj.get("cond"), "script_id": sj.get("script_id"), "n": sj.get("n"), "arm": sj.get("arm"),
                 "instruction": sj["instruction"]["name"] if sj.get("instruction") else None,
@@ -255,6 +263,7 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
                 "user": [s for s in segments if s["kind"] == "play"],
                 "question_end": st["question_end"], "answer_onset": st["answer_onset"],
                 "event": ev["name"] if ev else None, "event_start": ev_seg["start"] if ev_seg else None, "event_end": ev_seg["end"] if ev_seg else None,
+                "reply": rp["name"] if rp else None, "reply_start": rp_seg["start"] if rp_seg else None, "reply_end": rp_seg["end"] if rp_seg else None,
                 "flags": flags, "model_words": [], "model_words_source": None,
                 "model_voiced_spans": voiced, "energy_spans": energy_spans(tl.buf, OUT_SR, dur),
                 "n_interrupted": sum(1 for e in events if e.get("interrupted")),
