@@ -291,3 +291,11 @@ DeepSeek 和 MiMo 各 3 遍，五选一的提示词 `pace/prompts/dialogue_behav
 核对：Moshi 对第一句热身不接话（49 / 60 段）不影响结论。接了的 11 段和没接的 44 段，五格的回应率分别是 82 / 77 / 95 / 73 / 91 和 85 / 70 / 83 / 70 / 83。
 
 对方法的含义（见 `task_pool.md` B0）：差距不在"有没有前文"，在"说明能不能起作用"。Gemini 有文字入口也听得懂口头说明；Moshi 两样都没有。PersonaPlex 是带文字入口的 Moshi 架构，它那两行直接回答"给 Moshi 架构一个文字入口够不够"。
+
+## 12. 第二步的实现（11/18 晚，脚本就位，假数据测过，未跑 GPU）
+
+- **数据链**：`tts_events.py --dialogue synth/events/dialogue_train_v1.jsonl --voice_pool index --exclude_voices <测试集 dialogue_voices.json> --exclude_mode reference`（300 个用户 + 273 个旁人参考录音全来自 validation、与测试集录音零重叠；合成嗓音 id 重叠 46/52，见 README）→ `render_dialogue.py` 六格全排（只用它的事件句和旁人回答音频）→ base Moshi 只跑 clean 和 int（`moshi_dialogue.sbatch`，`ARMS="int clean" NO_REPLY=1 NO_ASR=1`，600 条）→ `synth/scripts/build_dialogue_train.py`：每段 4 条旁白样本（st_unrelated / st_related × 无回答 / r_far；用户声道 = clean input[: answer_wait 结束] + 13 帧零 + 事件句（补整帧）[+ 13 帧零 + 旁人回答] + 125 帧零，助手声道 = clean 的 output 补零）+ 1 条插话样本（int 两声道），筛 clean 有效且未撞上限、插话有效且 2 s 内开口、事件后 ≥ 5 词，每条截到 60 s 一个窗口，`pair_id` = 段号；输出 moshi-finetune 格式（立体声，左助手右用户，`<id>.json` 只含助手词时间 SPEAKER_MAIN，来自文字流；用户各句的句级起止记在 `.ref.json`），`train.jsonl` 多记 `assistant_talking_at_event`、`clean_answer_s`、`int_first_word_s`、`trimmed`。`opener` 字段只是元数据，合成和布局都不用。
+- **训练**：`pace/configs/lora_dialogue.template.yaml` + `pace/slurm/lora_dialogue.sbatch`，rank 128 / scaling 2 / 2000 步 / lr 2e-6 同第一版，窗口 60 s × batch 4；`PAIRS=true` 用 `pace/patches/moshi_finetune_pairs.py` 给 moshi-finetune 加的成对迭代器（同一段的一条旁白样本和它的插话样本相邻进同一批，对为单位每轮打乱；batch 4 = 2 对），`PAIRS=false` 是随机分批版。先 `STEPS=10` 冒烟看显存。
+- **评测**：`moshi_dialogue.sbatch LORA=<run>/checkpoints/checkpoint_002000/consolidated` 跑正式集六格；另加 `dlg_v1_libri`：`synth/events/dialogue_v1_libri20.jsonl`（dlg_s13–s32）用 LibriSpeech dev-clean 真人朗读者合成（`--voice_pool libri`，10 女 10 男作用户、异性朗读者作旁人；计划核对 160 句、27 个参考），布局、推理、检查同正式集。
+- **估算**：合成 1.5 h，base 600 条 1.8 h，训练两版各 2.5 h，评测两版各 1.5 h（含 libri 子集每模型再加 20 min），共约 11 h H100；提交前由协调会话向用户报一次。
+

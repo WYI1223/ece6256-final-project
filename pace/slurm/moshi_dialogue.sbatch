@@ -19,7 +19,14 @@
 #   named runs/moshi_<SET>_<cond>_lora_<LORA_TAG>, LORA_TAG defaulting to the run directory's name),
 #   ARMS (the scenario-1 arms, default "st_unrelated st_related int clean"; ARMS=none for the reply arms only), REPLY_ARMS (the six
 #   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out), NO_ASR=1 (skip the whisper words; the training-set passes need only
-#   the text stream).
+#   the text stream), EVENTS / INDEX (the speaker pool; the training set uses val_v0.jsonl + validation.jsonl), TTS_EXTRA (voice pool options).
+#   training-set data (step 2): cd $W/logs && SET=dlg_train_v1 SCRIPTS=$W/synth/events/dialogue_train_v1.jsonl TTS=$W/data/synth/tts_dialogue_train_v1 \
+#     EVENTS=$W/synth/events/val_v0.jsonl INDEX=$W/data/behavior_sd/index/validation.jsonl \
+#     TTS_EXTRA="--voice_pool index --exclude_voices $W/data/synth/tts_dialogue_v1/dialogue_voices.json --exclude_mode reference" \
+#     ARMS="int clean" NO_REPLY=1 NO_ASR=1 TAR=0 sbatch -t 05:00:00 $W/pace/slurm/moshi_dialogue.sbatch
+#     (the layout writes all six arms, Moshi runs int and clean; then synth/scripts/build_dialogue_train.py on a login node)
+#   unseen-voice subset: SET=dlg_v1_libri SCRIPTS=$W/synth/events/dialogue_v1_libri20.jsonl TTS=$W/data/synth/tts_dialogue_libri \
+#     TTS_EXTRA="--voice_pool libri --libri_root $W/data/librispeech/LibriSpeech/dev-clean" sbatch $W/pace/slurm/moshi_dialogue.sbatch
 #   scenario-2 pilot on the existing set: cd $W/logs && ARMS=none sbatch $W/pace/slurm/moshi_dialogue.sbatch   # TTS of the 24 replies,
 #   re-layout (hold_s 1.0), Moshi over 6 x 12 = 72 clips, about 20 min
 #   an adapter on the full set's default condition (the three LoRA mixes of the first set, task pool step 1 of 11/18):
@@ -72,8 +79,10 @@ quota() { lfs quota -u "$USER" /storage/ice1 | tail -1 | awk '{printf "%.1f GB, 
 echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  SCRIPTS=$SCRIPTS SET=$SET CONDS=$CONDS LIMIT=$LIMIT HOLD=${HOLD:-script.json} LORA=${LORA:-none}"
 echo "== quota used: $(quota)"
 T0=$(date +%s)
-EVENTS="$W/synth/events/test_v0.jsonl"
-INDEX="$W/data/behavior_sd/index/test.jsonl $W/data/behavior_sd/index/validation.jsonl"
+EVENTS=${EVENTS:-$W/synth/events/test_v0.jsonl}
+INDEX=${INDEX:-"$W/data/behavior_sd/index/test.jsonl $W/data/behavior_sd/index/validation.jsonl"}
+TTS_EXTRA=${TTS_EXTRA:-}     # e.g. "--voice_pool index --exclude_voices $W/data/synth/tts_dialogue_v1/dialogue_voices.json --exclude_mode reference" (training set)
+                             # or   "--voice_pool libri --libri_root $W/data/librispeech/LibriSpeech/dev-clean" (the unseen-voice subset)
 [ -f "$SCRIPTS" ] || { echo "no scripts file $SCRIPTS" >&2; exit 1; }
 
 if [ "${SKIP_TTS:-0}" != "1" ]; then
@@ -82,7 +91,7 @@ if [ "${SKIP_TTS:-0}" != "1" ]; then
   PC_ARGS=""
   [ -n "$PC_CONDS" ] && PC_ARGS="--prefix_conds $PREFIX_CONDS --conds $PC_CONDS"
   S=$(date +%s)
-  python -I "$W/synth/scripts/tts_events.py" --events "$EVENTS" --index $INDEX --out "$TTS" --seed 0 --dialogue "$SCRIPTS" $PC_ARGS $LIM || exit 2
+  python -I "$W/synth/scripts/tts_events.py" --events "$EVENTS" --index $INDEX --out "$TTS" --seed 0 --dialogue "$SCRIPTS" $PC_ARGS $TTS_EXTRA $LIM || exit 2
   echo "== tts wall: $(( $(date +%s) - S )) s; lines in the manifest: $(grep -c '"event_id"' "$TTS/manifest.jsonl")"
   deactivate
 fi

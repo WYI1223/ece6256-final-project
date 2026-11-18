@@ -1,0 +1,71 @@
+#!/bin/bash
+# LoRA fine-tuning of Moshiko-7B on the dialogue test's step-2 set (synth/scripts/build_dialogue_train.py), one H100, PACE-ICE.
+# PREPARED, NOT RUN: waits for the owner. Submit from $W/logs, e.g.
+#   PAIRS=true  NAME=lora_dlg_pairs  TRAIN=$W/data/synth/train_dlg_v1/train.jsonl sbatch $W/pace/slurm/lora_dialogue.sbatch
+#   PAIRS=false NAME=lora_dlg_random TRAIN=$W/data/synth/train_dlg_v1/train.jsonl sbatch $W/pace/slurm/lora_dialogue.sbatch
+#   smoke (memory check, 10 steps): STEPS=10 CKPT_FREQ=10 NAME=lora_dlg_smoke PAIRS=true TRAIN=... sbatch -t 00:30:00 ...
+# Env: TRAIN (required), NAME, PAIRS (true | false; true applies pace/patches/moshi_finetune_pairs.py to the moshi-finetune checkout
+# once), EVAL, STEPS (2000), BATCH (4), DUR (60: the samples are 45-60 s, one window each), LR (2e-6), SEED (0), CKPT_FREQ (1000).
+# Output: $W/runs/<NAME>_s<SEED>_<jobid>/ (checkpoints/ with the adapter, metrics.train.jsonl, args.yaml); the filled config and the
+# filtered sample list in $W/configs/. The adapter then goes through moshi_dialogue.sbatch with LORA=<run>/checkpoints/checkpoint_002000/consolidated.
+#SBATCH -J lora_dialogue
+#SBATCH -o lora_dialogue_%j.out
+#SBATCH -N 1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:H100:1
+#SBATCH --mem=64G
+#SBATCH -t 04:00:00
+set -euo pipefail
+W=${W:-$HOME/scratch/ece6256}
+export HF_HOME="$W/hf" HF_HUB_OFFLINE=1 XDG_CACHE_HOME="$W/.cache" TOKENIZERS_PARALLELISM=false
+source /etc/profile.d/z00_lmod_pace.sh
+module load python/3.11.9
+source "$W/envs/moshi-ft/bin/activate"
+
+TRAIN=${TRAIN:?TRAIN=path to train.jsonl}
+NAME=${NAME:-lora_dialogue}
+PAIRS=${PAIRS:-false}
+EVAL=${EVAL:-}
+STEPS=${STEPS:-2000}; BATCH=${BATCH:-4}; DUR=${DUR:-60}; LR=${LR:-2e-6}; SEED=${SEED:-0}; CKPT_FREQ=${CKPT_FREQ:-1000}
+DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
+
+echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+echo "== train: $TRAIN ($(wc -l < "$TRAIN") samples, $(python -c "import json,sys;print(round(sum(json.loads(l)['duration'] for l in open(sys.argv[1]))/3600,2))" "$TRAIN") h)"
+if [ "$PAIRS" = "true" ]; then
+  if ! grep -q "pairs: bool" "$W/moshi-finetune/finetune/data/args.py"; then
+    echo "== applying pace/patches/moshi_finetune_pairs.py to $W/moshi-finetune"
+    python "$W/pace/patches/moshi_finetune_pairs.py" "$W/moshi-finetune"
+  fi
+  python -c "import json,sys,collections; rows=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]; by=collections.defaultdict(lambda:{'int':0,'st':0}); [by[r['pair_id']].__setitem__('int' if r['kind']=='int' else 'st', by[r['pair_id']]['int' if r['kind']=='int' else 'st']+1) for r in rows]; print('== pairs:', sum(v['st'] for v in by.values() if v['int']), 'side-talk samples with an interruption partner over', sum(1 for v in by.values() if v['int']), 'scripts')" "$TRAIN"
+fi
+RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
+CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
+# train.py creates the run dir itself and refuses one that already exists, so nothing is written there beforehand.
+# The loader opens <sample>.json for every sample; keep only the rows whose alignment json exists (the builder writes one per sample).
+TRAIN_USED="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.train.jsonl"
+python - "$TRAIN" "$TRAIN_USED" <<'PY'
+import json, os, sys
+src, dst = sys.argv[1], sys.argv[2]
+rows = [json.loads(l) for l in open(src) if l.strip()]
+keep = [r for r in rows if os.path.exists(os.path.splitext(r["path"])[0] + ".json")]
+with open(dst, "w") as f:
+    for r in keep:
+        f.write(json.dumps(r) + "\n")
+print(f"== {len(keep)} of {len(rows)} samples have an alignment json; {sum(r['duration'] for r in keep)/3600:.2f} h used")
+PY
+TRAIN="$TRAIN_USED"
+sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g" \
+    "$W/pace/configs/lora_dialogue.template.yaml" > "$CFG"
+echo "== config: $CFG"; cat "$CFG"
+
+cd "$W/moshi-finetune"
+echo "== moshi-finetune @ $(git rev-parse --short HEAD) $(git status --short finetune/data | tr '\n' ' ')"
+START=$(date +%s)
+torchrun --nproc-per-node 1 --master_port $((20000 + RANDOM % 20000)) -m train "$CFG"
+echo "== train wall time: $(( $(date +%s) - START )) s"
+tail -2 "$RUN/metrics.train.jsonl" | cut -c1-300
+du -sh "$RUN"
+nvidia-smi --query-gpu=memory.used --format=csv,noheader
+echo LORA_DONE

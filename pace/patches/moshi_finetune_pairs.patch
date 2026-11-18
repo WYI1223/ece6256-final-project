@@ -1,0 +1,85 @@
+diff --git a/finetune/data/args.py b/finetune/data/args.py
+index 4851926..7f866fa 100644
+--- a/finetune/data/args.py
++++ b/finetune/data/args.py
+@@ -16,3 +16,6 @@ class DataArgs(Serializable):
+     train_data: str = ""
+     shuffle: bool = False
+     eval_data: str = ""
++    # ECE 6256 dialogue step 2: rows of train_data carry "pair_id" / "kind"; True yields a side-talk sample and its
++    # interruption sample back to back (pairs shuffled per epoch), so an even batch holds whole pairs.
++    pairs: bool = False
+diff --git a/finetune/data/data_loader.py b/finetune/data/data_loader.py
+index 322e09e..b6dfbe2 100644
+--- a/finetune/data/data_loader.py
++++ b/finetune/data/data_loader.py
+@@ -26,6 +26,7 @@ def build_data_loader(
+         world_size=world_size,
+         is_eval=is_eval,
+         shuffle_pretrain=args.shuffle,
++        pairs=getattr(args, "pairs", False),
+     )
+ 
+     sample_list = []
+diff --git a/finetune/data/dataset.py b/finetune/data/dataset.py
+index 3a42902..3e26d72 100644
+--- a/finetune/data/dataset.py
++++ b/finetune/data/dataset.py
+@@ -150,8 +150,12 @@ def build_dataset(
+     world_size: int,
+     is_eval: bool,
+     shuffle_pretrain: bool = False,
++    pairs: bool = False,
+ ) -> Iterator[Sample]:
+     sources, probabilities = parse_data_sources(pretrain_data=pretrain_data)
++    if pairs and not is_eval:   # ECE 6256 dialogue step 2: paired batches, one source
++        assert len(sources) == 1, "pairs: one train_data source"
++        return get_pair_iterator(sources[0], instruct_tokenizer, rank=rank, world_size=world_size, seed=seed or 0)
+ 
+     shuffle = not is_eval and shuffle_pretrain
+ 
+@@ -222,6 +226,44 @@ def get_dataset_iterator(
+         epoch += 1
+ 
+ 
++def get_pair_iterator(
++    source: DataDir | DataFile,
++    instruct_tokenizer: InterleavedTokenizer,
++    rank: int,
++    world_size: int,
++    seed: int,
++) -> Iterator[Sample]:
++    """ECE 6256 dialogue step 2 (synth/scripts/build_dialogue_train.py): every jsonl row has "pair_id" and "kind"; a pair is one
++    side-talk sample ("kind" != "int") of a script with that script's interruption sample ("int"). Pairs are split over ranks,
++    shuffled per epoch, and the two samples of a pair are yielded back to back (side-talk first), so an even batch size holds
++    whole pairs. Each file is one window: it is read whole and cut at duration_sec (the builder keeps files under it)."""
++    import random
++
++    rows = []
++    for jsonl_file in source.jsonl_files:
++        with open(jsonl_file) as f:
++            rows += [json.loads(line) for line in f if line.strip()]
++    by: dict = {}
++    for r in rows:
++        slot = by.setdefault(r["pair_id"], {"int": [], "st": []})
++        slot["int" if r.get("kind") == "int" else "st"].append(r)
++    pairs = [(st, p["int"][0]) for p in by.values() if p["int"] for st in p["st"]]
++    pairs = pairs[rank::world_size]
++    main_logger_info(f"pairs: {len(rows)} rows, {len(by)} pair ids, {len(pairs)} (side-talk, interruption) pairs on rank {rank}")
++    rng = random.Random(seed)
++    sr = instruct_tokenizer.mimi.sample_rate
++    n_max = int(instruct_tokenizer.duration_sec * sr)
++    epoch = 1
++    while True:
++        rng.shuffle(pairs)
++        for st, it in pairs:
++            for r in (st, it):
++                wav, _ = sphn.read(r["path"], sample_rate=sr)
++                yield instruct_tokenizer(wav[..., :n_max], 0.0, r["path"])
++        main_logger_info(f"Rank {rank} finished pair epoch {epoch}")
++        epoch += 1
++
++
+ def interleave_iterators(iterators: list[Iterator], probabilities, rng):
+     while True:
+         it_id = rng.choice(range(len(iterators)), p=probabilities)

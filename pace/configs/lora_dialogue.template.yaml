@@ -1,0 +1,44 @@
+# moshi-finetune config for the dialogue test's step 2 (design/dialogue_test.md; task pool B0 step 2): LoRA on the samples
+# synth/scripts/build_dialogue_train.py assembles (side-talk targets = the clean pass's own answer; interruption targets =
+# Moshi's own response). Placeholders filled by slurm/lora_dialogue.sbatch: __TRAIN__, __EVAL__, __RUN__, __STEPS__, __BATCH__,
+# __DUR__, __LR__, __SEED__, __CKPT_FREQ__, __DO_EVAL__, __PAIRS__ (true = paired batches: one side-talk sample and its
+# interruption in the same batch, needs pace/patches/moshi_finetune_pairs.py applied to moshi-finetune; false = random batches).
+# LoRA settings as in the first version (rank 128, scaling 2); windows 60 s x batch 4 instead of 40 s x 8 (the samples keep the
+# greeting and the warm-up turns, 45-60 s).
+data:
+  train_data: __TRAIN__
+  eval_data: '__EVAL__'
+  shuffle: true
+  pairs: __PAIRS__
+
+moshi_paths:
+  hf_repo_id: "kyutai/moshiko-pytorch-bf16"
+
+full_finetuning: false
+lora:
+  enable: true
+  rank: 128
+  scaling: 2.
+  ft_embed: false
+
+first_codebook_weight_multiplier: 100.
+text_padding_weight: .5
+
+duration_sec: __DUR__
+batch_size: __BATCH__
+max_steps: __STEPS__
+gradient_checkpointing: true
+optim:
+  lr: __LR__
+  weight_decay: 0.1
+  pct_start: 0.05
+
+seed: __SEED__
+log_freq: 10
+eval_freq: 200
+do_eval: __DO_EVAL__
+do_ckpt: true
+ckpt_freq: __CKPT_FREQ__
+save_adapters: true
+
+run_dir: __RUN__

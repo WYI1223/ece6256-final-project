@@ -156,6 +156,8 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
     scripts = [r for r in load_jsonl(args.dialogue) if "id" in r]
     if args.limit:
         scripts = scripts[:args.limit]
+    if args.voice_pool == "libri":
+        return plan_dialogue_libri(args, scripts, prefix, done, plan, out)
     excl = set()
     if args.exclude_voices:
         key = "tts_id" if args.exclude_mode == "tts_id" else "ref"
@@ -220,6 +222,60 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
           + (f", {len(excl)} voices excluded" if excl else ""))
 
 
+def plan_dialogue_libri(args, scripts, prefix, done: set, plan: dict, out: Path) -> None:
+    """--voice_pool libri: real LibriSpeech readers (dev-clean, 20 female / 20 male) as the user (one per script, sexes alternating)
+    and the other person (a reader of the other sex, not the user); the reference is the reader's first chapter directory
+    (build_ref_files concatenates its flacs up to --ref_s). Plan keys ("ref", <chapter dir>, 0) as the prefix 'ref' voices."""
+    root = Path(args.libri_root)
+    spk_file = root.parent / "SPEAKERS.TXT"
+    sex = {}
+    for line in spk_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith(";") or "|" not in line:
+            continue
+        f = [x.strip() for x in line.split("|")]
+        if len(f) >= 3 and f[2] == root.name:
+            sex[f[0]] = "female" if f[1] == "F" else "male"
+    readers = sorted(p.name for p in root.iterdir() if p.is_dir() and p.name in sex)
+    rng = random.Random(args.seed)
+    by_g = {g: [r for r in readers if sex[r] == g] for g in ("male", "female")}
+    for g in by_g:
+        rng.shuffle(by_g[g])
+    n = len(scripts)
+    need = {"male": (n + 1) // 2, "female": n // 2}
+    pick = {}
+    for g, k in need.items():
+        pool_g = by_g[g][:]
+        while len(pool_g) < k:
+            pool_g += by_g[g]
+        pick[g] = pool_g[:k]
+
+    def chapter_dir(reader):
+        return str(sorted(p for p in (root / reader).iterdir() if p.is_dir())[0])
+
+    voices = {}
+    for i, sc in enumerate(scripts):
+        g = "male" if i % 2 == 0 else "female"
+        reader = pick[g][i // 2]
+        og = "female" if g == "male" else "male"
+        rng_o = random.Random(int(hashlib.sha1((sc["id"] + "other_libri" + str(args.seed)).encode()).hexdigest()[:8], 16))
+        other = rng_o.choice([r for r in by_g[og] if r != reader])
+        voices[sc["id"]] = {"split": "libri", "dialogue": reader, "spk": 0, "gender": g, "tts_id": f"libri_{reader}", "ref": f"libri:{reader}",
+                            "other": {"split": "libri", "dialogue": other, "spk": 0, "gender": og, "tts_id": f"libri_{other}", "ref": f"libri:{other}"}}
+        lines = [(f"turn{j + 1}", t, "same", reader) for j, t in enumerate(sc["turns"])] + [("question", sc["question"], "same", reader)]
+        lines += [("ev_" + k, v, "same", reader) for k, v in sc["events"].items()]
+        lines += [("rep_" + k, v, "other", other) for k, v in (sc.get("replies") or {}).items()]
+        if prefix:
+            lines += [(cfg["key"], cfg["text"], "same", reader) for cfg in prefix.values() if cfg.get("voice", "same") == "same"]
+        for key, text, voice, rd in lines:
+            if (sc["id"], key, voice) in done:
+                continue
+            plan.setdefault(("ref", chapter_dir(rd), 0), []).append(({"event_id": sc["id"]}, key, voice, None, 0, text))
+    (out / "dialogue_voices.json").write_text(json.dumps({"scripts": args.dialogue, "seed": args.seed, "voice_pool": "libri", "libri_root": str(root),
+                                                           "voices": voices}, indent=1), encoding="utf-8")
+    print(f"dialogue (libri): {len(scripts)} scripts, {need['male']} male / {need['female']} female readers of {len(readers)} in {root.name} "
+          f"({len(by_g['male'])} m / {len(by_g['female'])} f); other person = a reader of the other sex")
+
+
 def pick_other(ev: dict, pool: list, rng: random.Random):
     """A speaker from another dialogue with a different TTS id, other gender if possible."""
     user_gender = ev["genders"][ev["b"]]
@@ -249,9 +305,11 @@ def main():
     ap.add_argument("--ref_root", default=".", help="with --prefix_conds: directory the config's `ref` paths are relative to")
     ap.add_argument("--plan_only", action="store_true", help="list what would be rendered and stop before loading the model")
     ap.add_argument("--dialogue", default=None, help="dialogue test: scripts jsonl (see the docstring); renders their user lines instead")
-    ap.add_argument("--voice_pool", default="events", choices=["events", "index"],
-                    help="--dialogue: draw the cloned voices from the user-role speakers of --events (default) or from every speaker of --index "
-                         "with 8 s of clean speech (the training set: the Behavior-SD validation index)")
+    ap.add_argument("--voice_pool", default="events", choices=["events", "index", "libri"],
+                    help="--dialogue: draw the cloned voices from the user-role speakers of --events (default), from every speaker of --index "
+                         "with 8 s of clean speech (the training set: the Behavior-SD validation index), or from real LibriSpeech readers "
+                         "(--libri_root, the strict unseen-voice test subset: Behavior-SD has only 52 synthetic speakers)")
+    ap.add_argument("--libri_root", default=None, help="--voice_pool libri: LibriSpeech/dev-clean (readers' sexes from ../SPEAKERS.TXT)")
     ap.add_argument("--exclude_voices", default=None,
                     help="--dialogue: a dialogue_voices.json whose user and other voices must not be reused, e.g. the test set's")
     ap.add_argument("--exclude_mode", default="tts_id", choices=["tts_id", "reference"],
