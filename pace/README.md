@@ -699,7 +699,12 @@ and asked for the length difference itself to be reported, not only matched away
 more time than a neutral line of the same word count, and the seconds spent before the question are part of the price of the capability.
 `clarify_pilot_check.py` therefore writes the prefix as played per clip (`prefix_dur`, the speech plus any tone bursts, and
 `prefix_speech_dur`), and `prefix_summary.py` reports its median per condition with the I1 − I0 paired difference next to the behaviour
-readings. Job 7151411 re-ran with the third wording, reusing the 253 lines of the first job (TTS skips lines already in the manifest).
+readings. Job 7151411 re-ran with the third wording, reusing the 253 lines of the first job (TTS skips lines already in the manifest; the 126 new
+lines took 13 min): I0 now renders at a median of 9.7 s (7.8–13.6 s, 3.7 words / s), 0.5 s under I1, paired I1 − I0 +0.46 s
+[+0.33, +0.60], I1 longer in 97 of the 126 events, so the check passed and the run went on. Across the four wordings rendered so far the
+instruction is read at 3.0–3.2 words / s and the neutral lines at 3.4–3.8 whatever their length, so the user spends about half a second
+more on the instruction than on the matched neutral line where a neutral line of the same word count would have left 1.8 s; both
+numbers are in `results/prefix_audio/tts_durations.md`.
 
 
 ### Clarify once, in audio: one clarification after the question does not carry over into Moshi's next turn (jobs 7097437–7097451, 2026-11-15; memory positive control jobs 7106697 and 7107927, 2026-11-16)
