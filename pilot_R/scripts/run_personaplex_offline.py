@@ -54,8 +54,7 @@ def wrap_with_system_tags(text: str) -> str:
     return t if t.startswith("<system>") and t.endswith("<system>") else f"<system> {t} <system>"
 
 
-def seed_all(seed: int):
-    import torch
+def seed_all(seed: int, torch):
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
@@ -131,7 +130,7 @@ def run_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, o
     reply = (rp["name"], rp["text"], load(rp), float(rp.get("delay_s", 1.0))) if rp else None
     sched = DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
     max_frames = int(args.max_clip_s * sr / frame)
-    seed_all(args.seed)
+    seed_all(args.seed, torch)
     t0 = time.time()
     outs, texts, toks, n_steps = [], [], [], 0
     with torch.no_grad():
