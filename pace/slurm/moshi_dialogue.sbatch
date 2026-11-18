@@ -7,14 +7,16 @@
 #      LEVEL_DB active RMS (-16 dBFS, the first set's user level); then a tar of the set for the Gemini side.
 #   3. pilot_R/scripts/run_moshi_offline.py --dialogue over the four arms (st_unrelated st_related int clean): the scheduler
 #      (pilot_R/scripts/dialogue_sched.py) plays the lines one at a time and waits on Moshi's speech between them; writes
-#      output.wav / input.wav / output_text.json / timeline.json per clip. Then pace/scripts/dialogue_checks.py (validity and
+#      output.wav / input.wav / output_text.json / timeline.json per clip. Then pace/scripts/dialogue_asr_words.py (whisper words
+#      into timeline.json, ASR_MODEL base.en) and pace/scripts/dialogue_checks.py (validity and
 #      cost readings -> clip_checks.csv, checks.md). Wavs are KEPT by default (few clips; the labelling page wants the audio).
 # Env (all optional): W, SCRIPTS ($W/synth/events/dialogue_pilot_v1.jsonl), SET (dlg_pilot_v1 -> $W/data/synth/$SET and
 #   $W/runs/moshi_$SET_<cond>), CONDS ("default"; add prefix conditions of PREFIX_CONDS, e.g. "default I1"), PREFIX_CONDS,
-#   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 2.0), MAX_WAIT (override of
+#   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 2.0), HOLDS ("0.5 1.0 2.0":
+#   one Moshi pass per value on the same audio, runs/moshi_<SET>_<cond>_h<H>; the pilot sweeps H this way), MAX_WAIT (override of
 #   the script.json wait cap), LEVEL_DB (-16),
 #   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated).
-#   pilot:  cd $W/logs && sbatch $W/pace/slurm/moshi_dialogue.sbatch        # 12 scripts x 4 arms = 48 clips, about 25 min
+#   pilot:  cd $W/logs && HOLDS="0.5 1.0 2.0" sbatch $W/pace/slurm/moshi_dialogue.sbatch   # 12 scripts x 4 arms x 3 H = 144 clips, about 35 min
 #SBATCH -J moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
 #SBATCH -N 1
@@ -88,12 +90,17 @@ fi
 
 cd "$W/pilot_R/scripts"
 for c in $CONDS; do
-  RUN="$W/runs/moshi_${SET}_${c}${SUFFIX}"
+for h in ${HOLDS:-_}; do
+  HSUF=""; HARG=""
+  [ "$h" != "_" ] && { HSUF="_h$h"; HARG="--hold_s $h"; }
+  RUN="$W/runs/moshi_${SET}_${c}${SUFFIX}${HSUF}"
   mkdir -p "$RUN"
-  echo "== 3. Moshi over $c -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
+  echo "== 3. Moshi over $c${HSUF:+ (H=$h)} -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
   S=$(date +%s)
-  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $LORA_ARGS || exit 2
+  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS || exit 2
   echo "== inference wall $c: $(( $(date +%s) - S )) s"
+  echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="
+  python -I "$W/pace/scripts/dialogue_asr_words.py" --run_root "$RUN/raw" --arms $ARMS --device cuda --model "${ASR_MODEL:-base.en}" || echo "ASR step failed; the checks fall back to the text stream"
   echo "== validity checks and cost readings =="
   python -I "$W/pace/scripts/dialogue_checks.py" --run_root "$RUN/raw" --arms $ARMS --csv "$RUN/clip_checks.csv" --md "$RUN/checks.md" --show 2
   cp "$DATA/clips_$c.csv" "$RUN/"
@@ -102,6 +109,7 @@ for c in $CONDS; do
     echo "== KEEP_WAV=0: deleted $n wav files under $RUN/raw"
   fi
   du -sh "$RUN"
+done
 done
 echo "== quota used: $(quota)"
 echo "== done: $(date)  total $(( $(date +%s) - T0 )) s"

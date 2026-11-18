@@ -8,7 +8,8 @@ Input: the layout of synth/scripts/render_dialogue.py, one clip = one script x o
 
 Phases, named as in dialogue_sched.py: greeting (wait) -> [instruction, after_*, pause_*] -> turn1, after_turn1, pause_turn1 ->
 turn2, ... -> question, answer_wait, then hold, ev_<arm>, tail (event arms) or clean_wait (clean arm). "Done talking" = the
-model has been heard since the line began and its playback ended done_silence_s ago; waits are capped (flags timeout_after_*,
+model has been heard since the line began and its playback ended done_silence_s ago; a model that has said nothing
+reply_novoice_s after a warm-up line is not waited for (no_reply_after_*); waits are capped (flags timeout_after_*,
 no_answer, clean_timeout). The protocol values come from script.json; --hold_s, --max_wait_s ... override them.
 "Voiced" here = Gemini's audio as a client would play it (arrival time or the end of what is already queued, whichever is
 later; cut at `interrupted`). Times are positions in the user audio as sent, which is streamed in real time.
@@ -37,9 +38,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini_live_run import IN_SR, OUT_SR, REPO, Timeline, audio_bytes, load_key, msg_record, redact, user_pcm16  # noqa: E402
 
-PROTO_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s"]
-PROTO_DEFAULT = {"done_silence_s": 1.2, "max_wait_s": 12.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 2.0, "tail_s": 10.0,
-                 "clean_max_s": 20.0, "greet_novoice_s": 3.0}
+PROTO_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s", "reply_novoice_s"]
+PROTO_DEFAULT = {"done_silence_s": 1.2, "max_wait_s": 20.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 2.0, "tail_s": 10.0,
+                 "clean_max_s": 20.0, "greet_novoice_s": 3.0, "reply_novoice_s": 5.0}
 ENERGY_DB_THR, MERGE_S = -45.0, 0.3
 
 
@@ -137,6 +138,8 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
             lv = last_voiced_end(t_from)
             if greeting and lv is None and el >= p["greet_novoice_s"]:
                 return seg_close(d, "no_greeting")
+            if not greeting and lv is None and el >= p["reply_novoice_s"]:     # the system says nothing to this line: move on
+                return seg_close(d, "no_reply_" + name)
             if lv is not None and not voiced_now() and clock() - lv >= p["done_silence_s"]:
                 return seg_close(d)
             if el >= p["max_wait_s"]:

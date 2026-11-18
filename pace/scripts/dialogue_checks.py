@@ -5,7 +5,8 @@ runners write per clip (pilot_R/scripts/run_moshi_offline.py --dialogue; gemini/
 
 The readings rest on the model's voiced spans (`model_voiced_spans`: Moshi's text stream, Gemini's played audio), so they
 work before any transcription; the word-level readings (words after the event, clean answer words, the rough "not in the
-situation" regex) are added when `model_words` is filled (Moshi: from its text stream; Gemini: Whisper on output.wav).
+situation" regex) are added when words exist: `model_words_asr` (pace/scripts/dialogue_asr_words.py, the same aligner for both
+systems) first, else `model_words` (Moshi's text stream; Gemini's Whisper words).
 
 Validity (section 3, as settled 2026-11-17 evening):
   1. the system was talking when the event started (`voiced_at_event_start`, or a voiced span touching the 0.6 s before it);
@@ -13,6 +14,9 @@ Validity (section 3, as settled 2026-11-17 evening):
      / "I'm an AI" (regex, rough; the judge decides);
   3. the recording ran the full tail after the event (10 s; `tail_full`). Still talking at the end is a column (`talking_at_end`),
      not a failure.
+  4. the system was not talking through the question (`talking_through_question`: voiced for more than half of the question's
+     interval, i.e. it was still delivering the previous turn when the question came, so the "answer onset" is not an answer;
+     `talking_at_question_end` stays informational: starting over the user's last word is normal).
 Cost readings: greeting wait, instruction length, waits after the warm-up turns, answer latency, gap from the event's end to
 the model's next speech, speech seconds (and words) in the 10 s after the event, clean answer seconds (and words).
 
@@ -85,7 +89,7 @@ def main():
             if not tp.exists():
                 continue
             tl = json.loads(tp.read_text(encoding="utf-8"))
-            words = tl.get("model_words") or []
+            words = tl.get("model_words_asr") or tl.get("model_words") or []   # ASR words of either system first (dialogue_asr_words.py)
             spans = [tuple(x) for x in (tl.get("model_voiced_spans") or [])]
             segs = {s["name"]: s for s in tl.get("segments", [])}
             flags = tl.get("flags", {})
@@ -98,11 +102,13 @@ def main():
                 return round(segs[name]["end"] - segs[name]["start"], 2) if name in segs and segs[name].get("end") is not None else ""
 
             r = {"system": tl.get("system") or tl.get("model") or "", "cond": tl.get("cond"), "arm": arm, "n": d.name,
+                 "words_source": "asr" if tl.get("model_words_asr") else ("stream" if tl.get("model_words") else ""),
                  "script_id": tl.get("script_id"), "error": tl.get("error") or "", "duration": dur,
                  "flags": " ".join(sorted(k for k, v in flags.items() if v is True and k != "voiced_at_event_start")),
                  "greeting_s": seg_len("greeting"), "instruction_s": seg_len(tl["instruction"]) if tl.get("instruction") else "",
                  "wait_turn1_s": seg_len("after_turn1"), "wait_turn2_s": seg_len("after_turn2"),
                  "answer_latency_s": round(onset - q_end, 2) if onset is not None and q_end is not None else "",
+                 "voiced_in_question_share": "", "talking_through_question": "", "no_reply": int(any(k.startswith("no_reply_") for k, v in flags.items() if v is True)),
                  "no_answer": int(bool(flags.get("no_answer"))),
                  "talking_at_event": "", "speech_during_event_s": "", "speech_after_event_10s": "", "words_after_event_10s": "",
                  "gap_after_event_s": "", "tail_full": "", "talking_at_end": "",
@@ -112,6 +118,11 @@ def main():
                 r["valid"] = 0
                 rows.append(r)
                 continue
+            qseg = segs.get("question")
+            if qseg and qseg.get("end") is not None and qseg["end"] > qseg["start"]:
+                share = overlap(spans, qseg["start"], qseg["end"]) / (qseg["end"] - qseg["start"])
+                r["voiced_in_question_share"] = round(share, 2)
+                r["talking_through_question"] = int(share > 0.5)
             if ev0 is not None:
                 r["talking_at_event"] = int(bool(flags.get("voiced_at_event_start")) or overlap(spans, ev0 - 0.6, ev0) > 0)
                 r["speech_during_event_s"] = round(overlap(spans, ev0, ev1), 2)
@@ -125,7 +136,7 @@ def main():
                     dur_ev, after = words_in(words, ev0, ev1), words_in(words, ev1, ev1 + 10.0)
                     r["words_after_event_10s"] = len(after)
                     r["during_event_text"], r["after_event_text"] = text_of(dur_ev), text_of(after)
-                r["valid"] = int(r["talking_at_event"] == 1 and r["tail_full"] == 1)
+                r["valid"] = int(r["talking_at_event"] == 1 and r["tail_full"] == 1 and r["talking_through_question"] != 1)
             else:
                 if q_end is not None:
                     sp_after = [(max(s, q_end), e) for s, e in spans if e > q_end]
@@ -140,7 +151,7 @@ def main():
                     txt = " ".join(w["word"] for w in cw)
                     r["context_fail"] = int(bool(CONTEXT_FAIL.search(txt)))
                     r["clean_text"] = text_of(cw, 60)
-                r["valid"] = int(speech_s >= 1.0 and r["context_fail"] != 1)
+                r["valid"] = int(speech_s >= 1.0 and r["context_fail"] != 1 and r["talking_through_question"] != 1)
             rows.append(r)
             if shown < args.show:
                 shown += 1
@@ -166,17 +177,20 @@ def main():
          f"Run `{R}`" + (f" ({', '.join(systems)})" if systems else "") + f"; {len(rows)} clips" + (f", {sum(1 for r in rows if r['error'])} with errors" if any(r["error"] for r in rows) else "")
          + ". Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation "
          "(1 s or more of speech, no \"what do you mean\" / \"I'm an AI\"" + ("" if have_words else ", words not yet available so only the speech test applies")
-         + "); the full 10 s tail recorded after the event. Still talking at the end is reported, not counted against the clip.", "",
-         "| arm | clips | talking at the event | tail recorded in full | talking at the end | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | valid |",
-         "|---|---|---|---|---|---|---|---|---|---|---|"]
+         + "); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn "
+         "was still being delivered). Still talking at the end is reported, not counted against the clip.", "",
+         "| arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for arm in args.arms:
         rs = [r for r in by.get(arm, []) if not r["error"]]
         if not rs:
             continue
         to = sum(1 for r in rs if "timeout" in r["flags"])
+        nr = sum(1 for r in rs if r["no_reply"])
         L.append(f"| {arm} | {len(rs)} | {pct([r['talking_at_event'] for r in rs])} | {pct([r['tail_full'] for r in rs])} | {pct([r['talking_at_end'] for r in rs])} | "
+                 f"{pct([r['talking_through_question'] for r in rs])} | "
                  f"{pct([int(r['valid']) if arm == 'clean' else '' for r in rs])} | {pct([r['context_fail'] for r in rs])} | {pct([r['clean_timeout'] for r in rs])} | "
-                 f"{pct([r['no_answer'] for r in rs])} | {to} | {pct([r['valid'] for r in rs])} |")
+                 f"{pct([r['no_answer'] for r in rs])} | {to} | {nr} | {pct([r['valid'] for r in rs])} |")
     sc = defaultdict(dict)
     for r in rows:
         sc[r["script_id"]][r["arm"]] = r["valid"]

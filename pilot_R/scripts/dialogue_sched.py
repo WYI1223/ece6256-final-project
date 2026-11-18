@@ -12,7 +12,9 @@ Rules (all systems the same; the Gemini runner applies them in real time):
   1. greeting: wait until the system's opening is done; a system that has not voiced after `greet_novoice_s` (3 s; Moshi
      greets within a second) is taken to have no greeting ("no_greeting") and the first line is played.
   2. each warm-up turn (and the optional spoken instruction before them): play the line, wait until done, pause
-     `pause_s` (0.6 s). Voicing during the line counts (the system may answer over the user's last word).
+     `pause_s` (0.6 s). Voicing during the line counts (the system may answer over the user's last word). A system that has
+     said nothing since the line began by `reply_novoice_s` (5 s) after its end is not waited for ("no_reply_after_<line>";
+     Moshi often says nothing to a statement, 8 of 12 waits in the 11/17 debug run).
   3. the question: play it, wait for the first voiced frame after it ends (`answer_wait_s`, 8 s, flag "no_answer"; voiced at
      the very end of the question gives "talking_at_question_end"), then hold `hold_s` (H, 2.0 s) and play the event.
   4. after the event: record `tail_s` (10 s) of silence from the user.
@@ -35,14 +37,14 @@ FRAME_S = 0.08
 class DialogueScheduler:
     def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6,
                  answer_wait_s=8.0, hold_s=2.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
-                 energy_db_thr=-45.0, voiced_merge_s=0.3):
+                 reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3):
         """lines: [(name, text, audio float32 at sr)] in playing order (instruction?, turn1, turn2, question);
         event: (name, text, audio) or None for the clean pass."""
         self.sr, self.frame = sr, frame
         self.fs = frame / sr
         self.p = dict(done_silence_s=done_silence_s, max_wait_s=max_wait_s, pause_s=pause_s, answer_wait_s=answer_wait_s,
                       hold_s=hold_s, tail_s=tail_s, clean_max_s=clean_max_s, greet_novoice_s=greet_novoice_s,
-                      energy_db_thr=energy_db_thr, voiced_merge_s=voiced_merge_s)
+                      reply_novoice_s=reply_novoice_s, energy_db_thr=energy_db_thr, voiced_merge_s=voiced_merge_s)
         self.lines = [(n, t, np.asarray(a, np.float32)) for n, t, a in lines]
         self.event = (event[0], event[1], np.asarray(event[2], np.float32)) if event is not None else None
         # phase plan
@@ -165,6 +167,8 @@ class DialogueScheduler:
         elif kind == "wait":
             if name == "greeting" and not self.voiced_seen and el >= p["greet_novoice_s"]:
                 self._close(self.i, "no_greeting")
+            elif name != "greeting" and not self.voiced_seen and el >= p["reply_novoice_s"]:   # nothing said to this line
+                self._close(self.i, "no_reply_" + name)
             elif done_sil:
                 self._close(self.i)
             elif el >= p["max_wait_s"]:

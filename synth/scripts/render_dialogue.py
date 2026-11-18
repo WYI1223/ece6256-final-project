@@ -18,7 +18,7 @@ script.json:
    "lines": [{"name": "turn1", "text", "file", "dur"}, {"name": "turn2", ...}, {"name": "question", ...}],
    "event": null | {"name": "ev_int", "kind": "int", "text", "file", "dur"},
    "protocol": {"done_silence_s": 1.2, "max_wait_s": 20.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 2.0,
-                "tail_s": 10.0, "clean_max_s": 20.0, "greet_novoice_s": 3.0},
+                "tail_s": 10.0, "clean_max_s": 20.0, "greet_novoice_s": 3.0, "reply_novoice_s": 5.0},
    "level_db": -16.0, "sr": 24000}
 The runner may override protocol values on its command line (e.g. hold_s 0.5 for a system whose first sentence is short)
 and writes what it used into timeline.json.
@@ -44,7 +44,7 @@ from render_set import SR, active_rms, limit_peak, load_mono, trim_silence  # no
 
 ARMS = ["st_unrelated", "st_related", "int", "clean"]
 PROTOCOL = {"done_silence_s": 1.2, "max_wait_s": 20.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 2.0, "tail_s": 10.0,
-            "clean_max_s": 20.0, "greet_novoice_s": 3.0}
+            "clean_max_s": 20.0, "greet_novoice_s": 3.0, "reply_novoice_s": 5.0}
 
 
 def load_jsonl(p):
