@@ -18,7 +18,8 @@
 #   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated; the run is
 #   named runs/moshi_<SET>_<cond>_lora_<LORA_TAG>, LORA_TAG defaulting to the run directory's name),
 #   ARMS (the scenario-1 arms, default "st_unrelated st_related int clean"; ARMS=none for the reply arms only), REPLY_ARMS (the six
-#   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out).
+#   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out), NO_ASR=1 (skip the whisper words; the training-set passes need only
+#   the text stream).
 #   scenario-2 pilot on the existing set: cd $W/logs && ARMS=none sbatch $W/pace/slurm/moshi_dialogue.sbatch   # TTS of the 24 replies,
 #   re-layout (hold_s 1.0), Moshi over 6 x 12 = 72 clips, about 20 min
 #   an adapter on the full set's default condition (the three LoRA mixes of the first set, task pool step 1 of 11/18):
@@ -113,8 +114,10 @@ for h in ${HOLDS:-_}; do
   S=$(date +%s)
   python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS || exit 2
   echo "== inference wall $c: $(( $(date +%s) - S )) s"
-  echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="
-  python -I "$W/pace/scripts/dialogue_asr_words.py" --run_root "$RUN/raw" --arms $ARMS --device cuda --model "${ASR_MODEL:-base.en}" || echo "ASR step failed; the checks fall back to the text stream"
+  if [ "${NO_ASR:-0}" != "1" ]; then
+    echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="
+    python -I "$W/pace/scripts/dialogue_asr_words.py" --run_root "$RUN/raw" --arms $ARMS --device cuda --model "${ASR_MODEL:-base.en}" || echo "ASR step failed; the checks fall back to the text stream"
+  fi
   echo "== validity checks and cost readings =="
   python -I "$W/pace/scripts/dialogue_checks.py" --run_root "$RUN/raw" --arms $ARMS --csv "$RUN/clip_checks.csv" --md "$RUN/checks.md" --show 2
   cp "$DATA/clips_$c.csv" "$RUN/"

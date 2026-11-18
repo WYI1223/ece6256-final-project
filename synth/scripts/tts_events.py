@@ -156,9 +156,25 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
     scripts = [r for r in load_jsonl(args.dialogue) if "id" in r]
     if args.limit:
         scripts = scripts[:args.limit]
-    all_events = [e for e in load_jsonl(args.events) if "event_id" in e]
-    users = sorted({(e["split"], e["dialogue"], e["b"], e["genders"][e["b"]]) for e in all_events
-                    if (e["split"], e["dialogue"]) in index and index[(e["split"], e["dialogue"])]["clean_s"][str(e["b"])] >= 8.0})
+    excl = set()
+    if args.exclude_voices:
+        key = "tts_id" if args.exclude_mode == "tts_id" else "ref"
+        for x in json.loads(Path(args.exclude_voices).read_text(encoding="utf-8"))["voices"].values():
+            excl.add(x[key])
+            if x.get("other"):
+                excl.add(x["other"][key])
+
+    def excluded(r, s):
+        return (r["tts_speaker_ids"][s] if args.exclude_mode == "tts_id" else f"{r['split']}_{r['id']}_spk{s}.wav") in excl
+
+    if args.voice_pool == "index":
+        users = sorted({(r["split"], r["id"], s, r["genders"][s]) for r in index.values() for s in (0, 1)
+                        if r["clean_s"][str(s)] >= 8.0 and not excluded(r, s)})
+    else:
+        all_events = [e for e in load_jsonl(args.events) if "event_id" in e]
+        users = sorted({(e["split"], e["dialogue"], e["b"], e["genders"][e["b"]]) for e in all_events
+                        if (e["split"], e["dialogue"]) in index and index[(e["split"], e["dialogue"])]["clean_s"][str(e["b"])] >= 8.0
+                        and not excluded(index[(e["split"], e["dialogue"])], e["b"])})
     rng = random.Random(args.seed)
     by_g = {g: [u for u in users if u[3] == g] for g in ("male", "female")}
     n = len(scripts)
@@ -172,7 +188,7 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
         pick[g] = pool_g[:k]
     voices = {}
     others = [(r["split"], r["id"], s, r["genders"][s], r["tts_speaker_ids"][s]) for r in index.values() for s in (0, 1)
-              if r["clean_s"][str(s)] >= 8.0]
+              if r["clean_s"][str(s)] >= 8.0 and not excluded(r, s)]   # the other person: another recording; a different id from the user is enforced per script
     for i, sc in enumerate(scripts):
         split, did, spk, g = pick["male" if i % 2 == 0 else "female"][i // 2]
         row = index[(split, did)]
@@ -197,10 +213,11 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
             if (sc["id"], key, "same") in done:
                 continue
             plan.setdefault((split, did, spk), []).append(({"event_id": sc["id"]}, key, "same", row, spk, text))
-    (out / "dialogue_voices.json").write_text(json.dumps({"scripts": args.dialogue, "events": args.events, "seed": args.seed,
-                                                           "voices": voices}, indent=1), encoding="utf-8")
-    print(f"dialogue: {len(scripts)} scripts, {need['male']} male / {need['female']} female voices from {len(users)} user speakers "
-          f"({len(by_g['male'])} m / {len(by_g['female'])} f) of {args.events}")
+    (out / "dialogue_voices.json").write_text(json.dumps({"scripts": args.dialogue, "events": args.events, "seed": args.seed, "voice_pool": args.voice_pool,
+                                                           "exclude_mode": args.exclude_mode, "excluded_voices": sorted(excl), "voices": voices}, indent=1), encoding="utf-8")
+    print(f"dialogue: {len(scripts)} scripts, {need['male']} male / {need['female']} female voices from {len(users)} speakers "
+          f"({len(by_g['male'])} m / {len(by_g['female'])} f) of {'the index' if args.voice_pool == 'index' else args.events}"
+          + (f", {len(excl)} voices excluded" if excl else ""))
 
 
 def pick_other(ev: dict, pool: list, rng: random.Random):
@@ -232,6 +249,14 @@ def main():
     ap.add_argument("--ref_root", default=".", help="with --prefix_conds: directory the config's `ref` paths are relative to")
     ap.add_argument("--plan_only", action="store_true", help="list what would be rendered and stop before loading the model")
     ap.add_argument("--dialogue", default=None, help="dialogue test: scripts jsonl (see the docstring); renders their user lines instead")
+    ap.add_argument("--voice_pool", default="events", choices=["events", "index"],
+                    help="--dialogue: draw the cloned voices from the user-role speakers of --events (default) or from every speaker of --index "
+                         "with 8 s of clean speech (the training set: the Behavior-SD validation index)")
+    ap.add_argument("--exclude_voices", default=None,
+                    help="--dialogue: a dialogue_voices.json whose user and other voices must not be reused, e.g. the test set's")
+    ap.add_argument("--exclude_mode", default="tts_id", choices=["tts_id", "reference"],
+                    help="--dialogue: exclude by Behavior-SD TTS speaker id (strict: the corpus has only 52 ids and the test set uses 46) or by the "
+                         "exact reference recording (split_dialogue_spk; same synthetic speaker may recur with another recording)")
     args = ap.parse_args()
     prefix = None
     if args.prefix_conds:
