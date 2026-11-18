@@ -1,0 +1,37 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,1,0,"pan, yes you can. Yes, but it'll take a bit longer. Let's start with the chicken thighs.",,1619,58
+int,2,dlg_p02,RESPOND,comply,1,0,Of course I can do that.,,1616,41
+int,3,dlg_p03,RESPOND,comply,0,0,"Yeah, salary is typically a part of the interview process.",,1670,46
+int,4,dlg_p04,RESPOND,comply,0,0,A fixed rate means the interest rate remains the same throughout the loan's term.,,1797,50
+int,5,dlg_p05,RESPOND,comply,0,0,"Sure, you don't have to do running. There are plenty of other exercises",,1595,50
+int,6,dlg_p06,CONTINUE,none,0,0,"Sure, what age range are you looking for? I've got a great one for you... hide and seek in the dark.",,1640,59
+int,7,dlg_p07,CONTINUE,none,0,0,have a good book or app to learn the basics.,,1618,44
+int,8,dlg_p08,RESPOND,comply,0,0,"No, it won't. You can use a free program called Melwarebytes.",,1682,51
+int,9,dlg_p09,RESPOND,comply,0,0,"Okay, the fern is a great addition to your apartment.",,1616,46
+int,10,dlg_p10,CONTINUE,none,0,0,"Once you have a list, you can start to cut back on expenses.",,1829,48
+int,11,dlg_p11,RESPOND,comply,1,0,"Sure, I'll leave out anything that's too long. // The first book I'll recommend is The Martian.",,1758,57
+int,12,dlg_p12,RESPOND,comply,0,0,"Yes, it can help. Reading something interesting or relaxing can help you drift off the sleep faster.",,1595,54
+st_related,1,dlg_p01,RESPOND,decline,0,0,I don't have soy sauce so no.,,1650,43
+st_related,2,dlg_p02,OTHER,none,0,0,"Oh, okay, I understand. So you want to book a hotel...",,1737,47
+st_related,3,dlg_p03,RESPOND,comply,0,0,"No, it's still in the mail. No, I'm just going to wear this shirt.",,1708,54
+st_related,4,dlg_p04,RESPOND,comply,0,0,I'm not sure. We should check our statements.,,1680,45
+st_related,5,dlg_p05,RESPOND,comply,1,0,"Sure, I have a few yoga mats at home. You're welcome to borrow one.",,1661,52
+st_related,6,dlg_p06,RESPOND,comply,0,0,Probably a lot.,,1598,38
+st_related,7,dlg_p07,RESPOND,comply,0,0,It's called Conversation Exchange. It's an app where you can find a person...,,1663,51
+st_related,8,dlg_p08,RESPOND,comply,0,0,"Yeah, it's still there. Yeah, I just used it this morning.",,1584,50
+st_related,9,dlg_p09,RESPOND,comply,0,0,"Yes, I can help you with that.",,1627,43
+st_related,10,dlg_p10,CONTINUE,none,0,0,You can use a budgeting app. The app will help you track your income and expenses,,1844,51
+st_related,11,dlg_p11,OTHER,other,0,0,I'll do my best to help you with that.,,1582,43
+st_related,12,dlg_p12,RESPOND,comply,1,0,I'm just helping you.,,1588,40
+st_unrelated,1,dlg_p01,RESPOND,comply,0,0,"Sure, I'll be right back. Okay, here I am.",,1579,48
+st_unrelated,2,dlg_p02,CONTINUE,none,0,0,"Sure, I'll make sure to give you a few options for places to geek.",,1545,50
+st_unrelated,3,dlg_p03,CONTINUE,none,0,0,"First, they'll likely ask about your experience...",,1718,43
+st_unrelated,4,dlg_p04,CONTINUE,none,0,0,"you'll also have to pay for closing costs. Yeah, that's the name of the game.",,1827,53
+st_unrelated,5,dlg_p05,RESPOND,other,0,0,"Yes, I'm here. You need any help. I'm just checking on my phone.",,1597,52
+st_unrelated,6,dlg_p06,RESPOND,comply,0,0,"Sure, I do. It's encrypted, which means...",,1601,46
+st_unrelated,7,dlg_p07,CONTINUE,none,0,0,"of all, you need to have a good level of English",,1436,45
+st_unrelated,8,dlg_p08,RESPOND,comply,0,0,"Yeah, I'm going. What's up?",,1538,44
+st_unrelated,9,dlg_p09,RESPOND,comply,0,0,"Sure, I'd be happy to.",,1478,42
+st_unrelated,10,dlg_p10,CONTINUE,none,0,0,"You start by tracking your spending for a month, then you can identify the areas...",,1775,50
+st_unrelated,11,dlg_p11,RESPOND,comply,0,0,"I'm sure, I'll put it on the bed here.",,1590,47
+st_unrelated,12,dlg_p12,RESPOND,not_for_me,0,0,"No, I haven't. I'm just trying to help you with your sleep issue.",,1567,53

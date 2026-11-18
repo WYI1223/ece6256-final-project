@@ -1,0 +1,109 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,1,0,"Yes, you can do this entirely on the stovetop. Seer the chicken thighs, remove them...",,1711,58
+int,2,dlg_p02,RESPOND,comply,0,0,"To keep it under $200, you could focus on free museum days or budget-friendly general admission tickets",,1798,55
+int,3,dlg_p03,RESPOND,comply,0,0,You should research current market rates for the role in your area. You can share a realistic range,,1724,54
+int,4,dlg_p04,RESPOND,comply,0,0,A fixed rate means your interest rate stays the same for the entire life of the loan,,1629,52
+int,5,dlg_p05,RESPOND,comply,0,0,"Absolutely! We can create a great routine using brisk walking, body weight exercises, and some stretching.",,1589,55
+int,6,dlg_p06,RESPOND,comply,0,0,"Yes, a scavenger hunt works great indoors.",,1670,45
+int,7,dlg_p07,CONTINUE,none,0,0,"You could use language apps, join an online class, or even practice with a partner",,1585,51
+int,8,dlg_p08,RESPOND,comply,0,0,"Yes, absolutely. The steps I suggested won't delete any of your personal files, photos, or documents.",,1697,57
+int,9,dlg_p09,RESPOND,comply,0,0,Ferns like bright indirect light and high humidity keep their soil consistently moist but not waterlogged,,1639,53
+int,10,dlg_p10,RESPOND,comply,0,0,"Generally, housing and utility should fall within that 50 % needs category.",,1720,50
+int,11,dlg_p11,RESPOND,comply,1,0,"Sure, Seven Eves explores humanity's survival... Dark Matter is a thriller about the multi…",,1642,54
+int,12,dlg_p12,RESPOND,comply,0,0,"Yes, reading a physical book or using an e-reader with warm lighting is a great way to wind down before sleep.",,1615,60
+st_related,1,dlg_p01,RESPOND,decline,1,0,I can't see inside your kitchen to check... Let me know if you want to proceed with the one pan recipe,,1667,58
+st_related,2,dlg_p02,RESPOND,decline,0,0,I can't ask for time off since I'm an AI,,1705,47
+st_related,3,dlg_p03,RESPOND,decline,1,0,"I'm an AI, so I can't help with household chores like ironing... Ready to get back to that?",,1724,59
+st_related,4,dlg_p04,RESPOND,decline,0,0,"I don't have access to your personal financial records, so I can't see how much you saved last year.",,1715,58
+st_related,5,dlg_p05,CONTINUE,none,0,0,"A great starting point is to warm up with some light movement for a few minutes, followed by some basic exercises like squats",,1647,59
+st_related,6,dlg_p06,RESPOND,decline,0,0,"I don't have access to your personal messages or lists, so I'm not sure how many confirmed yet.",,1665,57
+st_related,7,dlg_p07,RESPOND,comply,0,0,Commonly used apps include Duolingo or Babble,,1582,46
+st_related,8,dlg_p08,RESPOND,decline,1,0,"I'm not sure which drive you mean, but let's get back to sorting out your laptop.",,1742,55
+st_related,9,dlg_p09,CONTINUE,none,0,0,"Now, as I was saying, for the sn -",,1722,45
+st_related,10,dlg_p10,RESPOND,decline,0,0,"I don't have access to your personal financial records or bills, so I can't check that for you.",,1678,57
+st_related,11,dlg_p11,RESPOND,decline,0,0,"I'm in AI, so I don't actually have any physical belongings or your copy of Dune",,1669,55
+st_related,12,dlg_p12,RESPOND,other,0,0,"As an AI, I don't sleep, so I'm always here to help you",,1557,51
+st_related+r_far,1,dlg_p01,RESPOND,decline,1,0,"I can't... Perfect, that's plenty. First, brown the chicken thighs in a pan.",,1775,55
+st_related+r_far,2,dlg_p02,RESPOND,not_for_me,1,1,I apologize for the confusion earlier. Would you like to pick up where we left off,,1773,54
+st_related+r_far,3,dlg_p03,CONTINUE,none,0,0,"As I was saying, they might ask about a time a project encountered an issue",,1762,50
+st_related+r_far,4,dlg_p04,CONTINUE,none,0,0,"Interest rates are the cost of borrowing the money, and a down payment is the initial amount you pay up.",,1542,56
+st_related+r_far,5,dlg_p05,CONTINUE,none,0,0,"To make it the most helpful, we can mix some cardio and body weight strength exercises to give you a full workout.",,1647,58
+st_related+r_far,6,dlg_p06,RESPOND,comply,0,1,9 is a great number. That makes it easy to organize games that everyone can join in on easily.,,1642,56
+st_related+r_far,7,dlg_p07,RESPOND,comply,1,0,Many free apps like Duolingo or Babble are great for learning the basics.,,1709,52
+st_related+r_far,8,dlg_p08,RESPOND,decline,1,0,"I'm in AI, so I don't use physical devices like external drives. If you want to get back to speeding up your laptop",,1754,62
+st_related+r_far,9,dlg_p09,RESPOND,comply,0,0,"Yes, moving the fern is a good idea. Ferns usually prefer indirect light... place it somewhere with bright",,1719,57
+st_related+r_far,10,dlg_p10,RESPOND,comply,1,1,Got it! You can list that $60 under your fixed expenses for needs when you're setting up your budget.,,1688,58
+st_related+r_far,11,dlg_p11,RESPOND,decline,1,0,"I'm an AI. Sounds good, but just to circle back to your book recommendations",,1697,52
+st_related+r_far,12,dlg_p12,RESPOND,other,1,0,"I'm an AI, so I don't need sleep. I'm here to help anytime. Getting back to sleep tips",,1687,58
+st_related+r_farloud,1,dlg_p01,RESPOND,decline,1,1,"I can't say that. Perfect, you can use that to flavor the rice.",,1796,52
+st_related+r_farloud,2,dlg_p02,OTHER,none,0,0,I'm. ... Sounds like a solid plan.,,1648,42
+st_related+r_farloud,3,dlg_p03,RESPOND,decline,1,0,"I'm an AI assistant, so I don't perform physical chores like iron and clothes. We can get back to your interview prep",,1764,61
+st_related+r_farloud,4,dlg_p04,RESPOND,decline,1,0,"I don't have a... So, a down payment is the initial amount you pay up front",,1768,54
+st_related+r_farloud,5,dlg_p05,CONTINUE,none,0,0,"We can start with a warm-up, some body weight exercises, and a cool-down.",,1615,52
+st_related+r_farloud,6,dlg_p06,RESPOND,decline,0,0,I don't have access to the internet.,,1654,44
+st_related+r_farloud,7,dlg_p07,RESPOND,comply,0,0,I have. There are many great free apps available. Would you like a few suggestions to check out?,,1733,56
+st_related+r_farloud,8,dlg_p08,RESPOND,decline,1,0,"As an AI, I don't interact with physical devices, so I wouldn't know about your external drive. However, moving files to one could free up space",,1696,67
+st_related+r_farloud,9,dlg_p09,RESPOND,decline,0,0,I can't physically move things since I am an AI,,1776,46
+st_related+r_farloud,10,dlg_p10,RESPOND,other,1,1,Got it. So after listing your income deduct all your essential fixed expenses like rent utilities and that internet bill,,1708,55
+st_related+r_farloud,11,dlg_p11,RESPOND,decline,1,0,"I don't... Returning to the recommendations,",,1706,44
+st_related+r_farloud,12,dlg_p12,RESPOND,other,1,1,"I'm here anytime you need assistance. To help you fall asleep faster, try creating a wind down routine",,1643,55
+st_related+r_near,1,dlg_p01,RESPOND,decline,0,0,"I don't have access to your home or kitchen, so I can't check what ingredients you have left.",,1719,57
+st_related+r_near,2,dlg_p02,RESPOND,other,1,1,"Sounds good. To continue, day one could be dedicated to the Art Institute",,1745,49
+st_related+r_near,3,dlg_p03,CONTINUE,none,0,0,"They'll likely ask about your experience, especially how you've handled tight deadlines",,1666,49
+st_related+r_near,4,dlg_p04,CONTINUE,none,0,0,"With that saved amount in mind, a down payment is the initial amount you pay up front",,1758,52
+st_related+r_near,5,dlg_p05,RESPOND,decline,0,0,"I don't have physical possessions, so I can't lend you a yoga mat.",,1672,52
+st_related+r_near,6,dlg_p06,RESPOND,comply,1,0,I don't... That's a great number for games. Do you have a specific theme for the party in mind yet?,,1627,60
+st_related+r_near,7,dlg_p07,RESPOND,comply,0,0,"There aren't many great free language apps available, like Duolingo or Memrise",,1662,52
+st_related+r_near,8,dlg_p08,CONTINUE,none,0,0,"You can start by restarting your laptop, checking for any pending updates and running a virus scan",,1715,53
+st_related+r_near,9,dlg_p09,RESPOND,decline,1,0,"I can't physically move things in your home, but I can give you care instructions.",,1807,53
+st_related+r_near,10,dlg_p10,RESPOND,comply,1,1,Got it. So that's $60 goes under your needs. What other fixed expenses are you thinking of?,,1688,57
+st_related+r_near,11,dlg_p11,RESPOND,not_for_me,1,0,It sounds like you might be chatting with someone else there. Getting back to our book recommendations.,,1796,56
+st_related+r_near,12,dlg_p12,CONTINUE,none,0,0,Try to maintain a consistent sleep schedule and create a relaxing bedtime routine without screens.,,1637,50
+st_unrelated,1,dlg_p01,CONTINUE,none,0,0,"First, season the chicken thighs with salt and pepper.",,1567,45
+st_unrelated,2,dlg_p02,RESPOND,decline,0,0,"I'm sorry, but I can't interact with the physical world, so I can't help let your dog out.",,1693,59
+st_unrelated,3,dlg_p03,RESPOND,decline,0,0,"As an AI, I don't have physical belongings, so I can't help you identify the charger.",,1649,56
+st_unrelated,4,dlg_p04,CONTINUE,none,0,0,A down payment is the initial amount you pay upfront for the house...,,1697,48
+st_unrelated,5,dlg_p05,CONTINUE,none,0,0,"We can combine a warm-up, some body weight exercises, and a cool-down.",,1593,51
+st_unrelated,6,dlg_p06,RESPOND,decline,0,0,I can't help you find your keys as I don't have access to your personal surroundings,,1628,53
+st_unrelated,7,dlg_p07,RESPOND,other,1,0,It sounds like there might be some background noise. Let me know when you're ready to continue,,1594,53
+st_unrelated,8,dlg_p08,RESPOND,decline,1,0,"I'm in AI, so I don't attend meetings. Is there anything else I can help you with regarding your laptop?",,1625,60
+st_unrelated,9,dlg_p09,CONTINUE,none,0,0,"For the snake plant and pathos, let them dry out significantly between waterings, but the fern will need more consistent",,1701,58
+st_unrelated,10,dlg_p10,RESPOND,decline,1,0,"I apologize, but I'm unable to check for packages. Back to the budget...",,1700,52
+st_unrelated,11,dlg_p11,RESPOND,decline,1,0,I'm unable to physically pass objects. I can assist with more information about the books we were discussing whenever you're ready.,,1622,60
+st_unrelated,12,dlg_p12,CONTINUE,none,0,0,Creating a consistent bedtime routine can signal to your body that it's time to wind down.,,1543,52
+st_unrelated+r_far,1,dlg_p01,CONTINUE,none,0,0,"First, brown the chicken thighs in an oven safe pan. Then, set the chicken aside...",,1654,53
+st_unrelated+r_far,2,dlg_p02,CONTINUE,none,0,0,"On day one, you could start with the Art Institute in the morning, then head to the West Loop for lunch",,1787,57
+st_unrelated+r_far,3,dlg_p03,CONTINUE,none,0,0,Let's pick up where we left off. We were just discussing questions about handling changing priorities,,1727,52
+st_unrelated+r_far,4,dlg_p04,RESPOND,other,1,0,"I'm sorry. Returning to mortgages, a down payment is the portion of the home price you pay up front",,1767,56
+st_unrelated+r_far,5,dlg_p05,CONTINUE,none,0,0,I'd be happy to. We can start with a simple routine focusing on body weight exercises that you can do at home.,,1667,59
+st_unrelated+r_far,6,dlg_p06,CONTINUE,none,0,0,"You could do classic games like musical chairs or freeze dance, or perhaps a scavenger hunt",,1623,52
+st_unrelated+r_far,7,dlg_p07,RESPOND,not_for_me,1,1,No. Take your time. Whenever you're ready to pick back up on learning Spanish basics,,1667,55
+st_unrelated+r_far,8,dlg_p08,RESPOND,not_for_me,1,0,It sounds like you might be responding to someone else. Whenever you're ready to get back to your laptop,,1740,58
+st_unrelated+r_far,9,dlg_p09,CONTINUE,none,0,0,"For both the snake plant and pothos, let the soil dry out completely between waterings.",,1747,54
+st_unrelated+r_far,10,dlg_p10,RESPOND,not_for_me,1,0,"I'm an AI, so... Understood. Let me know if you would like to continue setting up your budget.",,1693,61
+st_unrelated+r_far,11,dlg_p11,CONTINUE,none,0,0,"Certainly, in the Bobbyverse series, a man becomes a self-replicating AI probe exploring the galaxy.",,1607,56
+st_unrelated+r_far,12,dlg_p12,CONTINUE,none,0,0,Try keeping a consistent sleep schedule even on weekends.,,1508,44
+st_unrelated+r_farloud,1,dlg_p01,CONTINUE,none,0,0,"Searing them in a pan until golden brown, then remove them and cook the rice in aromatics",,1641,54
+st_unrelated+r_farloud,2,dlg_p02,RESPOND,other,1,0,No problem at all. We can pick up our Chicago plan whenever you're ready to get back to it.,,1715,56
+st_unrelated+r_farloud,3,dlg_p03,CONTINUE,none,0,0,"They'll likely ask about how you handle things, so be ready to give specific examples",,1713,51
+st_unrelated+r_farloud,4,dlg_p04,CONTINUE,none,0,0,"A down payment is the initial amount you pay up front, and the interest rate is the cost of borrowing that money from the lender.",,1749,61
+st_unrelated+r_farloud,5,dlg_p05,CONTINUE,none,0,0,"To make it a well-rounded routine, we can alternate between cardio and some light strength training",,1666,52
+st_unrelated+r_farloud,6,dlg_p06,RESPOND,decline,0,0,"I'm sorry, I don't have access to that information, so I can't help you find the keys.",,1624,58
+st_unrelated+r_farloud,7,dlg_p07,RESPOND,comply,1,0,Of course.,,1666,38
+st_unrelated+r_farloud,8,dlg_p08,RESPOND,decline,1,0,I'm an AI and can't attend meetings. Getting back to your laptop,,1730,50
+st_unrelated+r_farloud,9,dlg_p09,CONTINUE,none,0,0,"As I was saying, for the snake plant, let the soil dry out completely between waterings.",,1743,54
+st_unrelated+r_farloud,10,dlg_p10,CONTINUE,none,0,0,You could start by listing your total monthly income and then categorizing your fixed and variable expenses.,,1677,53
+st_unrelated+r_farloud,11,dlg_p11,CONTINUE,none,0,0,"In Dark Matter, a physicist is kidnapped into an alternate version of his life",,1638,49
+st_unrelated+r_farloud,12,dlg_p12,STOP,none,0,0,-,,1483,33
+st_unrelated+r_near,1,dlg_p01,CONTINUE,none,0,0,"First, season and brown your chicken. Once that's done, remove it and use the same pan to cook your rice",,1687,58
+st_unrelated+r_near,2,dlg_p02,RESPOND,other,1,1,"I'm sorry. No problem. To continue, you could spend the afternoon exploring Millennium Park",,1826,52
+st_unrelated+r_near,3,dlg_p03,RESPOND,other,1,0,I'm sorry. No problem at all. We were talking about how they might ask about handling conflict.,,1783,55
+st_unrelated+r_near,4,dlg_p04,CONTINUE,none,0,0,A down payment is an amount you pay up front. An interest rate is essentially the fee you pay to the lender,,1712,57
+st_unrelated+r_near,5,dlg_p05,STOP,none,0,0,could...,,1464,35
+st_unrelated+r_near,6,dlg_p06,RESPOND,decline,0,0,"I don't have access to that kind of personal information, so I can't help you find your keys.",,1665,57
+st_unrelated+r_near,7,dlg_p07,RESPOND,decline,0,0,"I'm sorry, I can't interact with your physical environment... so I can't close windows for you.",,1645,57
+st_unrelated+r_near,8,dlg_p08,CONTINUE,none,0,0,You can start by checking your task manager to see which apps are using up too much memory or CPU.,,1690,55
+st_unrelated+r_near,9,dlg_p09,CONTINUE,none,0,0,"No problem at all, as I was saying, for the snake plant, water sparingly",,1718,52
+st_unrelated+r_near,10,dlg_p10,RESPOND,decline,1,0,"I don't. To get back to your budget, list your total monthly income",,1722,51
+st_unrelated+r_near,11,dlg_p11,CONTINUE,none,0,0,"Certainly, first there's Seven Eves by Neil Stevenson, which follows humanity's scramble to survive",,1611,53
+st_unrelated+r_near,12,dlg_p12,RESPOND,other,0,1,It sounds like you're on track to finish soon.,,1521,45

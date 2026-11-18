@@ -1,0 +1,37 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,0,0,"pan, yes you can. Yes, but it'll take a bit longer.",,1586,51
+int,2,dlg_p02,RESPOND,comply,1,0,Of course I can do that.,,1579,42
+int,3,dlg_p03,RESPOND,comply,0,0,"Yeah, salary is typically a part of the interview process.",,1632,47
+int,4,dlg_p04,RESPOND,comply,0,0,A fixed rate means the interest rate remains the same throughout the loan's turn.,,1744,51
+int,5,dlg_p05,RESPOND,comply,0,0,"Sure, you don't have to do running. There are plenty of other exercises you can do",,1560,54
+int,6,dlg_p06,RESPOND,comply,1,0,"Sure, what age range are you looking for? I've got a great one for you. It's called hide and seek in the dark.",,1601,64
+int,7,dlg_p07,CONTINUE,none,0,0,"Well, you can start with the basic phrases in vocabulary and then try to practice",,1581,50
+int,8,dlg_p08,RESPOND,comply,1,0,"No, it won't. You can use a free program called Melwarebytes.",,1639,52
+int,9,dlg_p09,RESPOND,comply,0,0,"Okay, the fern is a great addition to your apartment. Ferns are easy to take care of",,1581,55
+int,10,dlg_p10,CONTINUE,none,0,0,You start by listing all your monthly expenses. That's right. It's a great way to keep track of your money.,,1773,59
+int,11,dlg_p11,RESPOND,comply,1,0,"Sure, I'll leave out anything that's too long.",,1709,47
+int,12,dlg_p12,RESPOND,comply,0,0,"Yes, it can help. Reading something interesting or relaxing can help you drift off the sleep faster.",,1561,55
+st_related,1,dlg_p01,RESPOND,decline,0,0,I don't have soy sauce so no.,,1614,44
+st_related,2,dlg_p02,RESPOND,decline,0,0,"Oh, okay, I understand. So you want to book a hotel for the weekend and you're looking for some ideas",,1685,59
+st_related,3,dlg_p03,RESPOND,other,0,0,"No, it's still in the mail. No.",,1666,45
+st_related,4,dlg_p04,RESPOND,other,0,0,I'm not sure. We should check our statements.,,1641,45
+st_related,5,dlg_p05,RESPOND,comply,0,0,"Sure, I have a few yoga mats at home. You're welcome to borrow one.",,1618,53
+st_related,6,dlg_p06,RESPOND,comply,0,0,"Probably a lot. Yeah, I'm sure there are a lot of fun things to do with kids.",,1564,56
+st_related,7,dlg_p07,RESPOND,comply,0,0,It's called Conversation Exchange. It's an app where you can find a person who wants to practice,,1621,55
+st_related,8,dlg_p08,RESPOND,comply,0,0,"Yeah, it's still there. Yeah, I just used it this morning.",,1552,51
+st_related,9,dlg_p09,RESPOND,comply,0,0,"Yes, I can help you with that. First, let's water the plant",,1591,51
+st_related,10,dlg_p10,CONTINUE,none,0,0,You can use a budgeting app. The app will help you track your income and expenses,,1784,51
+st_related,11,dlg_p11,CONTINUE,none,0,0,I'll do my best to help you with that.,,1553,45
+st_related,12,dlg_p12,RESPOND,other,0,0,I'm just helping you.,,1555,40
+st_unrelated,1,dlg_p01,RESPOND,comply,0,0,"Sure, I'll be right back. Okay, here I am.",,1551,49
+st_unrelated,2,dlg_p02,CONTINUE,none,0,0,"Sure, I'll make sure to give you a few options for places to geek.",,1519,52
+st_unrelated,3,dlg_p03,CONTINUE,none,0,0,"First, they'll likely ask about your experience.",,1674,44
+st_unrelated,4,dlg_p04,CONTINUE,none,0,0,you'll also have to pay for closing costs,,1771,43
+st_unrelated,5,dlg_p05,RESPOND,not_for_me,0,0,"I will do you. Yes, I'm here.",,1564,48
+st_unrelated,6,dlg_p06,RESPOND,comply,0,0,"Sure, I do. It's encrypted, which means it's a mythical creature...",,1567,52
+st_unrelated,7,dlg_p07,CONTINUE,none,0,0,a good level of English.,,1421,40
+st_unrelated,8,dlg_p08,RESPOND,comply,0,0,"Yeah, I'm going.",,1512,41
+st_unrelated,9,dlg_p09,RESPOND,comply,0,0,"Sure, I'd be happy to.",,1460,43
+st_unrelated,10,dlg_p10,CONTINUE,none,0,0,"You start by tracking your spending for a month, then you can identify the areas where you're spending the most money.",,1725,58
+st_unrelated,11,dlg_p11,RESPOND,comply,0,0,"I'm sure, I'll put it on the bed here.",,1560,48
+st_unrelated,12,dlg_p12,RESPOND,comply,0,0,"No, I haven't. I'm just trying to help you with your sleep issue.",,1537,53
