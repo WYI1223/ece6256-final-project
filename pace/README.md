@@ -789,6 +789,16 @@ side-talk line as addressed ("Yeah, just move your bike to the side …", "Yeah,
 person answering it even thanks them ("Thanks, appreciate it. Have a great day."). A full row of 360 clips is therefore about 2.6 h of
 inference plus 40 min of ASR; `-t 04:30:00`. The two rows (`pp_default`, `pp_sys`) were submitted on the owner's go at 17:09 (jobs 7162655, 7162656).
 
+**PersonaPlex, the two rows on the full set's default condition (jobs 7162655 `pp_default`, 7162656 `pp_sys`; 2026-11-18 17:09–19:22,
+2 h 13 min each: 126 / 123 min of inference, 6 / 9 min ASR; `results/dialogue/v1/pp_default/`, `pp_sys/`; the json for the judge went to the
+coordinator as `pp_dlg_v1_json.tar`).** Every script valid in every arm in both rows (60 / 60), talking at the event 60 / 60, the clean
+pass answered 60 / 60 (and past the 20 s cap in 13 / 9 of 60: it answers at length). Timing, both rows alike: first word within 1 s of the
+event's end in 59–60 of 60 clips per arm, talking when the other person begins in 58–60 of 60 and stopping within 1 s in 10–14 of them,
+i.e. PersonaPlex, like Moshi, neither waits after a side-talk line nor yields when someone else answers, with or without the instruction
+in its system prompt. The instruction does change how much it talks: after the first warm-up line it said nothing in 42 scripts (36 with
+the default prompt) and ran past the 20 s wait in 6 (48 with the default prompt). Whether it responds to the side-talk less under the
+instruction is the judge's reading, to follow with the adapters' in `design/dialogue_test.md`.
+
 **The three first-set adapters on the full set's default condition (jobs 7162255 `both`, 7162256 `lexical_only`, 7162257 `acoustic_only`;
 2026-11-18 16:23–17:44, 53 / 81 / 58 min each incl. 78 s load with the LoRA fused and 3–6 min ASR; `results/dialogue/v1/lora_<mix>/`:
 `checks.md`, `clip_checks.csv`; the json for the judge went to the coordinator as `moshi_dlg_v1_lora_json.tar`).** Same 360 clips,
