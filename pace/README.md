@@ -880,7 +880,17 @@ submitted 04:16 (run dir `runs/moshi_dlg_train_v1_default_seen60_lora_dlg_pairs`
 real token probability 0.73, the audio stream 2.34 and 0.32 (step 1). B's export went into the dialogue runner with the CUDA
 graph kept on (`HiddenTap`: the layer outputs are copied into a device buffer inside the graph; eager hooks would need
 NO_CUDA_GRAPH=1, four times slower); its two-clip smoke 7169256 failed on an argparse detail (a negative `--dump_frames` value),
-resubmitted as 7169305 (04:28). The rest of the night's jobs and timings follow.
+resubmitted as 7169305 (04:28), which passed: the buffer changes between steps with the graph on, each npz holds the 61–76 steps
+of its window as fp16 [n, 4096] per layer (2–2.5 MB a clip), and the two clips' text tokens and timelines are identical step by
+step to run 7156312's (`scripts/compare_tokens.py`), so the tap leaves the generation unchanged. B's exports were submitted 04:30
+(7169311 the test side, 180 clips; 7169312 the training side, `probe150.txt` = the first 150 of the 249 used scripts in numeric
+order, 450 clips; layers 8 / 16 / 24 / 31, frames event_start − 13 to event_end + 25, into `data/probe_v1/{test,train}/`); the
+analysis runs on the login node when both are done, `results/dialogue/probe_v1/`. A finished 05:25 (1 h 09 min: load 1 min 53 s,
+inference 3,814 s, ASR 300 s): valid 56 / 60 in every event arm (talking at the event 93%), clean answered 55 / 60; speech in the
+10 s after the event, medians interruption / unrelated / related / unrelated + reply / related + reply 2.9 / 1.6 / 1.5 / 1.5 / 1.6 s
+against the same adapter's 3.2 / 2.2 / 1.2 / 1.6 / 1.6 on the test set, so by the proxy the seen scripts are not separated more
+clearly; checks in `results/dialogue/train_v1_seen60/lora_dlg_pairs/`, json pack `moshi_dlg_train_v1_seen60_json.tar` to the judge,
+whose five-way labels decide C. The rest of the night's jobs and timings follow.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
