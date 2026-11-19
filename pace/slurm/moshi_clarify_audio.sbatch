@@ -7,7 +7,7 @@
 #      OUT (default moshi_clarify_<COND>), LORA (<ckpt>/consolidated, optional), LIMIT (clips per task, pilot), KEEP_WAV (0).
 # Behaviour conditions: the overlapped pass over the arms and over clean/ (the shared clean clip of each event), the clean
 # outputs linked into every arm dir, transcripts cut to the second question for the judge (full ones kept), VAD metrics.
-#SBATCH -J moshi_clar
+#SBATCH -J wyi-fd-moshi_clar
 #SBATCH -o moshi_clar_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

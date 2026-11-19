@@ -36,7 +36,7 @@
 #   cd $W/logs && SET=dlg_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default REPLY_ARMS="st_unrelated+r_far st_related+r_far" \
 #     LORA=$W/runs/lora_both_v0_s0_6912039/checkpoints/checkpoint_002000/consolidated LORA_TAG=both sbatch -t 02:30:00 $W/pace/slurm/moshi_dialogue.sbatch
 #   pilot:  cd $W/logs && HOLDS="0.5 1.0 2.0" sbatch $W/pace/slurm/moshi_dialogue.sbatch   # 12 scripts x 4 arms x 3 H = 144 clips, about 35 min
-#SBATCH -J moshi_dialogue
+#SBATCH -J wyi-fd-moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

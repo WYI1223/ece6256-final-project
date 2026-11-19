@@ -13,7 +13,7 @@
 #   SCALE (auto = the class gap from the .json, or a number in raw units), LAYER (16), WINDOW ("0,4" seconds around the onset),
 #   OUT (moshi_steer_v0), HF_HOME ($W/hf), LORA (optional).
 # Another account: see moshi_force_text.sbatch (copy the test set and the weights, set W / DATA / HF_HOME).
-#SBATCH -J moshi_steer
+#SBATCH -J wyi-fd-moshi_steer
 #SBATCH -o moshi_steer_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

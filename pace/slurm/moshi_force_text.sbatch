@@ -12,7 +12,7 @@
 #   BASELINE=skip to skip the unforced pass.
 # Another account: copy data/synth/fdb_test_v0 (1.4 GB) and the moshiko weights into your own scratch, or ask the owner for
 # read access, and set W / DATA / HF_HOME accordingly; pilot_R/scripts and pace/scripts come from the repo.
-#SBATCH -J moshi_force
+#SBATCH -J wyi-fd-moshi_force
 #SBATCH -o moshi_force_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

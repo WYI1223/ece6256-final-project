@@ -7,7 +7,7 @@
 #      LORA (<ckpt>/consolidated), LIMIT (clips per arm, smoke), LAYERS (16,24,out), WINDOW (-1,4 s around t0),
 #      KEEP_WAV (0: delete every wav under raw/ afterwards, the default here; the json stays).
 # Output: runs/$OUT/hidden/<arm>/<n>.npz (fp16 [steps, 4096] per layer + step times, text ids, t0/t1), runs/$OUT/raw/.
-#SBATCH -J moshi_hid
+#SBATCH -J wyi-fd-moshi_hid
 #SBATCH -o moshi_hid_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

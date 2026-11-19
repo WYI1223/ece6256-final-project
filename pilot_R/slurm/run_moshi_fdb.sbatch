@@ -6,7 +6,7 @@
 # Submit:   sbatch slurm/run_moshi_fdb.sbatch            (from $PILOT on PACE)
 # Edit the three paths below first. moshiko bf16 needs ~17 GB VRAM for weights + KV cache;
 # 48 GB (L40S) or 80 GB (H100) is comfortable.
-#SBATCH -J moshi_fdb15
+#SBATCH -J wyi-fd-moshi_fdb15
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8

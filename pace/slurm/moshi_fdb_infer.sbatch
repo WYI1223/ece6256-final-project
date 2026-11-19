@@ -12,7 +12,7 @@
 #   DATA=$W/data/synth/fdb_test_v0 TASKS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_plain ov_far_voc bkg_other_far bkg_libri_far int_near int_near_voc int_far" OUT=moshi_synth_test_v0 sbatch ...
 #           KEEP_WAV=0 deletes every wav under raw/ once the metrics are written (the input copies and Moshi's output
 #           audio, 2.2 GB per test-set run); the json files the judge and summarize_runs.py read stay.
-#SBATCH -J moshi_fdb
+#SBATCH -J wyi-fd-moshi_fdb
 #SBATCH -o moshi_fdb_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

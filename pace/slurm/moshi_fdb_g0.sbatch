@@ -8,7 +8,7 @@
 #   cd ~/scratch/ece6256/logs && DATASET=v1_5_pad2 OUT=moshi_fdb_g0_pad2 sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_g0.sbatch
 #   cd ~/scratch/ece6256/logs && DATASET=v1_5      OUT=moshi_fdb_g0      sbatch ~/scratch/ece6256/pace/slurm/moshi_fdb_g0.sbatch
 # Env vars: LIMIT (clips per task, 0 = all), TASKS, OUT, DATASET, WIN (gate window s), CTX, THR (auto | float).
-#SBATCH -J moshi_g0
+#SBATCH -J wyi-fd-moshi_g0
 #SBATCH -o moshi_g0_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

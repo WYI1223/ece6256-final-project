@@ -4,7 +4,7 @@
 #   cd ~/scratch/ece6256/logs && sbatch ~/scratch/ece6256/pace/slurm/lora_smoke.sbatch
 # Needs setup_env.sh and download_assets.sh to have finished first.
 # 2026-11-08 run (job 6878771): 56 s wall on one H100, peak 22.8 GB, adapter checkpoint 737 MB.
-#SBATCH -J lora_smoke
+#SBATCH -J wyi-fd-lora_smoke
 #SBATCH -o lora_smoke_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

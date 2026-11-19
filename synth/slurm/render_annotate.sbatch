@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH -J synth_render
+#SBATCH -J wyi-fd-synth_render
 #SBATCH -o synth_render_%j.out
 #SBATCH --gres=gpu:H100:1
 #SBATCH -N 1 -n 1 --cpus-per-task=8 --mem=48G

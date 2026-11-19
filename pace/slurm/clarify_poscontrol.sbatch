@@ -10,7 +10,7 @@
 # Chained into one job because of the per-user limits on submitted jobs (50) and running GPU-minutes (1920).
 #   cd $W/logs && sbatch $W/pace/slurm/clarify_poscontrol.sbatch
 # Env: W (default ~/scratch/ece6256), LIMIT (clips per set, pilot; default 0 = all 126).
-#SBATCH -J clar_pos
+#SBATCH -J wyi-fd-clar_pos
 #SBATCH -o clar_pos_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

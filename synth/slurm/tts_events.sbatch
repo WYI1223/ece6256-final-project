@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH -J tts_events
+#SBATCH -J wyi-fd-tts_events
 #SBATCH -o tts_events_%j.out
 #SBATCH --gres=gpu:H100:1
 #SBATCH -N 1 -n 1 --cpus-per-task=4 --mem=32G

@@ -12,7 +12,7 @@
 #   VOICE_DIR (default: the voices/ next to voices.tgz in the cache snapshot).
 #   smoke:  cd $W/logs && ROW=pp_default LIMIT=2 sbatch -t 00:30:00 $W/pace/slurm/personaplex_dialogue.sbatch     # 12 clips, about 5-8 min
 #   rows:   cd $W/logs && ROW=pp_default sbatch $W/pace/slurm/personaplex_dialogue.sbatch; ROW=pp_sys sbatch ...  # 360 clips each, about 2.6 h + 40 min ASR (smoke of 11/18)
-#SBATCH -J pp_dialogue
+#SBATCH -J wyi-fd-pp_dialogue
 #SBATCH -o pp_dialogue_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

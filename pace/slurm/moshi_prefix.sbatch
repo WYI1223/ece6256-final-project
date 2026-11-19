@@ -24,7 +24,7 @@
 #   already rendered), SKIP_RENDER=1 (reuse $DATA), TAR=0 (no tar), KEEP_WAV=1 (keep the
 #   wavs), LORA (<ckpt>/consolidated, optional). Rerunning skips nothing on the Moshi side (run_moshi_offline.py does: clips
 #   with an output.wav are skipped unless --overwrite), so a job killed by the quota can be resubmitted as is.
-#SBATCH -J moshi_prefix
+#SBATCH -J wyi-fd-moshi_prefix
 #SBATCH -o moshi_prefix_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

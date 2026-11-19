@@ -7,7 +7,7 @@
 # adapters, 1.5 GB per run instead of 2.2).
 # Output: $W/runs/<NAME>_s<SEED>_<jobid>/ with checkpoints/ (adapters), metrics.train.jsonl, args.yaml; the filled
 # config and the filtered clip list in $W/configs/<NAME>_s<SEED>_<jobid>.{yaml,train.jsonl}.
-#SBATCH -J lora_sidetalk
+#SBATCH -J wyi-fd-lora_sidetalk
 #SBATCH -o lora_sidetalk_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

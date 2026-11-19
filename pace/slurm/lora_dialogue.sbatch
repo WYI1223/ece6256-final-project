@@ -8,7 +8,7 @@
 # once), EVAL, STEPS (2000), BATCH (4), DUR (60: the samples are 45-60 s, one window each), LR (2e-6), SEED (0), CKPT_FREQ (1000).
 # Output: $W/runs/<NAME>_s<SEED>_<jobid>/ (checkpoints/ with the adapter, metrics.train.jsonl, args.yaml); the filled config and the
 # filtered sample list in $W/configs/. The adapter then goes through moshi_dialogue.sbatch with LORA=<run>/checkpoints/checkpoint_002000/consolidated.
-#SBATCH -J lora_dialogue
+#SBATCH -J wyi-fd-lora_dialogue
 #SBATCH -o lora_dialogue_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1

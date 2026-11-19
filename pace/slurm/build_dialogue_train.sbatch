@@ -4,7 +4,7 @@
 # Submit from $W/logs, chained on the data job:
 #   sbatch --dependency=afterok:<data job> --kill-on-invalid-dep=yes $W/pace/slurm/build_dialogue_train.sbatch
 # Env: W, SET (dlg_train_v1), COND (default), OUT ($W/data/synth/train_dlg_v1), DUR (60), EXTRA (further build_dialogue_train.py args).
-#SBATCH -J build_dlg_train
+#SBATCH -J wyi-fd-build_dlg_train
 #SBATCH -o build_dlg_train_%j.out
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=1
