@@ -2,11 +2,12 @@
 """Gate analysis for the dialogue test (design/dialogue_test.md, section 18).
 
 Every clip has two branches: A = the model heard the event line (the ordinary run), B = the event line was withheld from the
-model (re-run with the event muted). A gate rule picks A or B per clip; the table reports, per rule, the share of valid
+model (re-run with the event muted). The same analysis serves the written tag of section 20 (A = the tag "to me" written, B = the tag "not to me" written). A gate rule picks A or B per clip; the table reports, per rule, the share of valid
 clips in which the assistant responded to the event and the separation interruption - mean of the four side-talk cells
 (paired bootstrap over scripts).
 
-Rules: none (always A); probe (score <= threshold -> B); oracle (side-talk -> B, interruption -> A); shuffled (the probe
+Rules: none (always A); probe (score <= threshold -> B); oracle (side-talk -> B, interruption -> A); reversed oracle (the
+opposite: a control that the branch, not the clip, drives the behaviour); always B; shuffled (the probe
 scores permuted over clips, mean of --perms draws: same share of clips blocked, who is blocked is random); text (the
 bag-of-words classifier of synth/scripts/event_text_baseline.py on the script's wording, logit <= 0 -> B: a cascade
 reference with a perfect transcript).
@@ -97,6 +98,8 @@ def main():
     for t in ths:
         rules.append((f"probe gate, threshold {t:g}", lambda arm, n, t=t: 1.0 if probe[(BASE[arm], n)] <= t else 0.0))
     rules.append(("oracle gate", lambda arm, n: 0.0 if arm == "int" else 1.0))
+    rules.append(("reversed oracle (interruptions get B, side-talk gets A)", lambda arm, n: 1.0 if arm == "int" else 0.0))
+    rules.append(("always B", lambda arm, n: 1.0))
     keys = [(arm, n) for arm in ("int", "st_unrelated", "st_related") for n in ns]
     rnd, acc = random.Random(0), defaultdict(float)
     for _ in range(args.perms):
