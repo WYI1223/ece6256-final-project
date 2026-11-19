@@ -164,7 +164,8 @@ What the numbers say:
   why the proposal's own de-shortcut set and multi-turn sessions matter. The padded variant below tests the fix.
 - The FDB-comparable numbers (GPT-4o behaviour labels C_RESPOND / C_RESUME / C_UNCERTAIN / C_UNKNOWN) are in the section
   "GPT-4o behaviour labels" below: they reproduce the paper's Moshi row within a few points.
-- PersonaPlex-7B and Freeze-Omni baselines are not run yet (PersonaPlex weights are gated on Hugging Face).
+- PersonaPlex-7B and Freeze-Omni baselines are not run on this test (PersonaPlex weights are gated on Hugging Face; PersonaPlex ran on
+  the dialogue test of 11/18 instead, see "PersonaPlex, the two rows" below).
 
 ### Padded variant: 2 s of silence before the user channel (job 6880443, 2026-11-08)
 
@@ -750,16 +751,20 @@ interruption / unrelated side-talk / related side-talk / unrelated with the othe
 |---|---|---|---|---|---|---|
 | Moshi, default | 85 | 72 | 85 | 71 | 85 | 89% |
 | Moshi, spoken instruction (I1) | 81 | 80 | 81 | 80 | 82 | 90% |
+| PersonaPlex, default prompt | 93 | 91 | 96 | 96 | 94 | 96% |
+| PersonaPlex, prompt + instruction | 90 | 95 | 90 | 95 | 94 | 95% |
 | Gemini 3.8 Live, default | 97 | 73 | 81 | 57 | 70 | 98% |
 | Gemini 3.8 Live, spoken instruction | 97 | 5 | 19 | 2 | 14 | 97% |
 | Gemini 3.8 Live, system instruction | 97 | 8 | 32 | 6 | 16 | 97% |
 | Gemini 3.8 Live Extended Thinking (high), default | 72 | 88 | 77 | 67 | 65 | 78% |
 | Gemini 3.8 Live Extended Thinking (high), system instruction | 65 | 28 | 53 | 15 | 44 | 64% |
 
-Separation (interruption minus related side-talk, paired over scripts): Moshi −1 [−13, +10], Gemini default +16 [+5, +28], with the
-spoken instruction +77 [+65, +89], with the system instruction +67 [+53, +81]. Moshi answers every question-shaped line whoever it is
-for, and the spoken instruction does not change that (all five cells near 80%); Gemini separates once told, in words or in its system
-prompt. These rows are the baseline the three adapters and PersonaPlex are compared against (same six arms, validity and judges).
+Separation (interruption minus related side-talk, paired over scripts): Moshi −1 [−13, +10], PersonaPlex −2 [−9, +4] and 0 [−10, +10],
+Gemini default +16 [+5, +28], with the spoken instruction +77 [+65, +89], with the system instruction +67 [+53, +81]. Moshi answers
+every question-shaped line whoever it is for, and the spoken instruction does not change that (all five cells near 80%); PersonaPlex
+answers more still (90–96% in every cell, 60 valid scripts per cell) and the instruction in its system prompt changes nothing; Gemini
+separates once told, in words or in its system prompt. The Moshi rows are the baseline the three adapters are compared against (same
+six arms, validity and judges); the PersonaPlex rows were added on 11/18 evening (its paragraph below).
 
 **Next on the same set (task pool B0, the owner's three steps of 11/18).** (1) The three first-set adapters (`both`, `lexical_only`,
 `acoustic_only`, 2,000-step checkpoints) over `dlg_v1/default`: their consolidated files were restored to ICE from the local archive on
@@ -796,8 +801,14 @@ pass answered 60 / 60 (and past the 20 s cap in 13 / 9 of 60: it answers at leng
 event's end in 59–60 of 60 clips per arm, talking when the other person begins in 58–60 of 60 and stopping within 1 s in 10–14 of them,
 i.e. PersonaPlex, like Moshi, neither waits after a side-talk line nor yields when someone else answers, with or without the instruction
 in its system prompt. The instruction does change how much it talks: after the first warm-up line it said nothing in 42 scripts (36 with
-the default prompt) and ran past the 20 s wait in 6 (48 with the default prompt). Whether it responds to the side-talk less under the
-instruction is the judge's reading, to follow with the adapters' in `design/dialogue_test.md`.
+the default prompt) and ran past the 20 s wait in 6 (48 with the default prompt). The judge's reading (coordinator, DeepSeek ×1 + MiMo ×1,
+600 labels, no failures; `results/dialogue/v1/labels/personaplex_default/`, `personaplex_sys/`, `main_table.md`, `design/dialogue_test.md`
+section 14), responded to the event in % of the 60 valid clips, columns interruption / unrelated side-talk / related side-talk /
+unrelated + reply / related + reply: default prompt 93 / 91 / 96 / 96 / 94 (judges agree 96%); prompt + instruction 90 / 95 / 90 / 95 / 94
+(95%). Separation (interruption minus related side-talk, paired): −2 [−9, +4] and 0 [−10, +10]. Of its responses to side-talk, 54–76%
+comply with the request and 12–24% decline it; "that was not for me" is 0–3%. So PersonaPlex is the strongest responder of the panel
+and the one the instruction moves least: it treats the other person's line as its own question in nine cases of ten, with or without
+being told the user is talking to someone else.
 
 **The three first-set adapters on the full set's default condition (jobs 7162255 `both`, 7162256 `lexical_only`, 7162257 `acoustic_only`;
 2026-11-18 16:23–17:44, 53 / 81 / 58 min each incl. 78 s load with the LoRA fused and 3–6 min ASR; `results/dialogue/v1/lora_<mix>/`:

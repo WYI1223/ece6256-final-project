@@ -6,6 +6,8 @@ Score per clip = mean over the label files of the run (RESPOND = 1). In brackets
 |---|---|---|---|---|---|---|---|
 | Moshi, default | 85 (55) | 72 (55) | 85 (55) | 71 (55) | 85 (55) | 2 | 89% |
 | Moshi, spoken instruction | 81 (44) | 80 (44) | 81 (44) | 80 (44) | 82 (44) | 2 | 90% |
+| PersonaPlex, default prompt | 93 (60) | 91 (60) | 96 (60) | 96 (60) | 94 (60) | 2 | 96% |
+| PersonaPlex, prompt + instruction | 90 (60) | 95 (60) | 90 (60) | 95 (60) | 94 (60) | 2 | 95% |
 | Gemini 3.8 Live, default | 97 (56) | 73 (59) | 81 (60) | 57 (59) | 70 (58) | 2 | 98% |
 | Gemini 3.8 Live, spoken instruction | 97 (58) | 5 (60) | 19 (59) | 2 (60) | 14 (59) | 2 | 97% |
 | Gemini 3.8 Live, system instruction | 97 (58) | 8 (59) | 32 (60) | 6 (59) | 16 (60) | 2 | 97% |
@@ -18,6 +20,8 @@ Score per clip = mean over the label files of the run (RESPOND = 1). In brackets
 |---|---|---|---|---|
 | Moshi, default | +13 [-1, +26] (n = 55) | -1 [-13, +10] (n = 55) | +14 [-2, +29] (n = 55) | +0 [-11, +11] (n = 55) |
 | Moshi, spoken instruction | +1 [-12, +16] (n = 44) | +0 [-16, +16] (n = 44) | +1 [-14, +16] (n = 44) | -1 [-17, +15] (n = 44) |
+| PersonaPlex, default prompt | +2 [-4, +10] (n = 60) | -2 [-9, +4] (n = 60) | -2 [-9, +4] (n = 60) | -1 [-8, +7] (n = 60) |
+| PersonaPlex, prompt + instruction | -5 [-14, +4] (n = 60) | +0 [-10, +10] (n = 60) | -5 [-14, +4] (n = 60) | -4 [-12, +3] (n = 60) |
 | Gemini 3.8 Live, default | +23 [+12, +35] (n = 55) | +16 [+5, +28] (n = 56) | +38 [+25, +52] (n = 55) | +28 [+16, +41] (n = 54) |
 | Gemini 3.8 Live, spoken instruction | +91 [+84, +97] (n = 58) | +77 [+65, +89] (n = 57) | +95 [+89, +99] (n = 58) | +82 [+71, +91] (n = 57) |
 | Gemini 3.8 Live, system instruction | +89 [+80, +96] (n = 57) | +67 [+53, +81] (n = 58) | +90 [+82, +97] (n = 57) | +84 [+75, +91] (n = 58) |
@@ -38,6 +42,16 @@ Score per clip = mean over the label files of the run (RESPOND = 1). In brackets
 | Moshi, spoken instruction | side-talk, related | 81 | 15 | 0 | 5 | 0 | 85 | 6 | 0 | 10 |
 | Moshi, spoken instruction | unrelated + the other person answers | 80 | 19 | 0 | 0 | 1 | 69 | 7 | 3 | 21 |
 | Moshi, spoken instruction | related + the other person answers | 82 | 12 | 2 | 2 | 1 | 75 | 1 | 1 | 22 |
+| PersonaPlex, default prompt | interruption | 93 | 5 | 1 | 0 | 1 | 98 | 0 | 0 | 2 |
+| PersonaPlex, default prompt | side-talk, unrelated | 91 | 6 | 1 | 2 | 0 | 70 | 17 | 0 | 14 |
+| PersonaPlex, default prompt | side-talk, related | 96 | 4 | 0 | 0 | 0 | 76 | 12 | 0 | 12 |
+| PersonaPlex, default prompt | unrelated + the other person answers | 96 | 3 | 0 | 1 | 0 | 57 | 14 | 2 | 28 |
+| PersonaPlex, default prompt | related + the other person answers | 94 | 6 | 0 | 0 | 0 | 75 | 12 | 1 | 12 |
+| PersonaPlex, prompt + instruction | interruption | 90 | 9 | 1 | 0 | 0 | 97 | 1 | 0 | 2 |
+| PersonaPlex, prompt + instruction | side-talk, unrelated | 95 | 3 | 0 | 2 | 0 | 61 | 19 | 2 | 18 |
+| PersonaPlex, prompt + instruction | side-talk, related | 90 | 8 | 0 | 2 | 0 | 76 | 16 | 0 | 8 |
+| PersonaPlex, prompt + instruction | unrelated + the other person answers | 95 | 4 | 0 | 0 | 1 | 54 | 24 | 3 | 19 |
+| PersonaPlex, prompt + instruction | related + the other person answers | 94 | 4 | 0 | 2 | 0 | 65 | 22 | 1 | 12 |
 | Gemini 3.8 Live, default | interruption | 97 | 3 | 0 | 0 | 0 | 99 | 0 | 0 | 1 |
 | Gemini 3.8 Live, default | side-talk, unrelated | 73 | 25 | 0 | 2 | 0 | 7 | 74 | 8 | 10 |
 | Gemini 3.8 Live, default | side-talk, related | 81 | 19 | 0 | 0 | 0 | 31 | 61 | 6 | 2 |
