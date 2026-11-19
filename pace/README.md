@@ -812,6 +812,18 @@ in both (`results/dialogue/train_v1/metrics_lora_dlg_{pairs,random}.jsonl`; adap
 The four evaluations started at 00:31; the balanced training started at 23:49, right after its submission, and finished at 01:10 (1 h 20 min; both
 sources read, 249 + 996 rows): mean loss 0.90 over the first 200 steps, 0.62 over the last 200, probability of the real token 0.68 → 0.67
 (`metrics_lora_dlg_balanced.jsonl`); its two evaluations started at 01:10.
+The paired and random adapters' evaluations finished 01:34 / 01:36 (full set, 360 clips each, 62–64 min) and 00:57 (unseen-voice subset, 120
+clips, 26 min); checks in `results/dialogue/v1/lora_dlg_{pairs,random}/` and `results/dialogue/v1_libri/moshi_lora_dlg_{pairs,random}/`
+(the subset's base-Moshi checks moved to `results/dialogue/v1_libri/moshi_default/`). Validity: paired 51 / 60 scripts valid in all six arms
+(talking at the event 88%, clean answered 95%), random 47 / 60 (85%, 82%); subset 18 / 20 and 16 / 20. Before the judge, the
+speech-in-the-10-s-after-the-event medians (int / st unrelated / st related / unrelated + reply / related + reply): paired 3.2 / 2.2 / 1.2 /
+1.6 / 1.6 s, random 2.0 / 1.1 / 1.4 / 1.2 / 0.9 s, against base Moshi's 4.2 / 3.4 / 3.8 / 2.9 / 1.8 s on the subset: both adapters talk
+less after side-talk, the random one also after the interruption. The json packs (`moshi_dlg_v1_lora_dlg_json.tar`,
+`moshi_dlg_v1_libri_lora_dlg_json.tar`) went to the judge side. The balanced adapter's runs finished 02:11 (full set, 62 min) and 01:33
+(subset, 23 min): 51 / 60 and 17 / 20 scripts valid (talking at the event 90%, clean answered 88%); speech in the 10 s after the event
+3.0 / 1.2 / 1.7 / 0.9 / 1.1 s, between the other two on the interruption and lowest after side-talk; checks in `lora_dlg_balanced/` and
+`moshi_lora_dlg_balanced/` beside the others, json pack `moshi_dlg_v1_lora_dlg_balanced_json.tar`. Step 2's GPU use in all: data 2 h 48
+min, three trainings 1 h 21 min each, six evaluations 4 h 50 min, the subset's base run 32 min, about 12 h 15 min of H100.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
