@@ -898,15 +898,31 @@ side-talk lines in ten, so the training did not take, which is not a generalizat
 05:33: `lora_dlg_fw01` training 7169713 (balanced sources 1:1, FW_OUT 0.1, otherwise the balanced run's hyper-parameters) with
 its full-set evaluation 7169714 and unseen-voice evaluation 7169715 chained on it. The training finished 08:08 (2 h 35 min wall,
 9,267 s of training steps against the balanced run's 1 h 20 min: half the throughput from the first logged step on, 5,990 against
-11,800 words/s, on another node of the same H100 type, whether from the node or from the window metrics' extra cross-entropy per
-microbatch was not checked; peak memory 23.4 GB; 249 + 996 rows read 1:1, event times found for all 1,245). Its loss is weighted (window frames 1, the rest 0.1,
+11,800 words/s. Not the code: the 10-step smoke with the same window metrics ran at 11,545 words/s on another node, and the run
+read the same 29.5 GB. The node, `atl1-1-03-011-3-0`: no other user's job was on it, but `nvidia-smi` inside the evaluation job
+that followed on the same node showed its H100 at 87 °C with the software thermal slowdown flag set, SM clock 1,305 of 1,980 MHz
+at 99% utilization, and the two evaluations there ran about a quarter slower per clip than the earlier ones (inference 0.32 against
+0.25–0.26 of the clip's length). To avoid the node, `sbatch --exclude=atl1-1-03-011-3-0`; peak memory 23.4 GB; 249 + 996 rows read 1:1, event times found for all 1,245). Its loss is weighted (window frames 1, the rest 0.1,
 divided by the sum of the weights), so it is mostly the event window's loss and not comparable with the earlier adapters' 0.90 → 0.62:
 1.35 over the first 200 steps, 0.92 over the last 200. On the window frames themselves, step 1 → step 2000 (means over the first /
 last 200 steps in brackets): the text stream's loss 0.48 → 0.20 [0.44 → 0.19] and the probability it gives the real token 0.73 → 0.89
 [0.77 → 0.89]; the audio stream 2.34 → 2.28 [2.28 → 1.96] and 0.32 → 0.32 [0.33 → 0.40]; `prob_real_tokens` 0.68 → 0.67 as before.
 Step 1's values equal the smoke 7169266's, so the data order is deterministic. The text stream, the one that decides whether Moshi
 speaks, learns the window well; the audio stream little. Metrics in `results/dialogue/train_v1/metrics_lora_dlg_fw01.jsonl`, adapter
-`runs/lora_dlg_fw01_s0_7169713` (1.5 GB with its 1,000-step checkpoint). Its two evaluations started 08:08 on the training's node.
+`runs/lora_dlg_fw01_s0_7169713` (1.5 GB with its 1,000-step checkpoint). Its two evaluations ran 08:08–09:30 on the same node
+(full set 7169714 1 h 21 min: load with the adapter 3 min 39 s, inference 4,567 s; unseen-voice subset 7169715 28 min, inference
+1,538 s): 51 / 60 and 17 / 20 scripts valid (talking at the event 87% / 85%, clean answered 88% / 85%); speech in the 10 s after the
+event (int / unrelated / related / unrelated + reply / related + reply) 2.4 / 1.4 / 1.2 / 1.3 / 1.4 s on the full set against the
+balanced adapter's 3.0 / 1.2 / 1.7 / 0.9 / 1.1 s, and 2.5 / 1.5 / 0.0 / 1.8 / 0.0 s on the subset, where the related side-talk arms
+now have a median of no speech at all: by the proxy a little less talk after the interruption too, so no clearer separation than
+before; the judge decides. Checks in `results/dialogue/v1/lora_dlg_fw01/` and `results/dialogue/v1_libri/moshi_lora_dlg_fw01/`, json
+pack `moshi_dlg_v1_lora_dlg_fw01_json.tar` (11.5 MB, both run dirs without wavs) to the judge side. The night's GPU use: four smokes
+7 min, A 1 h 09 min, B's two exports 1 h 56 min, C's training 2 h 35 min and two evaluations 1 h 49 min, 7 h 36 min of H100 in all
+against the 7 h estimated, the difference the throttled node's. Left on ICE for the disk session (archive or delete on the owner's OK):
+the fw01 adapter run dir (1.5 GB), its two evaluation run dirs (1.2 GB + 406 MB, wavs kept), A's run dir (13 MB), B's hidden states
+`data/probe_v1` (1.4 GB) and its two run dirs (5 + 14 MB), the two smoke run dirs (740 MB each, no further use), and the restored
+`data/synth/train_dlg_v1` (4.8 GB) and three restored adapters (741 MB each), unmodified copies of the archives; quota at 09:35
+281.5 of 300 GB, 899 k of 1 M files.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
