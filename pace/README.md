@@ -986,7 +986,19 @@ states of pass A, scored by the frozen probe: AUC 0.969 (interruption > 0 in 19 
 scores identical to their plain cells' (`results/dialogue/gate_v1/probe_scores_libri.csv`). Judged by the coordinator (design
 18, `gate_v1/libri/labels/`, `gate_table_{ideal,online}.md`): on the subset the probe gate at threshold 0 gives 76 / 12 / 6 / 24 /
 15% responses, separation +62 [+40, +83], the online form 76 / 21 / 21 / 47 / 24, +49 [+29, +68], against +11 ungated; the
-shuffled-score control +1, the words-only gate +54. The full set's labels follow.
+shuffled-score control +1, the words-only gate +54. The full set judged (coordinator; DeepSeek ×1 + MiMo ×1 over the three
+passes, 1,800 calls; `gate_v1/full/labels/`, `gate_table_{ideal,online}.md`, design 18.6; 55 scripts valid; the probe gate uses the
+refit weights at threshold 0; responses in % for interruption / unrelated / related / unrelated + reply / related + reply, separation
+= interruption minus the mean of the four side-talk cells): ungated 81 / 68 / 85 / 69 / 82, +5 [−7, +16]; the probe gate 74 / 0 / 5 /
+10 / 16, +66 [+54, +77] in the ideal form and 76 / 13 / 22 / 15 / 35, +55 [+45, +65] in the online form; the oracle gate +75 [+65,
++85] / +61 [+51, +71]; the shuffled-score control +2 [−3, +8] / +16 [+6, +26]; the words-only gate +62 [+50, +72] / +51 [+39, +62].
+With everything gated, branch B alone responds to 7 / 0 / 2 / 8 / 13% (ideal) and 42 / 13 / 18 / 14 / 34% (online). Re-judging the
+same texts (gateA against the earlier base labels) agrees on respond / not respond in 93% (DeepSeek) and 94% (MiMo). Reading: both
+forms pass the +50 line set in design 18.2; the ideal form comes close to the extrapolation (+71); the online form sits 11 points
+lower because of the responses already begun before the line ended, and it is measured with the line's start and end taken from
+the synthetic timeline, so a real system would also need a front end that detects when someone starts and stops speaking; the
+probe gate is not better than the words-only gate (the intervals overlap), so reading the hidden state buys no accuracy over an
+ASR-plus-classifier cascade, only the absence of the external ASR and a decision at the line's end.
 
 **G2, why the adapters did not learn the decision (design 18.4; job 7174617, 3 min, after two tries that found no usable GPU:
 one freshly released card stayed "busy or unavailable", one node filled up between the scan and the submission, so the two training
