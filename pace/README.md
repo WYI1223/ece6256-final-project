@@ -57,6 +57,10 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `slurm/moshi_force_text.sbatch` | Task pool B3 trial: `run_moshi_offline.py --force_text` over LIMIT clips of two arms, the same clips unforced, then `force_text_check.py`; every path and the account's scratch root in environment variables. 1x H100, about 15 min for 2 x 20 clips. Not run |
 | `slurm/moshi_steer.sbatch` | Task pool B4 trial: `run_moshi_offline.py --steer_dir` for each alpha in ALPHAS, the alpha = 0 pass linked as the clean control of the others, `vad_metrics.py` per alpha and `summarize_runs.py --compact` across them. 1x H100, about 50 min for 4 alphas x 2 x 30 clips. Not run |
 
+## C5 result figures (2026-11-19)
+
+Three reproducible result figures (model responses, measured gating, addressee probes), PNG/PDF, plot-data CSVs, source hashes and captions: [`results/figures/c5/README.md`](results/figures/c5/README.md). Install `requirements-figures.txt`, then run `python -I pace/scripts/plot_c5_results.py` from the repo root; no GPU, audio or API key is needed. The script checks the 45 main-table cells against per-clip labels and validity files before rendering. This is the result-figure part of C5; report text, poster layout and schematic diagrams remain separate tasks.
+
 ## How to run (per account)
 
 ```bash

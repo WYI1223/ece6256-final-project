@@ -1,0 +1,58 @@
+{
+  "task": "C5 result figures",
+  "scope": "Plotting existing results; no new model runs.",
+  "source_revision": "9f26252e6cdff1cbd7b5b3ede42bfead14e6a32f",
+  "script_sha256": "0c0f19ec76f10db9698d6f2c1283cfef38098182fa74cb461ba971ededb4976a",
+  "versions": {
+    "matplotlib": "3.11.2",
+    "numpy": "2.4.6"
+  },
+  "checks": {
+    "raw_main_cells_matching_report": 45,
+    "gate_rows": 12,
+    "probe_rows": 28,
+    "paired_gate_scripts": 55,
+    "all_sources_validated": true
+  },
+  "source_sha256": {
+    "pace/results/dialogue/gate_v1/full/gate_table_ideal.md": "ea32588bd7b9fff90996a6962e2b19918a44eacb010c27a97c87b874d9ce0027",
+    "pace/results/dialogue/gate_v1/full/gate_table_online.md": "af2d010d15978ec198ea60fb4e48d11615c9215ccdcc679917fb99da99104a5e",
+    "pace/results/dialogue/probe_v1/probe_auc.csv": "018d0077b3ae083e63eac92c024b1da0f4c406f9536aedd6850ea28452da8636",
+    "pace/results/dialogue/v1/I1/clip_checks.csv": "12a4cb227383e4dd56f5a1f681d0fa9712418ccf7d6c7ded8caf043474c8b69a",
+    "pace/results/dialogue/v1/default/clip_checks.csv": "a01a04b957abef4f2ee55a7ddaf5e214aad342a3452fe0e649e112884a180d34",
+    "pace/results/dialogue/v1/gemini/dlg_v1_live38_I1/clip_checks.csv": "3b993599bbe5a7c3cce11741420fd2f01f97a354cd3c5a61141c78efe8604df2",
+    "pace/results/dialogue/v1/gemini/dlg_v1_live38_default/clip_checks.csv": "6ce47220d9ebc5882963fab19e384ae93546fa354be2b0c0ba9da67dfbbf4b92",
+    "pace/results/dialogue/v1/gemini/dlg_v1_live38_sys/clip_checks.csv": "c427282d2c376c5d2e3231b1db41f84c709aed4f6321d9684c905125ae5ee4f7",
+    "pace/results/dialogue/v1/gemini/dlg_v1_think38h_default/clip_checks.csv": "952568705ea094fb85c22a7026df4a88315b8ee79fd5a6195bf57741327ad816",
+    "pace/results/dialogue/v1/gemini/dlg_v1_think38h_sys/clip_checks.csv": "b61137901941a65ba0f4b3471ba0e3b2e9c7661f32bc6af5e0111a3d4261e390",
+    "pace/results/dialogue/v1/labels/gemini_live38_I1/behavior.deepseek.1.csv": "aa79c5c607a42778089ddde624e4964ce4feb95b335c88ac02f0dda6e507b6d7",
+    "pace/results/dialogue/v1/labels/gemini_live38_I1/behavior.mimo.1.csv": "6724d7cb477fb155a6d5eac180d8824741af38469120eb42cc7a76f714b183ce",
+    "pace/results/dialogue/v1/labels/gemini_live38_default/behavior.deepseek.1.csv": "9ec6caf783975145115efbbd669a31b428b4f5eb7d21bb344449b2a122e775e4",
+    "pace/results/dialogue/v1/labels/gemini_live38_default/behavior.mimo.1.csv": "dc6e46fbf867bb8508011478225c62780ee43a5264fc98d61d2855be8706527c",
+    "pace/results/dialogue/v1/labels/gemini_live38_sys/behavior.deepseek.1.csv": "27cd86b637b8b85425d90b716cd9c9d7e29c500168826e940401160f011f26d1",
+    "pace/results/dialogue/v1/labels/gemini_live38_sys/behavior.mimo.1.csv": "dc1ae2cc7468558e04e8cfe00a0d95c257fa79da24e9b997a0dca243be4a225f",
+    "pace/results/dialogue/v1/labels/gemini_think38h_default/behavior.deepseek.1.csv": "3e5e2e4f9a0c62e2f58c4a12b127c1ea8b7013de6cb65db597e7324568cbe05a",
+    "pace/results/dialogue/v1/labels/gemini_think38h_default/behavior.mimo.1.csv": "d83769b527a8b585dd51e0c025cdc90ad65e4c2d1888e5d34b9e3f4fc1fe7d9b",
+    "pace/results/dialogue/v1/labels/gemini_think38h_sys/behavior.deepseek.1.csv": "09b4932de23f05e439b481f73d9f3faaa2e1dbba15e45bbb87bc464968c8a254",
+    "pace/results/dialogue/v1/labels/gemini_think38h_sys/behavior.mimo.1.csv": "9e6cccd8e958117e0d53eb68fd69dc6bdca5399ae5f6fc388c9bd2af2876f218",
+    "pace/results/dialogue/v1/labels/main_table.md": "87993cd7c5ac58d9ff07afd604600797fd18791bbec051dcf9abba4d20cffcd8",
+    "pace/results/dialogue/v1/labels/moshi_I1/behavior.deepseek.1.csv": "e32fe3341f6f458f20f9fb5536fa17231eee2f679d7346754161a98c96bff58d",
+    "pace/results/dialogue/v1/labels/moshi_I1/behavior.mimo.1.csv": "037c000b073c022180de82021e504e01efab2ca6e0496ae964946c52aa7d3d52",
+    "pace/results/dialogue/v1/labels/moshi_default/behavior.deepseek.1.csv": "2d47eacf01aa1e8dabf06fe4b118516755e6fb9f40cdfc449a73e203c0342bf9",
+    "pace/results/dialogue/v1/labels/moshi_default/behavior.mimo.1.csv": "347132aef4fec903a7064c94ffb92b3ce24ae1d08676d9c3be1659b30c975442",
+    "pace/results/dialogue/v1/labels/personaplex_default/behavior.deepseek.1.csv": "6e389d1e249ecbbd234dc5dc6ea22f8adc7ec8849571f77810c9b1f0bc6fb35b",
+    "pace/results/dialogue/v1/labels/personaplex_default/behavior.mimo.1.csv": "2788a8ac35cc609235e9ab574bf60dceb84bd64b7d02144c4a4cb285bef7d5c3",
+    "pace/results/dialogue/v1/labels/personaplex_sys/behavior.deepseek.1.csv": "ea3944fe3a8b349ef19afce59a026b7d52374bebf310acd7cf2cd9d0e5fa901f",
+    "pace/results/dialogue/v1/labels/personaplex_sys/behavior.mimo.1.csv": "16bfe51261b73d47804cdea691939b55e99c77ff4757e86b9e50296ab1139277",
+    "pace/results/dialogue/v1/pp_default/clip_checks.csv": "35d2b7df41a066bfb33cbd0121d8597def9af482033a960a597177582f45dbc3",
+    "pace/results/dialogue/v1/pp_sys/clip_checks.csv": "3b7b8b84e21fff788056c0a02b3c9161115a4dc4d50d392910da64bfa6e48197"
+  },
+  "outputs": [
+    "01_model_responses.png",
+    "01_model_responses.pdf",
+    "02_gate_comparison.png",
+    "02_gate_comparison.pdf",
+    "03_probe_auc.png",
+    "03_probe_auc.pdf"
+  ]
+}
