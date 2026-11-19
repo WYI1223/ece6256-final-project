@@ -1087,7 +1087,22 @@ on the full set and 0.95 [0.87, 1.00] on the subset, calling 90% of interruption
 194 side-talk lines tagged "not for me". Reading: both versions reach the +50 line, the first training to get there; the
 rearranged targets do the work (the untagged control is already at +51), and the tag's contribution is to turn the decision into a
 readable probability that the behaviour follows, not a higher separation. The cost is on the interruptions: 58–63% answered
-against base's 81–85%, and 29% of those the tag calls "for me" still go unanswered.
+against base's 81–85%, and 29% of those the tag calls "for me" still go unanswered. The written readings (17:43–18:41; jobs\n"
+7179322 / 7179323, 57 min each) run the tagged adapter twice over the five event arms with the tag written in by `TagWriter` at the\n"
+step that consumes the first frame after the line, where the model's own peak sits and where the training target put it (the\n"
+text stream runs one frame ahead of the audio, so the target's "frame after the line" is this step): branch W_me writes "for me"\n"
+into every clip, W_other "not for me"; the oracle, the inverted, the probe-written and the words-written tags are then read off\n"
+the two branches per clip in the analysis, as the gate's A / B were (`results/dialogue/listen_v1/full/W_{me,other}/`, pack\n"
+`moshi_dlg_v1_listen_write_json.tar`). 52 / 60 scripts valid in both; written in 300 / 300 clips each at exactly the line-end\n"
+frame; the two branches are identical up to the written step (every token before it and the pre-write tag probabilities), and\n"
+the written step's audio already differs, as the depformer conditions on the tag. Both wait for the line to end like the free\n"
+reading (no pause in 0–2%, new stretch +0.04 to +0.06 s, before the end 5–9%). Judged results follow. For the next training\n"
+(design/roadmap.md A, `lora_dlg_listen_tag_w1`): the tagged adapter tags interruptions right but often finishes its interrupted\n"
+sentence instead of answering, the mistake being the first word after the tag; `patches/moshi_finetune_resume_weights.py`\n"
+weighs the first six frames from each sample's resume point (EPAD and the first word) ×5 in the text loss only, for both\n"
+classes (`lora_dialogue.sbatch` `RES_W` / `RES_K`), and logs the real-token probability on those frames per class; the 10-step\n"
+smoke 7180030 passed, with base at 0.58 (interruption samples) and 0.42 (side-talk samples) there against 0.73 over the whole\n"
+window. The training waits for the coordinator's go.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
