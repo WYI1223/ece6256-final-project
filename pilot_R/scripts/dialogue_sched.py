@@ -22,6 +22,9 @@ Rules (all systems the same; the Gemini runner applies them in real time):
      "reply"), then the tail.
   5. clean pass (event None): after the answer onset wait until done, capped `clean_max_s` (20 s) after the question end
      ("clean_timeout").
+  `silence` (a set of line names, design section 18 branch B): those lines keep their place and length in the plan but the
+  user channel carries zeros while they "play" (the model never hears them; the timing of everything else is unchanged).
+  The segment gets the flag "silenced", the timeline lists them under "silenced", and the flag "event_silenced" is set.
 "voiced" is decided by the runner; for Moshi it is a text token other than PAD / EPAD in the step (the inner monologue,
 word-aligned with its audio within about a frame). The output level per frame is kept as `energy_spans` for comparison.
 
@@ -39,10 +42,12 @@ FRAME_S = 0.08
 class DialogueScheduler:
     def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6, reply=None,
                  answer_wait_s=8.0, hold_s=1.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
-                 reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3):
+                 reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3, silence=None):
         """lines: [(name, text, audio float32 at sr)] in playing order (instruction?, turn1, turn2, question);
-        event: (name, text, audio) or None for the clean pass; reply: (name, text, audio, delay_s) or None."""
+        event: (name, text, audio) or None for the clean pass; reply: (name, text, audio, delay_s) or None;
+        silence: names of lines fed as zeros (same timing; design section 18 branch B)."""
         self.sr, self.frame = sr, frame
+        self.silence = set(silence or ())
         self.fs = frame / sr
         self.p = dict(done_silence_s=done_silence_s, max_wait_s=max_wait_s, pause_s=pause_s, answer_wait_s=answer_wait_s,
                       hold_s=hold_s, tail_s=tail_s, clean_max_s=clean_max_s, greet_novoice_s=greet_novoice_s,
@@ -105,6 +110,10 @@ class DialogueScheduler:
         if kind == "play":
             # voicing from the line start on counts for the wait that follows
             self.voiced_seen, self.silence_run = False, 0
+            if name in self.silence:
+                self.segments[-1]["flags"].append("silenced")
+                if self.event is not None and name == self.event[0]:
+                    self.flags["event_silenced"] = True
         if kind == "answer_wait":
             self.question_end = at
         if kind == "clean_wait":
@@ -138,7 +147,7 @@ class DialogueScheduler:
             self.play_pos += self.frame
             if len(chunk) < self.frame:
                 chunk = np.pad(chunk, (0, self.frame - len(chunk)))
-            out = chunk.astype(np.float32)
+            out = chunk.astype(np.float32) if name not in self.silence else np.zeros(self.frame, np.float32)
         else:
             out = np.zeros(self.frame, np.float32)
         self.fed.append(out)
@@ -266,6 +275,7 @@ class DialogueScheduler:
                 "event": ev, "event_start": ev_seg["start"] if ev_seg else None, "event_end": ev_seg["end"] if ev_seg else None,
                 "reply": rp, "reply_start": rp_seg["start"] if rp_seg else None, "reply_end": rp_seg["end"] if rp_seg else None,
                 "reply_delay_s": self.reply[3] if self.reply is not None else None,
+                "silenced": sorted(self.silence),
                 "flags": self.flags,
                 "model_words": self.words(),
                 "model_voiced_spans": self._spans(self.voiced, self.p["voiced_merge_s"]),

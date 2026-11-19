@@ -22,6 +22,11 @@ files of --labels).
 Usage (ICE login node, CPU; numpy, plus scikit-learn when present — the chatterbox venv has it, otherwise the numpy Newton solver below):
   python -I pace/scripts/probe_dialogue.py --train $W/data/probe_v1/train --test $W/data/probe_v1/test \
       --labels pace/results/dialogue/v1/labels/moshi_default --out pace/results/dialogue/probe_v1 [--layers 8 16 24 31] [--ks -6 0 3 6 12]
+--save_model FILE.npz keeps the fitted mean-feature probe of every layer (standardiser + weights + bias) so later clips are
+scored with the same frozen probe (design section 18: the gate). Scoring mode, no fitting:
+  python -I pace/scripts/probe_dialogue.py --score DUMP_DIR --model FILE.npz --score_layer 16 --score_out scores.csv [--labels DIR]
+writes arm, n, label_int, score, judge_majority for every <arm>/<n>.npz under DUMP_DIR (any arms; int = 1, the rest 0) and
+prints the AUCs of the arms present.
 """
 from __future__ import annotations
 
@@ -37,10 +42,17 @@ import numpy as np
 ARMS = {"int": 1, "st_unrelated": 0, "st_related": 0}
 
 
-def load_set(root: Path, layers: list[str]) -> dict:
-    """{(arm, n): {"layer_L": [steps, D], "frame": [steps], "ev0": int, "ev1": int, "text_id": [steps]}} for the three arms."""
+def label_of(arm: str) -> int:
+    return 1 if arm == "int" else 0
+
+
+def load_set(root: Path, layers: list[str], arms=None) -> dict:
+    """{(arm, n): {"layer_L": [steps, D], "frame": [steps], "ev0": int, "ev1": int, "text_id": [steps]}} for the three arms
+    (or the arms given; with arms="present", every arm directory under root)."""
     out = {}
-    for arm in ARMS:
+    if arms == "present":
+        arms = sorted(p.name for p in root.iterdir() if p.is_dir())
+    for arm in (arms or ARMS):
         for f in sorted((root / arm).glob("*.npz"), key=lambda p: int(p.stem) if p.stem.isdigit() else p.stem):
             z = np.load(f, allow_pickle=False)
             item = {"frame": z["frame"].astype(int), "ev0": int(z["event_start_frame"]), "ev1": int(z["event_end_frame"]),
@@ -69,7 +81,7 @@ def features(data: dict, L: str, kind: str, k: int):
         if v is None:
             continue
         xs.append(v)
-        ys.append(ARMS[arm])
+        ys.append(label_of(arm))
         arms.append(arm)
         ns.append(n)
     return np.stack(xs), np.asarray(ys), np.asarray(arms), np.asarray(ns)
@@ -126,13 +138,53 @@ class L2Logistic:
         return Z @ self.w
 
 
+def model_params(clf) -> dict:
+    """Standardiser and linear weights of a fitted probe (sklearn pipeline or L2Logistic): score = ((x - mu) / sd) @ w + b."""
+    if isinstance(clf, L2Logistic):
+        return {"mu": clf.mu, "sd": clf.sd, "w": clf.w[:-1], "b": np.float64(clf.w[-1])}
+    sc, lr = clf.steps[0][1], clf.steps[-1][1]
+    return {"mu": sc.mean_, "sd": sc.scale_, "w": lr.coef_[0], "b": np.float64(lr.intercept_[0])}
+
+
+def apply_params(prm: dict, X: np.ndarray) -> np.ndarray:
+    return ((np.asarray(X, np.float64) - prm["mu"]) / prm["sd"]) @ prm["w"] + prm["b"]
+
+
+def score_dumps(args) -> None:
+    """Scoring mode: the saved mean-feature probe of --score_layer on every clip under --score."""
+    z = np.load(args.model, allow_pickle=False)
+    L = args.score_layer
+    prm = {k: z[f"{k}_L{L}"] for k in ("mu", "sd", "w", "b")}
+    data = load_set(Path(args.score), [L], arms="present")
+    X, y, arms, ns = features(data, L, "mean", 0)
+    s = apply_params(prm, X)
+    print(f"scored {len(s)} clips of {sorted(set(arms))} with the layer-{L} mean probe from {args.model} "
+          f"(fitted on {int(z['n_train'])} clips, C {float(z['C'])})", flush=True)
+    for arm in sorted(set(arms)):
+        v = s[arms == arm]
+        print(f"  {arm:<22} n {len(v):>3}  median {np.median(v):+.2f}  share > 0 {(v > 0).mean() * 100:.0f}%", flush=True)
+    if (y == 1).any() and (y == 0).any():
+        for st in sorted(a for a in set(arms) if a != "int"):
+            print(f"  AUC int vs {st:<20} {pair_auc(s, y, arms, ns, st)[0]:.3f}", flush=True)
+        print(f"  AUC int vs all other arms  {pair_auc(s, y, arms, ns, None)[0]:.3f}", flush=True)
+    maj = judge_majority(Path(args.labels)) if args.labels else {}
+    out = Path(args.score_out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["arm", "n", "label_int", "score", "judge_majority"])
+        for sc, yv, arm, n in zip(s, y, arms, ns):
+            w.writerow([arm, n, int(yv), f"{float(sc):.4f}", maj.get((arm, str(n)), "")])
+    print(f"wrote {out}")
+
+
 def fit(Xtr, ytr, C: float, seed: int = 0):
     try:
         from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import make_pipeline
         from sklearn.preprocessing import StandardScaler
         clf = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=5000, random_state=seed))
-    except ModuleNotFoundError:
+    except Exception:                                   # missing or broken scikit-learn: the numpy solver below
         clf = L2Logistic(C)
     clf.fit(Xtr, ytr)
     return clf
@@ -176,16 +228,28 @@ def judge_majority(labels_dir: Path) -> dict:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--train", required=True, help="dump dir of the training-side clips (<arm>/<n>.npz)")
-    ap.add_argument("--test", required=True, help="dump dir of the test-side clips")
+    ap.add_argument("--train", default=None, help="dump dir of the training-side clips (<arm>/<n>.npz)")
+    ap.add_argument("--test", default=None, help="dump dir of the test-side clips")
     ap.add_argument("--labels", default=None, help="judge labels of the test-side base run (behavior.*.csv), for the last table")
-    ap.add_argument("--out", required=True, help="output dir: probe_auc.md, probe_auc.csv, probe_scores_test.csv")
+    ap.add_argument("--out", default=None, help="output dir: probe_auc.md, probe_auc.csv, probe_scores_test.csv")
+    ap.add_argument("--save_model", default=None, help="npz: the fitted mean-feature probe of every layer (frozen gate, section 18)")
+    ap.add_argument("--score", default=None, help="scoring mode: dump dir (<arm>/<n>.npz) to score with --model; no fitting")
+    ap.add_argument("--model", default=None, help="scoring mode: npz written by --save_model")
+    ap.add_argument("--score_layer", default="16")
+    ap.add_argument("--score_out", default="probe_scores.csv")
     ap.add_argument("--layers", nargs="+", default=["8", "16", "24", "31"])
     ap.add_argument("--ks", nargs="+", type=int, default=[-6, 0, 3, 6, 12], help="frames relative to event_end")
     ap.add_argument("--C", type=float, default=0.1, help="inverse L2 strength of the logistic regression")
     ap.add_argument("--n_boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
+    if args.score:
+        if not args.model:
+            raise SystemExit("--score needs --model")
+        score_dumps(args)
+        return
+    if not (args.train and args.test and args.out):
+        raise SystemExit("fitting needs --train, --test and --out (or use --score with --model)")
 
     rng = np.random.default_rng(args.seed)
     train = load_set(Path(args.train), args.layers)
@@ -194,7 +258,7 @@ def main():
           f"({sum(1 for a, _ in test if a == 'int')} int); D = {next(iter(train.values()))[f'layer_{args.layers[0]}'].shape[1]}", flush=True)
 
     feats = [("end", k, f"end{k:+d}") for k in args.ks] + [("mean", 0, "mean"), ("start", 3, "ctrl start+3")]
-    rows, scores_out, best = [], {}, (float("-inf"), None, None)
+    rows, scores_out, best, saved_models = [], {}, (float("-inf"), None, None), {}
     for L in args.layers:
         for kind, k, name in feats:
             Xtr, ytr, _, _ = features(train, L, kind, k)
@@ -214,11 +278,22 @@ def main():
                   f"all {res['auc_all']:.3f} [{res['lo_all']:.3f}, {res['hi_all']:.3f}]  shuffled {res['auc_shuffled']:.3f}  train {res['train_auc']:.3f}", flush=True)
             if name == "mean":
                 scores_out[L] = (s, yte, ate, nte)
+                saved_models[L] = model_params(clf)
                 if res["auc_all"] > best[0]:
                     best = (res["auc_all"], L, name)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    if args.save_model:
+        payload = {"layers": np.array(list(saved_models)), "feature": np.array("mean"), "C": np.float64(args.C),
+                   "n_train": np.int64(rows[0]["n_train"]), "note": np.array("score = ((x - mu) / sd) @ w + b; x = mean hidden state "
+                   "of layer L over the event line; > 0 reads as an interruption (addressed to the model)")}
+        for L, prm in saved_models.items():
+            for k, v in prm.items():
+                payload[f"{k}_L{L}"] = np.asarray(v, np.float64)
+        Path(args.save_model).parent.mkdir(parents=True, exist_ok=True)
+        np.savez(args.save_model, **payload)
+        print(f"saved the mean-feature probes of layers {list(saved_models)} to {args.save_model}", flush=True)
     keys = list(rows[0].keys())
     with open(out / "probe_auc.csv", "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=keys)

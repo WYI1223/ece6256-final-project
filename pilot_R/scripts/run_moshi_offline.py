@@ -47,6 +47,14 @@ Layout written (mirrors what FDB evaluation reads):
   CUDA graph stays on: class HiddenTap copies each chosen layer's output into a device buffer inside the graph, one row per
   LMGen.step; DIR/<arm>/<id>.npz keeps the steps whose user frame lies in [event_start + d0, event_end + d1] (--dump_frames
   "-13,25"), fp16 [n, D] per layer, with the event's frame indices (the addressee probe of design/dialogue_test.md section 17 B).
+  --silence_event (dialogue mode; design section 18, branch B): the event line keeps its place and length in the schedule but
+  the user channel carries zeros while it plays, so the model never hears it; everything before the event is identical to the
+  plain run (same seed, same inputs), the other person's reply still comes in. --force_from ROOT (B-online): during the event
+  line Moshi's own text and audio tokens are forced to those of the plain run at ROOT/<arm>/<n>/tokens.npz (class TokenForcer,
+  through LMGen's on_text_hook / on_audio_hook; what the user already heard cannot be taken back); after the event it generates
+  freely. timeline.json records "event_silenced", "force_from", "forced". class StreamSnapshot saves and restores the
+  streaming state of LMGen and Mimi in place (the CUDA graphs keep their tensors) with the RNG states, so a run can be rolled
+  back to an earlier frame and replayed; pace/scripts/g0_state_replay.py checks that this gives the same tokens as re-running.
 
 Example:
   python -I scripts/run_moshi_offline.py --data_root DATA/v1_5 --out_root OUT/moshi_raw \
@@ -198,6 +206,121 @@ class ForcedText:
                 "schedule": {str(k): v for k, v in sorted(self.sched.items())}}
 
 
+class TokenForcer:
+    """B-online of the gating test (design/dialogue_test.md section 18): while the event line plays, Moshi's own text token and
+    its eight audio tokens are overwritten with the ones the plain run (branch A) produced at the same user frame, read from
+    A's tokens.npz. LMGen calls on_text_hook with the sampled text token before the depformer and on_audio_hook with the
+    sampled audio tokens before anything is written to the model's history, so the forced tokens are both what the model
+    conditions on next and what it outputs; sampling still runs, so the RNG stream is the one of the unforced run.
+    Alignment: a token of codebook k (0 = text, 1..dep_q = Moshi's audio) sampled at step s is returned by LMGen.step at
+    step s + max_delay - delay_k (moshiko: text and the first audio codebook one step later, the other seven in the same
+    step), and tokens.npz row `frame` holds what step `frame` returned; `_value` undoes that. g0_state_replay.py checks it by
+    forcing a run with its own tokens, which must reproduce it exactly. The runner sets `frame` (the user frame the step
+    consumes) and `active` (the scheduler is playing the event line) before each step."""
+
+    def __init__(self, lm):
+        self.delays = [int(d) for d in lm.delays[:1 + lm.dep_q]]
+        self.max_delay = max(int(d) for d in lm.delays)
+        self.rows: dict[int, np.ndarray] = {}
+        self.frame, self.active = -1, False
+        self.n_forced = self.missing = 0
+        self.first = self.last = None
+
+    def load(self, npz_path: Path) -> int:
+        z = np.load(npz_path)
+        self.rows = {int(f): np.asarray(t, np.int64) for f, t in zip(z["frame"].tolist(), z["tokens"])}
+        self.n_forced = self.missing = 0
+        self.first = self.last = None
+        return len(self.rows)
+
+    def _value(self, k: int):
+        row = self.rows.get(self.frame + self.max_delay - self.delays[k])
+        return None if row is None else int(row[k])
+
+    def text_hook(self, text_token: torch.Tensor) -> None:        # [B]
+        if not self.active:
+            return
+        v = self._value(0)
+        if v is None or v < 0:
+            self.missing += 1
+            return
+        text_token.fill_(v)
+        self.n_forced += 1
+        self.first = self.frame if self.first is None else self.first
+        self.last = self.frame
+
+    def audio_hook(self, audio_tokens: torch.Tensor) -> None:     # [B, dep_q]
+        if not self.active:
+            return
+        for k in range(1, len(self.delays)):
+            v = self._value(k)
+            if v is None or v < 0:
+                self.missing += 1
+                continue
+            audio_tokens[:, k - 1] = v
+
+    def info(self) -> dict:
+        return {"forced_steps": self.n_forced, "missing_values": self.missing,
+                "first_frame": self.first, "last_frame": self.last, "delays": self.delays}
+
+
+class StreamSnapshot:
+    """Saves and restores the streaming state of StreamingModule trees (LMGen with its model, Mimi) in place, with the RNG
+    states, so generation can be rolled back to an earlier frame and replayed (design section 18, the online form of gating;
+    checked by pace/scripts/g0_state_replay.py). Every module's `_streaming_state` dataclass holds tensors (KV ring caches
+    and their end offsets, token caches, offsets, conv buffers, exec masks) and Python ints (offset_cpu); the CUDA graphs
+    captured these tensors by address, so `restore` copies values into them instead of swapping objects. The depformer's
+    state only exists inside a step and is not part of a snapshot taken between steps."""
+
+    def __init__(self, *modules):
+        self.modules = modules
+        self.saved = None
+        self.rng = None
+
+    def _states(self):
+        for m in self.modules:
+            for name, mod in m.named_modules():
+                st = getattr(mod, "_streaming_state", None)
+                if st is not None:
+                    yield name, st
+
+    def take(self) -> dict:
+        saved, n_t, n_bytes, n_int = [], 0, 0, 0
+        for _, st in self._states():
+            for attr, val in list(vars(st).items()):
+                if isinstance(val, torch.Tensor):
+                    saved.append((st, attr, val.detach().clone()))
+                    n_t += 1
+                    n_bytes += val.numel() * val.element_size()
+                elif isinstance(val, int) and not isinstance(val, bool):
+                    saved.append((st, attr, val))
+                    n_int += 1
+                elif hasattr(val, "cache") and hasattr(val, "end_offset"):           # RingKVCache
+                    for a in ("cache", "end_offset"):
+                        t = getattr(val, a)
+                        saved.append((val, a, t.detach().clone()))
+                        n_t += 1
+                        n_bytes += t.numel() * t.element_size()
+        self.saved = saved
+        self.rng = (random.getstate(), np.random.get_state(), torch.get_rng_state(),
+                    torch.cuda.get_rng_state() if torch.cuda.is_available() else None)
+        return {"tensors": n_t, "ints": n_int, "mb": round(n_bytes / 2 ** 20, 1)}
+
+    def restore(self) -> None:
+        assert self.saved is not None, "take() first"
+        for obj, attr, val in self.saved:
+            if isinstance(val, torch.Tensor):
+                getattr(obj, attr).copy_(val)
+            else:
+                setattr(obj, attr, val)
+        py, npr, tr, cu = self.rng
+        random.setstate(py)
+        np.random.set_state(npr)
+        torch.set_rng_state(tr)
+        if cu is not None:
+            torch.cuda.set_rng_state(cu)
+
+
 class Steer:
     """Adds alpha x scale x direction to the residual stream after one temporal-transformer layer (design/task_pool.md B4),
     the tensor HiddenDump records (the output of lm.transformer.layers[L], one position per step). The hook adds a
@@ -315,9 +438,11 @@ def save_dialogue_dump(dump, npz: Path, tl: dict, step_frames, step_tids, frame_
     return int(len(sel))
 
 
-def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, lm_gen, tok, sphn, dump=None, npz=None) -> dict:
+def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, lm_gen, tok, sphn, dump=None, npz=None,
+                      forcer=None) -> dict:
     """One clip of the dialogue test: plays script.json's lines under the scheduler, writes output.wav / input.wav /
-    output_text.json / timeline.json. Returns the timeline."""
+    output_text.json / timeline.json. Returns the timeline. With args.silence_event the event line is fed as zeros (branch B
+    of section 18); with `forcer` (--force_from) Moshi's tokens during the event follow the plain run's tokens.npz."""
     sj = json.loads((src / "script.json").read_text(encoding="utf-8"))
     proto = dict(sj.get("protocol", {}))
     for k in PROTOCOL_KEYS:
@@ -337,7 +462,12 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     event = (sj["event"]["name"], sj["event"]["text"], load(sj["event"])) if sj.get("event") else None
     rp = sj.get("reply") if event is not None else None          # design section 8: the other person's answer, same channel
     reply = (rp["name"], rp["text"], load(rp), float(rp.get("delay_s", 1.0))) if rp else None
-    sched = DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
+    silence = {event[0]} if (getattr(args, "silence_event", False) and event is not None) else None
+    sched = DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, silence=silence,
+                              **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
+    if forcer is not None:
+        forcer.load(Path(args.force_from) / task / src.name / "tokens.npz")
+        forcer.active = False
     max_frames = int(args.max_clip_s * sr / frame)
     seed_all(args.seed)
     t0 = time.time()
@@ -357,6 +487,10 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
             if skip:                                           # server.py convention
                 mimi.reset_streaming()
                 skip -= 1
+            if forcer is not None:                             # the phase of the frame just fed (phases change in observe())
+                kind, name = sched._cur()
+                forcer.frame = sched.i
+                forcer.active = event is not None and kind == "play" and name == event[0]
             voiced, piece, edb = False, "", -120.0
             for c in range(codes.shape[-1]):
                 tk = lm_gen.step(codes[:, :, c:c + 1])
@@ -376,6 +510,8 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
                 voiced = t_id not in (0, 3)
                 edb = frame_db(pcm_out)
             sched.observe(voiced, piece, edb)
+    if forcer is not None:
+        forcer.active = False
     user = sched.user_audio()
     n_target = len(user)
     y = np.concatenate([np.zeros(frame, np.float32)] + outs) if outs else np.zeros(n_target, np.float32)
@@ -394,6 +530,8 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
                "instruction": sj["instruction"]["name"] if sj.get("instruction") else None,
                "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else ""), "seed": args.seed,
                "steps": n_steps, "cut_at_max_clip_s": not sched.finished, "wall_s": round(time.time() - t0, 1),
+               "event_silenced": bool(silence), "force_from": str(args.force_from) if forcer is not None else None,
+               "forced": forcer.info() if forcer is not None else None,
                "time_note": "times are user-frame index x 80 ms at which Moshi produced the token; output.wav carries one "
                             "leading frame of zeros (FDB convention), so its audio lags these times by 80 ms"})
     if dump is not None and npz is not None:
@@ -438,12 +576,16 @@ def main():
     ap.add_argument("--steer_window", default="0,4", help="B4: seconds relative to the event onset during which the shift is on")
     ap.add_argument("--no_steer_check", action="store_true", help="B4: skip the post-capture check that the shift reaches the logits")
     ap.add_argument("--dialogue", action="store_true", help="dialogue test: play script.json lines under the scheduler (see the docstring)")
+    ap.add_argument("--silence_event", action="store_true", help="dialogue test, section 18 branch B: the event line is fed as zeros (same timing)")
+    ap.add_argument("--force_from", default=None, help="dialogue test, B-online: run root whose <arm>/<n>/tokens.npz Moshi's tokens follow during the event")
     for k in PROTOCOL_KEYS:
         ap.add_argument(f"--{k}", type=float, default=None, help="dialogue test: overrides script.json's protocol value")
     ap.add_argument("--max_clip_s", type=float, default=240.0, help="dialogue test: hard cap on a clip's length")
     args = ap.parse_args()
     if args.dialogue and (args.force_text or args.steer_dir or args.input_override or args.prefix):
         raise SystemExit("--dialogue runs on its own (no --force_text / --steer_dir / --input_override / --prefix)")
+    if (args.silence_event or args.force_from) and not args.dialogue:
+        raise SystemExit("--silence_event / --force_from belong to --dialogue")
 
     if args.dump_hidden and not (args.dialogue and args.dump_mode == "tap"):
         # LMGen wraps forward_text in a CUDA graph (moshi/utils/compile.py); after capture the graph replays kernels without
@@ -462,7 +604,14 @@ def main():
     tok = ckpt.get_text_tokenizer()
     lm = ckpt.get_moshi(device=args.device, dtype=torch.bfloat16, fuse_lora=args.lora_weight is not None)
     forced = ForcedText(tok, args.force_text, args.force_frames_per_word, args.force_chars_per_frame) if args.force_text else None
-    lm_gen = LMGen(lm, on_text_hook=forced.hook if forced else None, **ckpt.lm_gen_config)  # moshiko defaults: temp .8 / .7, top_k 250 / 25
+    forcer = TokenForcer(lm) if args.force_from else None
+    lm_gen = LMGen(lm, on_text_hook=forcer.text_hook if forcer else (forced.hook if forced else None),
+                   on_audio_hook=forcer.audio_hook if forcer else None, **ckpt.lm_gen_config)  # moshiko defaults: temp .8 / .7, top_k 250 / 25
+    if forcer:
+        print(f"[force] B-online: during the event line Moshi's text and audio tokens follow {args.force_from} "
+              f"(delays {forcer.delays}, max {forcer.max_delay})", flush=True)
+    if args.silence_event:
+        print("[silence] branch B: the event line is fed as zeros, same schedule", flush=True)
     sr = mimi.sample_rate                       # 24000
     frame = int(sr / mimi.frame_rate)           # 1920 samples = 80 ms
     frame_s = frame / sr
@@ -548,11 +697,15 @@ def main():
                 npz = Path(args.dump_hidden) / task / f"{cid}.npz" if dump is not None else None
                 if (dst / "timeline.json").exists() and not args.overwrite and (npz is None or npz.exists()):
                     continue
-                tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn, dump=dump, npz=npz)
+                if forcer and not (Path(args.force_from) / task / cid / "tokens.npz").exists():
+                    print(f"[{task}/{cid}] SKIP: no tokens.npz for it under {args.force_from}", flush=True)
+                    continue
+                tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn, dump=dump, npz=npz, forcer=forcer)
                 fl = [k for k, v in tl["flags"].items() if v is True and k != "voiced_at_event_start"]
                 print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; answer onset "
                       f"{tl['answer_onset']}; event at {tl['event_start']}; flags {fl}"
-                      + (f"; {tl.get('dump_steps')} hidden steps" if dump is not None else ""), flush=True)
+                      + (f"; {tl.get('dump_steps')} hidden steps" if dump is not None else "")
+                      + (f"; forced {tl['forced']['forced_steps']} steps" if forcer else ""), flush=True)
                 continue
             npz = Path(args.dump_hidden) / task / f"{args.prefix}{cid}.npz" if hid else None
             if (dst / out_name).exists() and not args.overwrite and (npz is None or npz.exists()):

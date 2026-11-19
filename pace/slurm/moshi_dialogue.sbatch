@@ -43,6 +43,14 @@
 #     REPLY_ARMS="st_unrelated+r_far st_related+r_far" LORA=<run>/checkpoints/checkpoint_002000/consolidated LORA_TAG=dlg_balanced \
 #     sbatch -t 02:30:00 $W/pace/slurm/moshi_dialogue.sbatch      # run dir runs/moshi_dlg_train_v1_default_first60_lora_<tag>; no LORA = base
 #   pilot:  cd $W/logs && HOLDS="0.5 1.0 2.0" sbatch $W/pace/slurm/moshi_dialogue.sbatch   # 12 scripts x 4 arms x 3 H = 144 clips, about 35 min
+#   gating test (design section 18, G1): GATE=1 runs three passes of base Moshi over the five event arms: A (plain; its tokens.npz
+#   are the reference), B-ideal (--silence_event: the event line is fed as zeros, same schedule), B-online (--silence_event
+#   --force_from <A>/raw: Moshi's own tokens during the event follow A's); run dirs runs/moshi_<SET>_<cond>_gate{A,B_ideal,B_online},
+#   DUMP applies to pass A only:
+#   cd $W/logs && SET=dlg_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default GATE=1 ARMS="st_unrelated st_related int" \
+#     REPLY_ARMS="st_unrelated+r_far st_related+r_far" sbatch -p coe-gpu -w <good node> -t 04:00:00 $W/pace/slurm/moshi_dialogue.sbatch   # --exclude is replaced by the site plugin
+#   unseen voices: the same with SET=dlg_v1_libri DUMP=$W/data/probe_gate/libri DUMP_LAYERS=16 -t 02:00:00 (layer-16 states of pass A,
+#   scored by the frozen probe of section 17.3)
 #SBATCH -J wyi-fd-moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
 #SBATCH -N 1
@@ -134,15 +142,27 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
 fi
 
 cd "$W/pilot_R/scripts"
+GATES="_"
+[ "${GATE:-0}" = "1" ] && GATES="gateA gateB_ideal gateB_online"   # the gating test's three passes (design section 18)
 for c in $CONDS; do
 for h in ${HOLDS:-_}; do
+for g in $GATES; do
   HSUF=""; HARG=""
   [ "$h" != "_" ] && { HSUF="_h$h"; HARG="--hold_s $h"; }
-  RUN="$W/runs/moshi_${SET}_${c}${SUFFIX}${HSUF}"
+  GSUF=""; GARG=""; GDUMP="$DUMP_ARGS"
+  if [ "$g" != "_" ]; then
+    GSUF="_$g"
+    case "$g" in
+      gateA) ARUN="$W/runs/moshi_${SET}_${c}${SUFFIX}${HSUF}_gateA" ;;
+      gateB_ideal) GARG="--silence_event"; GDUMP="" ;;
+      gateB_online) GARG="--silence_event --force_from $ARUN/raw"; GDUMP="" ;;
+    esac
+  fi
+  RUN="$W/runs/moshi_${SET}_${c}${SUFFIX}${HSUF}${GSUF}"
   mkdir -p "$RUN"
-  echo "== 3. Moshi over $c${HSUF:+ (H=$h)} -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
+  echo "== 3. Moshi over $c${HSUF:+ (H=$h)}${GSUF:+ [$g]} -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
   S=$(date +%s)
-  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM $DUMP_ARGS || exit 2
+  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM $GDUMP $GARG || exit 2
   echo "== inference wall $c: $(( $(date +%s) - S )) s"
   if [ "${NO_ASR:-0}" != "1" ]; then
     echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="
@@ -156,6 +176,7 @@ for h in ${HOLDS:-_}; do
     echo "== KEEP_WAV=0: deleted $n wav files under $RUN/raw"
   fi
   du -sh "$RUN"
+done
 done
 done
 echo "== quota used: $(quota)"

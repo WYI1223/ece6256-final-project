@@ -105,7 +105,7 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 
 ## B. 把信息用起来
 
-### B0. 方法的三步（11/18 用户定："这三个顺序很对，可以按顺序做"）　状态：第一步和 PersonaPlex 两行已完成（`dialogue_test.md` 13、14 节），第二步待用户批准提交
+### B0. 方法的三步（11/18 用户定："这三个顺序很对，可以按顺序做"）　状态：第一步、PersonaPlex 两行、第二步（四个训练版本）、第三步的探针都已完成（`dialogue_test.md` 13–17 节）；第三步的门控实测在做（18 节，11/19）
 
 起因：用户 11/18 的判断，"我们这些任务其实更多的还是去分析现有模型的问题，并非在进行我们的实质工作"。测试到此冻结（`dialogue_test.md`，60 段、六格、两个情景），不再加格子；下面三步是方法。
 
@@ -228,9 +228,13 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 
 ### C5. 写作　状态：可领
 
-- milestone 4 页（11/19）：用现有结果，不等新实验。
+- milestone 4 页：用现有结果，不等新实验。**截止日期两处说法不一**：课程说明 PDF 写 11/19 23:59；L21 和 L22（11/19 上午发的）课件末页都写"Project milestone due Sat Nov 21, 11:59 pm"。用户 11/19 下午在 Canvas 上核对：截止是周六 11/21 23:59。说明 PDF 里 milestone 可用 slip day，每次交付最多两天，全队每人各扣一天。内容要求（说明 PDF）：Introduction 和 Background 草稿；一个跑起来的 baseline 和至少一个真实结果；开题以来改了什么、最后三周的计划。
+- L22 课件对 milestone 的建议："Worth a paragraph in your milestone: which role each human held, and where the common ground was lost"（团队和所用 AI 工具的协作里，每个人是什么角色、共识在哪里丢过）。
+- 说明 PDF 对终稿的硬要求：Acknowledgements 里写 AI 使用说明（用了哪些工具、做什么、怎么核对的；"For coding assistance, say so in your README too"）；附录里有每人一行的贡献说明；repo 链接；数据说明（来源、许可、个人数据）。怎么写由团队定。
+- 可写进 Introduction 的课上原话（L22 "Participant" 一页）：多人场合里模型"doesn't know when to speak or who is being addressed. It was trained on two-party dialogue"；"Relevance is not a reason to speak"。出处 PITCH（`wang2026pitch`）、Inoue et al.（`inoue2025addressee`）、Wei et al.（arXiv:2304.13835）。L24（12/1）讲模型内部的干预，阅读材料含 Latent-IM（`avsian2026latentim`），和第三步接得上。
+- L22 "The ledger" 一页的要求：引用数字时说明是哪一类（同行评审、预印本、厂商自报、小实验）。我们的表里"推算"和"实测"要分开标（探针门控的 +71 是推算）。
 - 图表：主结果表（五个模型 × 12 格的回应率和同距离分离度）、probe 图、片段时间线示意、Moshi 架构图（标出实验接入的位置）。
-- poster（12/3）、终稿（12/8）、repo 整理和复现说明。
+- poster：PDF 12/2（周三）23:59 前交，12/3 课上展示（Marcus Nanotechnology 中庭）；L23 课件对海报的提醒：播放克隆或合成的声音要在海报上标明，演示的语音助手第一句要说明自己是 AI。终稿和代码 12/8 23:59，不能延期。repo 整理和复现说明。
 
 ### C6. 小项　状态：可领
 

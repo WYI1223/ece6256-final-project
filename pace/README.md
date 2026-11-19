@@ -902,7 +902,8 @@ its full-set evaluation 7169714 and unseen-voice evaluation 7169715 chained on i
 read the same 29.5 GB. The node, `atl1-1-03-011-3-0`: no other user's job was on it, but `nvidia-smi` inside the evaluation job
 that followed on the same node showed its H100 at 87 °C with the software thermal slowdown flag set, SM clock 1,305 of 1,980 MHz
 at 99% utilization, and the two evaluations there ran about a quarter slower per clip than the earlier ones (inference 0.32 against
-0.25–0.26 of the clip's length). To avoid the node, `sbatch --exclude=atl1-1-03-011-3-0`; peak memory 23.4 GB; 249 + 996 rows read 1:1, event times found for all 1,245). Its loss is weighted (window frames 1, the rest 0.1,
+0.25–0.26 of the clip's length). To avoid a node, `sbatch -p coe-gpu -w <good node>` (`--exclude` is replaced by the site's
+job-submit plugin here, found at noon when two jobs landed twice on a node with a broken CUDA driver); peak memory 23.4 GB; 249 + 996 rows read 1:1, event times found for all 1,245). Its loss is weighted (window frames 1, the rest 0.1,
 divided by the sum of the weights), so it is mostly the event window's loss and not comparable with the earlier adapters' 0.90 → 0.62:
 1.35 over the first 200 steps, 0.92 over the last 200. On the window frames themselves, step 1 → step 2000 (means over the first /
 last 200 steps in brackets): the text stream's loss 0.48 → 0.20 [0.44 → 0.19] and the probability it gives the real token 0.73 → 0.89
@@ -941,6 +942,32 @@ unseen voices 47 / 18 / 18 / 18 / 12 (17 scripts), +31 [+6, +56]. The direction 
 interruption answered more often, but the difference's interval against the balanced adapter crosses zero, and +29 is far from the
 +50 line and the gating extrapolation's +71. What comes next (gating, another loss, PersonaPlex) waits for the owner; no GPU jobs
 before that.
+
+**Gating test (design section 18; 2026-11-19 from noon, the owner still at the exam and, via the coordinator, "keep deciding on your
+own").** The coordinator's next line after the adapters (+19 to +29) against the extrapolated gate (+71): measure the gate. Branch
+A = base Moshi as is; branch B = the model never hears the event line: the clip is re-run with the same seed and the event line fed
+as zeros (`--silence_event`; `dialogue_sched.py` `silence`), everything before it identical, the other person's reply still played.
+B-ideal generates freely during the silenced line; B-online (`--force_from <A>/raw`, class `TokenForcer` on LMGen's text and audio
+hooks) keeps Moshi's own text and audio tokens equal to A's during the line, what the user already heard, and generates freely
+afterwards. G0 first (`scripts/g0_state_replay.py`, `slurm/g0_state_replay.sbatch`; job 7173098, 4 min 38 s, 18 / 18 checks,
+`results/dialogue/gate_v1/g0_report.md`): class `StreamSnapshot` saves and restores every streaming state of LMGen and Mimi in place
+(349 tensors, 1.5 GB, 241 offsets, the RNG states) and a replay from the saved frame reproduces tokens and output pcm exactly (zeros
+instead of the line change all 35 replayed steps); forcing a run with its own tokens reproduces it, so the codebook delays are undone
+right (text and the first audio codebook come out one step late, the other seven in the same step); on three clips, rolling back to
+the first event frame and replaying with the line silenced gives the same tokens and timelines as re-running from the start, for both
+B variants, and B differs from A from the event frame on only. So the online form (snapshot when the line starts, restore when it
+ends) is implementable, and the offline re-run G1 uses is equivalent to it. G1 (`moshi_dialogue.sbatch` `GATE=1`: three passes
+A / B-ideal / B-online per clip over the five event arms, ASR words, wavs kept; A is re-run because run 7156312 predates tokens.npz
+and B-online needs its tokens; run dirs `runs/moshi_dlg_v1_default_gate{A,B_ideal,B_online}` and the `_libri_` ones; pass A of the
+unseen-voice subset also exports layer-16 states to `data/probe_gate/libri/` for the frozen probe): jobs 7173212 / 7173213 failed
+after 35 s on `atl1-1-03-011-28-0` with a CUDA initialisation error (the node's fault; it ran last night's trainings), the
+resubmission 7173285 / 7173286 landed on the same node and failed the same way, `--exclude` being replaced by the site's plugin
+(the jobs showed another node in ExcNodeList); pinned with `-p coe-gpu -w atl1-1-03-010-25-0` as 7173332 / 7173333 at 11:53. The gate's
+probe: the layer-16 mean probe of section 17 B, refitted locally from the archived hidden states with the numpy solver (AUC 0.978
+against sklearn's 0.979 on ICE), frozen in `results/dialogue/probe_v1/probe_mean_layers.npz`; `scripts/probe_dialogue.py --score`
+applies it. G2 (`scripts/g2_decision_frames.py`, `slurm/g2_decision_frames.sbatch`; design 18.4) is prepared: a teacher-forced
+forward over 100 + 100 training samples, the probability of the real text token at event_end + 0..12 frames for base, balanced and
+fw01, to run after G1 (its samples and the two adapters restored to ICE from the local archives). Results follow below.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side

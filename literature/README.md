@@ -64,6 +64,7 @@
 | `jovanovic2006addressee` | Jovanovic, op den Akker & Nijholt, *Addressee Identification in Face-to-Face Meetings*, EACL 2006 | 四人会议；话语 + 上下文 + 视线合起来最好 | 视线是主要贡献者，而语音模型没有 | ✓ |
 | `inoue2025addressee` | Inoue et al., *An LLM Benchmark for Addressee Recognition in Multi-modal Multi-party Dialogue*, IWSDS 2025, arXiv:2501.16643 | 三方对话；约 20% 的话轮有显式听话人 | LLM 听话人识别 benchmark | ✓ |
 | `mori2026address` | Mori et al., *On the Structure of Address in Multi-Party Dialogue: From Discrete Labels to Continuous Levels*, arXiv:2607.15648 | 主张"对谁说"是连续程度而非离散标签 | 支持存在一个"不确定"的中间带 | ✓ |
+| `wang2026pitch` | Wang, Yu, Zhou, Chang, Siangliulue, Bragg, Jiang & Zhang, *When Should AI Chime In? Benchmarking Timely Contribution of Proactive Agents in Multi-Party Chat*（PITCH）, arXiv:2610.25896（2026-10） | 多人文字聊天里 AI 何时该发言：384 条候选发言、35 段对话、89 人的 1,091 个判断；15 个模型事后看全程选对时机 57.8%，实时逐轮决定 19.0%，普通人实时 23.7%；模型的理由 93% 是"相关"，几乎不考虑等待（数字来自摘要） | L22（11/19）引的；"相关不等于该开口"和我们相关旁白的结果同向；事后对实时的差距对应探针的整句对单帧。文字聊天，不是语音。引用前读正文 | ✓ |
 
 另有未收入 bib 的：SELMA（arXiv:2501.19377，✓）、Ouchi & Tsuboi 2016（EMNLP，✓）、op den Akker & op den Akker 2009（SIGDIAL，✓）、Wei et al. *Multi-Party Chat*（arXiv:2304.13835，✓）、Al-Ratrout et al. *Who Is Talking to the Agent?*（arXiv:2610.07732，✓）。
 
