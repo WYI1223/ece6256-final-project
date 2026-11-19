@@ -1096,7 +1096,16 @@ the two branches per clip in the analysis, as the gate's A / B were (`results/di
 `moshi_dlg_v1_listen_write_json.tar`). 52 / 60 scripts valid in both; written in 300 / 300 clips each at exactly the line-end\n"
 frame; the two branches are identical up to the written step (every token before it and the pre-write tag probabilities), and\n"
 the written step's audio already differs, as the depformer conditions on the tag. Both wait for the line to end like the free\n"
-reading (no pause in 0–2%, new stretch +0.04 to +0.06 s, before the end 5–9%). Judged results follow. For the next training\n"
+reading (no pause in 0–2%, new stretch +0.04 to +0.06 s, before the end 5–9%). Judged (coordinator; 1,200 calls;
+`listen_v1/full/labels/W_{me,other}/`, `write_table.md`, design 20.6; 52 scripts valid): the free reading 58 / 7 / 12 / 4 / 8, +50
+[+36, +63]; everything written "for me" 68 / 17 / 40 / 16 / 39, +40; everything written "not for me" 39 / 8 / 8 / 8 / 11, +31;
+the tag written right 68 / 8 / 8 / 8 / 11, +60 [+48, +71]; written wrong +11 [−3, +25]; written by the probe +52 [+41, +64]; by the
+words-only classifier +53. Paired on the same clip, "not for me" instead of "for me" takes 29 points [−42, −15] off an
+interruption's response and "for me" instead of "not for me" adds 20 [+11, +30] to a side-talk line's. Reading: the right tag is
+the highest row of the training line; the wrong tag does not turn the separation negative, so the tag is a handle that pushes
+behaviour, not a switch; even with the right tag only 68% of the interruptions are answered, the remaining third being what
+happens after the tag; and the probe-written tag is no better than the model's own, so the "probe reads, tag writes" combination
+is not pursued further. For the next training\n"
 (design/roadmap.md A, `lora_dlg_listen_tag_w1`): the tagged adapter tags interruptions right but often finishes its interrupted\n"
 sentence instead of answering, the mistake being the first word after the tag; `patches/moshi_finetune_resume_weights.py`\n"
 weighs the first six frames from each sample's resume point (EPAD and the first word) ×5 in the text loss only, for both\n"
