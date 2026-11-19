@@ -924,7 +924,14 @@ the fw01 adapter run dir (1.5 GB), its two evaluation run dirs (1.2 GB + 406 MB,
 restored adapters (741 MB each, unmodified copies of the archives), and `data/synth/train_dlg_v1` (4.8 GB): the 1,373 training
 samples all four adapters trained on, never archived (the archive `data_synth_dlg_train_v1.tar` holds `dlg_train_v1`, the six-arm
 test layout of the same scripts, 1.0 GB), changed tonight only by the event times written into its 1,373 `<id>.json` and the two id
-lists `seen60.txt` / `probe150.txt`, to be archived as it is; quota at 09:35 281.5 of 300 GB, 899 k of 1 M files. Judged 09:47 (coordinator;
+lists `seen60.txt` / `probe150.txt`, to be archived as it is; quota at 09:35 281.5 of 300 GB, 899 k of 1 M files. Done by the disk session
+09:40–09:55 on the owner's OK: the fw01 adapter and its two evaluation run dirs, B's hidden states and four run dirs, and the training
+set are one tar each in `F:/Learn/ece6256finalproject/ice/2026-11-19/` (`data_synth_train_dlg_v1.tar`, 4.8 GB, md5 49a93cd4…, 4,125
+files with the event times and the two id lists; `runs_lora_dlg_fw01_s0_7169713.tar`, 1.5 GB; the two evaluation tars, 1.2 GB and
+406 MB; `data_probe_v1.tar`, 1.4 GB; `MD5SUMS` beside them, the training-set tar checked again locally), then deleted on ICE together
+with the restored copies and the two smoke dirs. To train again, scp the training-set tar back and `tar xf` it under `data/synth/`
+(4–5 min). ICE keeps `runs/{moshi_dlg_v1_libri_default, pp_dlg_v1_default_pp_default, pp_dlg_v1_default_pp_sys}` (3.6 GB) and
+`data/synth/{dlg_v1, dlg_v1_libri, tts_dialogue_v1, tts_test_v0}` (5.2 GB); quota at 10:45 267.8 of 300 GB, 879 k of 1 M files. Judged 09:47 (coordinator;
 DeepSeek ×1 + MiMo ×1, 800 calls, agree 91% / 86%; `results/dialogue/v1/labels/moshi_lora_dlg_fw01/`, `v1_libri/labels/
 moshi_lora_dlg_fw01/`, a row each in `table_lora_dlg.md` / `table_libri.md`, design section 17.4): fw01 responds to 62 / 26 / 38 /
 25 / 40% of the events (interruption / unrelated / related / unrelated + reply / related + reply; 51 scripts valid), separation +29
