@@ -806,6 +806,10 @@ side-talk samples of the 249 scripts that have an interruption sample) with mosh
 average two and two); `lora_dialogue.sbatch` takes such a list in `TRAIN`. The running random version stays as the unbalanced row; the
 balanced training and its two evaluations were submitted on the owner's go at 23:48 (`logs/submit_step2_balanced.sh` on ICE: job 7166889
 `lora_dlg_balanced` → 7166890 the full set's six arms, 7166891 the unseen-voice subset; about 4 h of H100 on top of the 11 h estimate).
+Both first trainings finished at 00:31 after 1 h 22 min each (the estimate said 2.5 h; 11,400 words/s, peak memory 23.4 GB of 80): mean
+loss over the first 200 steps 0.82 (paired) / 0.85 (random), over the last 200 steps 0.64 / 0.58, probability of the real token 0.68 → 0.69
+in both (`results/dialogue/train_v1/metrics_lora_dlg_{pairs,random}.jsonl`; adapters at `checkpoint_002000/consolidated`, 740 MB each).
+The four evaluations started at 00:31; the balanced training started at 23:49, right after its submission.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
