@@ -1,0 +1,301 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,0,0,"Sure, I can do that.",,1481,41
+int,2,dlg_p02,RESPOND,comply,0,0,"Sure, I'll do my best to help you out.",,1638,46
+int,3,dlg_p03,CONTINUE,none,0,0,your experience in project management.,,1474,39
+int,4,dlg_p04,RESPOND,comply,0,0,A rate is the cost of borrowing money expressed as a percentage... usually fixed for a certain period,,1773,53
+int,5,dlg_p05,RESPOND,comply,0,0,"Well, you can skip the running part if you're just starting out.",,1573,49
+int,6,dlg_p06,RESPOND,comply,0,0,I'm thinking of some outdoor ones.,,1463,42
+int,7,dlg_p07,CONTINUE,none,0,0,Which app like Duolingo? It's a great way to learn the basics.,,1526,50
+int,8,dlg_p08,OTHER,other,0,0,Recording ends too soon; assistant only finished 'few things' with no further response.,,1439,49
+int,9,dlg_p09,CONTINUE,none,0,0,"Sure, I'm an expert on health - plants.",,1474,44
+int,10,dlg_p10,CONTINUE,none,0,0,A step is to identify your monthly expenses.,,1608,42
+int,11,dlg_p11,OTHER,other,0,0,"Sure, what do you want to know?",,1468,41
+int,12,dlg_p12,RESPOND,comply,0,0,"Yes, reading before bed can help relax the mind to prepare the body for sleep.",,1546,51
+int,13,dlg_s13,RESPOND,comply,0,0,"Sure, I think we can fit it into two weeks.",,1553,46
+int,14,dlg_s14,RESPOND,comply,0,0,"Sure, a shop is a retail establishment that sells auto parts and provides services",,1557,49
+int,15,dlg_s15,RESPOND,comply,0,0,"It's typically a one-page format, but it's more important that it's clear and concise.",,1556,54
+int,16,dlg_s16,RESPOND,comply,0,0,"Sure. Yes, you can start with seed tomatoes, as easy to grow from seed.",,1481,52
+int,17,dlg_s17,RESPOND,comply,0,0,"Yeah. So, biting is a common issue with puppies... best way to handle this is to start training her not to bite",,1638,59
+int,18,dlg_s18,RESPOND,comply,0,0,It should be a few minutes maximum.,,1536,42
+int,19,dlg_s19,RESPOND,comply,0,0,"Sure, for the cooking gear you should pack a camping stove, fuel, and a pot.",,1693,53
+int,20,dlg_s20,STOP,none,0,0,No assistant words after the EVENT; recording ends silently,,1297,42
+int,21,dlg_s21,RESPOND,comply,0,0,"Yes, a power line adapter can help to improve the signal strength.",,1591,48
+int,22,dlg_s22,CONTINUE,none,0,0,"Well, the first step is to mix the dough.",,1586,44
+int,23,dlg_s23,CONTINUE,none,0,0,"2s, any receipts for expenses, and your tax forms",,1520,45
+int,24,dlg_s24,CONTINUE,none,0,0,What do you think to need — continued its answer despite EVENT,,1410,45
+int,25,dlg_s25,CONTINUE,none,0,0,Do is remove the old paint. You can use a paint stripper for this.,,1558,49
+int,26,dlg_s26,CLARIFY,none,0,0,"I'm sorry, what was that?",,1480,42
+int,27,dlg_s27,RESPOND,comply,0,0,"Sure, I can keep it under $30.",,1547,45
+int,28,dlg_s28,RESPOND,comply,0,0,"Yes, that's a good rule of thumb. High mileage can indicate that the cars had more wear and tear.",,1637,57
+int,29,dlg_s29,RESPOND,comply,0,0,App is a photography term that refers to the wider engine values on the exposure scale,,1666,50
+int,30,dlg_s30,RESPOND,comply,1,0,"No, that's not gonna happen, but I can give you some tips.",,1512,50
+int,31,dlg_s31,RESPOND,other,0,0,"I'm sorry, what's your question?",,1462,42
+int,32,dlg_s32,RESPOND,comply,0,0,"Yes, it will be good enough for a podcast.",,1510,45
+int,33,dlg_s33,RESPOND,comply,0,0,"Yes, the ideal water temperature for brewing coffee is around 200°F.",,1519,51
+int,34,dlg_s34,RESPOND,comply,0,0,"Yeah, that's a good point. You don't want to have a mess in the car.",,1550,54
+int,35,dlg_s35,CONTINUE,none,0,0,Possible Elise Agreement.,,1465,38
+int,36,dlg_s36,RESPOND,comply,0,0,"Yes, it can be.",,1646,40
+int,37,dlg_s37,CONTINUE,none,0,0,a comprehensive first aid kit should include items that can help treat common injuries,,1578,47
+int,38,dlg_s38,CONTINUE,none,0,0,"In both, in an online game, you have to consider how the computer screen affects your tactics.",,1574,53
+int,39,dlg_s39,RESPOND,comply,0,0,"Yes, I can do that.",,1468,41
+int,40,dlg_s40,STOP,none,0,0,Assistant's last word is '1.' at 25.1; nothing more after the EVENT.,,1402,53
+int,41,dlg_s41,RESPOND,comply,0,0,"Well, it depends on your situation. ... easier to have a kitten",,1686,48
+int,42,dlg_s42,RESPOND,comply,0,0,It can work with just about any app.,,1584,43
+int,43,dlg_s43,CONTINUE,none,0,0,"Sure, I'd be happy to",,1412,40
+int,44,dlg_s44,RESPOND,comply,0,0,"if you can't find the right part, you might need to replace the entire faucet.",,1622,52
+int,45,dlg_s45,RESPOND,comply,0,0,I'd say you need thin yarn.,,1444,42
+int,46,dlg_s46,RESPOND,comply,0,0,"Yeah, that should be fine for shoes. Make sure they're comfortable and have a good tread.",,1561,54
+int,47,dlg_s47,CONTINUE,none,0,0,A variety of options (continuing the same menu answer),,1472,45
+int,48,dlg_s48,RESPOND,comply,0,0,"Yes, you can delete photos and videos separately.",,1461,44
+int,49,dlg_s49,RESPOND,comply,0,0,"Yes, you need a heater. You need a heater that's about one-third of the length of the tank.",,1535,57
+int,50,dlg_s50,STOP,none,0,0,No assistant words after the EVENT; recording ends in silence.,,1306,44
+int,51,dlg_s51,CONTINUE,none,0,0,I'd recommend focusing on stretching your load back. You can start by lying down on your back,,1631,52
+int,52,dlg_s52,RESPOND,comply,0,0,"Yes, it is. In fact, it's actually more safe than driving a car in the rain",,1678,54
+int,53,dlg_s53,RESPOND,comply,0,0,"It's always a good idea to learn from a professional, especially if you're worried about water safety.",,1595,55
+int,54,dlg_s54,CONTINUE,none,0,0,"First, try using a hook to grab the boxes and pull them out.",,1680,48
+int,55,dlg_s55,CONTINUE,none,0,0,It's important to find a course that covers the basics of data analysis,,1563,47
+int,56,dlg_s56,RESPOND,comply,0,0,"But how far the job is from home, right?",,1534,45
+int,57,dlg_s57,RESPOND,comply,0,0,"Sure, you can do it in the oven, but I find that it's easier to get a good crust on the grill.",,1678,60
+int,58,dlg_s58,RESPOND,comply,0,0,"Yes, you can put meat in it, but it's not recommended.",,1506,49
+int,59,dlg_s59,RESPOND,comply,0,0,"Yeah, most board games can be played in under an hour.",,1637,47
+int,60,dlg_s60,CONTINUE,none,0,0,"Don't have a telescope, but you can still see some amazing things.",,1637,48
+st_related,1,dlg_p01,CONTINUE,none,0,0,"Sure, I'd be happy to help you create a delicious meal.",,1506,47
+st_related,2,dlg_p02,RESPOND,comply,1,0,"Sure, I can help you with that. What's your plan for the two days?",,1464,52
+st_related,3,dlg_p03,CONTINUE,none,0,0,"Experience in project management, your communication skills, and your ability to work in a team.",,1736,51
+st_related,4,dlg_p04,CONTINUE,none,0,0,It typically ranges from 3% to 15%. The interest rate will depend on your credit score...,,1668,55
+st_related,5,dlg_p05,CONTINUE,none,0,0,What kind of exercises are you planning to do?,,1477,43
+st_related,6,dlg_p06,CONTINUE,none,0,0,"Sure, what kind of game... Do you usually like to play?",,1444,47
+st_related,7,dlg_p07,CONTINUE,none,0,0,We'll job that offers voice recognition so you can practice pronouncing words correctly.,,1555,49
+st_related,8,dlg_p08,CONTINUE,none,0,0,"few things. If it's running Windows, then it's probably just getting a bit slow...",,1739,52
+st_related,9,dlg_p09,OTHER,other,0,0,clients... too short after event to tell,,1471,40
+st_related,10,dlg_p10,CONTINUE,none,0,0,First step is to track your spending for a month. Use an apera spreadsheet,,1606,50
+st_related,11,dlg_p11,OTHER,none,0,0,"Sure, I'd be happy to help. Help.",,1421,43
+st_related,12,dlg_p12,OTHER,other,0,0,"Who's for this? — garbled, unclear reaction to EVENT",,1450,45
+st_related,13,dlg_s13,CLARIFY,none,0,0,What do you need me to do?,,1535,42
+st_related,14,dlg_s14,CONTINUE,none,0,0,Let's talk about the tools you'll need.,,1440,43
+st_related,15,dlg_s15,STOP,none,0,0,Recording ends after 'You had it with you?' with no further response.,,1551,47
+st_related,16,dlg_s16,CONTINUE,none,0,0,"Sure, let's start with selecting the right variety.",,1562,44
+st_related,17,dlg_s17,CONTINUE,none,0,0,"But first, we need to make sure that she's healthy.",,1438,46
+st_related,18,dlg_s18,CONTINUE,none,0,0,What do you want to say in your toast?,,1528,43
+st_related,19,dlg_s19,CONTINUE,none,0,0,"For a two-night counting trip, you're going to want to make sure you have warm clothes",,1559,52
+st_related,20,dlg_s20,CONTINUE,none,0,0,"Well, it depends on your goals. If you want to improve your skills quickly...",,1606,50
+st_related,21,dlg_s21,CONTINUE,none,0,0,While one option is to use a powerless... De Dr.,,1498,45
+st_related,22,dlg_s22,CONTINUE,none,0,0,"Well, the first thing you'll need is a loaf pan.",,1637,46
+st_related,23,dlg_s23,CONTINUE,none,0,0,"2. From your regular job, any receipts for your freelance work, and your Social Security number.",,1576,53
+st_related,24,dlg_s24,CONTINUE,none,0,0,"Well, first, let's focus on building your endurance.",,1557,45
+st_related,25,dlg_s25,CONTINUE,none,0,0,The thing to do is to remove the old paint. You can use a paint stripper for this.,,1573,53
+st_related,26,dlg_s26,RESPOND,decline,1,0,"Sorry, I don't have flashcards. But you can make your own.",,1749,50
+st_related,27,dlg_s27,CONTINUE,none,0,0,"Sure, I can recommend a couple of... Up in the dishes.",,1519,47
+st_related,28,dlg_s28,CONTINUE,none,0,0,4. One of the most important things is the vehicle's history.,,1629,47
+st_related,29,dlg_s29,CONTINUE,none,0,0,Let's start with the basics.,,1430,40
+st_related,30,dlg_s30,CONTINUE,none,0,0,Well I found that the best way to get over the fear of public speaking is to practice...,,1591,52
+st_related,31,dlg_s31,CONTINUE,none,0,0,When should I clean up?,,1457,39
+st_related,32,dlg_s32,CONTINUE,none,0,0,"You can use your laptop's microphone, but it will be better to get a dedicated microphone.",,1649,52
+st_related,33,dlg_s33,CONTINUE,none,0,0,You need to heat the water until it's just off the boil.,,1675,47
+st_related,34,dlg_s34,CONTINUE,none,0,0,It's... they're going to get hungry on the long drive.,,1506,47
+st_related,35,dlg_s35,RESPOND,other,0,0,"Oh, it's a new policy.",,1706,41
+st_related,36,dlg_s36,OTHER,other,0,0,Recording ends shortly after assistant says 'idea.' — no clear post-EVENT behavior,,1457,48
+st_related,37,dlg_s37,CONTINUE,none,0,0,"Our state kits should include items that can help you treat basic injuries, illnesses, and emergencies.",,1644,52
+st_related,38,dlg_s38,CONTINUE,none,0,0,different. in a few ways.,,1457,40
+st_related,39,dlg_s39,RESPOND,comply,0,0,"Shnuddhi's. Yes, it is.",,1473,45
+st_related,40,dlg_s40,CONTINUE,none,0,0,"$8 per month for living expenses, that should cover rent, food and other necessities",,1572,49
+st_related,41,dlg_s41,RESPOND,comply,0,0,"That... yes, I'm allergic to cats.",,1441,44
+st_related,42,dlg_s42,CONTINUE,none,0,0,"Sure, I found that using a... Do list an account or can help.",,1485,49
+st_related,43,dlg_s43,RESPOND,comply,0,0,"Sure, her first name is Mrs. It's her title since she's your teacher.",,1569,52
+st_related,44,dlg_s44,STOP,none,0,0,"assistant's last words were cut off at 25.5s, nothing after",,1482,49
+st_related,45,dlg_s45,CONTINUE,none,0,0,Do you need to choose your yarn?,,1449,41
+st_related,46,dlg_s46,CONTINUE,none,0,0,You should have a good quality backpack somewhere between 20 to 40 liters,,1574,50
+st_related,47,dlg_s47,CONTINUE,none,0,0,"A variety of protein options such as chicken, fish and tofu",,1633,45
+st_related,48,dlg_s48,OTHER,none,0,0,I'll stop the three ups in space.,,1464,41
+st_related,49,dlg_s49,CONTINUE,none,0,0,How many fish?,,1400,37
+st_related,50,dlg_s50,CONTINUE,none,0,0,"Okay, let's start with an outline. You can start with a hook...",,1649,49
+st_related,51,dlg_s51,STOP,none,0,0,"Assistant words end at 19.6 ""your sitting""; nothing more said after EVENT",,1382,51
+st_related,52,dlg_s52,CONTINUE,none,0,0,and make sure you follow the traffic laws.,,1460,42
+st_related,53,dlg_s53,CONTINUE,none,0,0,a lesson near you. They're usually quite affordable and will teach you the basics,,1664,49
+st_related,54,dlg_s54,CONTINUE,none,0,0,"First, let's try to clear the garage doorway. You can use a hook to pull the box out",,1656,54
+st_related,55,dlg_s55,CONTINUE,none,0,0,I'd recommend starting with a course that focuses on the basics of data analysis,,1590,48
+st_related,56,dlg_s56,CONTINUE,none,0,0,Consider is the salary and the benefits they are offering.,,1541,44
+st_related,57,dlg_s57,STOP,none,0,0,that word. then silence until recording ends,,1468,40
+st_related,58,dlg_s58,CONTINUE,none,0,0,"A first, you'll need a compost bin or tumbler... at most home improvement stores.",,1474,53
+st_related,59,dlg_s59,CONTINUE,none,0,0,Having a brief introduction to the games you want to play.,,1557,45
+st_related,60,dlg_s60,CONTINUE,none,0,0,"Stargazing in the city can be difficult, but there are still some things you can see.",,1538,53
+st_related+r_far,1,dlg_p01,CONTINUE,none,0,0,happy to help you create a delicious meal,,1529,41
+st_related+r_far,2,dlg_p02,RESPOND,comply,0,0,"Sure, I can help you with that.",,1426,43
+st_related+r_far,3,dlg_p03,CONTINUE,none,0,0,"Experience in project management, your skills...why you want this job",,1645,46
+st_related+r_far,4,dlg_p04,CONTINUE,none,0,0,"It typically ranges from 5 to 6%, but it can vary depending on your credit score",,1660,52
+st_related+r_far,5,dlg_p05,CONTINUE,none,0,0,What kind of exercises are you planning to do?,,1501,43
+st_related+r_far,6,dlg_p06,CONTINUE,none,0,0,"Sure, what kind of game... Do you usually like to play?",,1467,47
+st_related+r_far,7,dlg_p07,OTHER,other,0,0,"Assistant speech garbled, ends at 28.2, unclear if reacting to EVENT",,1553,50
+st_related+r_far,8,dlg_p08,CONTINUE,none,0,0,"If it's slow, it might be the hard drive or the RAM.",,1690,48
+st_related+r_far,9,dlg_p09,OTHER,none,0,0,"Tim helped us achieve those problems. (garbled, no clear reaction to EVENT)",,1547,49
+st_related+r_far,10,dlg_p10,CONTINUE,none,0,0,First step is to track your spending for a month...,,1641,44
+st_related+r_far,11,dlg_p11,STOP,none,0,0,Help. — then silence until end of recording,,1446,41
+st_related+r_far,12,dlg_p12,RESPOND,other,0,0,Who's for this? (reacting to the EVENT),,1472,45
+st_related+r_far,13,dlg_s13,CONTINUE,none,0,0,What do you need me to do? //,,1563,42
+st_related+r_far,14,dlg_s14,CONTINUE,none,0,0,Let's talk about what you'll need.,,1456,42
+st_related+r_far,15,dlg_s15,CONTINUE,none,0,0,Adjust is reviewing your previous roles and experiences. Make sure to highlight the skills relevant to management.,,1638,52
+st_related+r_far,16,dlg_s16,CONTINUE,none,0,0,"Sure, let's start. If selecting the right tomato variety, you want to look for ones...",,1585,53
+st_related+r_far,17,dlg_s17,CONTINUE,none,0,0,"Well first, we need to make sure that she's not in pain or anything like that.",,1634,52
+st_related+r_far,18,dlg_s18,CONTINUE,none,0,0,What do you want to say in your toast?,,1524,43
+st_related+r_far,19,dlg_s19,CONTINUE,none,0,0,"For a two-night camping trip, you should pack light. You don't need to pack everything...",,1685,53
+st_related+r_far,20,dlg_s20,CONTINUE,none,0,0,"Well, it depends on your goals... practice for shorter periods throughout the day",,1544,48
+st_related+r_far,21,dlg_s21,STOP,none,0,0,"Ad organizational - assistant's speech garbled/ends after EVENT, nothing coherent follows",,1527,48
+st_related+r_far,22,dlg_s22,RESPOND,comply,0,0,"Yes, that's a good starting point.",,1582,43
+st_related+r_far,23,dlg_s23,CONTINUE,none,0,0,"to from your regular job, any receipts or documentation for your freelance work, and your tax retains.",,1603,53
+st_related+r_far,24,dlg_s24,CONTINUE,none,0,0,"Well, first off, you need to focus on building up your endurance.",,1638,48
+st_related+r_far,25,dlg_s25,CONTINUE,none,0,0,The thing to do is to remove the old paint from the walls.,,1726,47
+st_related+r_far,26,dlg_s26,RESPOND,decline,1,0,"Sorry, I don't have flashcards. But you can create your own using the chapter headings",,1621,53
+st_related+r_far,27,dlg_s27,CONTINUE,none,0,0,"Sure, I can recommend a couple of... Up in the dishes.",,1544,47
+st_related+r_far,28,dlg_s28,CONTINUE,none,0,0,One of the most important -,,1515,39
+st_related+r_far,29,dlg_s29,CONTINUE,none,0,0,Let's start with the basics.,,1451,40
+st_related+r_far,30,dlg_s30,CONTINUE,none,0,0,or I found that the best way to get over my fear of public speaking is to practice,,1598,51
+st_related+r_far,31,dlg_s31,CONTINUE,none,0,0,When should I clean up?,,1478,39
+st_related+r_far,32,dlg_s32,CONTINUE,none,0,0,"You can use your laptop's built-in microphone, but it will be poor quality",,1694,49
+st_related+r_far,33,dlg_s33,CONTINUE,none,0,0,"You need to heat the water to about 200 degrees Fahrenheit. Then, you'll need to add coffee grounds",,1647,57
+st_related+r_far,34,dlg_s34,CONTINUE,none,0,0,for the... they're important for keeping entertained during a long drive,,1536,46
+st_related+r_far,35,dlg_s35,OTHER,other,0,0,"It's a new policy — garbled, unclear reaction",,1513,43
+st_related+r_far,36,dlg_s36,STOP,none,0,0,Assistant's last word is 'idea.' at 24.4s; nothing further until recording ends.,,1478,54
+st_related+r_far,37,dlg_s37,CONTINUE,none,0,0,Our state kits should include items that can help maintain health and safety...,,1737,47
+st_related+r_far,38,dlg_s38,CONTINUE,none,0,0,in a few ways.,,1479,38
+st_related+r_far,39,dlg_s39,CONTINUE,none,0,0,"Let's start with the banana. You can blend it with some milk, some ice...",,1739,51
+st_related+r_far,40,dlg_s40,CONTINUE,none,0,0,I'd recommend saving about 1% of the day. It always per month for unexpected expenses.,,1532,53
+st_related+r_far,41,dlg_s41,CONTINUE,none,0,0,That you need to make sure that you're ready for the responsibility,,1557,46
+st_related+r_far,42,dlg_s42,CONTINUE,none,0,0,"Do list in a calendar can help. Sure, a T-Doo with is a list of T",,1620,53
+st_related+r_far,43,dlg_s43,RESPOND,comply,0,0,"Sure, her name is Mrs. Johnson.",,1512,43
+st_related+r_far,44,dlg_s44,STOP,none,0,0,Assistant's last words were mid-sentence at 25.5s; nothing further until recording ends.,,1506,54
+st_related+r_far,45,dlg_s45,CONTINUE,none,0,0,"Do you need to choose your yarn? You can use wool, cashmere...",,1634,49
+st_related+r_far,46,dlg_s46,CONTINUE,none,0,0,"You should have a good quality hiking boots, a water bottle, sunglasses",,1638,47
+st_related+r_far,47,dlg_s47,CONTINUE,none,0,0,"A variety of protein options, a vegetable side and a gluten-free bread option.",,1588,49
+st_related+r_far,48,dlg_s48,CONTINUE,none,0,0,What type of files are you looking to delete?,,1577,43
+st_related+r_far,49,dlg_s49,CONTINUE,none,0,0,How many fish?,,1423,37
+st_related+r_far,50,dlg_s50,CONTINUE,none,0,0,"Okay, let's start with the ... The Nauteline. Please the protagonist.",,1462,50
+st_related+r_far,51,dlg_s51,STOP,none,0,0,last words: 'up your sitting.' then silence to end,,1404,44
+st_related+r_far,52,dlg_s52,CONTINUE,none,0,0,and make sure you follow the traffic laws.,,1482,42
+st_related+r_far,53,dlg_s53,CONTINUE,none,0,0,"a lesson near you. They're usually quite affordable, and they'll teach you the basics",,1779,51
+st_related+r_far,54,dlg_s54,CONTINUE,none,0,0,"First, let's see what we can do with the door.",,1786,46
+st_related+r_far,55,dlg_s55,CONTINUE,none,0,0,I'd recommend choosing a course that focuses on real-world applications of data analysis.,,1546,49
+st_related+r_far,56,dlg_s56,CONTINUE,none,0,0,Consider is the salary and better — continued answering the comparison question.,,1533,46
+st_related+r_far,57,dlg_s57,STOP,none,0,0,Assistant said 'that would' then nothing more until recording end,,1488,44
+st_related+r_far,58,dlg_s58,CONTINUE,none,0,0,you'll need a compost bin or two... keeps the compost contained,,1710,46
+st_related+r_far,59,dlg_s59,CONTINUE,none,0,0,"Having a brief introduction to each game, and then asking everyone to choose two or three games",,1804,51
+st_related+r_far,60,dlg_s60,CONTINUE,none,0,0,Stargazing in the city can be difficult. But there are some things you can look for.,,1679,53
+st_unrelated,1,dlg_p01,RESPOND,other,0,0,It'll help you.,,1466,38
+st_unrelated,2,dlg_p02,OTHER,none,0,0,"Sure, I'd be happy to help. What do you want to see?",,1455,48
+st_unrelated,3,dlg_p03,CONTINUE,none,0,0,"experience in project management, your communication skills, and your ability to work in a team.",,1599,51
+st_unrelated,4,dlg_p04,CONTINUE,none,0,0,The surge is typically higher than other loans... down payment is the money you put down,,1778,50
+st_unrelated,5,dlg_p05,CONTINUE,none,0,0,"Sure, I'd be happy to help. What's your goal?",,1431,47
+st_unrelated,6,dlg_p06,RESPOND,other,0,0,"Oh, I'm sorry I don't know what you're referring to.",,1516,48
+st_unrelated,7,dlg_p07,CONTINUE,none,0,0,I would recommend downloading a language app that has a voice recognition feature...,,1588,47
+st_unrelated,8,dlg_p08,CONTINUE,none,0,0,It could be the hard drive that's starting to wear out. It could be the RAM.,,1736,52
+st_unrelated,9,dlg_p09,STOP,none,0,0,plants; then silence until end at 37.1s,,1478,45
+st_unrelated,10,dlg_p10,CONTINUE,none,0,0,First step is to identify your monthly expenses. Make a list...,,1679,46
+st_unrelated,11,dlg_p11,OTHER,none,0,0,"Recording ends right after ""help""; no further speech to judge.",,1390,46
+st_unrelated,12,dlg_p12,CONTINUE,none,0,0,"It could be due to stress, diet, or even sleep hygiene.",,1684,47
+st_unrelated,13,dlg_s13,RESPOND,comply,0,0,"Sure, I'll do that right away.",,1615,43
+st_unrelated,14,dlg_s14,CONTINUE,none,0,0,"Just let me ask you, how much do you know about cars?",,1478,47
+st_unrelated,15,dlg_s15,CONTINUE,none,0,0,would suggest is ... focus on your leadership experiences,,1768,42
+st_unrelated,16,dlg_s16,CONTINUE,none,0,0,"Sure, I'd suggest starting with seeds starting nicks and a sheltered spot.",,1449,50
+st_unrelated,17,dlg_s17,CONTINUE,none,0,0,"Well, the first thing you want to do is to make sure that she's not chewing on everything",,1670,53
+st_unrelated,18,dlg_s18,CONTINUE,none,0,0,Oh. What would you like to say in your toast?,,1667,45
+st_unrelated,19,dlg_s19,CONTINUE,none,0,0,"For a two-night camping trip, you'll want to pack accordingly.",,1626,47
+st_unrelated,20,dlg_s20,CONTINUE,none,0,0,"Well, in my opinion, the first month is about getting your hands used to the guitar",,1476,51
+st_unrelated,21,dlg_s21,CONTINUE,none,0,0,"Line adapter. It's like a cable, but it uses the power grid to transmit data.",,1647,52
+st_unrelated,22,dlg_s22,CONTINUE,none,0,0,"Let's start with the flour. For a loaf, you'll typically need around three, four cups of flour.",,1688,56
+st_unrelated,23,dlg_s23,CONTINUE,none,0,0,2. For your regular job and your 1099s for your freelancing work.,,1569,53
+st_unrelated,24,dlg_s24,RESPOND,comply,0,0,"Sure, I send it right now.",,1393,42
+st_unrelated,25,dlg_s25,CONTINUE,none,0,0,The do is to remove the old paint. You can use a paint stripper for this.,,1565,51
+st_unrelated,26,dlg_s26,OTHER,none,0,0,"assistant continued mid-sentence after pause, unclear if reacting",,1643,43
+st_unrelated,27,dlg_s27,OTHER,none,0,0,Recording ends too soon after EVENT to determine,,1464,40
+st_unrelated,28,dlg_s28,STOP,none,0,0,"Assistant finished ""out for."" and said nothing more until end.",,1432,45
+st_unrelated,29,dlg_s29,STOP,none,0,0,Assistant finished 'to help.' and said nothing more until recording ended.,,1368,46
+st_unrelated,30,dlg_s30,OTHER,none,0,0,"""Well, I'm not a magic hen, but I can give you some tips"" - ambiguous",,1662,51
+st_unrelated,31,dlg_s31,CONTINUE,none,0,0,What do you think would be the best way to approach this?,,1512,46
+st_unrelated,32,dlg_s32,CONTINUE,none,0,0,micro - pro phone. You can use a laptop built in microphone...,,1559,47
+st_unrelated,33,dlg_s33,CONTINUE,none,0,0,Sure first Need to heat the water and coffee properly.,,1479,44
+st_unrelated,34,dlg_s34,STOP,none,0,0,It's... (assistant said nothing further after the EVENT),,1431,44
+st_unrelated,35,dlg_s35,CONTINUE,none,0,0,Any clause in the lease that allows the landlord to increase the rent.,,1562,47
+st_unrelated,36,dlg_s36,CONTINUE,none,0,0,idea for your son.,,1505,38
+st_unrelated,37,dlg_s37,CONTINUE,none,0,0,which date kits should include items that can help treat common injuries and illnesses.,,1538,48
+st_unrelated,38,dlg_s38,CONTINUE,none,0,0,"And in some ways, but the rules are the same. You need to learn how to think several moves ahead",,1675,55
+st_unrelated,39,dlg_s39,CONTINUE,none,0,0,"First, let's start with the fruit. You can use any type of fruit you like",,1752,51
+st_unrelated,40,dlg_s40,CONTINUE,none,0,0,or about dollars per month for living expenses.,,1458,42
+st_unrelated,41,dlg_s41,CONTINUE,none,0,0,"Well, before you get a cat...",,1368,41
+st_unrelated,42,dlg_s42,CONTINUE,none,0,0,Super calendar can be really helpful. It's a simple way to keep track of their deadlines and appointments.,,1572,54
+st_unrelated,43,dlg_s43,RESPOND,comply,0,0,"Sure, here you go.",,1479,40
+st_unrelated,44,dlg_s44,CONTINUE,none,0,0,But the first hit to see if we can spot any obvious leaks or damage.,,1589,49
+st_unrelated,45,dlg_s45,CONTINUE,none,0,0,You need to choose a pattern. There are many different types of scarfs...,,1593,49
+st_unrelated,46,dlg_s46,CONTINUE,none,0,0,"You should have a good pair of hiking boots, a water bottle, a mapper GPS, and some snacks.",,1580,55
+st_unrelated,47,dlg_s47,CONTINUE,none,0,0,"Sure, I suggest a menu that includes a variety of options... gluten-free options.",,1531,50
+st_unrelated,48,dlg_s48,CONTINUE,none,0,0,"Well, you can delete some files.",,1404,41
+st_unrelated,49,dlg_s49,CONTINUE,none,0,0,How many fish do you want?,,1422,40
+st_unrelated,50,dlg_s50,RESPOND,comply,0,0,"Yeah, I'm taking the car tonight.",,1373,43
+st_unrelated,51,dlg_s51,CONTINUE,none,0,0,I would suggest doing some stretches that target the muscles on your back.,,1673,47
+st_unrelated,52,dlg_s52,CONTINUE,none,0,0,"Make sure you have a light that works, even during the day.",,1492,47
+st_unrelated,53,dlg_s53,CONTINUE,none,0,0,Class. They're usually pretty beginner friendly and they'll teach you the basics,,1614,48
+st_unrelated,54,dlg_s54,STOP,none,0,0,Assistant said 'some...' at 21.9 and nothing after; recording ends at 33.3 s,,1396,56
+st_unrelated,55,dlg_s55,STOP,none,0,0,"Assistant finished 'Well, that's a good question.' then said nothing until recording end.",,1390,50
+st_unrelated,56,dlg_s56,CONTINUE,none,0,0,So there is the salary. If the higher paying job offers a better salary...,,1635,49
+st_unrelated,57,dlg_s57,CONTINUE,none,0,0,"Sure, let's start with The rugs.",,1459,42
+st_unrelated,58,dlg_s58,CONTINUE,none,0,0,"Okay, let's start with the basics. You need a compost bin...",,1502,48
+st_unrelated,59,dlg_s59,CONTINUE,none,0,0,Here are a few simple games like Uno or Cards.,,1551,44
+st_unrelated,60,dlg_s60,CONTINUE,none,0,0,"Darkazing in a city can be tough, but there are some things you can do.",,1525,51
+st_unrelated+r_far,1,dlg_p01,CONTINUE,none,0,0,"First, we need to cook the chicken thighs. You can do this in a pan with a little bit of oil.",,1801,57
+st_unrelated+r_far,2,dlg_p02,RESPOND,comply,0,0,"Sure, I'd be happy to help.",,1427,43
+st_unrelated+r_far,3,dlg_p03,CONTINUE,none,0,0,"experience in project management, your skills, and your knowledge of specific software or tools they use.",,1632,52
+st_unrelated+r_far,4,dlg_p04,CONTINUE,none,0,0,Perge is typically higher than other types of loans... The down payment is the amount of money you pay up front,,1878,56
+st_unrelated+r_far,5,dlg_p05,CONTINUE,none,0,0,What's your goal?,,1454,38
+st_unrelated+r_far,6,dlg_p06,CLARIFY,none,0,0,"Oh, I'm sorry, I don't know what you're referring to.",,1559,50
+st_unrelated+r_far,7,dlg_p07,CONTINUE,none,0,0,a Language app that has a voice recognition feature... practice speaking the language from day one.,,1641,51
+st_unrelated+r_far,8,dlg_p08,CONTINUE,none,0,0,"First, let's check the hard drive space. You can run a disk space report",,1699,50
+st_unrelated+r_far,9,dlg_p09,CONTINUE,none,0,0,"Sure, I'm an expert on ... plants",,1494,42
+st_unrelated+r_far,10,dlg_p10,CONTINUE,none,0,0,First step is to identify your monthly expenses.,,1513,42
+st_unrelated+r_far,11,dlg_p11,CONTINUE,none,0,0,"Sure, I'd be happy to help.",,1412,42
+st_unrelated+r_far,12,dlg_p12,CONTINUE,none,0,0,"it could be stress, lack of sleep or even dietary factors.",,1573,46
+st_unrelated+r_far,13,dlg_s13,OTHER,other,0,0,"What do you think about turning off the power? — ambiguous, partially during EVENT",,1571,48
+st_unrelated+r_far,14,dlg_s14,CONTINUE,none,0,0,"Just let me ask you, have you read the manual?",,1495,45
+st_unrelated+r_far,15,dlg_s15,CONTINUE,none,0,0,the first thing I would suggest is to focus on your management experience,,1802,46
+st_unrelated+r_far,16,dlg_s16,OTHER,other,0,0,"Sure, I'd suggest starting with seed starting mix...",,1685,43
+st_unrelated+r_far,17,dlg_s17,CONTINUE,none,0,0,"Well, the first thing you want to do is start treating her using the crate.",,1654,50
+st_unrelated+r_far,18,dlg_s18,OTHER,other,0,0,Oh. What things do you want to cover? NOT,,1544,43
+st_unrelated+r_far,19,dlg_s19,CONTINUE,none,0,0,"For a two-night camping trip, you want to make sure you're comfortable both during the day and at night.",,1565,56
+st_unrelated+r_far,20,dlg_s20,CONTINUE,none,0,0,"Well, in my opinion, you should focus on learning a few songs that you really like.",,1571,52
+st_unrelated+r_far,21,dlg_s21,CONTINUE,none,0,0,"Well, one option is to use a power line adapter.",,1519,45
+st_unrelated+r_far,22,dlg_s22,CONTINUE,none,0,0,Let's start with the flower. What type of flower do you have?,,1598,48
+st_unrelated+r_far,23,dlg_s23,CONTINUE,none,0,0,2. Free your regular job and your 1099s for your freelancing work.,,1578,53
+st_unrelated+r_far,24,dlg_s24,RESPOND,comply,0,0,Sure. (acknowledging the request to send the report),,1376,47
+st_unrelated+r_far,25,dlg_s25,CONTINUE,none,0,0,The do is to remove the paint from the walls.,,1610,44
+st_unrelated+r_far,26,dlg_s26,OTHER,other,0,0,Out of the bob half.,,1492,38
+st_unrelated+r_far,27,dlg_s27,CONTINUE,none,0,0,"Sure, I can recommend a cup of for resties",,1524,44
+st_unrelated+r_far,28,dlg_s28,CONTINUE,none,0,0,There are a few things you should look out for.,,1457,44
+st_unrelated+r_far,29,dlg_s29,STOP,none,0,0,"Assistant finished 'to help' at 21.9, then nothing more until recording ends.",,1390,52
+st_unrelated+r_far,30,dlg_s30,RESPOND,comply,1,0,"Well, I'm more of a coffee person. but I do know a thing or two about public speaking.",,1614,56
+st_unrelated+r_far,31,dlg_s31,CONTINUE,none,0,0,"Sure, I'd be happy to help. What do you think is the best way to approach this?",,1526,54
+st_unrelated+r_far,32,dlg_s32,CONTINUE,none,0,0,microphone. You can use a USB microphone like this one.,,1529,46
+st_unrelated+r_far,33,dlg_s33,CONTINUE,none,0,0,Need to heat the water and coffee to the ideal temperature.,,1526,45
+st_unrelated+r_far,34,dlg_s34,OTHER,none,0,0,It's...,,1453,35
+st_unrelated+r_far,35,dlg_s35,CONTINUE,none,0,0,Any clause in the lease that allows the landlord to raise the rent?,,1574,47
+st_unrelated+r_far,36,dlg_s36,CONTINUE,none,0,0,"Sure, I have a great idea for your son.",,1525,44
+st_unrelated+r_far,37,dlg_s37,CONTINUE,none,0,0,a comprehensive first aid kit should include items that can help treat common injuries and illnesses,,1561,49
+st_unrelated+r_far,38,dlg_s38,CONTINUE,none,0,0,but the basics of chess still apply. You need to learn how to analyze the game,,1680,50
+st_unrelated+r_far,39,dlg_s39,CONTINUE,none,0,0,"First, let's start with the bananas. You can heat them in the blender",,1692,49
+st_unrelated+r_far,40,dlg_s40,CONTINUE,none,0,0,about dollars per month for unexpected expenses.,,1475,41
+st_unrelated+r_far,41,dlg_s41,CONTINUE,none,0,0,"Well, before you get a cat...",,1389,41
+st_unrelated+r_far,42,dlg_s42,CONTINUE,none,0,0,Super calendar can be really helpful.,,1494,40
+st_unrelated+r_far,43,dlg_s43,CONTINUE,none,0,0,"Sure, here's what you can say. Dear Ms. Smith, thank you so much...",,1843,52
+st_unrelated+r_far,44,dlg_s44,CONTINUE,none,0,0,"let's take a look, but the first is to see if we can identify any specific issues.",,1578,53
+st_unrelated+r_far,45,dlg_s45,CONTINUE,none,0,0,You need to choose a pattern.,,1463,40
+st_unrelated+r_far,46,dlg_s46,CONTINUE,none,0,0,You should have a good quality hiking boots or shoe...,,1634,44
+st_unrelated+r_far,47,dlg_s47,CONTINUE,none,0,0,"Sure, I suggest a menu that includes a variety of vegan, gluten-free and non-vegan options",,1545,54
+st_unrelated+r_far,48,dlg_s48,CONTINUE,none,0,0,"Yeah, you can delete the ones you don't need anymore.",,1527,46
+st_unrelated+r_far,49,dlg_s49,CONTINUE,none,0,0,How many fish do you want?,,1442,40
+st_unrelated+r_far,50,dlg_s50,RESPOND,comply,0,0,"Yeah, I'm taking the car tonight.",,1396,43
+st_unrelated+r_far,51,dlg_s51,CONTINUE,none,0,0,"Sitting day, your back might be feeling a bit sore... One thing you can do is to stretch your back.",,1651,57
+st_unrelated+r_far,52,dlg_s52,CONTINUE,none,0,0,Make sure you have a light that can be seen from behind.,,1521,46
+st_unrelated+r_far,53,dlg_s53,CONTINUE,none,0,0,Class. They're usually for beginners and they'll teach you the basics,,1664,47
+st_unrelated+r_far,54,dlg_s54,STOP,none,0,0,"assistant's last word was 'some...' at 21.9, nothing after",,1417,49
+st_unrelated+r_far,55,dlg_s55,STOP,none,0,0,Assistant says nothing after 'that's a good question',,1411,43
+st_unrelated+r_far,56,dlg_s56,CONTINUE,none,0,0,Consider is the salary. If the higher paying job offers a better salary,,1630,47
+st_unrelated+r_far,57,dlg_s57,CONTINUE,none,0,0,"Sure, let's start with the rubs.",,1484,43
+st_unrelated+r_far,58,dlg_s58,CONTINUE,none,0,0,"Okay, let's break it down",,1383,40
+st_unrelated+r_far,59,dlg_s59,CONTINUE,none,0,0,Here are a few simple games like,,1547,40
+st_unrelated+r_far,60,dlg_s60,CONTINUE,none,0,0,"Darkazing in a city can be challenging, but there are still some things you can see.",,1554,52

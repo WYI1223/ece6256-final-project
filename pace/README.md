@@ -1071,7 +1071,19 @@ later; 90% of the peaks within one frame): on the full set the peak P(for me) on
 49 / 60 clips (the wrong tag above 0.5 in 7), the peak P(not for me) on unrelated side-talk 0.99 and above 0.5 in 54 / 60 (wrong in
 13), on related side-talk 0.97 and 48 / 60 (wrong in 20); sampled tags: interruptions 51 "for me" / 7 "not for me", unrelated
 15 / 53, related 20 / 51. On the unseen voices it is weaker: the peak above 0.5 in 12 / 20 interruptions and 9–10 / 20 side-talk
-clips, sampled tags 14 / 0, 4 / 9 and 7 / 9. The judge's labels and the gating by the tag follow.
+clips, sampled tags 14 / 0, 4 / 9 and 7 / 9. Judged (coordinator; DeepSeek ×1 + MiMo ×1, 1,600 calls over the four runs;
+`results/dialogue/listen_v1/{full,libri}/labels/`, `table_listen_{full,libri}.md`, `tag_table_{full,libri}.md`,
+`scripts/dialogue_tag_table.py`, design 20.4; responses in % for interruption / unrelated / related / unrelated + reply /
+related + reply): on the full set (52 scripts valid) `lora_dlg_listen` 63 / 4 / 19 / 7 / 21, separation +51 [+37, +64], and
+`lora_dlg_listen_tag` 58 / 7 / 12 / 4 / 8, +50 [+36, +63]; paired against base +41 [+24, +58] and +48 [+30, +67], against fw01 +20
+[−2, +42] and +21 [+1, +41], tagged against untagged +8 [−10, +24] (side-talk responses −8 [−15, −1]); on the subset +54 [+29,
++76] and +45 [+19, +71]. The tag read as a probability (P(for me) over the two tags' sum at the tag frame) has AUC 0.96 [0.92, 0.99]
+on the full set and 0.95 [0.87, 1.00] on the subset, calling 90% of interruptions and 93% of side-talk right; behaviour follows it:
+71% of the interruptions tagged "for me" are answered (42 clips), none of the 10 tagged otherwise or left untagged, and 6% of the
+194 side-talk lines tagged "not for me". Reading: both versions reach the +50 line, the first training to get there; the
+rearranged targets do the work (the untagged control is already at +51), and the tag's contribution is to turn the decision into a
+readable probability that the behaviour follows, not a higher separation. The cost is on the interruptions: 58–63% answered
+against base's 81–85%, and 29% of those the tag calls "for me" still go unanswered.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
