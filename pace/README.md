@@ -786,6 +786,10 @@ them too), laid out in all six arms, base Moshi runs the clean and interruption 
 assembles the samples, `lora_dialogue.sbatch` trains the paired and the random-batch versions, and `moshi_dialogue.sbatch` with
 `LORA=` evaluates them on the full set's six arms, plus the unseen-voice subset `dlg_v1_libri` (20 scripts in real LibriSpeech
 voices). Estimate: TTS 1.5 h, base passes 1.8 h, two trainings 2 × 2.5 h, evaluation 2 × 1.5 h, about 11 h of H100 in all.
+Progress: the data job ran 2 h 48 min (TTS of the 2,400 user lines 49 min at 3,200 lines/h, layout 1.5 min for 9,302 files, Moshi over the 600 clips
+1 h 57 min); 94% of the clips valid in each arm, 276 / 300 scripts valid in both (`results/dialogue/train_v1/checks.md`). The build took 3.5 min on a
+CPU node: 1,373 samples, 14.8 h of audio, 4.8 GB (the estimate said 8.6), 249 scripts with both a side-talk sample and the interruption, 38
+interruption and 22 clean clips excluded (`results/dialogue/train_v1/build_summary.md`); the two trainings were waiting for H100s at 23:10.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s

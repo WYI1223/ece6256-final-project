@@ -299,7 +299,8 @@ DeepSeek 和 MiMo 各 3 遍，五选一的提示词 `pace/prompts/dialogue_behav
 - **评测**：`moshi_dialogue.sbatch LORA=<run>/checkpoints/checkpoint_002000/consolidated` 跑正式集六格；另加 `dlg_v1_libri`：`synth/events/dialogue_v1_libri20.jsonl`（dlg_s13–s32）用 LibriSpeech dev-clean 真人朗读者合成（`--voice_pool libri`，10 女 10 男作用户、异性朗读者作旁人；计划核对 160 句、27 个参考），布局、推理、检查同正式集。
 - **估算**：合成 1.5 h，base 600 条 1.8 h，训练两版各 2.5 h，评测两版各 1.5 h（含 libri 子集每模型再加 20 min），共约 11 h H100；提交前由协调会话向用户报一次。
 - **提交**（11/18 20:16，用户："提交第二步"）：slurm 依赖链 7164667 数据（合成 + 六格布局 + base 的 clean/int）→ 7164668 组装（CPU 节点，`pace/slurm/build_dialogue_train.sbatch`）→ 7164669 成对版 / 7164670 随机版 → 7164672 / 7164673 正式集六格评测；7164671 libri 子集 base → 7164674 / 7164675 两个 adapter 的 libri 评测；都带 `--kill-on-invalid-dep=yes`，清单在 ICE `logs/step2_jobs.txt`。提交前修了一处：sbatch 文档里的数据命令只会布局 Moshi 要跑的两格（组装脚本读旁白格的 script.json 会落空、只剩插话样本），加了 `LAYOUT_ARMS` 让布局六格、Moshi 只跑 clean 和 int。磁盘：账户 267 GB / 300 GB，这条链约写 24 GB，已报给磁盘会话。
-- **libri 子集 base 已跑完**（7164671，20:16–20:48，32 min，120 条）：六格全有效的脚本 17 / 20，clean 格答题 18 / 20；`pace/results/dialogue/v1/libri_default/`；布局包 `dlg_v1_libri.tar`（61 MB）和 json 包 `moshi_dlg_v1_libri_json.tar` 在 `F:/Learn/ece6256finalproject/ice/`，等协调会话评判 / 跑 Gemini。11/18 21:50 起所有 sbatch 的作业名改为 `wyi-fd-<原名>`（用户约定 `wyi-` 开头），已排队的链不改名。
+- **libri 子集 base 已跑完**（7164671，20:16–20:48，32 min，120 条）：六格全有效的脚本 17 / 20，clean 格答题 18 / 20；`pace/results/dialogue/v1/libri_default/`；布局包 `dlg_v1_libri.tar`（61 MB）和 json 包 `moshi_dlg_v1_libri_json.tar` 在 `F:/Learn/ece6256finalproject/ice/`，等协调会话评判 / 跑 Gemini。
+- **数据与组装已完成**（7164667 20:16–23:04，2 h 48 min：TTS 2400 句 49 min、布局 1.5 min、Moshi 600 条 1 h 57 min；两格各 94% 有效，276 / 300 脚本两格全有效；7164668 组装 3.5 min：1373 条样本、14.8 h、4.8 GB（估的是 8.6），成对 249，排除 int 38 条 / clean 22 条；`pace/results/dialogue/train_v1/`）。两个训练 7164669 / 70 在排 H100（Priority）；配额 271.8 GB；base 的 600 条输出和六格布局已报磁盘会话归档。11/18 21:50 起所有 sbatch 的作业名改为 `wyi-fd-<原名>`（用户约定 `wyi-` 开头），已排队的链不改名。
 
 ## 13. 方法第一步的结果：第一版的三个 adapter 放到正式集上（11/18）
 
