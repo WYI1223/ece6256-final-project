@@ -12,7 +12,7 @@
 #      cost readings -> clip_checks.csv, checks.md). Wavs are KEPT by default (few clips; the labelling page wants the audio).
 # Env (all optional): W, SCRIPTS ($W/synth/events/dialogue_pilot_v1.jsonl), SET (dlg_pilot_v1 -> $W/data/synth/$SET and
 #   $W/runs/moshi_$SET_<cond>), CONDS ("default"; add prefix conditions of PREFIX_CONDS, e.g. "default I1"), PREFIX_CONDS,
-#   LIMIT (first N scripts), HOLD (H seconds between the answer onset and the event; default = script.json, 1.0 since the pilot), HOLDS ("0.5 1.0 2.0":
+#   LIMIT (first N scripts; also caps the Moshi pass at N clips per arm, ids in string order, the same ids in every arm), HOLD (H seconds between the answer onset and the event; default = script.json, 1.0 since the pilot), HOLDS ("0.5 1.0 2.0":
 #   one Moshi pass per value on the same audio, runs/moshi_<SET>_<cond>_h<H>; the pilot sweeps H this way), MAX_WAIT (override of
 #   the script.json wait cap), LEVEL_DB (-16),
 #   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated; the run is
@@ -35,6 +35,10 @@
 #   an adapter on the full set's default condition (the three LoRA mixes of the first set, task pool step 1 of 11/18):
 #   cd $W/logs && SET=dlg_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default REPLY_ARMS="st_unrelated+r_far st_related+r_far" \
 #     LORA=$W/runs/lora_both_v0_s0_6912039/checkpoints/checkpoint_002000/consolidated LORA_TAG=both sbatch -t 02:30:00 $W/pace/slurm/moshi_dialogue.sbatch
+#   seen-script diagnostic (step-2 follow-up, design section 16): an adapter on 60 of its training scripts, six arms, from the
+#   restored dlg_train_v1 layout: cd $W/logs && SET=dlg_train_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default LIMIT=60 KEEP_WAV=0 \
+#     REPLY_ARMS="st_unrelated+r_far st_related+r_far" LORA=<run>/checkpoints/checkpoint_002000/consolidated LORA_TAG=dlg_balanced \
+#     sbatch -t 02:30:00 $W/pace/slurm/moshi_dialogue.sbatch      # run dir runs/moshi_dlg_train_v1_first60_default_lora_<tag>; no LORA = base
 #   pilot:  cd $W/logs && HOLDS="0.5 1.0 2.0" sbatch $W/pace/slurm/moshi_dialogue.sbatch   # 12 scripts x 4 arms x 3 H = 144 clips, about 35 min
 #SBATCH -J wyi-fd-moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
@@ -125,7 +129,7 @@ for h in ${HOLDS:-_}; do
   mkdir -p "$RUN"
   echo "== 3. Moshi over $c${HSUF:+ (H=$h)} -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
   S=$(date +%s)
-  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS || exit 2
+  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM || exit 2
   echo "== inference wall $c: $(( $(date +%s) - S )) s"
   if [ "${NO_ASR:-0}" != "1" ]; then
     echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="

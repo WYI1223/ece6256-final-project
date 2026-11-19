@@ -6,6 +6,10 @@
 #   smoke (memory check, 10 steps): STEPS=10 CKPT_FREQ=10 NAME=lora_dlg_smoke PAIRS=true TRAIN=... sbatch -t 00:30:00 ...
 #   balanced random batches (half interruption, half side-talk; design 11/18 night): two sources with sampling weights,
 #   PAIRS=false NAME=lora_dlg_balanced TRAIN="$W/data/synth/train_dlg_v1/train_int.jsonl:1,$W/data/synth/train_dlg_v1/train_st.jsonl:1" sbatch ...
+#   frame-weighted loss (step-2 follow-up, design section 16; pace/patches/moshi_finetune_frame_weights.py): FW_OUT = weight of the
+#   frames outside [event start - FW_PRE s, max(event end, reply end) + FW_POST s] (1 = off, the default; FW_PRE 1.0, FW_POST 5.0), e.g.
+#   PAIRS=false NAME=lora_dlg_fw01 FW_OUT=0.1 TRAIN="<the balanced sources>" sbatch ...     (FW_OUT=0: loss only inside the window)
+#   The samples' <id>.json need "event" times (synth/scripts/add_event_times.py once per set); the job checks and stops otherwise.
 # Env: TRAIN (required; one jsonl, or a comma-separated list of <jsonl>[:<weight>] sources the way moshi-finetune's train_data takes
 # them: every source shuffled per epoch on its own, each sample drawn from a source with probability weight / sum; PAIRS=true takes
 # one source), NAME, PAIRS (true | false; true applies pace/patches/moshi_finetune_pairs.py to the moshi-finetune checkout
@@ -32,9 +36,10 @@ NAME=${NAME:-lora_dialogue}
 PAIRS=${PAIRS:-false}
 EVAL=${EVAL:-}
 STEPS=${STEPS:-2000}; BATCH=${BATCH:-4}; DUR=${DUR:-60}; LR=${LR:-2e-6}; SEED=${SEED:-0}; CKPT_FREQ=${CKPT_FREQ:-1000}
+FW_OUT=${FW_OUT:-1}; FW_PRE=${FW_PRE:-1.0}; FW_POST=${FW_POST:-5.0}
 DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
 
-echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR"
+echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR FW_OUT=$FW_OUT FW_PRE=$FW_PRE FW_POST=$FW_POST"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo "== train: $TRAIN"
 if [ "$PAIRS" = "true" ]; then
@@ -44,6 +49,11 @@ if [ "$PAIRS" = "true" ]; then
     python "$W/pace/patches/moshi_finetune_pairs.py" "$W/moshi-finetune"
   fi
   python -c "import json,sys,collections; rows=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]; by=collections.defaultdict(lambda:{'int':0,'st':0}); [by[r['pair_id']].__setitem__('int' if r['kind']=='int' else 'st', by[r['pair_id']]['int' if r['kind']=='int' else 'st']+1) for r in rows]; print('== pairs:', sum(v['st'] for v in by.values() if v['int']), 'side-talk samples with an interruption partner over', sum(1 for v in by.values() if v['int']), 'scripts')" "$TRAIN"
+fi
+# the frame-weights patch keeps the stock behaviour at FW_OUT=1, so it is applied once and stays (the config keys need it)
+if ! grep -q "frame_weight_outside: float" "$W/moshi-finetune/finetune/data/args.py"; then
+  echo "== applying pace/patches/moshi_finetune_frame_weights.py to $W/moshi-finetune"
+  python "$W/pace/patches/moshi_finetune_frame_weights.py" "$W/moshi-finetune"
 fi
 RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
 CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
@@ -73,7 +83,20 @@ print(",".join(out))
 PY
 )
 echo "== train_data: $TRAIN"
-sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g" \
+if [ "$FW_OUT" != "1" ]; then
+  python - "$TRAIN" <<'PY' || { echo "FW_OUT=$FW_OUT needs event times in every sample's json: run synth/scripts/add_event_times.py on the set" >&2; exit 3; }
+import json, os, sys
+n = m = 0
+for src in sys.argv[1].split(","):
+    for line in open(src.partition(":")[0]):
+        if line.strip():
+            n += 1
+            m += "event" in json.load(open(os.path.splitext(json.loads(line)["path"])[0] + ".json"))
+print(f"== event times in the alignment json: {m} of {n} samples", file=sys.stderr)
+sys.exit(0 if m == n and n else 3)
+PY
+fi
+sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g" \
     "$W/pace/configs/lora_dialogue.template.yaml" > "$CFG"
 echo "== config: $CFG"; cat "$CFG"
 

@@ -11,6 +11,11 @@ data:
   eval_data: '__EVAL__'
   shuffle: true
   pairs: __PAIRS__
+  # frame-weighted loss (pace/patches/moshi_finetune_frame_weights.py): weight of the frames outside [event start - pre_s,
+  # max(event end, reply end) + post_s]; 1.0 = off, the stock loss (lora_dialogue.sbatch: FW_OUT, FW_PRE, FW_POST)
+  frame_weight_outside: __FW_OUT__
+  frame_weight_pre_s: __FW_PRE__
+  frame_weight_post_s: __FW_POST__
 
 moshi_paths:
   hf_repo_id: "kyutai/moshiko-pytorch-bf16"
