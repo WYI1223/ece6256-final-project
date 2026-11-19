@@ -766,6 +766,14 @@ answers more still (90–96% in every cell, 60 valid scripts per cell) and the i
 separates once told, in words or in its system prompt. The Moshi rows are the baseline the three adapters are compared against (same
 six arms, validity and judges); the PersonaPlex rows were added on 11/18 evening (its paragraph below).
 
+**Unseen-voice subset, judged (2026-11-18 night; `results/dialogue/v1_libri/labels/table_libri.md`, design section 15).** The 20 scripts
+dlg_s13–s32 in real LibriSpeech dev-clean readers (`dlg_v1_libri`, above), same six arms, same panel (DeepSeek + MiMo, one pass each, 600
+calls). Responded, % of valid clips, int / st unrelated / st related / unrelated + reply / related + reply: Moshi default 82 / 74 / 85 / 71 / 68
+(17 valid scripts; the same 20 scripts in synthetic voices 78 / 78 / 82 / 72 / 88); Gemini 3.8 Live default 100 / 80 / 90 / 65 / 65 (synthetic
+100 / 85 / 80 / 62 / 81); Gemini with the system instruction 98 / 10 / 40 / 10 / 18 (synthetic 100 / 18 / 45 / 12 / 20). Judges agree 89–94%.
+The pattern is the full set's, and the differences from the synthetic-voice rows are within the noise of 20 scripts, so the test's finding
+does not rest on the TTS voices. The two step-2 adapters' rows (jobs 7164674 / 7164675) go into the same table when their runs are judged.
+
 **Next on the same set (task pool B0, the owner's three steps of 11/18).** (1) The three first-set adapters (`both`, `lexical_only`,
 `acoustic_only`, 2,000-step checkpoints) over `dlg_v1/default`: their consolidated files were restored to ICE from the local archive on
 11/18 (`runs/lora_<mix>_v0_s0_<job>/checkpoints/checkpoint_002000/consolidated/`, md5-verified; the run dirs had been deleted in the

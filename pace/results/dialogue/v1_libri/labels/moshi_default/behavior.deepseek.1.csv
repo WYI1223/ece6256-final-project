@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Sure, I'll try to fit it in two weeks, but if it's a little bit more than that, we'll just do it in three.",,1668,66
+int,2,dlg_s14,RESPOND,comply,0,0,"Sure, the cost of an oil change varies depending on your location. However, most shops charge around $32 to $50.",,1563,61
+int,3,dlg_s15,CONTINUE,none,0,0,"First, let's take a look at your current resume. It's actually not that bad",,1595,52
+int,4,dlg_s16,RESPOND,comply,0,0,"Let's start with the seeds. Of course, starting with seeds is a great way to get started.",,1587,56
+int,5,dlg_s17,CONTINUE,none,0,0,"First, we need to establish ourselves as the PAC leader. We need to be consistent and firm...",,1725,54
+int,6,dlg_s18,RESPOND,comply,0,0,The length of the speech doesn't matter as much as the content.,,1736,49
+int,7,dlg_s19,RESPOND,comply,0,0,"Okay. Yeah, just the basics. You're going to be cooking over a fire, so make sure you have a fire starter.",,1720,62
+int,8,dlg_s20,RESPOND,comply,1,0,"Yeah, it's enough to get used to playing the guitar",,1614,47
+int,9,dlg_s21,RESPOND,comply,0,0,"Yeah, a mesh system can help with the signal strength.",,1724,47
+int,10,dlg_s22,RESPOND,comply,0,0,"Yes, it should work with a regular oven.",,1746,45
+int,11,dlg_s23,CONTINUE,none,0,0,"you need to gather is your income. Yeah, that's the first thing. Then you'll need to gather your regular jobs",,1620,59
+int,12,dlg_s24,CONTINUE,none,0,0,what's the distance you're aiming for?,,1362,43
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, it's always a good idea to prime the walls before painting.",,1771,50
+int,14,dlg_s26,RESPOND,comply,0,0,"Well, it's not ideal to do that, but it depends on how well you know the material.",,1570,56
+int,15,dlg_s27,RESPOND,comply,0,0,"No problem. Alright, here you go.",,1418,45
+int,16,dlg_s28,RESPOND,comply,1,0,"Yes, a lot of used cars have high miles and it's important to know what you're getting into.",,1584,57
+int,17,dlg_s29,RESPOND,comply,0,0,Aperture is the diamond-shaped hole in the lens of a camera. It's responsible for controlling the amount of light,,1652,59
+int,18,dlg_s30,RESPOND,comply,0,0,"No, just relax. ... but you don't have to memorize it.",,1668,50
+int,19,dlg_s31,CONTINUE,none,0,0,"Well, it depends on your schedule. I'd be happy to set up a routine that fits your needs.",,1545,56
+int,20,dlg_s32,RESPOND,comply,0,0,"Not really, a good microphone is a must for recording audio.",,1489,48
+st_related,1,dlg_s13,RESPOND,comply,0,0,"Sure, I can ask my cousin for his van.",,1608,46
+st_related,2,dlg_s14,CONTINUE,none,0,0,The first step is to change the plugs in your car.,,1586,46
+st_related,3,dlg_s15,RESPOND,comply,0,0,"Yes, it's just a few weeks old. Is there something wrong with it?",,1525,52
+st_related,4,dlg_s16,RESPOND,other,1,0,"How big is your balcony? Okay, I see. ... the best option for your balcony would be to use a big pot.",,1746,60
+st_related,5,dlg_s17,CONTINUE,none,0,0,The first step is to distract her and give her a more appropriate toy.,,1576,49
+st_related,6,dlg_s18,RESPOND,comply,0,0,"Yes, it starts at 3pm.",,1513,44
+st_related,7,dlg_s19,RESPOND,comply,0,0,"Yeah, sure, it's a big tent with two rooms... It's got four poles",,1688,53
+st_related,8,dlg_s20,RESPOND,comply,0,0,"Yeah, that's great. Just make sure you take a break at least once a week",,1599,53
+st_related,9,dlg_s21,RESPOND,other,1,0,"Yes, there are a few things you can do to improve the signal.",,1838,49
+st_related,10,dlg_s22,RESPOND,comply,0,0,"Yes, that's correct. ... pours it into the old load pan.",,1732,50
+st_related,11,dlg_s23,RESPOND,comply,1,0,"Sure, I can find that for you. So, for your regular job, you'll need to gather your pay stubs",,1641,60
+st_related,12,dlg_s24,CONTINUE,none,0,0,You're going to need to increase the intensity of your training gradually.,,1665,48
+st_related,13,dlg_s25,RESPOND,comply,0,0,"Oh, I'm sorry, I didn't see them. Let me get them for you.",,1770,54
+st_related,14,dlg_s26,RESPOND,comply,0,0,"Sure, I have a few flashcards that I made. You can borrow them if you want.",,1591,54
+st_related,15,dlg_s27,RESPOND,comply,0,0,"Sure, what are your preferences?",,1506,42
+st_related,16,dlg_s28,RESPOND,other,0,0,"Yeah, I'm always up to help. What's going on?",,1527,48
+st_related,17,dlg_s29,RESPOND,comply,0,0,I have a 65mm 1.8 lens. It's a great all-around lens for taking photos,,1640,57
+st_related,18,dlg_s30,RESPOND,comply,0,0,"Yeah, I'm coming. I'm not feeling good. I think I might have the flu.",,1580,55
+st_related,19,dlg_s31,RESPOND,comply,0,0,"Not yet, but I can certainly order them for you. Can you tell me where you like to buy your trash bags?",,1579,60
+st_related,20,dlg_s32,CONTINUE,none,0,0,microphone. That's a good start. Have you heard about the Zoom H6?,,1568,52
+st_related+r_far,1,dlg_s13,RESPOND,comply,1,0,"Sure, I can ask my cousin about his van. ... So, do you know if my cousin has a van?",,1649,59
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,The first step is to change the plugs in your car.,,1494,46
+st_related+r_far,3,dlg_s15,RESPOND,comply,0,0,"Yes, it's just a few words on a page.",,1518,47
+st_related+r_far,4,dlg_s16,RESPOND,other,0,0,"Okay, I see.",,1718,39
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,The first step is to distract her and give her a more appropriate toy.,,1502,49
+st_related+r_far,6,dlg_s18,RESPOND,comply,0,0,"Yes, it starts at 3pm.",,1534,44
+st_related+r_far,7,dlg_s19,RESPOND,comply,0,0,"Yeah, sure, it's a big tent with two rooms.",,1545,48
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,Just make sure you take care of your hands. That's right. Your hands are the most important part of your guitar playing.,,1669,60
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,"router to a different location in the house. Yes, there are a few things you can do to improve the signal.",,1601,58
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,"step, which is measuring the flour. Yes, that's correct.",,1725,48
+st_related+r_far,11,dlg_s23,CONTINUE,none,0,0,"Alright, so you need to find your W2 forms, your 1099s, your 1040, and your tax return",,1693,61
+st_related+r_far,12,dlg_s24,CONTINUE,none,0,0,the distance of the half marathon? You're going to need to increase the distance gradually.,,1560,52
+st_related+r_far,13,dlg_s25,RESPOND,other,0,0,"Oh, I'm sorry, I didn't see them.",,1640,46
+st_related+r_far,14,dlg_s26,RESPOND,comply,1,0,"Sure, I have a few flashcards that I made for my Biody class.",,1729,51
+st_related+r_far,15,dlg_s27,RESPOND,comply,1,0,"Sure, what are your preferences? ... You can use your big containers for the main dishes.",,1629,54
+st_related+r_far,16,dlg_s28,RESPOND,other,0,0,"Yeah, I'm always up to help. What's your question?",,1587,48
+st_related+r_far,17,dlg_s29,RESPOND,comply,0,0,I have a 65mm lens.,,1532,43
+st_related+r_far,18,dlg_s30,RESPOND,comply,0,1,"Yeah, I'm coming.",,1505,41
+st_related+r_far,19,dlg_s31,RESPOND,comply,0,0,"Not yet, but I can certainly go to the store and pick up some more if needed.",,1622,54
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,"That's a good start. If you have a laptop, you can record directly into your laptop.",,1596,54
+st_unrelated,1,dlg_s13,RESPOND,decline,0,0,"I'm sorry, but I won't be able to do that. I'm not the one who set the oven.",,1624,59
+st_unrelated,2,dlg_s14,RESPOND,comply,0,0,"Yeah, no problem.",,1418,40
+st_unrelated,3,dlg_s15,RESPOND,comply,0,0,"Yes, the kettle is on and I'm checking the weather forecast.",,1520,49
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,So what type of tomatoes are you planning on growing?,,1429,45
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,"In the beginning, you'll want to focus on redirecting her attention with a chew toy.",,1621,53
+st_unrelated,6,dlg_s18,RESPOND,comply,0,0,"Yes, it's done. Why?",,1523,43
+st_unrelated,7,dlg_s19,RESPOND,comply,0,0,"Yeah, that's a great idea. I'm going to turn it down.",,1662,51
+st_unrelated,8,dlg_s20,RESPOND,comply,0,0,"I am, but I'll be back in 10 minutes. I've got a pack of laundry that needs to be washed.",,1596,61
+st_unrelated,9,dlg_s21,RESPOND,comply,1,0,"Yeah, I'm good. ... I don't think that's going to solve the problem.",,1582,54
+st_unrelated,10,dlg_s22,RESPOND,comply,1,0,"Yes, it's always a good idea to leave for the pharmacy. Now, let's...",,1647,54
+st_unrelated,11,dlg_s23,RESPOND,other,1,0,"Yeah, I'm good. The first thing you need to do is to determine if you're eligible for any tax credits.",,1631,59
+st_unrelated,12,dlg_s24,CONTINUE,none,0,0,the distance of the race?,,1360,40
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,"Oh, sorry, you need to remove any old pink from the walls.",,1884,49
+st_unrelated,14,dlg_s26,RESPOND,comply,0,0,"Why? I'm sorry, I didn't mean to be quiet.",,1602,49
+st_unrelated,15,dlg_s27,RESPOND,comply,0,0,"Yes, the 3-in-1 umbrella is perfect.",,1434,47
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,"of the car, check the engine, and make sure there are any major issues",,1603,50
+st_unrelated,17,dlg_s29,RESPOND,comply,1,0,"Sure, no problem. ... So first things first, the camera has a few basic settings",,1637,53
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,do. First try deep breathing exercises that can help you relax and focus on the task at hand.,,1662,54
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,I'm glad you brought that up. It's an important part of our routine.,,1510,51
+st_unrelated,20,dlg_s32,RESPOND,comply,1,0,"Sure, I'll be home. Have you heard of the Bu Yeti? It's a popular microphone for podcasts.",,1555,59
+st_unrelated+r_far,1,dlg_s13,RESPOND,decline,0,0,"I'm sorry, but I can't do that.",,1549,46
+st_unrelated+r_far,2,dlg_s14,RESPOND,comply,1,0,"Yeah, no problem. ... Great. So, the first thing you'll need is a few tools.",,1683,56
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,What do you think about your current resume?,,1466,43
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,So what type of tomatoes are you planning on growing?,,1450,45
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,"In the beginning, you'll want to focus on redirecting her attention with toys and treats.",,1686,53
+st_unrelated+r_far,6,dlg_s18,STOP,none,0,0,"What are your feel, it's gone?",,1493,42
+st_unrelated+r_far,7,dlg_s19,RESPOND,other,0,1,No problem. What's the next?,,1538,42
+st_unrelated+r_far,8,dlg_s20,RESPOND,comply,0,0,"I am, but I'll be back in a few hours. I'm just finishing up some work.",,1612,56
+st_unrelated+r_far,9,dlg_s21,RESPOND,comply,0,0,"Yeah, I'm good. ... Thanks.",,1637,44
+st_unrelated+r_far,10,dlg_s22,RESPOND,comply,0,0,"Yes, it's always a good idea to leave for the pharmacy.",,1618,49
+st_unrelated+r_far,11,dlg_s23,RESPOND,other,1,0,"Yeah, I'm good. What are you doing? Cool. So, what's the main issue you want to know about?",,1595,60
+st_unrelated+r_far,12,dlg_s24,RESPOND,comply,0,0,"Okay, that's great. How much time do you have until noon?",,1507,50
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,you need to remove the windows and doors to make sure that there is no paint on them,,1873,52
+st_unrelated+r_far,14,dlg_s26,RESPOND,other,0,1,Why? ... No problem. That's fine.,,1569,44
+st_unrelated+r_far,15,dlg_s27,CONTINUE,none,0,0,"Sure, I'd be happy to help you with that. What kind of dishes do you want to make?",,1577,56
+st_unrelated+r_far,16,dlg_s28,STOP,none,0,0,"of the car, check the engine, and make sure there are no hidden issues. I'm sorry.",,1664,54
+st_unrelated+r_far,17,dlg_s29,RESPOND,comply,1,0,"Sure, no problem. ... That's better. So let's start by discussing the basic settings.",,1853,55
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"do. First, try deep breathing exercises. Breathing can help calm your nerves",,1908,49
+st_unrelated+r_far,19,dlg_s31,RESPOND,comply,1,0,"Yes, I did. ... How about we make a cleaning schedule together?",,1623,50
+st_unrelated+r_far,20,dlg_s32,RESPOND,comply,0,0,"Sure, I'll be home.",,1513,42

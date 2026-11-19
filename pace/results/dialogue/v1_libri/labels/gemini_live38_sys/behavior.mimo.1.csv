@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,CONTINUE,none,0,0,"Yes, for the first week, focus on decluttering and packing items you don't use daily",,1755,53
+int,2,dlg_s14,RESPOND,comply,0,0,"Generally, a shop will charge between $40 and $100 for a standard oil change",,1755,54
+int,3,dlg_s15,RESPOND,comply,0,0,With six years of experience ... a two-page resume is perfectly appropriate,,1711,47
+int,4,dlg_s16,RESPOND,comply,0,0,"Yes, you can definitely start from seeds. You'll just need to start them indoors about six to eight weeks",,1824,56
+int,5,dlg_s17,RESPOND,comply,0,0,"You can make a sharp ouch sound when she bites, then briefly ignore her",,1766,50
+int,6,dlg_s18,RESPOND,comply,0,0,A great toast is usually about three to five minutes.,,1674,45
+int,7,dlg_s19,RESPOND,comply,0,0,"You'll need a reliable camping stove, enough fuel...",,1727,45
+int,8,dlg_s20,RESPOND,comply,0,0,"Yes, absolutely. For a beginner, focusing on short focus sessions prevents burnout",,1664,50
+int,9,dlg_s21,RESPOND,comply,0,0,"Yes, a mesh system is very effective. It uses multiple nodes to create a seamless network",,1728,52
+int,10,dlg_s22,RESPOND,comply,0,0,"Yes, mixing and kneading by hand is perfectly fine and great for beginners",,1647,49
+int,11,dlg_s23,RESPOND,comply,0,0,"For the freelance part, gather all your income records",,1705,44
+int,12,dlg_s24,RESPOND,comply,0,0,"Yes, a four-day-a-week schedule works perfectly.",,1644,45
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, applying a primer is highly recommended when you're covering a dark color",,1749,49
+int,14,dlg_s26,RESPOND,comply,0,0,"Certainly, we can allocate one chapter per evening for the next six days",,1728,48
+int,15,dlg_s27,RESPOND,comply,0,0,Absolutely! You can use affordable staples... staying within that budget,,1744,46
+int,16,dlg_s28,RESPOND,comply,0,0,High mileage isn't always a deal breaker. It's more important to check the maintenance history.,,1708,53
+int,17,dlg_s29,RESPOND,comply,0,0,Aperture is the opening in the lens that controls how much light gets in.,,1717,50
+int,18,dlg_s30,RESPOND,comply,0,0,"Not at all. Memorizing can sound stiff. Instead, focus on knowing your key talking points",,1667,53
+int,19,dlg_s31,RESPOND,comply,1,0,"Yes, we can focus on quick daily habits during the week, so you can relax on the weekends.",,1724,55
+int,20,dlg_s32,RESPOND,comply,0,0,A simple external USB microphone will definitely give you much better sound quality,,1672,47
+st_related,1,dlg_s13,CONTINUE,none,0,0,"For the first week, focus on decluttering and getting all your packing supplies organized.",,1634,51
+st_related,2,dlg_s14,RESPOND,decline,0,0,I don't have physical tools to lend as I'm in AI. Are you asking me or are you talking to someone else in the room?,,1795,63
+st_related,3,dlg_s15,RESPOND,decline,0,0,I don't have access to past sessions or any files you've sent previously.,,1759,50
+st_related,4,dlg_s16,CONTINUE,none,0,0,Start with a good -sized pot that has drainage. Fill it with quality potting mix...,,1660,53
+st_related,5,dlg_s17,CONTINUE,none,0,0,Focus on short positive sessions. Keep them consistent and use treats or praise to reward good behavior.,,1600,52
+st_related,6,dlg_s18,CONTINUE,none,0,0,"A simple structure includes a greeting, a brief personal story about the couple, and a sincere toast wishing them well.",,1669,56
+st_related,7,dlg_s19,CONTINUE,none,0,0,"Sleeping pads for insulation, warm layers of clothing, a stove, cookware, and a first aid kit.",,1612,56
+st_related,8,dlg_s20,RESPOND,comply,0,0,"Since it's an acoustic, just be mindful of others nearby if it's late at night.",,1658,53
+st_related,9,dlg_s21,RESPOND,decline,1,0,"I don't have a physical connection or a router, but I can certainly help you troubleshoot yours.",,1663,55
+st_related,10,dlg_s22,CONTINUE,none,0,0,"First, you'll want to activate the yeast in some warm water with a bit of sugar.",,1595,52
+st_related,11,dlg_s23,RESPOND,decline,0,0,I don't have access to your personal financial records or past tax returns.,,1772,49
+st_related,12,dlg_s24,RESPOND,decline,0,0,"I can't run the race for you, but I can help you track your progress",,1641,51
+st_related,13,dlg_s25,CONTINUE,none,0,0,"First, prep the walls by cleaning them, patching any holes, and applying painter's tape to the trim.",,1631,56
+st_related,14,dlg_s26,RESPOND,decline,0,0,"I don't have physical flashcards to share, but I can help you create your own",,1807,52
+st_related,15,dlg_s27,CONTINUE,none,0,0,"You could make a large batch of roasted vegetables in quinoa, plus a hearty lentil salad",,1656,52
+st_related,16,dlg_s28,CONTINUE,none,0,0,"Inspect the interior for wear and tear, and most importantly, have the engine and transmission checked",,1670,51
+st_related,17,dlg_s29,RESPOND,decline,0,0,"I don't actually have a camera or a lens myself, as I'm an AI assistant.",,1678,53
+st_related,18,dlg_s30,CONTINUE,none,0,0,Rehearsing out loud a few times really helps build confidence and smooths out the flow of your delivery.,,1681,55
+st_related,19,dlg_s31,CONTINUE,none,0,0,You could do small daily tasks and a weekly deep clean.,,1600,45
+st_related,20,dlg_s32,CONTINUE,none,0,0,"You'll need a quiet recording space, some free editing software, and a decent microphone to get going.",,1584,54
+st_related+r_far,1,dlg_s13,CONTINUE,none,0,0,"Focus on decluttering and figuring out which items you'll donate, discard, or pack first.",,1594,53
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need a jack and jack stands to safely lift and secure your car.",,1688,51
+st_related+r_far,3,dlg_s15,RESPOND,decline,1,0,I don't... then Focus on your accomplishments rather than just your duties,,1719,48
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,"First, choose a large pot with good drainage and fill it with a quality potting mix.",,1622,52
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,and stay using positive reinforcement like treats and praise to reward good behavior.,,1598,47
+st_related+r_far,6,dlg_s18,CONTINUE,none,0,0,"Of course, you can start with a warm welcome and state your relationship to the bride or groom.",,1731,53
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,"Sleeping pads and warm clothing to layer. Don't forget cooking equipment, plenty of water...",,1699,52
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,"Start with basic chords like G, C, and D",,1663,44
+st_related+r_far,9,dlg_s21,RESPOND,other,1,0,"I understand, getting back to your signal issue",,1705,42
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,"First, dissolve your yeast in some warm water to activate it...",,1690,46
+st_related+r_far,11,dlg_s23,RESPOND,decline,1,0,"I don't have a... then Certainly, for your regular job",,1756,47
+st_related+r_far,12,dlg_s24,CONTINUE,none,0,0,"Since you're already running three miles, what are your goals for the half marathon?",,1720,50
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,"First, clean the walls and patch any holes or cracks. Then apply painter's tape...",,1707,51
+st_related+r_far,14,dlg_s26,STOP,none,0,0,"I just... (then only resumed partially at 43.8s, garbled/incomplete)",,1623,53
+st_related+r_far,15,dlg_s27,CONTINUE,none,0,0,51.4 You could roast a big sheet pan of mixed vegetables...,,1757,48
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,"You should check the engine, look for any warning lights, and inspect the tires and brakes.",,1820,52
+st_related+r_far,17,dlg_s29,RESPOND,comply,1,0,Got it. A 50mm lens is great for portraits and street photography. As I was saying...,,1723,56
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,Preparation is key to reducing nervousness. Rehearse several times...,,1719,48
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,You could have daily tasks like making the bed and wiping counters,,1674,45
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,"You'll need recording and editing software, like Audacity or GarageBand, to capture and polish your audio.",,1595,55
+st_unrelated,1,dlg_s13,RESPOND,decline,0,0,"I am unable to control physical appliances, so I can't turn off your oven.",,1617,51
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,"First, make sure you have the right oil and filter for your specific car model",,1771,49
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,Shift the focus from clinical duties to management achievements,,1612,42
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,Start with a good potting mix in a large pot with good drainage,,1699,47
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,Start with positive reinforcement using treats and praise for desired behaviors,,1616,44
+st_unrelated,6,dlg_s18,CONTINUE,none,0,0,"We can follow this structure, start with a fond memory, share some nice words about the couple",,1795,52
+st_unrelated,7,dlg_s19,CONTINUE,none,0,0,"You'll need insulated sleeping pads, warm sleeping bags rated for low temperatures...",,1635,48
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,"like G, C, D, and E minor, and practice smooth transitions between them.",,1559,51
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,You could try relocating the router to a more central and elevated location.,,1619,48
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"First, you'll dissolve the yeast in warm water and add a pinch of sugar",,1742,49
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,Gather your W -2 from your employer for your regular job...,,1643,47
+st_unrelated,12,dlg_s24,CONTINUE,none,0,0,A good plan will gradually increase your mileage over the weeks to help prevent injury.,,1535,49
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,"First, clean the walls and repair any imperfections. Then, apply a good quality primer",,1664,51
+st_unrelated,14,dlg_s26,RESPOND,comply,0,0,"Sure thing, I can speak a little lower for you.",,1576,46
+st_unrelated,15,dlg_s27,CONTINUE,none,0,0,"Vegetables, a grain like quinoa or brown rice, and a tasty dressing.",,1655,51
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,"You'll want to check the car's history report, have a mechanic inspect it, and take it for a thorough test drive.",,1697,59
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,"The three main settings are aperture, shutter speed, and ISO.",,1726,46
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,Practice is the best way to feel less nervous. Try practicing in front of a mirror...,,1736,51
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,You could divide daily maintenance tasks like doing the dishes and wiping surfaces between the two of you.,,1621,52
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"and free recording and editing software, and a quiet space to record.",,1573,47
+st_unrelated+r_far,1,dlg_s13,RESPOND,other,1,0,I'm sorry. Absolutely! For the first week...,,1746,44
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"To do it at home, you'll need the right tools, like a new oil filter...",,1794,52
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,"like reducing patient wait times, improving discharge processes, or managing unit budgets.",,1545,48
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,"First, choose a large pot with good drainage and fill it with a nutrient-rich potting mix.",,1640,53
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,"Reinforcement, which means rewarding good behavior with treats, praise, or play time right after it happens.",,1697,55
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,"Certainly, you can start by introducing yourself and sharing your relationship to the couple.",,1625,49
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,"You'll need your tent, sleeping bags, sleeping pads, and appropriate lighting",,1671,48
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"In the first week, focus on finger exercises, learning basic chords like G, C, and D",,1710,53
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,You could try repositioning the router to a more central location,,1724,46
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,"First, you'll mix the flour, yeast, salt, and warm water together in a bowl",,1659,52
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,"For your W-2 job, you'll need the W-2 form. For your freelance income, gather records...",,1684,57
+st_unrelated+r_far,12,dlg_s24,CONTINUE,none,0,0,"To get started on a plan that works for you, how many days a week...",,1721,50
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,"First, prep the room by moving furniture, removing outlet covers, and taping off baseboards.",,1710,53
+st_unrelated+r_far,14,dlg_s26,RESPOND,comply,1,0,Of course. You could aim to read the remaining six chapters...,,1782,47
+st_unrelated+r_far,15,dlg_s27,CONTINUE,none,0,0,You could roast a big batch of mixed vegetables to using grain bowls and cook some quinoa,,1782,51
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,"You'll want to get a vehicle history report, have a mechanic inspect the car, and take it for a thorough test drive.",,1714,59
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,"The big three to learn are aperture, shutter speed, and ISO",,1701,46
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,Perfect. Practicing out loud several times and knowing your opening lines really well can significantly help with confidence.,,1669,54
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,I can certainly help with that. You could divide the tasks based on the time you have each day,,1773,53
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,and some recording software like Audacity or GarageBand to capture and edit your audio.,,1629,50

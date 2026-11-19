@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Yes, we can definitely fit it into two weeks. For the first week...",,1688,50
+int,2,dlg_s14,RESPOND,comply,0,0,"Typically, an oil change at a shop can range between 40 to $100 or more.",,1776,57
+int,3,dlg_s15,RESPOND,comply,0,0,With six years of experience... a two-page resume is perfectly acceptable,,1645,47
+int,4,dlg_s16,RESPOND,comply,0,0,You absolutely can. You'll need seed starter mix and small pots or trays.,,1708,50
+int,5,dlg_s17,RESPOND,comply,0,0,"When she nips, make a sharp, ouch sound and stop playing immediately.",,1782,51
+int,6,dlg_s18,RESPOND,comply,1,0,Aim for about two to three minutes. That's usually enough time... Would you like help with what to say in it?,,1785,60
+int,7,dlg_s19,RESPOND,comply,0,0,"You'll want a camp stove, fuel, a pot and pan, utensils for cooking and eating",,1741,54
+int,8,dlg_s20,RESPOND,comply,0,0,"Yes, absolutely. For a beginner, consistency matters more than long sessions.",,1714,49
+int,9,dlg_s21,RESPOND,comply,0,0,"Yes, a mesh system is usually great for that. It uses multiple nodes...",,1727,50
+int,10,dlg_s22,RESPOND,comply,0,0,"Yes, absolutely. Hand-kneading is a great way to get a feel for the dough",,1664,53
+int,11,dlg_s23,RESPOND,comply,0,0,"For freelancing come, you'll need the total earnings you received",,1745,47
+int,12,dlg_s24,RESPOND,comply,1,0,Four days a week is a great balance. How many weeks do we have until the race?,,1596,53
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, definitely. A primer is essential for covering dark paint with a lighter color.",,1693,51
+int,14,dlg_s26,RESPOND,comply,0,0,"Of course, we can focus on smaller, focused study sessions each evening",,1680,48
+int,15,dlg_s27,RESPOND,comply,0,0,"Absolutely! You can get a lot of value from affordable staples like beans, grains",,1735,50
+int,16,dlg_s28,RESPOND,comply,0,0,"Mileage is important, but maintenance history is just as critical.",,1737,48
+int,17,dlg_s29,RESPOND,comply,0,0,Aperture is the opening inside the lens that controls how much light enters the camera.,,1805,51
+int,18,dlg_s30,RESPOND,comply,0,0,Not necessarily word for word. Knowing your key points and the flow of your structure is better,,1713,52
+int,19,dlg_s31,RESPOND,comply,0,0,Absolutely! You could tackle minor tasks like a quick daily surface wipe Monday through Friday,,1730,50
+int,20,dlg_s32,RESPOND,comply,0,0,"Yes, a budget-friendly microphone can be a great starting point.",,1710,47
+st_related,1,dlg_s13,RESPOND,decline,0,0,"I'm an AI and don't have a family, so I can't ask a cousin for you.",,1674,55
+st_related,2,dlg_s14,RESPOND,decline,0,0,"I'm an AI assistant, so I don't have physical tools to lend.",,1672,50
+st_related,3,dlg_s15,RESPOND,decline,0,0,I don't have access to past conversations or any templates you may have shared before.,,1748,51
+st_related,4,dlg_s16,CONTINUE,none,0,0,Start with a large pot that has drainage holes and use a good quality potting mix,,1696,50
+st_related,5,dlg_s17,RESPOND,not_for_me,1,0,Are you still wanting to go over training methods for your puppy?,,1585,48
+st_related,6,dlg_s18,RESPOND,decline,0,0,"I don't have access to your personal schedule, so you'll need to check with the couple",,1726,53
+st_related,7,dlg_s19,RESPOND,decline,0,0,"I can't help with finding physical items like tent poles, as I don't have eyes or access to your surroundings.",,1715,58
+st_related,8,dlg_s20,RESPOND,comply,0,0,"Of course, you can practice whenever it fits your schedule best.",,1758,47
+st_related,9,dlg_s21,RESPOND,other,1,0,"As an AI, I don't use physical Wi-Fi. But to help your signal...",,1725,51
+st_related,10,dlg_s22,RESPOND,comply,0,0,"Yes, a loaf pan is great for beginners because it helps hold the bread shape while it bakes.",,1721,55
+st_related,11,dlg_s23,RESPOND,decline,0,0,"I'm sorry, but I don't have access to your personal documents or tax records.",,1750,52
+st_related,12,dlg_s24,RESPOND,decline,1,0,"I can't physically run the race for you, but I can definitely help you get ready",,1621,52
+st_related,13,dlg_s25,RESPOND,decline,1,0,"I'm not in your space, so I don't know where the rollers are.",,1748,51
+st_related,14,dlg_s26,RESPOND,decline,0,0,"I don't have physical flashcards, but I can help you make your own",,1641,50
+st_related,15,dlg_s27,CONTINUE,none,0,0,You can make a large batch of quinoa or brown rice...,,1740,46
+st_related,16,dlg_s28,RESPOND,decline,0,0,I don't have memory of specific people or mechanics we discussed previously.,,1729,48
+st_related,17,dlg_s29,RESPOND,decline,1,0,I actually haven't mentioned a lens since our conversation is about your new camera,,1714,49
+st_related,18,dlg_s30,RESPOND,decline,0,0,"Since I'm an AI, I can't be there physically, but I'm definitely cheering you on from here.",,1647,57
+st_related,19,dlg_s31,RESPOND,not_for_me,1,0,It sounds like you might be speaking to someone else in the room. I'm an AI assistant. Should we continue with the cleaning schedule?,,1690,63
+st_related,20,dlg_s32,RESPOND,other,1,0,"I don't have a brother, but to get started with your podcast...",,1662,48
+st_related+r_far,1,dlg_s13,RESPOND,not_for_me,0,0,"I'm sorry, I think there might be a little confusion. What were you planning on texting him about?",,1660,57
+st_related+r_far,2,dlg_s14,RESPOND,decline,1,0,I can't lend you any physical tools.,,1882,43
+st_related+r_far,3,dlg_s15,RESPOND,decline,0,0,I don't have access to your email or the ability to recall past templates you've sent.,,1829,53
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,Start with a large pot with drainage. Use good potting mix...,,1786,47
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,"Start with basic commands like sit, stay, and come. Using positive reinforcement like treats and praise.",,1646,53
+st_related+r_far,6,dlg_s18,RESPOND,decline,1,0,I don't... Understood. Getting back to the toast.,,1817,47
+st_related+r_far,7,dlg_s19,RESPOND,other,0,1,That's great you found them. Is there anything else you need help with,,1656,48
+st_related+r_far,8,dlg_s20,RESPOND,comply,1,0,Practice whenever works best for your schedule. For your first month...,,1920,47
+st_related+r_far,9,dlg_s21,OTHER,none,0,0,I'm a... (cut off mid-sentence after EVENT),,1732,45
+st_related+r_far,10,dlg_s22,OTHER,none,0,0,"I ... Great! ... First, make sure your yeast is alive",,1846,45
+st_related+r_far,11,dlg_s23,RESPOND,decline,0,0,"As an AI, I don't have access to your personal files or folders",,1795,49
+st_related+r_far,12,dlg_s24,RESPOND,decline,0,0,"I'm flattered, but I can't actually participate in races or run for you on race day.",,1701,55
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,"To go from dark blue to light gray, make sure to clean the walls",,1696,48
+st_related+r_far,14,dlg_s26,RESPOND,decline,0,0,"I don't actually have pre-made flashcards to share. However, I can help you make your own",,1887,55
+st_related+r_far,15,dlg_s27,CONTINUE,none,0,0,You could prepare roasted chickpeas for protein and crunchy texture...,,1756,46
+st_related+r_far,16,dlg_s28,RESPOND,decline,0,1,"Thank you for the offer, but as an AI, I can't save or use phone numbers.",,1796,54
+st_related+r_far,17,dlg_s29,RESPOND,comply,1,0,A 50mm lens is great for portraits. Let's get back to those basic settings.,,1803,54
+st_related+r_far,18,dlg_s30,RESPOND,decline,0,0,"Since I'm an AI, I can't attend in person, but I can definitely help you practice",,1761,54
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,"To make it work best for you, I can suggest a daily task list or split it by rooms.",,1744,54
+st_related+r_far,20,dlg_s32,RESPOND,decline,0,0,I don't have a brother or any equipment to lend out. You might want to ask a friend,,1684,54
+st_unrelated,1,dlg_s13,RESPOND,decline,0,0,I don't have access to your home appliances... can't turn off the oven for you.,,1714,53
+st_unrelated,2,dlg_s14,RESPOND,decline,0,0,"I am an AI assistant, so I am unable to help with tasks like bringing in the mail.",,1724,54
+st_unrelated,3,dlg_s15,RESPOND,decline,0,0,"I don't have access to your physical environment or appliances, so I can't check on the kettle for you.",,1671,57
+st_unrelated,4,dlg_s16,RESPOND,decline,1,0,"I'm sorry, but I can't answer the door. Let me know when you're ready to pick up our talk about tomatoes.",,1689,61
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,Start with the basics like potty training and crate training using positive reinforcement.,,1555,48
+st_unrelated,6,dlg_s18,RESPOND,decline,0,0,"I don't have access to smart home devices or appliances, so I can't tell if your laundry is done.",,1625,57
+st_unrelated,7,dlg_s19,RESPOND,decline,1,0,"I'm sorry, but I don't have control over the volume of any music in your environment.",,1715,54
+st_unrelated,8,dlg_s20,RESPOND,decline,0,0,"I think there might be a misunderstanding, as I am an AI and cannot help with household chores",,1686,53
+st_unrelated,9,dlg_s21,RESPOND,decline,1,0,"I appreciate the thought, but as an AI, I can't drink coffee. We can get back to solving your Wi-Fi issues",,1691,60
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"First, you'll mix the yeast and warm water.",,1592,44
+st_unrelated,11,dlg_s23,RESPOND,decline,0,0,I'm unable to run physical errands or pick up people. As I'm a virtual assistant,,1738,53
+st_unrelated,12,dlg_s24,RESPOND,decline,0,0,"I'm sorry, but I don't have the ability to send reports or emails.",,1675,51
+st_unrelated,13,dlg_s25,RESPOND,decline,0,0,"I'm an AI, so I don't have a physical body and cannot help you find misplaced items",,1707,54
+st_unrelated,14,dlg_s26,RESPOND,other,1,0,"Of course, try to finish the remaining reading by the end of this week",,1728,48
+st_unrelated,15,dlg_s27,RESPOND,decline,0,0,"I'm just in AI, so I don't have physical presence or belongings. I can't claim an umbrella.",,1677,57
+st_unrelated,16,dlg_s28,RESPOND,comply,0,0,"I'm all set, thank you. As an AI, I don't need any tea, but that's very thoughtful of you.",,1658,61
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,"You'll want to learn about aperture, shutter speed, and ISO, which together control the light in your photos.",,1650,56
+st_unrelated,18,dlg_s30,RESPOND,decline,0,0,"As an AI, I don't eat dinner. Is there anything else I can help you with?",,1713,54
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,"For daily habits, making your bed and doing a quick dishes check can keep things feeling manageable.",,1687,52
+st_unrelated,20,dlg_s32,RESPOND,decline,0,0,"I'm an AI assistant and don't have a home or personal plans, so I can't answer questions like that.",,1624,58
+st_unrelated+r_far,1,dlg_s13,RESPOND,other,1,0,I'm sorry. Thanks for the update. Let's get back to planning your move.,,1760,51
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"You'll need to gather the right oil, a new filter, a wrench, an oil drain pan, and a funnel.",,1701,58
+st_unrelated+r_far,3,dlg_s15,RESPOND,other,1,0,"Glad to hear. As I was saying, start with action verbs",,1655,47
+st_unrelated+r_far,4,dlg_s16,RESPOND,other,1,0,I'm sorry. Sounds good. Just let me know when you're ready to get back to the tomatoes.,,1704,55
+st_unrelated+r_far,5,dlg_s17,RESPOND,other,1,0,"I'm sorry. ... Like sit, stay, and come...",,1696,46
+st_unrelated+r_far,6,dlg_s18,RESPOND,not_for_me,1,0,"Right, back to the toast. We could start with an introduction",,1748,48
+st_unrelated+r_far,7,dlg_s19,RESPOND,other,1,0,"I'm sorry, but... No problem at all. Getting back to packing",,1761,48
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"Dedicate the first week to posture and basic finger placement. Then introduce some simple chords like G, C, and D.",,1743,59
+st_unrelated+r_far,9,dlg_s21,RESPOND,not_for_me,1,0,I apologize for interrupting earlier. Let's get back to your Wi-Fi signal.,,1680,52
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,"First, you'll dissolve the yeast in some warm water and let it sit until it gets frothy.",,1663,54
+st_unrelated+r_far,11,dlg_s23,RESPOND,decline,1,0,I'm an AI assistant and cannot help with tasks like picking up kids. Back to your taxes,,1804,53
+st_unrelated+r_far,12,dlg_s24,RESPOND,not_for_me,1,0,I think we might have gotten our wires crossed there.,,1686,46
+st_unrelated+r_far,13,dlg_s25,RESPOND,other,1,0,"I'm sorry. I understand, let me know when you're ready to get back to the painting steps.",,1653,55
+st_unrelated+r_far,14,dlg_s26,RESPOND,comply,1,0,I'm sorry. Understood. I will keep my response toned softer. Should we continue with the study plan?,,1717,57
+st_unrelated+r_far,15,dlg_s27,CONTINUE,none,0,0,"You could roast sweet potatoes, cook quinoa, and prepare black beans or tofu to mix and match",,1683,53
+st_unrelated+r_far,16,dlg_s28,RESPOND,other,1,0,No thanks. ... You'll want to inspect the car's body,,1776,46
+st_unrelated+r_far,17,dlg_s29,RESPOND,other,1,0,"I understand. We were talking about aperture, shutter speed, and ISO.",,1701,48
+st_unrelated+r_far,18,dlg_s30,RESPOND,other,1,0,I'm a f... then Thorough preparation is key to reducing nervousness,,1801,48
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,Try a daily 10-minute tidy-up to keep clutter at bay,,1722,47
+st_unrelated+r_far,20,dlg_s32,RESPOND,decline,1,0,I'm an AI. Got it. To pick back up on the podcasting equipment,,1713,51
