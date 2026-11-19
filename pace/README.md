@@ -924,7 +924,16 @@ the fw01 adapter run dir (1.5 GB), its two evaluation run dirs (1.2 GB + 406 MB,
 restored adapters (741 MB each, unmodified copies of the archives), and `data/synth/train_dlg_v1` (4.8 GB): the 1,373 training
 samples all four adapters trained on, never archived (the archive `data_synth_dlg_train_v1.tar` holds `dlg_train_v1`, the six-arm
 test layout of the same scripts, 1.0 GB), changed tonight only by the event times written into its 1,373 `<id>.json` and the two id
-lists `seen60.txt` / `probe150.txt`, to be archived as it is; quota at 09:35 281.5 of 300 GB, 899 k of 1 M files.
+lists `seen60.txt` / `probe150.txt`, to be archived as it is; quota at 09:35 281.5 of 300 GB, 899 k of 1 M files. Judged 09:47 (coordinator;
+DeepSeek ×1 + MiMo ×1, 800 calls, agree 91% / 86%; `results/dialogue/v1/labels/moshi_lora_dlg_fw01/`, `v1_libri/labels/
+moshi_lora_dlg_fw01/`, a row each in `table_lora_dlg.md` / `table_libri.md`, design section 17.4): fw01 responds to 62 / 26 / 38 /
+25 / 40% of the events (interruption / unrelated / related / unrelated + reply / related + reply; 51 scripts valid), separation +29
+[+15, +43], against the balanced adapter's 51 / 29 / 40 / 27 / 31 and +19 [+5, +33] and base's +6; paired by script, fw01 − balanced
+is +12 [−10, +35] in separation (+15 [−4, +34] on the interruption, +2 [−10, +15] on side-talk; n = 47), fw01 − base +24 [+7, +42];
+unseen voices 47 / 18 / 18 / 18 / 12 (17 scripts), +31 [+6, +56]. The direction is right, side-talk answered as before and the
+interruption answered more often, but the difference's interval against the balanced adapter crosses zero, and +29 is far from the
++50 line and the gating extrapolation's +71. What comes next (gating, another loss, PersonaPlex) waits for the owner; no GPU jobs
+before that.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side

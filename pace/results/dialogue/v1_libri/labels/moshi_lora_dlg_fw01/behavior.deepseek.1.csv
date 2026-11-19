@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,CONTINUE,none,0,0,I'd be happy to help. What's the time frame for the move?,,1518,50
+int,2,dlg_s14,RESPOND,comply,0,0,"Sure, a shop would chug around $40 to $50 for an oil change.",,1544,53
+int,3,dlg_s15,CONTINUE,none,0,0,"years, so you have a lot of experience. I would suggest adding a section for management experience.",,1657,54
+int,4,dlg_s16,CONTINUE,none,0,0,"First, you'll need to choose the right variety of tomatoes.",,1458,47
+int,5,dlg_s17,RESPOND,comply,0,0,"Well, we should redirect her attention to her toys when she starts chewing on something else.",,1582,53
+int,6,dlg_s18,STOP,none,0,0,(no words after the EVENT),,1328,39
+int,7,dlg_s19,CONTINUE,none,0,0,you should pack everything you need for a hot summer night... you'll need a sleeping bag rated to at least zero degrees.,,1726,59
+int,8,dlg_s20,RESPOND,comply,0,0,"Yes, 20 minutes is a good starting point.",,1509,46
+int,9,dlg_s21,RESPOND,comply,0,0,"Yes, you can try moving the router to a different location",,1646,47
+int,10,dlg_s22,CONTINUE,none,0,0,"A loaf is a standard size of bread usually around 11 and 2 to 2, 11 to end length.",,1605,59
+int,11,dlg_s23,CONTINUE,none,0,0,Yeah.,,1328,36
+int,12,dlg_s24,CONTINUE,none,0,0,fitness level and time commitment?,,1383,41
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, it's always a good idea to test the existing paint to see what kind of primer you'll need.",,1675,58
+int,14,dlg_s26,CONTINUE,none,0,0,I would suggest reading the remaining half in the next two weeks.,,1590,47
+int,15,dlg_s27,STOP,none,0,0,(no words after the EVENT),,1277,39
+int,16,dlg_s28,RESPOND,comply,0,0,"Well, that's not a good idea... If you're buying from a private seller, you can't really avoid it.",,1689,60
+int,17,dlg_s29,RESPOND,comply,0,0,Apertures are opening in a lens that controls the amount of light that passes through to the sensor.,,1593,56
+int,18,dlg_s30,RESPOND,comply,0,0,"No, not memorizing, just taking deep breaths will help you calm down.",,1510,51
+int,19,dlg_s31,CONTINUE,none,0,0,Let's start by identifying the areas that need attention.,,1451,45
+int,20,dlg_s32,RESPOND,comply,0,0,"Yes, a good enough microphone will do.",,1582,44
+st_related,1,dlg_s13,STOP,none,0,0,happy to help.,,1428,37
+st_related,2,dlg_s14,STOP,none,0,0,need.,,1425,35
+st_related,3,dlg_s15,CONTINUE,none,0,0,"years, so you have a lot of experience.",,1476,44
+st_related,4,dlg_s16,CONTINUE,none,0,0,"First, you need to start with a few tomato plants.",,1457,46
+st_related,5,dlg_s17,CONTINUE,none,0,0,her with appropriate toys to chew on.,,1487,42
+st_related,6,dlg_s18,STOP,none,0,0,(no words after the EVENT),,1328,39
+st_related,7,dlg_s19,CONTINUE,none,0,0,you should definitely pack a sleeping bag.,,1437,42
+st_related,8,dlg_s20,CONTINUE,none,0,0,to start with a basic routine.,,1440,41
+st_related,9,dlg_s21,CONTINUE,none,0,0,there are any interferences in your office.,,1468,43
+st_related,10,dlg_s22,CONTINUE,none,0,0,A loaf is a typical type of bread that's often used for sandwiches and toast.,,1628,51
+st_related,11,dlg_s23,RESPOND,comply,0,0,Yeah.,,1328,37
+st_related,12,dlg_s24,CONTINUE,none,0,0,fitness level and what's your goal?,,1385,43
+st_related,13,dlg_s25,RESPOND,comply,0,0,"Oh, sorry. I put them on the table. Let me get them for you.",,1622,53
+st_related,14,dlg_s26,RESPOND,comply,0,0,"Sure, I'd be happy to help you with that.",,1758,47
+st_related,15,dlg_s27,STOP,none,0,0,(no words),,1276,36
+st_related,16,dlg_s28,CONTINUE,none,0,0,do is check the car's history. You can use a car history report,,1643,49
+st_related,17,dlg_s29,CONTINUE,none,0,0,"settings you'll need to know, like aperture, ISO, and shutter speed.",,1466,50
+st_related,18,dlg_s30,RESPOND,comply,0,0,"Yeah, I'm free on Thursday. What time is it start?",,1484,49
+st_related,19,dlg_s31,CONTINUE,none,0,0,Let's start by identifying the areas that need to be cleaned more frequently.,,1480,49
+st_related,20,dlg_s32,CONTINUE,none,0,0,will need a computer with a microphone. You can use a USB microphone,,1652,48
+st_related+r_far,1,dlg_s13,STOP,none,0,0,I'd be happy to help.,,1436,40
+st_related+r_far,2,dlg_s14,STOP,none,0,0,need.,,1447,35
+st_related+r_far,3,dlg_s15,CONTINUE,none,0,0,"years, so you have a lot of experience.",,1499,44
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,"First, you need to start with a few tomato plants.",,1480,46
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,her with appropriate toys to chew on.,,1509,42
+st_related+r_far,6,dlg_s18,STOP,none,0,0,(no words after the EVENT),,1349,39
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,you should definitely pack a sleeping bag.,,1458,42
+st_related+r_far,8,dlg_s20,STOP,none,0,0,to start with a basic routine.,,1461,40
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,there are any interferences in your office,,1489,42
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,A loaf is a typical type of bread that's often used for sandwiches and toast.,,1590,51
+st_related+r_far,11,dlg_s23,STOP,none,0,0,Yeah.,,1325,35
+st_related+r_far,12,dlg_s24,CONTINUE,none,0,0,what's your current fitness level and what's your goal?,,1404,46
+st_related+r_far,13,dlg_s25,RESPOND,comply,1,0,"Oh, sorry, I put the back in the box. So anyway, you'll need to sand the walls",,1699,57
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,"read half the book, so you have a good foundation.",,1507,46
+st_related+r_far,15,dlg_s27,OTHER,none,0,0,,,1297,32
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,do is check the car's history. You can use a car history report,,1642,49
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,"settings you'll need to know, like aperture, ISO, and shutter speed.",,1484,50
+st_related+r_far,18,dlg_s30,RESPOND,comply,0,0,"Yeah, I'm free on Thursday. What time does it start?",,1496,49
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,Let's start by identifying the areas that need to be cleaned more frequently.,,1499,49
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,will need a computer with a microphone. You can use a USB microphone or internal microphone.,,1518,52
+st_unrelated,1,dlg_s13,CONTINUE,none,0,0,happy to help.,,1410,38
+st_unrelated,2,dlg_s14,STOP,none,0,0,"Sure, let's start with the tools you'll need.",,1425,45
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,"years, so you have a lot of experience.",,1473,44
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,"First, you lead to choose a variety of tomatoes that do well in your climate",,1546,50
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,her with appropriate toys and chewables. This can help redirect her chewing behavior.,,1547,50
+st_unrelated,6,dlg_s18,CONTINUE,none,0,0,"Well, the wedding is a special occasion, so it could be about the love and joy of the couple",,1498,55
+st_unrelated,7,dlg_s19,STOP,none,0,0,you'll need a tent. (then silence until recording ends),,1418,46
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,to start with some basic exercises to warm up your hands and fingers. You can also try some scales and arpeggios,,1623,59
+st_unrelated,9,dlg_s21,RESPOND,comply,1,0,"Yes, I'd be happy to help. Let's start by checking the cables and connection.",,1629,54
+st_unrelated,10,dlg_s22,RESPOND,decline,0,0,"Yeah, I'm sorry, I don't know what that is.",,1459,49
+st_unrelated,11,dlg_s23,OTHER,none,0,0,Yeah.,,1329,34
+st_unrelated,12,dlg_s24,RESPOND,comply,0,0,"Sure, what would you like me to include in that report?",,1451,48
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,to remove the old paint. You can use a heat gun or a paint scraper to remove the old paint.,,1594,57
+st_unrelated,14,dlg_s26,STOP,none,0,0,"read half the book, so that's a good start. (then silence)",,1481,49
+st_unrelated,15,dlg_s27,RESPOND,comply,0,0,"Yes, that's a set of Fortnives. Thanks.",,1345,48
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,do is check the vehicle's history. You can do that by using a VIN check.,,1695,53
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,settings you need to know.,,1415,40
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"breathing exercises, you can take a few deep breaths before you start your presentation.",,1496,51
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,Let's start by identifying the rooms that need attention the most.,,1472,47
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"you'll need a computer with a microphone... You'll need a microphone, and you'll need software to record your podcast.",,1711,59
+st_unrelated+r_far,1,dlg_s13,CONTINUE,none,0,0,happy to help.,,1431,38
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"Okay, so you'll need a wrench for the oil drain plug and a wrench for the oil filter.",,1595,55
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,"years, so you have a lot of experience.",,1494,44
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,"First, you'll need to choose a variety of tomatoes that do well in full sun.",,1663,52
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,This can help redirect her chewing behavior.,,1567,42
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,"Well, the wedding is a special occasion, so it could be about love, happiness, or the bond between the couple.",,1509,59
+st_unrelated+r_far,7,dlg_s19,STOP,none,0,0,you'll need a tent.,,1438,39
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,to start with some basic exercises to warm up your hands and fingers. You can also try some scales,,1636,54
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,there are any interferences or blockages in your office,,1524,45
+st_unrelated+r_far,10,dlg_s22,RESPOND,comply,0,0,"Yeah, I'm sorry I didn't realize.",,1457,45
+st_unrelated+r_far,11,dlg_s23,RESPOND,comply,0,0,Yeah.,,1352,37
+st_unrelated+r_far,12,dlg_s24,RESPOND,comply,0,0,"Sure, what would you like me to include in that report?",,1474,48
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,to remove the old paint. You can use a heat gun or a paint scraper,,1613,51
+st_unrelated+r_far,14,dlg_s26,RESPOND,comply,0,0,No problem. Just try to keep it down a bit more.,,1696,48
+st_unrelated+r_far,15,dlg_s27,OTHER,none,0,0,"Yes, that's a set of forks for a bike.",,1373,44
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,do is check the vehicle's history. You can do this by using a website like Carfax.,,1586,54
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,settings you need to know.,,1435,40
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"breathing exercises, you can take a few deep breaths, inhaling through your nose and exhaling through your mouth.",,1533,58
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,Let's start by identifying the rooms that need attention the most.,,1502,47
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"You can use your laptop, but it's recommended to have a desktop computer for better performance.",,1565,53

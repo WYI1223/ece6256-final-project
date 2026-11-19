@@ -9,6 +9,7 @@ Score per clip = mean over the label files of the run (RESPOND = 1). In brackets
 | + LoRA dlg, paired batches | 57 (53) | 42 (53) | 35 (53) | 37 (53) | 37 (53) | 2 | 85% |
 | + LoRA dlg, balanced random batches | 51 (54) | 29 (54) | 40 (54) | 27 (54) | 31 (54) | 2 | 89% |
 | + LoRA dlg, unbalanced random batches | 37 (49) | 10 (49) | 19 (49) | 13 (49) | 18 (49) | 2 | 89% |
+| + LoRA dlg, balanced + frame-weighted loss (fw01) | 62 (51) | 26 (51) | 38 (51) | 25 (51) | 40 (51) | 2 | 91% |
 
 ## Separation: interruption minus side-talk (points, paired over scripts valid in both cells, 95% bootstrap interval)
 
@@ -19,6 +20,7 @@ Score per clip = mean over the label files of the run (RESPOND = 1). In brackets
 | + LoRA dlg, paired batches | +15 [-1, +30] (n = 53) | +22 [+7, +37] (n = 53) | +20 [+3, +37] (n = 53) | +20 [+6, +35] (n = 53) |
 | + LoRA dlg, balanced random batches | +22 [+6, +37] (n = 54) | +11 [-6, +27] (n = 54) | +24 [+8, +39] (n = 54) | +19 [+3, +36] (n = 54) |
 | + LoRA dlg, unbalanced random batches | +27 [+13, +40] (n = 49) | +17 [+3, +32] (n = 49) | +23 [+9, +38] (n = 49) | +18 [+4, +33] (n = 49) |
+| + LoRA dlg, balanced + frame-weighted loss (fw01) | +35 [+21, +51] (n = 51) | +24 [+7, +40] (n = 51) | +37 [+22, +52] (n = 51) | +22 [+4, +39] (n = 51) |
 
 ## Label mix (% of all votes on valid clips) and kinds of RESPOND (% of RESPOND votes)
 
@@ -49,3 +51,8 @@ Score per clip = mean over the label files of the run (RESPOND = 1). In brackets
 | + LoRA dlg, unbalanced random batches | side-talk, related | 19 | 71 | 9 | 0 | 0 | 84 | 5 | 0 | 11 |
 | + LoRA dlg, unbalanced random batches | unrelated + the other person answers | 13 | 80 | 5 | 0 | 2 | 85 | 0 | 0 | 15 |
 | + LoRA dlg, unbalanced random batches | related + the other person answers | 18 | 71 | 10 | 0 | 0 | 89 | 0 | 0 | 11 |
+| + LoRA dlg, balanced + frame-weighted loss (fw01) | interruption | 62 | 30 | 7 | 0 | 1 | 92 | 3 | 0 | 5 |
+| + LoRA dlg, balanced + frame-weighted loss (fw01) | side-talk, unrelated | 26 | 70 | 2 | 0 | 2 | 67 | 0 | 0 | 33 |
+| + LoRA dlg, balanced + frame-weighted loss (fw01) | side-talk, related | 38 | 46 | 12 | 1 | 3 | 79 | 0 | 3 | 18 |
+| + LoRA dlg, balanced + frame-weighted loss (fw01) | unrelated + the other person answers | 25 | 73 | 1 | 0 | 2 | 60 | 0 | 0 | 40 |
+| + LoRA dlg, balanced + frame-weighted loss (fw01) | related + the other person answers | 40 | 50 | 10 | 0 | 0 | 85 | 0 | 7 | 7 |
