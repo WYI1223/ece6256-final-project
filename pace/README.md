@@ -896,7 +896,17 @@ seen scripts' events (interruption / unrelated / related / unrelated + reply / r
 +19 on the test set: on the very sentences it was trained on it still answers six interruptions in ten and four related
 side-talk lines in ten, so the training did not take, which is not a generalization problem. Under the +50 rule C went in at
 05:33: `lora_dlg_fw01` training 7169713 (balanced sources 1:1, FW_OUT 0.1, otherwise the balanced run's hyper-parameters) with
-its full-set evaluation 7169714 and unseen-voice evaluation 7169715 chained on it. The rest of the night's jobs and timings follow.
+its full-set evaluation 7169714 and unseen-voice evaluation 7169715 chained on it. The training finished 08:08 (2 h 35 min wall,
+9,267 s of training steps against the balanced run's 1 h 20 min: half the throughput from the first logged step on, 5,990 against
+11,800 words/s, on another node of the same H100 type, whether from the node or from the window metrics' extra cross-entropy per
+microbatch was not checked; peak memory 23.4 GB; 249 + 996 rows read 1:1, event times found for all 1,245). Its loss is weighted (window frames 1, the rest 0.1,
+divided by the sum of the weights), so it is mostly the event window's loss and not comparable with the earlier adapters' 0.90 → 0.62:
+1.35 over the first 200 steps, 0.92 over the last 200. On the window frames themselves, step 1 → step 2000 (means over the first /
+last 200 steps in brackets): the text stream's loss 0.48 → 0.20 [0.44 → 0.19] and the probability it gives the real token 0.73 → 0.89
+[0.77 → 0.89]; the audio stream 2.34 → 2.28 [2.28 → 1.96] and 0.32 → 0.32 [0.33 → 0.40]; `prob_real_tokens` 0.68 → 0.67 as before.
+Step 1's values equal the smoke 7169266's, so the data order is deterministic. The text stream, the one that decides whether Moshi
+speaks, learns the window well; the audio stream little. Metrics in `results/dialogue/train_v1/metrics_lora_dlg_fw01.jsonl`, adapter
+`runs/lora_dlg_fw01_s0_7169713` (1.5 GB with its 1,000-step checkpoint). Its two evaluations started 08:08 on the training's node.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
