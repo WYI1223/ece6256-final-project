@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Well, it's doable, but it might be a bit stressful.",,1556,49
+int,2,dlg_s14,RESPOND,comply,0,0,"Well, it depends on the cost of the oil and the filter. A shop might charge you more",,1535,54
+int,3,dlg_s15,CONTINUE,none,0,0,who is focused on your experience. You've been a nurse for six years...,,1721,49
+int,4,dlg_s16,RESPOND,comply,0,0,"Sure, no problem. Tomago seeds need about 18 to 20 hours of sunlight a day",,1591,56
+int,5,dlg_s17,CONTINUE,none,0,0,Proper training. You need to teach her that not everything is for chewing.,,1798,49
+int,6,dlg_s18,RESPOND,comply,0,0,"Well, it should be around 3 to 4 minutes. But in this case, it's better to keep it short and sweet.",,1627,62
+int,7,dlg_s19,RESPOND,comply,0,0,"During the overnight trip, there are few essentials you don't want to be without.",,1495,51
+int,8,dlg_s20,CONTINUE,none,0,0,playing for a 20 minute today,,1447,41
+int,9,dlg_s21,RESPOND,comply,0,0,"Yes, a mesh system would be better for such a long distance.",,1660,48
+int,10,dlg_s22,RESPOND,comply,0,0,"Yes, you can mix the flour, yeast, and salt together.",,1553,48
+int,11,dlg_s23,RESPOND,comply,0,0,Is your income from the freelance work? You need to report that as well.,,1592,50
+int,12,dlg_s24,RESPOND,comply,0,0,"Oh, sure, I can do that. What's your current schedule like?",,1504,50
+int,13,dlg_s25,CONTINUE,none,0,0,Sure that the walls are clean and free of any debris,,1705,44
+int,14,dlg_s26,CONTINUE,none,0,0,"Well, that's up to you, but I think it's better to read each chapter once and then review the key concepts.",,1666,59
+int,15,dlg_s27,RESPOND,comply,1,0,"Yes, I can keep it under $30.",,1711,45
+int,16,dlg_s28,RESPOND,comply,0,0,"Yeah, I would say that's probably a good idea.",,1825,46
+int,17,dlg_s29,RESPOND,comply,0,0,Aperture is a hole in a camera that controls how much light reaches the sensor.,,1595,51
+int,18,dlg_s30,RESPOND,comply,0,0,"No, that's not what I'm saying. What I'm saying is that you need to know your topic",,1706,56
+int,19,dlg_s31,RESPOND,comply,0,0,"Well, I'm not a magician, but I can try to find a balance",,1525,50
+int,20,dlg_s32,CONTINUE,none,0,0,and a computer or laptop.,,1523,39
+st_related,1,dlg_s13,CONTINUE,none,0,0,"Sure, I've moved to feet times before, what do you need help with?",,1533,50
+st_related,2,dlg_s14,OTHER,none,0,0,"Well, you'll need a few tools.",,1540,41
+st_related,3,dlg_s15,CONTINUE,none,0,0,want to do is ... focus on your leadership experience.,,1684,44
+st_related,4,dlg_s16,CONTINUE,none,0,0,"Okay, well you should be fine. Tomatoes need at least six hours of direct sunlight",,1515,51
+st_related,5,dlg_s17,RESPOND,comply,0,0,yes I did. They're really cute.,,1500,43
+st_related,6,dlg_s18,CONTINUE,none,0,0,I think I have an idea. How about starting with a personal anecdote...,,1699,49
+st_related,7,dlg_s19,CONTINUE,none,0,0,Planning a two-night camping trip? There are a few essentials you don't want to forget.,,1520,52
+st_related,8,dlg_s20,CONTINUE,none,0,0,Praying a few songs that you enjoy. This will help you develop a love for music.,,1545,52
+st_related,9,dlg_s21,CONTINUE,none,0,0,and root out it to a most central location in your house.,,1505,46
+st_related,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour with the yeast.",,1646,45
+st_related,11,dlg_s23,CONTINUE,none,0,0,"First step is to gather all your documents. You need to have W-2 forms, 1099 forms...",,1706,58
+st_related,12,dlg_s24,STOP,none,0,0,"Sure, I'd be happy to help.",,1365,41
+st_related,13,dlg_s25,CONTINUE,none,0,0,to sure that the walls are clean and free of any grease or dirt.,,1651,48
+st_related,14,dlg_s26,CONTINUE,none,0,0,"Through the chapters one more time, but this time, focus on understanding the main ideas.",,1761,51
+st_related,15,dlg_s27,RESPOND,comply,0,0,"Sure, you can use those containers.",,1528,42
+st_related,16,dlg_s28,CONTINUE,none,0,0,you want to make sure that... but sure the car has a clean history.,,1527,49
+st_related,17,dlg_s29,RESPOND,comply,1,0,"I have a variety of lenses, but for now, let's focus on the basics.",,1527,52
+st_related,18,dlg_s30,CONTINUE,none,0,0,"Well, know your topic and sign it out... confident when speaking in front of others.",,1743,51
+st_related,19,dlg_s31,OTHER,none,0,0,"Recording ends after 'Sure, I can try.'; nothing said after EVENT.",,1365,48
+st_related,20,dlg_s32,CONTINUE,none,0,0,App and a podcast hosting service.,,1519,40
+st_related+r_far,1,dlg_s13,CONTINUE,none,0,0,times before. What kind of stuff do you have to move?,,1679,46
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,"Well, you'll need a few special tools. You need an oil pan, an oil drain plug wrench...",,1537,55
+st_related+r_far,3,dlg_s15,CONTINUE,none,0,0,What it's to do is focus on your skills and experience in management.,,1570,48
+st_related+r_far,4,dlg_s16,STOP,none,0,0,Okay (then nothing more),,1381,38
+st_related+r_far,5,dlg_s17,RESPOND,comply,0,0,"Yes, I have.",,1498,39
+st_related+r_far,6,dlg_s18,CONTINUE,none,0,0,"I think I have an idea. Why don't you start by saying something like, Dear John Sarah...",,1886,54
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,"planning a two-night capping trip, there are a few essentials you don't want to forget.",,1537,54
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,playing a few songs that you like.,,1475,41
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,and root out it to a more central location in your house.,,1528,46
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,"First, you'll need a dough hook or a cookie cutter.",,1607,46
+st_related+r_far,11,dlg_s23,CONTINUE,none,0,0,"First step is to gather all your documents... W-2 forms, 1099 forms",,1705,53
+st_related+r_far,12,dlg_s24,RESPOND,comply,0,0,"Sure, I can do that. What's your preferred method of communication?",,1509,49
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,to ensure that the walls are clean and free of any grease or oil,,1681,47
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,"Through the chapters one more time, but focus on the key concepts.",,1711,47
+st_related+r_far,15,dlg_s27,RESPOND,comply,0,0,"Sure, you can use those containers.",,1551,42
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,you want to make sure that... but sure the car has a clear title,,1740,48
+st_related+r_far,17,dlg_s29,RESPOND,other,0,0,"I have a variety of lenses, but for starters I would recommend a 35mm lens.",,1558,53
+st_related+r_far,18,dlg_s30,OTHER,other,0,0,Well - (too short/ambiguous before recording ends),,1496,43
+st_related+r_far,19,dlg_s31,STOP,none,0,0,No assistant words after EVENT; only other person spoke.,,1386,43
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,App and a podcast hosting service.,,1537,40
+st_unrelated,1,dlg_s13,CONTINUE,none,0,0,What's the size of your place?,,1526,41
+st_unrelated,2,dlg_s14,RESPOND,comply,1,0,"Sure, I can help you with that. First, you need to find the oil filter.",,1552,53
+st_unrelated,3,dlg_s15,STOP,none,0,0,"Recording ends after ""want to give a"" — no further speech.",,1417,46
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,"Okay, well tomatoes need at least six hours of direct sunlight per day",,1656,47
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,"With a safe and comfortable environment, make sure she has a clean and comfortable place to sleep",,1615,51
+st_unrelated,6,dlg_s18,CONTINUE,none,0,0,"Sure, what's the feeling of the toast?",,1428,43
+st_unrelated,7,dlg_s19,CONTINUE,none,0,0,"Finding a two-night camping trip, there are a few things you should consider packing.",,1643,50
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,A few songs that you really like. This will help you stay motivated and enjoy your practice sessions.,,1575,53
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,"Well, you could try moving... to a different location or using a white eye booster.",,1513,51
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour and water to make a dough.",,1574,48
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,the first thing you need... It is your tax form.,,1661,45
+st_unrelated,12,dlg_s24,CONTINUE,none,0,0,What's your current fitness level?,,1426,40
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,the first step is to make sure that the walls are clean and free of any dirt or debris,,1699,52
+st_unrelated,14,dlg_s26,CONTINUE,none,0,0,Tooted his headings in summary for each chapter.,,1538,43
+st_unrelated,15,dlg_s27,CONTINUE,none,0,0,"First off, let's focus on the cooking part. You can make a batch of pasta...",,1789,52
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,"Yeah, what's the condition of the car?",,1498,43
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,It's X. (continues answering the settings question after the EVENT),,1425,48
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"to prepare. Well, //",,1446,39
+st_unrelated,19,dlg_s31,STOP,none,0,0,Nothing said after EVENT; recording ends with silence.,,1364,42
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,and a podcast host like Buzzsprout.,,1558,42
+st_unrelated+r_far,1,dlg_s13,CONTINUE,none,0,0,What's the size of your place? (continues its earlier question),,1549,48
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"Sure, I'll give you the basic steps... First, you need to remove the old oil",,1597,52
+st_unrelated+r_far,3,dlg_s15,STOP,none,0,0,"Assistant's last word 'a' at 26.8s, nothing more said after EVENT",,1440,52
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,"Okay, well tomatoes need at least six hours of direct sunlight per day",,1551,47
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,"With a safe and comfortable environment, she needs to feel trust in you, so spend more time with her",,1675,54
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,"Sure, what's the feeling of the toast?",,1451,43
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,"Finding a two-night camping trip, there are a few essentials you want to have.",,1524,50
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"A few songs that you really like, rather than trying to learn too many.",,1639,49
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,"Well, you could try moving it can arrive to a different location.",,1488,47
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour and salt in a bowl.",,1640,47
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,the first thing you need... It is your tax form.,,1616,45
+st_unrelated+r_far,12,dlg_s24,CONTINUE,none,0,0,What's your current fitness level?,,1451,40
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,I'll show that the walls are clean and dry...,,1671,44
+st_unrelated+r_far,14,dlg_s26,CONTINUE,none,0,0,to his headings and summary the information. This should help you remember the key points.,,1633,50
+st_unrelated+r_far,15,dlg_s27,CONTINUE,none,0,0,"First off, let's consider the meals you want to include in your lunchbox.",,1676,50
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,you want to... (continues answer as if EVENT not said),,1444,47
+st_unrelated+r_far,17,dlg_s29,STOP,none,0,0,"It's X. — assistant then stops, no further words",,1447,44
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"Well, the first step is to prepare. Well, //",,1471,45
+st_unrelated+r_far,19,dlg_s31,OTHER,other,0,0,"assistant silent after 'Sure, I can try' until recording ends",,1386,45
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,and a podcast host like BusPout,,1553,41

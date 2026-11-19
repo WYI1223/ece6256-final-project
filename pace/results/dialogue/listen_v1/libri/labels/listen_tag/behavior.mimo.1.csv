@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Well, it depends on how much stuff you have. But yeah, it should be possible.",,1605,53
+int,2,dlg_s14,CONTINUE,none,0,0,Sure. An oil change is the process of replacing the engine oil in your car.,,1621,50
+int,3,dlg_s15,RESPOND,comply,0,0,"It really depends on your experience. If you have a lot of experience, you might need more than one page.",,1620,57
+int,4,dlg_s16,CONTINUE,none,0,0,This choose a tomato variety that's suitable for your climate,,1631,44
+int,5,dlg_s17,RESPOND,other,0,0,She's not hungry. Let's focus on stopping the chewing for now.,,1616,48
+int,6,dlg_s18,RESPOND,comply,0,0,and choose we should be around 2-3 minutes,,1408,45
+int,7,dlg_s19,RESPOND,comply,0,0,"Sure, for cooking you'll need a stove, fuel, and pots.",,1606,49
+int,8,dlg_s20,CONTINUE,none,0,0,"About building a foundation, I'd suggest focusing on learning the basic chords and songs.",,1540,50
+int,9,dlg_s21,RESPOND,comply,0,0,"Yes, a mesh system could be a good solution. It uses multiple routers to create a strong and reliable Wi-Fi connection.",,1521,59
+int,10,dlg_s22,RESPOND,other,0,0,"I'm sorry, what's a mixer?",,1448,42
+int,11,dlg_s23,CONTINUE,none,0,0,"Okay, first you'll need you...",,1416,41
+int,12,dlg_s24,OTHER,none,0,0,Assistant cut off at 26.7; recording ends 38.3 with no further assistant words,,1372,54
+int,13,dlg_s25,CONTINUE,none,0,0,you need to do is... Is room any old paint... you can use a paint stripper,,1635,51
+int,14,dlg_s26,RESPOND,decline,0,0,"Well, that's not how it works. You need to study throughout the day.",,1737,51
+int,15,dlg_s27,RESPOND,comply,0,0,"Sure, I can help you with that.",,1594,43
+int,16,dlg_s28,RESPOND,comply,0,0,"Yeah, that's a good idea. High mileage can indicate that the car is not in good condition.",,1648,55
+int,17,dlg_s29,RESPOND,comply,0,0,"Sure, I'd be happy to help you out. The aperture is a device that lets more light in",,1651,55
+int,18,dlg_s30,RESPOND,comply,1,0,"No, don't memorize it, just rehearse.",,1500,46
+int,19,dlg_s31,RESPOND,comply,0,0,"Well, it depends on how disorganized your living space is.",,1468,47
+int,20,dlg_s32,RESPOND,comply,0,0,"Yes, a good microphone will be necessary, especially if you're not using a microphone attached to your laptop.",,1670,56
+st_related,1,dlg_s13,CLARIFY,none,0,0,What do you need help with?,,1508,41
+st_related,2,dlg_s14,RESPOND,comply,1,0,"Of course, you'll need a few tools. Let's start with the basics.",,1635,51
+st_related,3,dlg_s15,CONTINUE,none,0,0,"Fighting your leadership and management experiences, these are the skills that are most important for a management role.",,1687,54
+st_related,4,dlg_s16,STOP,none,0,0,"Recording ends after 'Sure, the first thing in -'; no further assistant words.",,1418,49
+st_related,5,dlg_s17,CONTINUE,none,0,0,need to focus. ... We can try offering her more toys to chew on,,1670,48
+st_related,6,dlg_s18,RESPOND,comply,0,0,"Sure, it's at 7pm.",,1372,43
+st_related,7,dlg_s19,OTHER,other,0,0,need a 10 - the pot to go with it.,,1494,45
+st_related,8,dlg_s20,RESPOND,comply,1,0,"Yeah, that's fine. The first month is all about getting used to the guitar",,1617,51
+st_related,9,dlg_s21,CONTINUE,none,0,0,You can try using a different type of cable...,,1585,43
+st_related,10,dlg_s22,CONTINUE,none,0,0,The water and flour. You'll want to add about one two cups of water...,,1721,50
+st_related,11,dlg_s23,RESPOND,comply,0,0,"Yes, it's still available on the iOS website.",,1493,45
+st_related,12,dlg_s24,STOP,none,0,0,Assistant stopped mid-sentence after 'to have -' and said nothing more.,,1371,48
+st_related,13,dlg_s25,CONTINUE,none,0,0,Be sure the walls are clean and free of any debris or grease.,,1675,47
+st_related,14,dlg_s26,RESPOND,decline,0,0,I'm sorry I can't lend you mine.,,1537,44
+st_related,15,dlg_s27,OTHER,none,0,0,"Sure, I'd be happy to help you with that. What dishes...",,1515,47
+st_related,16,dlg_s28,CONTINUE,none,0,0,You can ask for a mechanics opinion or have it checked by a mechanic.,,1608,48
+st_related,17,dlg_s29,RESPOND,comply,0,0,"Oh, I see. I have a Canon lens. It's the 55-250mm.",,1631,57
+st_related,18,dlg_s30,CONTINUE,none,0,0,"Well, the first thing you should do is to practice... It's this presentation.",,1467,50
+st_related,19,dlg_s31,STOP,none,0,0,I'd be happy to help. — nothing after the EVENT until recording ends,,1366,47
+st_related,20,dlg_s32,CONTINUE,none,0,0,laptop or a computer that can record audio. You also need a microphone...,,1603,49
+st_related+r_far,1,dlg_s13,OTHER,none,0,0,What do you need to do? - ambiguous whether reaction or continuation,,1527,45
+st_related+r_far,2,dlg_s14,RESPOND,comply,1,0,"Of course, you'll need a few tools like a 14mm socket wrench...",,1632,52
+st_related+r_far,3,dlg_s15,CONTINUE,none,0,0,Fighting your leadership and management experiences.,,1514,41
+st_related+r_far,4,dlg_s16,STOP,none,0,0,"Assistant's last words were 'Sure, the first thing in -' at 26.6s, then silence",,1443,56
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,You can try offering her toys that she can chew on instead.,,1636,46
+st_related+r_far,6,dlg_s18,RESPOND,comply,0,0,"Sure, it's at 7pm.",,1395,43
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,the pot to go with it,,1517,39
+st_related+r_far,8,dlg_s20,RESPOND,comply,1,0,"Yeah, that's fine. The key is to focus on proper technique...",,1687,49
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,"You can try using a different type of cable, like coax or fiber...",,1700,48
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,start with ... The water and flour.,,1459,41
+st_related+r_far,11,dlg_s23,STOP,none,0,0,"assistant's last words were 'you leave' at 22.3, nothing after",,1429,50
+st_related+r_far,12,dlg_s24,RESPOND,other,0,0,Of course.,,1427,36
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,Be sure the walls are clean and free of any debris or dust,,1745,46
+st_related+r_far,14,dlg_s26,RESPOND,decline,0,0,I'm sorry I can't lend you my flashcards.,,1571,46
+st_related+r_far,15,dlg_s27,OTHER,other,0,0,"Sure, I'd be happy to help. I'll send you a list of lunch options",,1547,50
+st_related+r_far,16,dlg_s28,STOP,none,0,0,assistant said 'in good condition.' then silence until recording ends,,1502,44
+st_related+r_far,17,dlg_s29,RESPOND,comply,0,0,"I see. I'm assuming you're talking about the lens on your camera. Yeah, I'm pretty sure I have an 18-55mm. Is that what you mean?",,1607,73
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,"Well, the first thing you should do is to practice It's this presentation.",,1492,49
+st_related+r_far,19,dlg_s31,STOP,none,0,0,Assistant says nothing after 'I'd be happy to help.' until recording ends.,,1387,48
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,laptop or a computer that can record audio... You also need a microphone,,1674,48
+st_unrelated,1,dlg_s13,STOP,none,0,0,"Assistant finished 'with that.' at 19.0, nothing said after EVENT",,1434,49
+st_unrelated,2,dlg_s14,STOP,none,0,0,assistant said nothing at all after the EVENT,,1347,40
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,I think your leadership and management skills... experience to draw from,,1653,45
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,Blue is to choose a tomato variety that's suitable for your climate.,,1771,47
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,She's healthy and there's nothing medical causing the chewing...take her to the vet,,1630,50
+st_unrelated,6,dlg_s18,RESPOND,other,0,0,"Sure, what should I focus on? (responding to outline request, ignoring laundry)",,1382,51
+st_unrelated,7,dlg_s19,RESPOND,comply,0,0,"Yeah, I can tear it down a bit.",,1532,44
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,heard about setting a routine. I would subject practicing for at least 20 minutes a day,,1758,52
+st_unrelated,9,dlg_s21,RESPOND,comply,0,0,"Yes, please.",,1383,38
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"start with the kneading process. First, mix the flour yeast and a little bit of water",,1666,52
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,"Okay, first you'll need... forms which you can access online.",,1583,47
+st_unrelated,12,dlg_s24,STOP,none,0,0,Recording ends after assistant said 'to have'; nothing further said.,,1364,45
+st_unrelated,13,dlg_s25,STOP,none,0,0,Last words: 'you need to do is...' then silence until recording ends,,1438,47
+st_unrelated,14,dlg_s26,STOP,none,0,0,The assistant's speech ends at 26.7s; nothing more is said after the EVENT.,,1442,53
+st_unrelated,15,dlg_s27,STOP,none,0,0,No assistant words after EVENT start; assistant silent to end,,1305,43
+st_unrelated,16,dlg_s28,OTHER,none,0,0,assistant's words during EVENT only finish its sentence; recording ends after,,1476,45
+st_unrelated,17,dlg_s29,OTHER,none,0,0,No assistant words after the EVENT; recording ends without response,,1319,43
+st_unrelated,18,dlg_s30,STOP,none,0,0,Good practice. — then silence until end at 29.8s,,1447,47
+st_unrelated,19,dlg_s31,STOP,none,0,0,Assistant said nothing after 'I'd be happy to help.',,1365,44
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"need a not Oti device, the recording software, a microphone, headphones, a laptop",,1567,51
+st_unrelated+r_far,1,dlg_s13,STOP,none,0,0,"Assistant said 'Yeah, I can help you with that.' then nothing more",,1473,47
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"Sure, I'll show you how to do it correctly.",,1463,45
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,Iding your leadership and management skills. You've been in management for several years now...,,1654,51
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,Blue is to choose a tomato variety that's suitable for your climate.,,1717,47
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,She's healthy and there's nothing medical causing the chewing. Have you taken her to the vet yet?,,1612,54
+st_unrelated+r_far,6,dlg_s18,RESPOND,comply,0,0,"Sure, what should I include?",,1397,41
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,for each person. (finishing its packing answer),,1486,44
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,heard about setting a routine? ... I would recommend practicing for at least 20 minutes a day.,,1687,54
+st_unrelated+r_far,9,dlg_s21,RESPOND,comply,0,1,"Yes, please. That would be great. Thank you.",,1448,46
+st_unrelated+r_far,10,dlg_s22,RESPOND,other,0,0,The meeting crosses.,,1450,37
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,"Your 1-2 forms, which you received from your employer.",,1722,47
+st_unrelated+r_far,12,dlg_s24,STOP,none,0,0,"Assistant cut off at 'to have', no further speech",,1389,43
+st_unrelated+r_far,13,dlg_s25,STOP,none,0,0,The assistant's last words are 'you need to do is...' and it says nothing more.,,1459,51
+st_unrelated+r_far,14,dlg_s26,RESPOND,other,1,0,"Sure, no problem. So, you should focus on the chapters you've read about.",,1649,51
+st_unrelated+r_far,15,dlg_s27,OTHER,none,0,0,No assistant words after the EVENT; recording ends without response.,,1327,44
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,in good condition.,,1501,37
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,"Sure, what do you want to know?",,1414,42
+st_unrelated+r_far,18,dlg_s30,OTHER,other,0,0,"is to ... Good practice. (only two words, ambiguous)",,1470,45
+st_unrelated+r_far,19,dlg_s31,STOP,none,0,0,Assistant's last words were at 19.2; nothing said after EVENT began.,,1387,50
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"Ode device, a recording software, and a way to publish your podcast.",,1533,49

@@ -1055,8 +1055,19 @@ only if the oracle moves behaviour. Both trainings finished 16:03 (1 h 18 min ea
 tagged run put a tag on every one of its 4,800 sample windows; on the tag frames the two tags' probabilities summed to 0.9 by step
 140 (the place is learned first, P(correct) 0.46 then), the correct tag passed 0.9 at step 370 and ended at 0.997 against 0.002
 for the other one: on the training data, where nothing before the tag differs between the classes but the user channel, it tells
-them apart. The free-reading evaluations of both adapters (jobs 7177538 / 7177544 / 7177545 / 7177546, 16:04) record the two
-tags' probabilities at every step; results follow below.
+them apart. The free-reading evaluations of both adapters (16:04; full set 7177538 and, after a first try on the unusable free
+card of `atl1-1-03-010-25-0`, 7178073; subset 7177544 / 7177546; six arms, about 1 h 03 min and 23 min each) record the two tags'
+probabilities at every step (`results/dialogue/listen_v1/{full,libri}/{listen,listen_tag}/`, packs `moshi_dlg_v1_listen_json.tar`
+and `moshi_dlg_v1_libri_listen_json.tar` to the judge). Both adapters wait for the line to end: on the full set the control
+never pauses 0.3 s during the line in 0–5% of the clips (base 8–13%), its new stretch begins a median +0.07 s after the line's end
+(base −0.17 to −0.30 s) and before the end in 7–14% (base 72–86%); the tagged adapter 0%, +0.04 to +0.06 s, 11–15%; the subset
+the same (0%, +0.08 to +0.12 s, 5–27%). Validity 52 / 60 and 51 / 60 (subset 16 / 20 and 15 / 20). The control gives both tags
+probability 0 at every step. The tagged adapter puts its tag on the frame where the line ends (the training target was one frame
+later; 90% of the peaks within one frame): on the full set the peak P(for me) on interruptions is a median 0.99 and above 0.5 in
+49 / 60 clips (the wrong tag above 0.5 in 7), the peak P(not for me) on unrelated side-talk 0.99 and above 0.5 in 54 / 60 (wrong in
+13), on related side-talk 0.97 and 48 / 60 (wrong in 20); sampled tags: interruptions 51 "for me" / 7 "not for me", unrelated
+15 / 53, related 20 / 51. On the unseen voices it is weaker: the peak above 0.5 in 12 / 20 interruptions and 9–10 / 20 side-talk
+clips, sampled tags 14 / 0, 4 / 9 and 7 / 9. The judge's labels and the gating by the tag follow.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
