@@ -920,9 +920,11 @@ pack `moshi_dlg_v1_lora_dlg_fw01_json.tar` (11.5 MB, both run dirs without wavs)
 7 min, A 1 h 09 min, B's two exports 1 h 56 min, C's training 2 h 35 min and two evaluations 1 h 49 min, 7 h 36 min of H100 in all
 against the 7 h estimated, the difference the throttled node's. Left on ICE for the disk session (archive or delete on the owner's OK):
 the fw01 adapter run dir (1.5 GB), its two evaluation run dirs (1.2 GB + 406 MB, wavs kept), A's run dir (13 MB), B's hidden states
-`data/probe_v1` (1.4 GB) and its two run dirs (5 + 14 MB), the two smoke run dirs (740 MB each, no further use), and the restored
-`data/synth/train_dlg_v1` (4.8 GB) and three restored adapters (741 MB each), unmodified copies of the archives; quota at 09:35
-281.5 of 300 GB, 899 k of 1 M files.
+`data/probe_v1` (1.4 GB) and its two run dirs (5 + 14 MB), the two smoke run dirs (740 MB each, no further use), the three
+restored adapters (741 MB each, unmodified copies of the archives), and `data/synth/train_dlg_v1` (4.8 GB): the 1,373 training
+samples all four adapters trained on, never archived (the archive `data_synth_dlg_train_v1.tar` holds `dlg_train_v1`, the six-arm
+test layout of the same scripts, 1.0 GB), changed tonight only by the event times written into its 1,373 `<id>.json` and the two id
+lists `seen60.txt` / `probe150.txt`, to be archived as it is; quota at 09:35 281.5 of 300 GB, 899 k of 1 M files.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
