@@ -898,6 +898,20 @@ side-talk lines in ten, so the training did not take, which is not a generalizat
 05:33: `lora_dlg_fw01` training 7169713 (balanced sources 1:1, FW_OUT 0.1, otherwise the balanced run's hyper-parameters) with
 its full-set evaluation 7169714 and unseen-voice evaluation 7169715 chained on it. The rest of the night's jobs and timings follow.
 
+**B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
+`scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
+clips, AUC with a bootstrap over scripts (columns: single frames at event_end −6 / 0 / +3 / +6 / +12, then the mean over the event line,
+then the control frame event_start + 3): layer 8 0.62 / 0.60 / 0.61 / 0.63 / 0.63, mean 0.80 [0.73, 0.87], control 0.54; layer 16
+0.88 / 0.86 / 0.83 / 0.82 / 0.80, mean 0.98 [0.96, 0.99], control 0.51; layer 24 0.86 / 0.90 / 0.89 / 0.86 / 0.85, mean 0.96 [0.93, 0.98],
+control 0.51; layer 31 0.81 / 0.91 / 0.91 / 0.88 / 0.88, mean 0.91 [0.88, 0.95], control 0.51. Unrelated and related side-talk separate
+alike (layer 16 mean 0.985 / 0.972); label-shuffled training gives 0.37–0.61; the words-only baseline on the same test scripts is 0.96
+(`../synth/scripts/event_text_baseline.py`). So the line's addressee is in the hidden state, as well as in its words, half a second before
+the line ends and at a single frame when it ends (0.86–0.91 at layers 16–31), and the control frame shows no leak through the voice or the
+script. Against the judges' labels of the base run (test-side side-talk clips, layer-16 mean feature): the 91 clips the judges called
+RESPOND have a median probe logit of −5.5, the 28 CONTINUE clips −4.5, AUC 0.41 — whether Moshi answers a side-talk line has nothing to do
+with what its representation says about the addressee. The first version's reading holds on the new test: readable, not used; with A
+(not learned even on the training sentences) the lever is the decision, not the perception.
+
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
 in 23–31 s), slower than Moshi because the clips are longer: PersonaPlex greets ("Hey, let me know if you have any questions"), answers
