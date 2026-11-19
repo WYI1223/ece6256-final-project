@@ -23,14 +23,17 @@ A, B = Path(args.a), Path(args.b)
 same_all, n_clips = True, 0
 
 
+def texts(root: Path) -> dict:
+    return {i: (p,) for i, p in enumerate(json.loads((root / "output_text.json").read_text(encoding="utf-8")))}
+
+
 def steps(root: Path):
     """{frame_or_step: tuple} and the kind of comparison."""
     if (root / "tokens.npz").exists():
         import numpy as np
         z = np.load(root / "tokens.npz")
         return dict(zip(z["frame"].tolist(), map(tuple, z["tokens"][:, :9].tolist()))), "tokens"
-    t = json.loads((root / "output_text.json").read_text(encoding="utf-8"))
-    return {i: (p,) for i, p in enumerate(t)}, "text"
+    return texts(root), "text"
 
 
 for arm in args.arms:
@@ -42,10 +45,8 @@ for arm in args.arms:
             same_all = False
             continue
         (ta, ka), (tb, kb) = steps(da), steps(db)
-        if ka != kb:   # one side has only the text: compare texts
-            ta, _ = steps.__wrapped__(da) if False else ({i: (p,) for i, p in enumerate(json.loads((da / "output_text.json").read_text(encoding="utf-8")))}, "text")
-            tb, _ = ({i: (p,) for i, p in enumerate(json.loads((db / "output_text.json").read_text(encoding="utf-8")))}, "text")
-            ka = "text"
+        if ka != kb:   # one side has only the text: compare the text pieces on both sides
+            ta, tb, ka = texts(da), texts(db), "text"
         common = sorted(set(ta) & set(tb))
         eq = [ta[f] == tb[f] for f in common]
         first_diff = next((f for f, e in zip(common, eq) if not e), None)

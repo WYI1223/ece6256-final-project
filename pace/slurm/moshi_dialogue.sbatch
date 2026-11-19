@@ -76,7 +76,7 @@ fi
 [ -n "${RUN_TAG:-}" ] && SUFFIX="${SUFFIX}_${RUN_TAG}"
 DUMP_ARGS=""
 if [ -n "${DUMP:-}" ]; then                              # hidden-state export (design section 17 B): DUMP/<arm>/<id>.npz
-  DUMP_ARGS="--dump_hidden $DUMP --dump_layers ${DUMP_LAYERS:-8,16,24,31} --dump_frames ${DUMP_FRAMES:--13,25} --dump_mode ${DUMP_MODE:-tap}"
+  DUMP_ARGS="--dump_hidden $DUMP --dump_layers ${DUMP_LAYERS:-8,16,24,31} --dump_frames=${DUMP_FRAMES:--13,25} --dump_mode ${DUMP_MODE:-tap}"
 fi
 HOLD_ARGS=""
 [ -n "${HOLD:-}" ] && HOLD_ARGS="--hold_s $HOLD"
