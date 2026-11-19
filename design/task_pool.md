@@ -27,6 +27,8 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 4. C1 歧义句跑模型：先转成对话测试的脚本格式，再合成、推理、判别。这批句子光看词分不出来，是对标记和探针最硬的检验。
 5. 第二阶段（`dialogue_test.md` 20.3）：没人接话时等一两秒再问一句。要先定计分规则。
 
+下面 B1–B4、B6–B9 和 A2–A4 是 11/16–11/17 列的旧候选，用的是第一版测试集（`fdb_test_v0`），现在都不在主线上，状态栏写着"脚本就位"也先别领。当前的测试集是 `dlg_v1` 和 `dlg_v1_libri`（Release `data-dlg-v1`），训练集是 `train_dlg_v1_listen`（ICE）。
+
 **现在可领的**（不按人分；标了"不用 GPU"的在自己电脑上就能做）：
 
 - **P1. milestone 正文**（11/21 周六 23:59 截止，4 页 ACL 格式）：Introduction 和 Background 草稿、一个跑通的 baseline 和真实结果、开题以来改了什么、最后三周的计划。结果用上表；图在 `pace/results/figures/c5/`。按课程规定正文要自己写。最紧。
@@ -183,7 +185,7 @@ uns_moshi_dlg_v1*_default_tag_lora_listen*.tar`（四个目录 11/19 17:50 已�
 - **交付**：一张"延迟对准确率"的图和表。
 - **结果（11/16，base Moshi，层 16，`pace/scripts/probe_latency.py`）**：近场 plain 两格 AUC 在 0.4 s 是 0.76、0.64 s 0.93、0.8 s 0.96、1.2 s 0.99（平衡准确率 0.70 / 0.82 / 0.90 / 0.94）；换动词在 0.8 s 以前是机会水平，1.2 s 0.85，1.6 s 0.94；远场慢约 0.2 s；带称呼的近场快 0.2 s。前 0.3 s 读不出来，第二、三个词进来后才有；作为开关 0.8 s 时近场 plain 对 90%，词袋前三个词同一时刻 0.97–0.99。可接着做：其他三个模型的曲线（`--hidden` 换存档）、和 B1 前 n 个词的相似度并排、换层。
 
-### B3. 强制文本前缀的小试验　状态：脚本就位（`pace/slurm/moshi_force_text.sbatch`），GPU 约 15 分钟，待定
+### B3. 强制文本前缀的小试验　状态：搁置（11/19：不在当前主线，先别领；只有做"没人接话时反问一句"时才用得上，那一项这一轮不做）。脚本就位（`pace/slurm/moshi_force_text.sbatch`），用的是第一版测试集 `fdb_test_v0`
 
 - **想法**：Moshi 每帧先出文本 token 再出音频 token。在某一帧把文本 token 强制成一句话（例如 "Sorry, were you talking to me?"），音频是否会跟着说出来。能的话，"让模型自己问"就不用准备音频，也不用训练。
 - **要先验证的前提**：强制文本后音频跟不跟。10–20 条片段就能看出来。
@@ -192,7 +194,7 @@ uns_moshi_dlg_v1*_default_tag_lora_listen*.tar`（四个目录 11/19 17:50 已�
 - **交付**：20 条的转写对照，一句结论（跟 / 不跟 / 部分跟）。
 - **脚本（11/16 就位，未跑）**：`run_moshi_offline.py --force_text "…" --force_at 0.4`（用 `LMGen` 自带的 `on_text_hook` 原地改掉采样出的文本 token，不改 moshi 包；按 moshi-finetune 的对齐规则排版：每个词前一帧 EPAD、词的 token 一帧一个、其余 PAD，默认每词 4 帧）；`pace/scripts/force_text_check.py`（Whisper 听输出里有没有这句话、之后 Moshi 接不接着说、同一条不强制时说了什么）；`pace/slurm/moshi_force_text.sbatch` 串起来，账户和路径都是环境变量。可行性和细节见 `pace/README.md` "Prepared for the task pool"。
 
-### B4. 减方向的小试验　状态：脚本和方向就位（`pace/slurm/moshi_steer.sbatch`，`pace/results/steer/`），GPU 约 50 分钟，待定
+### B4. 减方向的小试验　状态：搁置（11/19：已被探针门控和判断标记取代，先别领）。脚本和方向就位（`pace/slurm/moshi_steer.sbatch`，`pace/results/steer/`），方向取自第一版测试集的隐状态
 
 - **想法**：不训练 adapter，在推理时直接在层 16 减掉一个方向。方向从已有的隐状态存档里算（例如"回应了"和"没回应"两组片段的均值差，或 probe 的权重方向）。
 - **需要**：`run_moshi_offline.py` 加一个前向钩子：在指定层、指定时间窗内，给隐状态加上 α × 方向。
