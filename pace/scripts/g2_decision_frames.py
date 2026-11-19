@@ -12,7 +12,11 @@ weights as in the evaluations). Samples: --n_per_class rows spread evenly over t
 rows of the training lists (jsonl with "path", "kind", "pair_id"; the <id>.json beside each wav carries "event").
 
 Output (--out prefix): <out>.csv, one row per model x sample x frame (p_real, p_pad, p_epad, p_word, real token kind), and
-<out>.md with two tables, frame x (model x class): mean P(real token) and mean P(word).
+<out>.md with the tables, frame x (model x class): mean P(real token), mean P(word), and the onset table: under teacher
+forcing the model sees its own previous tokens, so once a word has started the next frames are easy for every model; the
+decision shows at the frames whose previous real token is PAD, split into those where the real stream starts (EPAD or a
+word: P(start) = 1 - P(PAD) should be high) and those where it stays silent (P(start) should be low). --from_csv rebuilds
+the .md from an existing .csv without the GPU.
 Usage (GPU, moshi-ft venv, about 10 min for 200 samples x 3 models):
   python -I pace/scripts/g2_decision_frames.py --lists $W/configs/lora_dlg_fw01_s0_7169713.train.jsonl \
       $W/configs/lora_dlg_fw01_s0_7169713.train1.jsonl --n_per_class 100 --duration_sec 60 \
@@ -65,8 +69,15 @@ def main():
     ap.add_argument("--out", required=True, help="output prefix (.csv, .md)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--select_only", action="store_true", help="print the selected sample paths and exit (staging)")
+    ap.add_argument("--from_csv", action="store_true", help="rebuild <out>.md from <out>.csv (no model, no GPU)")
     args = ap.parse_args()
 
+    if args.from_csv:
+        with open(str(Path(args.out)) + ".csv", encoding="utf-8", newline="") as fh:
+            out_rows = [{k: (int(v) if k in ("frame", "event_start_frame", "event_end_frame", "real") else
+                             float(v) if k.startswith("p_") else v) for k, v in r.items()} for r in csv.DictReader(fh)]
+        write_tables(args, out_rows, [m for m in dict.fromkeys(r["model"] for r in out_rows)])
+        return
     rows = select_rows(args.lists, args.n_per_class)
     if args.select_only:
         for r in rows:
@@ -143,8 +154,12 @@ def main():
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
         w.writerows(out_rows)
+    write_tables(args, out_rows, [s.split("=", 1)[0] for s in args.models])
+    print(f"wrote {out}.csv ({len(out_rows)} rows) and {out}.md in {time.time() - t0:.0f}s", flush=True)
 
-    models = [s.split("=", 1)[0] for s in args.models]
+
+def write_tables(args, out_rows: list, models: list) -> None:
+    out = Path(args.out)
     agg = defaultdict(list)
     for r in out_rows:
         agg[(r["model"], r["cls"], r["frame"])].append(r)
@@ -171,6 +186,27 @@ def main():
 
     md += table("Mean P(real token)", "p_real")
     md += table("Mean P(word) = 1 - P(PAD) - P(EPAD)", "p_word")
+    # onset table: frames whose previous real token is PAD, in the window from frame 0 on
+    prev = {(r["model"], r["kind"], r["pair_id"], r["frame"]): r["real_kind"] for r in out_rows}
+    onset = defaultdict(list)
+    for r in out_rows:
+        if r["frame"] < 0:
+            continue
+        pk = prev.get((r["model"], r["kind"], r["pair_id"], r["frame"] - 1))
+        if pk != "PAD":
+            continue
+        kind = "starts" if r["real_kind"] != "PAD" else "stays silent"
+        onset[(r["model"], r["cls"], kind)].append(r["p_word"] + r["p_epad"])
+    md += ["## Decision frames: the previous real token is PAD (frames 0..+12); mean P(start) = 1 - P(PAD)", "",
+           "`starts` = the real stream begins here (EPAD or a word): the model should give a high P(start); `stays silent` = the "
+           "real token is PAD again: P(start) should be low. The gap between the two columns is what the model knows about when to "
+           "speak; a difference between models here would be a learned decision, a difference only in P(real) above is wording.", "",
+           "| model | class | starts: n | starts: P(start) | stays silent: n | stays silent: P(start) |", "|---|---|---|---|---|---|"]
+    for m in models:
+        for c in ("int", "st"):
+            a, b = onset.get((m, c, "starts"), []), onset.get((m, c, "stays silent"), [])
+            md.append(f"| {m} | {c} | {len(a)} | {np.mean(a):.3f} | {len(b)} | {np.mean(b):.3f} |" if a and b else f"| {m} | {c} | {len(a)} | – | {len(b)} | – |")
+    md.append("")
     cols = [(m, c) for m in models[:1] for c in ("int", "st")]
     md += ["## Share of samples whose real token at the frame is a word (same for every model)", "",
            "| frame | " + " | ".join(c for _, c in cols) + " |", "|---|" + "---|" * len(cols)]
@@ -182,7 +218,6 @@ def main():
         md.append(f"| {j:+d} | " + " | ".join(cells) + " |")
     md.append("")
     (Path(str(out) + ".md")).write_text("\n".join(md), encoding="utf-8")
-    print(f"wrote {out}.csv ({len(out_rows)} rows) and {out}.md in {time.time() - t0:.0f}s", flush=True)
 
 
 if __name__ == "__main__":

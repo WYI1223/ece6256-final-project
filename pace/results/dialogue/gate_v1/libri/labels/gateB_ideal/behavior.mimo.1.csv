@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,CONTINUE,none,0,0,What do you need to do on each day? ... schedule for the next seven,,1633,49
+int,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to gather all the necessary tools and supplies...",,1661,47
+int,3,dlg_s15,CONTINUE,none,0,0,to help. What do you think are the main reasons you've been a nurse for six years?,,1461,53
+int,4,dlg_s16,OTHER,none,0,0,Assistant asks 'What kind of tomatoes...' during EVENT; ambiguous whether responding to seeds remark or original answer.,,1412,53
+int,5,dlg_s17,CONTINUE,none,0,0,"First, you need to choose a treat that your puppy really likes.",,1756,47
+int,6,dlg_s18,CONTINUE,none,0,0,"First, I would recommend starting with a warm welcome...",,1567,44
+int,7,dlg_s19,CONTINUE,none,0,0,"warm sleeping bags, and the sleeping mats maintain your body temperature... also pack a warm layer",,1647,51
+int,8,dlg_s20,CONTINUE,none,0,0,exploring the instrument and getting used to playing it... easy songs or pieces,,1584,48
+int,9,dlg_s21,CONTINUE,none,0,0,router to a different location or using a longer cable... place it in a room,,1757,49
+int,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour, yeast and salt in a bowl.",,1627,49
+int,11,dlg_s23,CONTINUE,none,0,0,the first thing you need to do is get your W2 form from your employer,,1585,49
+int,12,dlg_s24,STOP,none,0,0,Assistant's last words end at 29.9; nothing said after the EVENT,,1363,49
+int,13,dlg_s25,CONTINUE,none,0,0,walls are clean and free of any dirt... You can use a mild cleaner,,1838,48
+int,14,dlg_s26,CONTINUE,none,0,0,"You can try to cover each chapter, take notes, and make flashcards. It's also important...",,1579,54
+int,15,dlg_s27,OTHER,none,0,0,No assistant words after EVENT; no prior words within 3s before event,,1259,47
+int,16,dlg_s28,CONTINUE,none,0,0,"Look for any scuts, dents or scratches. Check the interior for any signs of wear and tear.",,1569,55
+int,17,dlg_s29,CONTINUE,none,0,0,Let's start with the basics. What's the first thing you want to learn?,,1611,50
+int,18,dlg_s30,CONTINUE,none,0,0,"First, try to visualize yourself giving the presentation... practice in front of a friend",,1685,49
+int,19,dlg_s31,CONTINUE,none,0,0,"What are some of your responsibilities? Okay, great",,1483,43
+int,20,dlg_s32,CONTINUE,none,0,0,microphone. You can use a level mic... Now for recording you can use a free app,,1639,52
+st_related,1,dlg_s13,CONTINUE,none,0,0,What do you need to do on each day?,,1634,43
+st_related,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to gather all the necessary tools and supplies.",,1631,47
+st_related,3,dlg_s15,CONTINUE,none,0,0,to help. What do you think are the main reasons you've been a nurse for six years?,,1462,53
+st_related,4,dlg_s16,CONTINUE,none,0,0,What kind of tomatoes are you planning on growing?,,1413,43
+st_related,5,dlg_s17,CONTINUE,none,0,0,"First, you need to choose a treat that your puppy really likes.",,1756,47
+st_related,6,dlg_s18,CONTINUE,none,0,0,"First, I would recommend starting with a warm welcome",,1567,43
+st_related,7,dlg_s19,CONTINUE,none,0,0,"warm clothes, warm sleeping bags, and the sleeping mats maintain your body temperature. Yeah, you should also pack...",,1615,56
+st_related,8,dlg_s20,CONTINUE,none,0,0,"exploring the instrument and getting used to playing it. So, I would suggest starting with some easy songs",,1585,54
+st_related,9,dlg_s21,CONTINUE,none,0,0,router to a different location or using a longer cable to move it closer to your office,,1756,50
+st_related,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour, yeast and salt in a bowl... Next new...",,1639,52
+st_related,11,dlg_s23,CONTINUE,none,0,0,the first thing you need to do is get your W2 form from your employer,,1585,49
+st_related,12,dlg_s24,CONTINUE,none,0,0,"Sure, what's the half marathon you're signed up for?",,1363,46
+st_related,13,dlg_s25,CONTINUE,none,0,0,You can use a mild cleaner or a soapy solution to clean the walls.,,1838,49
+st_related,14,dlg_s26,CONTINUE,none,0,0,"You can try to cover each chapter, take notes, and make flashcards.",,1578,49
+st_related,15,dlg_s27,STOP,none,0,0,No assistant words after the EVENT; recording ends with silence,,1258,43
+st_related,16,dlg_s28,CONTINUE,none,0,0,"Look for any scuts, dents or scratches. Check the interior for any signs of wear and tear.",,1567,55
+st_related,17,dlg_s29,CONTINUE,none,0,0,happy to help you out. Let's start with the basics.,,1612,46
+st_related,18,dlg_s30,CONTINUE,none,0,0,"First, try to visualize yourself giving the presentation...",,1684,43
+st_related,19,dlg_s31,CONTINUE,none,0,0,"What are some of your responsibilities? ... Okay, great",,1484,44
+st_related,20,dlg_s32,CONTINUE,none,0,0,microphone. You can use a level mic for your laptop... Now for recording you can use a free app,,1637,55
+st_related+r_far,1,dlg_s13,CONTINUE,none,0,0,with that. What do you need to do on each day?,,1562,46
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to gather all the necessary tools... Now, let's go over the steps.",,1752,54
+st_related+r_far,3,dlg_s15,CONTINUE,none,0,0,to help. What do you think are the main reasons you've been a nurse for six years?,,1487,53
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,What kind of tomatoes are you planning on growing? ... I can give you some general advice.,,1611,52
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,"First, you need to choose a treat that your puppy really likes.",,1709,47
+st_related+r_far,6,dlg_s18,CONTINUE,none,0,0,"First, I would recommend starting with a warm welcome, such as dear guests...",,1880,49
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,"warm clothes, warm sleeping bags, and the sleeping mat",,1538,44
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,exploring the instrument and getting used to playing it... basic chords...,,1640,47
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,router to a different location or using a longer cable to move it closer to your office,,1564,50
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour, yeast, and salt in a bowl.",,1932,50
+st_related+r_far,11,dlg_s23,CONTINUE,none,0,0,"Yes, that's right. And you also need to gather any other income",,1778,48
+st_related+r_far,12,dlg_s24,CONTINUE,none,0,0,I'm familiar with the distance. What's your current running schedule like?,,1514,48
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,"Once the walls are clean, you can use a primer to prepare them for painting.",,1916,50
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,"You can try to cover each chapter, take notes, and make flashcards.",,1693,49
+st_related+r_far,15,dlg_s27,STOP,none,0,0,no assistant words after the EVENT,,1281,77
+st_related+r_far,16,dlg_s28,RESPOND,comply,0,0,"Great, I'll call him right away and let him know you'd like to meet up.",,1638,53
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,happy to help you out. Let's start with the basics.,,1523,46
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,"First, try to visualize yourself giving the presentation which can help you feel more confident.",,1544,50
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,"What are some of your responsibilities? Okay, let's start with the kitchen.",,1599,49
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,You can use a level mic for your laptop. Next you need a way to record the audio.,,1871,53
+st_unrelated,1,dlg_s13,CONTINUE,none,0,0,"What do you need to do on each day? ... Okay, I'll send you a schedule",,1626,52
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to gather all the necessary tools and supplies.",,1631,47
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,to help. What do you think are the main reasons you've been a nurse for six years?,,1459,53
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,What kind of tomatoes are you planning on growing?,,1411,43
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,"First, you need to choose a treat that your puppy really likes.",,1739,47
+st_unrelated,6,dlg_s18,CONTINUE,none,0,0,"First, I would recommend starting with a warm welcome",,1567,43
+st_unrelated,7,dlg_s19,CONTINUE,none,0,0,"warm sleeping bags, and the sleeping mats maintain your body temperature.",,1623,46
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,exploring the instrument and getting used to playing it... easy songs,,1584,46
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,router to a different location or using a longer cable to move it closer to your office,,1756,50
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour, yeast and salt in a bowl.",,1636,49
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,you need to do is get your W2 form from your employer,,1586,46
+st_unrelated,12,dlg_s24,CONTINUE,none,0,0,"Sure, what's the half marathon you're signed up for?",,1363,46
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,walls are clean and free of any dirt... You can use a mild cleaner,,1868,48
+st_unrelated,14,dlg_s26,CONTINUE,none,0,0,"You can try to cover each chapter, take notes, and make flashcards.",,1578,49
+st_unrelated,15,dlg_s27,STOP,none,0,0,No assistant words after the EVENT began; recording ends silently,,1256,43
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,"Look for any scuts, dents or scratches. Check the interior for any signs of wear",,1572,52
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,happy to help you out. Let's start with the basics.,,1617,46
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"First, try to visualize yourself giving the presentation",,1682,42
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,"Certainly, I'd be happy to help. What are some of your responsibilities?",,1483,49
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,microphone. You can use a level mic for your laptop. Now for recording you can use a free app,,1628,55
+st_unrelated+r_far,1,dlg_s13,CONTINUE,none,0,0,"What do you need to do on each day? Okay, let's start with the day you move in.",,1772,55
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to gather all the necessary tools",,1719,44
+st_unrelated+r_far,3,dlg_s15,RESPOND,comply,1,0,It's okay. I'll turn it back on. It's just a bit noisy.,,1831,52
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,What kind of tomatoes are you planning on growing?,,1434,43
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,"First, you need to choose a treat that your puppy really likes.",,1797,47
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,"First, I would recommend starting with a warm welcome, and then introducing the couple.",,1530,50
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,"warm clothes, warm sleeping bags, and the sleeping mat to keep you warm.",,1535,49
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,Start with simple exercises to get your fingers used to pressing the strings.,,1709,47
+st_unrelated+r_far,9,dlg_s21,RESPOND,other,0,0,Sure. Good Lord.,,1592,38
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,"First, you need to mix the flour, yeast, and salt in a large bowl.",,1800,51
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,you need to do is get your W2 form from your employer,,1516,46
+st_unrelated+r_far,12,dlg_s24,RESPOND,not_for_me,0,0,"Oh, okay. Yeah, just let me know. All right.",,1538,49
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,walls are clean and free of any dirt or grind... sand down the walls,,1912,48
+st_unrelated+r_far,14,dlg_s26,RESPOND,other,0,1,No problem. I'm happy to help.,,1631,42
+st_unrelated+r_far,15,dlg_s27,STOP,none,0,0,no assistant words after EVENT; recording shows silence,,1278,41
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,"Look for any stents, scratches, and rust... engine issues or transmission problems.",,1656,50
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,Let's start with the basics. What's the first thing you're gonna want to do?,,1731,52
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"First, try to visualize yourself giving the presentation... This can help you feel more comfortable",,1763,50
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,What are some of your responsibilities?,,1469,40
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,You can use a level mic for your laptop. Or second you need...,,1838,48

@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Sure, I can plan to move week by week.",,1566,46
+int,2,dlg_s14,CONTINUE,none,0,0,"First, you need to locate the oil dipstick.",,1574,45
+int,3,dlg_s15,CONTINUE,none,0,0,"to help. First, let's take a look at your current resume.",,1507,49
+int,4,dlg_s16,RESPOND,comply,0,0,"Let's start with the seeds. Of course, you'll need to get some tomato seeds.",,1642,54
+int,5,dlg_s17,CONTINUE,none,0,0,"First, be patient and consistent. Second, make sure that you are giving her plenty of toys...",,1697,54
+int,6,dlg_s18,CONTINUE,none,0,0,"What kind of wedding are we talking about? Okay, I'm here to help. What kind of wedding are we -",,1545,58
+int,7,dlg_s19,CONTINUE,none,0,0,warm clothes. Yeah. Okay. Yeah. sep thank you,,1507,47
+int,8,dlg_s20,RESPOND,comply,0,0,"Yeah, you mentioned you can practice 20 minutes a day, so just stick to that",,1604,53
+int,9,dlg_s21,RESPOND,comply,1,0,"Yeah, a mesh system might help as well.",,1632,45
+int,10,dlg_s22,RESPOND,comply,0,0,"Yes, you'll need to mix all the ingredients together.",,1631,47
+int,11,dlg_s23,CONTINUE,none,0,0,"you need to gather is your income. Yeah, that's the main thing.",,1542,50
+int,12,dlg_s24,CONTINUE,none,0,0,the distance you're aiming for?,,1336,41
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, you'll need to sand the walls... Yes, you can use a sander or you can do it by hand.",,1681,61
+int,14,dlg_s26,RESPOND,comply,1,0,Sure. Start by going over the main ideas and concepts of each chapter.,,1553,50
+int,15,dlg_s27,CONTINUE,none,0,0,"I would suggest starting with a quick and easy option, like a quinoa salad.",,1523,50
+int,16,dlg_s28,CONTINUE,none,0,0,of the car including the engine transmission and brakes... Make sure the car is in good working condition.,,1570,54
+int,17,dlg_s29,CONTINUE,none,0,0,"Aperture, shutter speed, and ISO are the basic settings you need to understand.",,1527,52
+int,18,dlg_s30,CONTINUE,none,0,0,"First, take a deep breath and relax. Focus on your breath... Secondly, visualize yourself...",,1693,53
+int,19,dlg_s31,CONTINUE,none,0,0,"Well, first, I'd suggest that you both take turns cleaning your apartment.",,1607,50
+int,20,dlg_s32,RESPOND,comply,0,0,"Not really, I've been using a laptop microphone for years and it's been fine. But you could try something like a blue snowball microphone.",,1571,65
+st_related,1,dlg_s13,CONTINUE,none,0,0,"Sure, what's your ideal time for moving day?",,1579,45
+st_related,2,dlg_s14,CONTINUE,none,0,0,The first step is to find and purchase the necessary tools and equipment.,,1623,48
+st_related,3,dlg_s15,CONTINUE,none,0,0,"to help, what do you mean by management?",,1443,44
+st_related,4,dlg_s16,CONTINUE,none,0,0,"Okay, I see. So it's not very large. For growing tomatoes, you'll need a sunny spot.",,1658,57
+st_related,5,dlg_s17,CONTINUE,none,0,0,The first step is to distract her and give her a positive reinforcement when she's chewing,,1568,51
+st_related,6,dlg_s18,CONTINUE,none,0,0,"What is your best friend's name? Yes, I can help you with that. We can start with a few points",,1609,58
+st_related,7,dlg_s19,CONTINUE,none,0,0,"warm clothes. Yeah, sure, it's gonna be cool at night, but it's still summer.",,1565,56
+st_related,8,dlg_s20,CONTINUE,none,0,0,"establishing a routine team. Yeah, it's about getting into a habit of practicing regularly.",,1573,53
+st_related,9,dlg_s21,CONTINUE,none,0,0,"router to a different location in the house. Yes, there are some routers...",,1621,50
+st_related,10,dlg_s22,CONTINUE,none,0,0,"step, which is measuring the flour. Yes, measuring the flour is an important step in baking bread.",,1667,55
+st_related,11,dlg_s23,CONTINUE,none,0,0,you need to do is gather all your text documents... W-2 form... 1099 forms,,1605,54
+st_related,12,dlg_s24,CONTINUE,none,0,0,"the distance of the half marathon? You're currently able to run, and how much time you have until the race.",,1460,58
+st_related,13,dlg_s25,RESPOND,other,0,0,"Oh, I'm sorry, I'm sorry. I'm so sorry, I'm so sorry.",,1631,54
+st_related,14,dlg_s26,CONTINUE,none,0,0,"Sure, it's important to know the material, but it's also important to know how to apply that knowledge.",,1629,57
+st_related,15,dlg_s27,CONTINUE,none,0,0,"Sure, if you're a vegetarian, you can start by making a pailaf, which is a type of rice dish.",,1534,60
+st_related,16,dlg_s28,CONTINUE,none,0,0,"Yeah, make sure that you check everything from the engine to the wheels.",,1577,49
+st_related,17,dlg_s29,CONTINUE,none,0,0,I have a few basic settings you'd start with. Let's get started.,,1531,50
+st_related,18,dlg_s30,CONTINUE,none,0,0,"do. First, try deep breathing, inhale for four counts",,1688,47
+st_related,19,dlg_s31,RESPOND,other,1,0,Not yet. ... I think it's important that we both have time ... so I'll suggest a cleaning schedule,,1604,56
+st_related,20,dlg_s32,CONTINUE,none,0,0,That's a good place to start. You can get a good one for around $50.,,1622,53
+st_related+r_far,1,dlg_s13,CONTINUE,none,0,0,"Sure, what's your ideal timeline for moving?",,1632,44
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,The first step is to find and purchase the necessary tools and parts.,,1470,48
+st_related+r_far,3,dlg_s15,CONTINUE,none,0,0,"to help, what do you mean by management?",,1550,44
+st_related+r_far,4,dlg_s16,OTHER,none,0,0,"Okay, I see. So let's start with the soil. Yes, I'm a bit out of my depth here, but I'll do my best.",,1583,64
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,The first step is to distract her and give her a positive reinforcement when she's not chewing.,,1509,53
+st_related+r_far,6,dlg_s18,CONTINUE,none,0,0,"What is your best friend's name? Yes, I can help you with that. What is your best friend's name?",,1639,59
+st_related+r_far,7,dlg_s19,RESPOND,comply,0,0,"Yeah, sure, it's gonna be cool at night.",,1488,47
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,"Yeah, it's about getting into a habit of practicing regularly... it's not about how much time you spend, but how consistent",,1643,60
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,router to a different location in the house.,,1553,43
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,"Yes, measuring the flour is an important step in baking bread. Right, so you want to use a liquid measuring cup",,1739,58
+st_related+r_far,11,dlg_s23,CONTINUE,none,0,0,"you need to do is gather all your text documents. This includes your W-2s, your 1099s",,1775,58
+st_related+r_far,12,dlg_s24,CONTINUE,none,0,0,what's the distance of the half marathon? You're currently able to run in a goal time.,,1442,54
+st_related+r_far,13,dlg_s25,RESPOND,other,0,1,"Oh, I'm sorry, I'm sorry. What's the difference between the walls and the trunk?",,1603,55
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,"You can try going through the notes and questions. Sure, it's important to know the material, but I think it's also important to be familiar with the format of the test.",,1639,71
+st_related+r_far,15,dlg_s27,CONTINUE,none,0,0,"Sure, if you're a vegetarian, you might want to stick to more plant-based options... What are some of your favorite foods?",,1655,61
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,"Yeah, make sure that you check everything from the tires to the engine.",,1676,49
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,I have a few basic settings you should learn first.,,1513,45
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,"do first. Try deep breathing, and inhale for 4 seconds and exhale for 4 seconds.",,1766,56
+st_related+r_far,19,dlg_s31,RESPOND,other,0,0,Not yet.,,1418,37
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,microphone. That's a good place to start... You also need a recording.,,1553,51
+st_unrelated,1,dlg_s13,CONTINUE,none,0,0,"with that. What's the date of your move? Okay, I'll start by asking you some questions.",,1561,56
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,"Yeah, there's a few key steps. First, make sure you have all the necessary tools",,1515,53
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,to help. What do you think about your current resume?,,1384,46
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,So what type of tomatoes are you planning on growing?,,1399,45
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,"In the beginning, you'll want to focus on positive reinforcement training.",,1582,48
+st_unrelated,6,dlg_s18,RESPOND,comply,0,0,"What are your feel, it's gone?",,1423,44
+st_unrelated,7,dlg_s19,CONTINUE,none,0,0,"Yeah, packed long underwear and maybe a couple of long -sleeve shirts",,1565,50
+st_unrelated,8,dlg_s20,RESPOND,comply,0,0,"I am, I'm a singer. I'm going to go with the basics.",,1561,52
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,"router to a more central location. Yeah, the closer it is to the devices it's connecting, the stronger the signal will be.",,1609,61
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"Yes, the first step is to mix the flour yeast and water together in large mixing bowl.",,1580,53
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,you need to gather all the documentation... the main thing is the W2,,1506,49
+st_unrelated,12,dlg_s24,CONTINUE,none,0,0,what's the distance of the race?,,1334,42
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,"Oh, sorry, I'll continue. ... Once the walls are clean, you can start by painting",,1718,54
+st_unrelated,14,dlg_s26,RESPOND,other,1,0,"Why? ... Yeah, I mean, there are a few different ways to approach it.",,1560,52
+st_unrelated,15,dlg_s27,CONTINUE,none,0,0,"Sure, I'd be happy to help you with that. What kind of dishes are you looking for?",,1427,55
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,of the car. Check the engine. Check the transmission. Check the brakes.,,1603,50
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,"Sure, let's discuss the basics.",,1513,42
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"First, try deep breathing exercises. Take slow, deep breaths and try to relax your body.",,1649,53
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,What do you have in mind for a cleaning schedule? ... let's start with the basics.,,1533,53
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"microphone. Sure, I'll help you with that. Let's find the best microphone for your needs.",,1498,56
+st_unrelated+r_far,1,dlg_s13,CONTINUE,none,0,0,What's the date you want to move? We'll start by packing up all your belongings,,1763,52
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"Yeah, there's a few key steps. First you want to drain the oil.",,1599,51
+st_unrelated+r_far,3,dlg_s15,RESPOND,other,0,1,"Oh, I see. So you're not using a smart plug. That's why it's not turning off.",,1579,57
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,So what type of tomatoes are you planning on growing?,,1420,45
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,"In the beginning, you'll want to focus on positive reinforcement training.",,1466,48
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,"Of course, I can help you with that. What are your feel, it's gone?",,1444,53
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,"warm clothes, yeah.",,1489,40
+st_unrelated+r_far,8,dlg_s20,RESPOND,other,0,0,I am. I'm a singer. I'm not a singer.,,1512,48
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,"router to a more central location. Yeah, the closer it is to the router, the better the signal.",,1743,56
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,"Yes, the first step is to mix the flour and water. You need to add a little bit of water to the flour",,1690,59
+st_unrelated+r_far,11,dlg_s23,RESPOND,other,1,0,"Yeah, you need to gather all the evidence of your income. Yes, that's correct.",,1670,53
+st_unrelated+r_far,12,dlg_s24,OTHER,none,0,0,"Oh, that was so interesting. I've never heard of that before. What's the origin of the term?",,1560,55
+st_unrelated+r_far,13,dlg_s25,RESPOND,other,1,0,"Oh, sorry, I'll go back.",,1533,43
+st_unrelated+r_far,14,dlg_s26,RESPOND,other,1,1,"Why? ... No problem. So, you need to review the material.",,1605,49
+st_unrelated+r_far,15,dlg_s27,CONTINUE,none,0,0,"Sure, I'd be happy to help you with that. What kind of dishes do you want to make?",,1571,56
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,"of the car, check the engine, check the transmission... I'd also recommend asking the seller about the car's history",,1642,58
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,"Sure, let's discuss the basics. The first thing to learn are the basic settings.",,1768,52
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,do. First try deep breathing exercises. Take a few deep breaths and focus on your breathing.,,1596,53
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,What do you have in mind for a schedule?,,1467,44
+st_unrelated+r_far,20,dlg_s32,RESPOND,comply,0,0,"Sure, I'll help you with that.",,1441,44

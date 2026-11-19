@@ -142,8 +142,14 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
 fi
 
 cd "$W/pilot_R/scripts"
+for i in 1 2 3 4 5 6; do                       # a GPU just released by another job can report "busy or unavailable" for a while
+  python -c "import torch; torch.zeros(1).cuda()" 2>/dev/null && break
+  echo "== CUDA not ready on $(hostname) (try $i), waiting 20 s"; sleep 20
+  [ $i -eq 6 ] && { echo "== CUDA unavailable on this node; giving up (resubmit elsewhere)"; exit 3; }
+done
 GATES="_"
-[ "${GATE:-0}" = "1" ] && GATES="gateA gateB_ideal gateB_online"   # the gating test's three passes (design section 18)
+[ "${GATE:-0}" = "1" ] && GATES="${GATE_PASSES:-gateA gateB_ideal gateB_online}"   # the gating test's three passes (design section 18);
+                                                                                  # GATE_PASSES="gateB_online" finishes one pass (done clips are skipped)
 for c in $CONDS; do
 for h in ${HOLDS:-_}; do
 for g in $GATES; do
@@ -152,8 +158,9 @@ for g in $GATES; do
   GSUF=""; GARG=""; GDUMP="$DUMP_ARGS"
   if [ "$g" != "_" ]; then
     GSUF="_$g"
+    ARUN="$W/runs/moshi_${SET}_${c}${SUFFIX}${HSUF}_gateA"
     case "$g" in
-      gateA) ARUN="$W/runs/moshi_${SET}_${c}${SUFFIX}${HSUF}_gateA" ;;
+      gateA) ;;
       gateB_ideal) GARG="--silence_event"; GDUMP="" ;;
       gateB_online) GARG="--silence_event --force_from $ARUN/raw"; GDUMP="" ;;
     esac

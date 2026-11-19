@@ -962,7 +962,9 @@ and B-online needs its tokens; run dirs `runs/moshi_dlg_v1_default_gate{A,B_idea
 unseen-voice subset also exports layer-16 states to `data/probe_gate/libri/` for the frozen probe): jobs 7173212 / 7173213 failed
 after 35 s on `atl1-1-03-011-28-0` with a CUDA initialisation error (the node's fault; it ran last night's trainings), the
 resubmission 7173285 / 7173286 landed on the same node and failed the same way, `--exclude` being replaced by the site's plugin
-(the jobs showed another node in ExcNodeList); pinned with `-p coe-gpu -w atl1-1-03-010-25-0` as 7173332 / 7173333 at 11:53. The gate's
+(the jobs showed another node in ExcNodeList); pinned with `-p coe-gpu -w atl1-1-03-010-25-0` at 11:53, where they then waited for
+CPUs, not GPUs (the node had 3 free H100s but 7 free cores against 8 asked twice), so resubmitted with `-c 4` and `-c 3` as 7173372 /
+7173373, running from 11:56. The gate's
 probe: the layer-16 mean probe of section 17 B, refitted locally from the archived hidden states with the numpy solver (AUC 0.978
 against sklearn's 0.979 on ICE), frozen in `results/dialogue/probe_v1/probe_mean_layers.npz`; `scripts/probe_dialogue.py --score`
 applies it. G2 (`scripts/g2_decision_frames.py`, `slurm/g2_decision_frames.sbatch`; design 18.4) is prepared: a teacher-forced

@@ -24,6 +24,11 @@ module load python/3.11.9
 source "$W/envs/moshi-ft/bin/activate"
 echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  N_PER_CLASS=${N_PER_CLASS:-100} DUR=${DUR:-60}"
 T0=$(date +%s)
+for i in 1 2 3 4 5 6; do                       # a GPU just released by the previous job can still report "busy or unavailable" for a while
+  python -c "import torch; torch.zeros(1).cuda()" 2>/dev/null && break
+  echo "== CUDA not ready on $(hostname) (try $i), waiting 20 s"; sleep 20
+  [ $i -eq 6 ] && { echo "== CUDA unavailable on this node; giving up"; exit 3; }
+done
 python -I "$W/pace/scripts/g2_decision_frames.py" \
     --lists "$W/configs/lora_dlg_fw01_s0_7169713.train.jsonl" "$W/configs/lora_dlg_fw01_s0_7169713.train1.jsonl" \
     --n_per_class "${N_PER_CLASS:-100}" --duration_sec "${DUR:-60}" --k0 "${K0:--4}" --k1 "${K1:-12}" \
