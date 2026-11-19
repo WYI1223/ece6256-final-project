@@ -1,0 +1,50 @@
+{
+  "dataset": "ambiguity_c1_v0.jsonl",
+  "sha256": "e21fc65ade33b8c5d8a0e0a850dc38b3576685931328b07d12a936cba149ec4a",
+  "pairs": 40,
+  "contexts": 80,
+  "categories": {
+    "choice": 5,
+    "clarification": 5,
+    "constraints": 5,
+    "coordination": 5,
+    "feedback": 5,
+    "planning": 5,
+    "timing": 5,
+    "verification": 5
+  },
+  "context_cues": {
+    "announced_next_addressee": 8,
+    "recent_addressee": 32
+  },
+  "targets": {
+    "assistant": 40,
+    "third_party": 40
+  },
+  "event_words_min": 4,
+  "event_words_max": 8,
+  "identical_event_text_in_every_pair": true,
+  "event_text_only_accuracy_ceiling_on_complete_balanced_pairs": 0.5,
+  "ceiling_note": "Structural bound for a deterministic predictor receiving only event text, without pair labels, IDs or other metadata; not a measured model result.",
+  "exact_normalized_event_overlap": {
+    "dialogue_train_v1.jsonl": {
+      "matching_pairs": 0,
+      "event_ids": []
+    },
+    "dialogue_v1.jsonl": {
+      "matching_pairs": 0,
+      "event_ids": []
+    },
+    "val_v0.jsonl": {
+      "matching_pairs": 0,
+      "event_ids": []
+    },
+    "test_v0.jsonl": {
+      "matching_pairs": 0,
+      "event_ids": []
+    }
+  },
+  "human_review": "pending",
+  "audio_rendering": "not_performed",
+  "model_inference": "not_performed"
+}

@@ -1,0 +1,281 @@
+﻿event_id,category,context_cue,event_text,assistant_name,user_name,third_party_name,third_party_relation,assistant_context,assistant_rationale,third_party_context,third_party_rationale,review_status,human_review_notes
+ambig_c1_001,clarification,recent_addressee,Can you say that again?,Aster,Riley,Sam,roommate,"Riley (user): Aster, help me plan the train connection for our weekend trip. Sam is here with me.
+Aster (assistant): We should allow time to change platforms at the central station.
+Riley (user): Aster, what connection time are you suggesting?
+Aster (assistant): The proposed connection leaves twenty minutes between the two trains.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me plan the train connection for our weekend trip. Sam is here with me.
+Aster (assistant): We should allow time to change platforms at the central station.
+Riley (user): Sam, what connection time are you suggesting?
+Sam (third_party): The proposed connection leaves twenty minutes between the two trains.","The user switches to Sam by name in the preceding turn. Sam answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_002,clarification,recent_addressee,What do you mean by that?,Aster,Riley,Alex,partner,"Riley (user): Aster, help me revise the introduction to my essay. Alex is here with me.
+Aster (assistant): The introduction should tell the reader what question the essay answers.
+Riley (user): Aster, what is the main change you would make?
+Aster (assistant): I would make the opening less defensive and more specific.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me revise the introduction to my essay. Alex is here with me.
+Aster (assistant): The introduction should tell the reader what question the essay answers.
+Riley (user): Alex, what is the main change you would make?
+Alex (third_party): I would make the opening less defensive and more specific.","The user switches to Alex by name in the preceding turn. Alex answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_003,clarification,recent_addressee,Could you give me an example?,Aster,Riley,Priya,housemate,"Riley (user): Aster, help me organize the files for our club. Priya is here with me.
+Aster (assistant): A consistent naming convention will make files easier to find.
+Riley (user): Aster, what kind of naming convention do you mean?
+Aster (assistant): Each filename could begin with a date and then describe the contents.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me organize the files for our club. Priya is here with me.
+Aster (assistant): A consistent naming convention will make files easier to find.
+Riley (user): Priya, what kind of naming convention do you mean?
+Priya (third_party): Each filename could begin with a date and then describe the contents.","The user switches to Priya by name in the preceding turn. Priya answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_004,clarification,recent_addressee,Can you explain the last part?,Aster,Riley,Chen,classmate,"Riley (user): Aster, help me understand the schedule for our class project. Chen is here with me.
+Aster (assistant): We should leave a separate review period after finishing the first draft.
+Riley (user): Aster, how would that review period fit into the schedule?
+Aster (assistant): We would review the draft first, then freeze the content before formatting it.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me understand the schedule for our class project. Chen is here with me.
+Aster (assistant): We should leave a separate review period after finishing the first draft.
+Riley (user): Chen, how would that review period fit into the schedule?
+Chen (third_party): We would review the draft first, then freeze the content before formatting it.","The user switches to Chen by name in the preceding turn. Chen answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_005,clarification,announced_next_addressee,Could you walk me through that?,Aster,Riley,Jordan,brother,"Riley (user): Aster, help me work out how to split our shared bill. Jordan is here with me.
+Aster (assistant): We can separate the shared items from the items only one person ordered.
+Riley (user): Jordan, please read the note aloud. Aster, my question after the note is for you.
+Jordan (third_party): The note says to divide the shared items equally, then add each person's individual items.",The user explicitly reserves the question after the note for Aster. Jordan only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me work out how to split our shared bill. Jordan is here with me.
+Aster (assistant): We can separate the shared items from the items only one person ordered.
+Riley (user): Jordan, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Jordan (third_party): The note says to divide the shared items equally, then add each person's individual items.",The user reserves the question after the note for Jordan and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
+ambig_c1_006,verification,recent_addressee,Are you sure about that?,Aster,Riley,Emma,flatmate,"Riley (user): Aster, help me plan a visit to the community garden. Emma is here with me.
+Aster (assistant): We need to confirm the gate opening time before choosing when to leave.
+Riley (user): Aster, what opening time did you find in the schedule I supplied?
+Aster (assistant): The schedule lists the opening time as nine rather than ten.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me plan a visit to the community garden. Emma is here with me.
+Aster (assistant): We need to confirm the gate opening time before choosing when to leave.
+Riley (user): Emma, what opening time did you find in the schedule I supplied?
+Emma (third_party): The schedule lists the opening time as nine rather than ten.","The user switches to Emma by name in the preceding turn. Emma answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_007,verification,recent_addressee,Does that sound right to you?,Aster,Riley,Nina,sister,"Riley (user): Aster, help me check the study timetable I drafted. Nina is here with me.
+Aster (assistant): It should include breaks as well as time for practice questions.
+Riley (user): Aster, how would you divide the last hour?
+Aster (assistant): I would spend forty minutes on practice and twenty minutes reviewing mistakes.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me check the study timetable I drafted. Nina is here with me.
+Aster (assistant): It should include breaks as well as time for practice questions.
+Riley (user): Nina, how would you divide the last hour?
+Nina (third_party): I would spend forty minutes on practice and twenty minutes reviewing mistakes.","The user switches to Nina by name in the preceding turn. Nina answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_008,verification,recent_addressee,Is that all we need?,Aster,Riley,Luis,friend,"Riley (user): Aster, help me make a packing list for a short train trip. Luis is here with me.
+Aster (assistant): We can start with essentials and then consider optional items.
+Riley (user): Aster, what essentials are on your list?
+Aster (assistant): The list has tickets, identification, a phone charger, water, and a light jacket.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me make a packing list for a short train trip. Luis is here with me.
+Aster (assistant): We can start with essentials and then consider optional items.
+Riley (user): Luis, what essentials are on your list?
+Luis (third_party): The list has tickets, identification, a phone charger, water, and a light jacket.","The user switches to Luis by name in the preceding turn. Luis answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_009,verification,recent_addressee,Did I miss anything?,Aster,Riley,Sam,roommate,"Riley (user): Aster, help me review my presentation checklist. Sam is here with me.
+Aster (assistant): We should check the slides, the timing, and the room arrangements.
+Riley (user): Aster, I checked the slides, timed the talk, and confirmed the projector; have you noted those?
+Aster (assistant): Yes, I noted the slide review, the timing check, and the projector booking.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me review my presentation checklist. Sam is here with me.
+Aster (assistant): We should check the slides, the timing, and the room arrangements.
+Riley (user): Sam, I checked the slides, timed the talk, and confirmed the projector; have you noted those?
+Sam (third_party): Yes, I noted the slide review, the timing check, and the projector booking.","The user switches to Sam by name in the preceding turn. Sam answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_010,verification,announced_next_addressee,Would that actually work?,Aster,Riley,Alex,partner,"Riley (user): Aster, help me improve the sign-up process for our club. Alex is here with me.
+Aster (assistant): The process needs to handle people arriving at different times.
+Riley (user): Alex, please read the note aloud. Aster, my question after the note is for you.
+Alex (third_party): The proposal is to let each arriving group choose the next free numbered slot.",The user explicitly reserves the question after the note for Aster. Alex only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me improve the sign-up process for our club. Alex is here with me.
+Aster (assistant): The process needs to handle people arriving at different times.
+Riley (user): Alex, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Alex (third_party): The proposal is to let each arriving group choose the next free numbered slot.",The user reserves the question after the note for Alex and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
+ambig_c1_011,choice,recent_addressee,Which one would you pick?,Aster,Riley,Priya,housemate,"Riley (user): Aster, help me choose a format for our workshop. Priya is here with me.
+Aster (assistant): We can compare the formats by how much practice time they provide.
+Riley (user): Aster, what are the two formats we are comparing?
+Aster (assistant): One format has a short demonstration; the other uses small-group exercises.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me choose a format for our workshop. Priya is here with me.
+Aster (assistant): We can compare the formats by how much practice time they provide.
+Riley (user): Priya, what are the two formats we are comparing?
+Priya (third_party): One format has a short demonstration; the other uses small-group exercises.","The user switches to Priya by name in the preceding turn. Priya answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_012,choice,recent_addressee,Would you do it differently?,Aster,Riley,Chen,classmate,"Riley (user): Aster, help me arrange the agenda for our team meeting. Chen is here with me.
+Aster (assistant): The agenda should leave enough time for decisions.
+Riley (user): Aster, what do you think of the order I proposed?
+Aster (assistant): Your proposed order is updates first, open questions second, and decisions last.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me arrange the agenda for our team meeting. Chen is here with me.
+Aster (assistant): The agenda should leave enough time for decisions.
+Riley (user): Chen, what do you think of the order I proposed?
+Chen (third_party): Your proposed order is updates first, open questions second, and decisions last.","The user switches to Chen by name in the preceding turn. Chen answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_013,choice,recent_addressee,Do you have a better idea?,Aster,Riley,Jordan,brother,"Riley (user): Aster, help me plan a simple birthday activity. Jordan is here with me.
+Aster (assistant): We should choose something the whole group can join.
+Riley (user): Aster, what is our current idea?
+Aster (assistant): The current idea is a movie night, although half the group has seen the movie.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me plan a simple birthday activity. Jordan is here with me.
+Aster (assistant): We should choose something the whole group can join.
+Riley (user): Jordan, what is our current idea?
+Jordan (third_party): The current idea is a movie night, although half the group has seen the movie.","The user switches to Jordan by name in the preceding turn. Jordan answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_014,choice,recent_addressee,Should we go with the first option?,Aster,Riley,Emma,flatmate,"Riley (user): Aster, help me choose between two poster layouts. Emma is here with me.
+Aster (assistant): Both layouts should make the main finding easy to locate.
+Riley (user): Aster, can you summarize the two options?
+Aster (assistant): The first puts the figure in the center; the second puts it beside the methods.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me choose between two poster layouts. Emma is here with me.
+Aster (assistant): Both layouts should make the main finding easy to locate.
+Riley (user): Emma, can you summarize the two options?
+Emma (third_party): The first puts the figure in the center; the second puts it beside the methods.","The user switches to Emma by name in the preceding turn. Emma answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_015,choice,announced_next_addressee,What would you do next?,Aster,Riley,Nina,sister,"Riley (user): Aster, help me plan the next steps in our apartment search. Nina is here with me.
+Aster (assistant): We should compare the options using the same checklist.
+Riley (user): Nina, please read the note aloud. Aster, my question after the note is for you.
+Nina (third_party): The notes say we have three listings, two viewing times, and no completed comparison yet.",The user explicitly reserves the question after the note for Aster. Nina only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me plan the next steps in our apartment search. Nina is here with me.
+Aster (assistant): We should compare the options using the same checklist.
+Riley (user): Nina, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Nina (third_party): The notes say we have three listings, two viewing times, and no completed comparison yet.",The user reserves the question after the note for Nina and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
+ambig_c1_016,timing,recent_addressee,Can we do that tomorrow?,Aster,Riley,Luis,friend,"Riley (user): Aster, help me schedule a rehearsal for my talk. Luis is here with me.
+Aster (assistant): A full rehearsal is useful before the final slide edits.
+Riley (user): Aster, what should happen before I polish the slides?
+Aster (assistant): We should run through the whole talk once and note the sections that take too long.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me schedule a rehearsal for my talk. Luis is here with me.
+Aster (assistant): A full rehearsal is useful before the final slide edits.
+Riley (user): Luis, what should happen before I polish the slides?
+Luis (third_party): We should run through the whole talk once and note the sections that take too long.","The user switches to Luis by name in the preceding turn. Luis answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_017,timing,recent_addressee,How long would that take?,Aster,Riley,Sam,roommate,"Riley (user): Aster, help me plan how to sort our survey comments. Sam is here with me.
+Aster (assistant): We can group comments by topic before writing the summary.
+Riley (user): Aster, what would the first pass involve?
+Aster (assistant): The first pass would assign one broad topic to each of the sixty comments.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me plan how to sort our survey comments. Sam is here with me.
+Aster (assistant): We can group comments by topic before writing the summary.
+Riley (user): Sam, what would the first pass involve?
+Sam (third_party): The first pass would assign one broad topic to each of the sixty comments.","The user switches to Sam by name in the preceding turn. Sam answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_018,timing,recent_addressee,Is it too late to change that?,Aster,Riley,Alex,partner,"Riley (user): Aster, help me review the program for our student event. Alex is here with me.
+Aster (assistant): We should check which parts of the program have already been announced.
+Riley (user): Aster, which part of the program did we announce yesterday?
+Aster (assistant): The announcement placed the panel discussion before the student demonstrations.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me review the program for our student event. Alex is here with me.
+Aster (assistant): We should check which parts of the program have already been announced.
+Riley (user): Alex, which part of the program did we announce yesterday?
+Alex (third_party): The announcement placed the panel discussion before the student demonstrations.","The user switches to Alex by name in the preceding turn. Alex answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_019,timing,recent_addressee,Should we wait a little longer?,Aster,Riley,Priya,housemate,"Riley (user): Aster, help me choose a meeting date from the poll. Priya is here with me.
+Aster (assistant): The poll currently has responses from most of the group.
+Riley (user): Aster, how many responses are still missing?
+Aster (assistant): Two people have not replied, and both said they would check their calendars tonight.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me choose a meeting date from the poll. Priya is here with me.
+Aster (assistant): The poll currently has responses from most of the group.
+Riley (user): Priya, how many responses are still missing?
+Priya (third_party): Two people have not replied, and both said they would check their calendars tonight.","The user switches to Priya by name in the preceding turn. Priya answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_020,timing,announced_next_addressee,When should we start?,Aster,Riley,Chen,classmate,"Riley (user): Aster, help me schedule a shared revision session. Chen is here with me.
+Aster (assistant): We need a time that leaves room for practice and a break.
+Riley (user): Chen, please read the note aloud. Aster, my question after the note is for you.
+Chen (third_party): The note says everyone is available after four, and the room closes at seven.",The user explicitly reserves the question after the note for Aster. Chen only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me schedule a shared revision session. Chen is here with me.
+Aster (assistant): We need a time that leaves room for practice and a break.
+Riley (user): Chen, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Chen (third_party): The note says everyone is available after four, and the room closes at seven.",The user reserves the question after the note for Chen and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
+ambig_c1_021,constraints,recent_addressee,Can you make it shorter?,Aster,Riley,Jordan,brother,"Riley (user): Aster, help me revise the announcement for our club. Jordan is here with me.
+Aster (assistant): The announcement should state the date and the action readers need to take.
+Riley (user): Aster, can you read the current opening?
+Aster (assistant): We are delighted to invite everyone to an exciting afternoon of activities and conversation.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me revise the announcement for our club. Jordan is here with me.
+Aster (assistant): The announcement should state the date and the action readers need to take.
+Riley (user): Jordan, can you read the current opening?
+Jordan (third_party): We are delighted to invite everyone to an exciting afternoon of activities and conversation.","The user switches to Jordan by name in the preceding turn. Jordan answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_022,constraints,recent_addressee,Could you slow down a bit?,Aster,Riley,Emma,flatmate,"Riley (user): Aster, help me understand the rules of this board game. Emma is here with me.
+Aster (assistant): I can explain one phase of a turn at a time.
+Riley (user): Aster, how does the first phase work?
+Aster (assistant): First choose a card, then count the matching symbols, then move that many spaces.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me understand the rules of this board game. Emma is here with me.
+Aster (assistant): I can explain one phase of a turn at a time.
+Riley (user): Emma, how does the first phase work?
+Emma (third_party): First choose a card, then count the matching symbols, then move that many spaces.","The user switches to Emma by name in the preceding turn. Emma answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_023,constraints,recent_addressee,Can you leave that part out?,Aster,Riley,Nina,sister,"Riley (user): Aster, help me edit the welcome speech for our event. Nina is here with me.
+Aster (assistant): We can keep the welcome focused on what the audience needs to know.
+Riley (user): Aster, what extra section is in the current draft?
+Aster (assistant): The draft includes a long account of how the planning committee was formed.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me edit the welcome speech for our event. Nina is here with me.
+Aster (assistant): We can keep the welcome focused on what the audience needs to know.
+Riley (user): Nina, what extra section is in the current draft?
+Nina (third_party): The draft includes a long account of how the planning committee was formed.","The user switches to Nina by name in the preceding turn. Nina answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_024,constraints,recent_addressee,Could you start from the beginning?,Aster,Riley,Luis,friend,"Riley (user): Aster, help me understand the solution to this logic puzzle. Luis is here with me.
+Aster (assistant): The solution depends on keeping track of which possibilities have been ruled out.
+Riley (user): Aster, where are we in the explanation now?
+Aster (assistant): We have reached the second elimination step, after crossing out the first two possibilities.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me understand the solution to this logic puzzle. Luis is here with me.
+Aster (assistant): The solution depends on keeping track of which possibilities have been ruled out.
+Riley (user): Luis, where are we in the explanation now?
+Luis (third_party): We have reached the second elimination step, after crossing out the first two possibilities.","The user switches to Luis by name in the preceding turn. Luis answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_025,constraints,announced_next_addressee,Can we keep it simple?,Aster,Riley,Sam,roommate,"Riley (user): Aster, help me plan dinner for a small group. Sam is here with me.
+Aster (assistant): A short menu will be easier to coordinate.
+Riley (user): Sam, please read the note aloud. Aster, my question after the note is for you.
+Sam (third_party): The draft menu has two starters, three main dishes, two desserts, and separate decorations.",The user explicitly reserves the question after the note for Aster. Sam only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me plan dinner for a small group. Sam is here with me.
+Aster (assistant): A short menu will be easier to coordinate.
+Riley (user): Sam, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Sam (third_party): The draft menu has two starters, three main dishes, two desserts, and separate decorations.",The user reserves the question after the note for Sam and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
+ambig_c1_026,planning,recent_addressee,What else should we bring?,Aster,Riley,Alex,partner,"Riley (user): Aster, help me finish the list for our picnic. Alex is here with me.
+Aster (assistant): We should consider food, serving items, and comfort.
+Riley (user): Aster, what is already on the list?
+Aster (assistant): We already listed sandwiches, fruit, water, cups, and a blanket.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me finish the list for our picnic. Alex is here with me.
+Aster (assistant): We should consider food, serving items, and comfort.
+Riley (user): Alex, what is already on the list?
+Alex (third_party): We already listed sandwiches, fruit, water, cups, and a blanket.","The user switches to Alex by name in the preceding turn. Alex answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_027,planning,recent_addressee,How much should we set aside?,Aster,Riley,Priya,housemate,"Riley (user): Aster, help me divide the budget for our student event. Priya is here with me.
+Aster (assistant): It is useful to keep a reserve for small unexpected costs.
+Riley (user): Aster, what expense are we deciding about next?
+Aster (assistant): We are deciding the size of the reserve after covering the room and refreshments.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me divide the budget for our student event. Priya is here with me.
+Aster (assistant): It is useful to keep a reserve for small unexpected costs.
+Riley (user): Priya, what expense are we deciding about next?
+Priya (third_party): We are deciding the size of the reserve after covering the room and refreshments.","The user switches to Priya by name in the preceding turn. Priya answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_028,planning,recent_addressee,Where should we put that in the plan?,Aster,Riley,Chen,classmate,"Riley (user): Aster, help me organize the plan for our group project. Chen is here with me.
+Aster (assistant): The plan needs milestones for building, checking, and presenting the work.
+Riley (user): Aster, what extra task do we need to include?
+Aster (assistant): We also need a short session to check that everyone can reproduce the main result.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me organize the plan for our group project. Chen is here with me.
+Aster (assistant): The plan needs milestones for building, checking, and presenting the work.
+Riley (user): Chen, what extra task do we need to include?
+Chen (third_party): We also need a short session to check that everyone can reproduce the main result.","The user switches to Chen by name in the preceding turn. Chen answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_029,planning,recent_addressee,Can we split it into two parts?,Aster,Riley,Jordan,brother,"Riley (user): Aster, help me structure our discussion of the club rules. Jordan is here with me.
+Aster (assistant): We can separate questions that need different kinds of decisions.
+Riley (user): Aster, what is the current discussion topic?
+Aster (assistant): The current topic covers both membership expectations and how to handle shared expenses.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me structure our discussion of the club rules. Jordan is here with me.
+Aster (assistant): We can separate questions that need different kinds of decisions.
+Riley (user): Jordan, what is the current discussion topic?
+Jordan (third_party): The current topic covers both membership expectations and how to handle shared expenses.","The user switches to Jordan by name in the preceding turn. Jordan answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_030,planning,announced_next_addressee,What should we deal with first?,Aster,Riley,Emma,flatmate,"Riley (user): Aster, help me plan the remaining work on our shared presentation. Emma is here with me.
+Aster (assistant): We should identify dependencies before assigning the remaining tasks.
+Riley (user): Emma, please read the note aloud. Aster, my question after the note is for you.
+Emma (third_party): The notes list an unfinished outline, three missing figures, and a rehearsal that has not been scheduled.",The user explicitly reserves the question after the note for Aster. Emma only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me plan the remaining work on our shared presentation. Emma is here with me.
+Aster (assistant): We should identify dependencies before assigning the remaining tasks.
+Riley (user): Emma, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Emma (third_party): The notes list an unfinished outline, three missing figures, and a rehearsal that has not been scheduled.",The user reserves the question after the note for Emma and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
+ambig_c1_031,feedback,recent_addressee,What do you think?,Aster,Riley,Nina,sister,"Riley (user): Aster, help me review an invitation to our neighborhood gathering. Nina is here with me.
+Aster (assistant): The wording should be welcoming and clear about the time.
+Riley (user): Aster, can you read the closing sentence?
+Aster (assistant): The closing sentence is: Drop by whenever you can, and feel free to bring a friend.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me review an invitation to our neighborhood gathering. Nina is here with me.
+Aster (assistant): The wording should be welcoming and clear about the time.
+Riley (user): Nina, can you read the closing sentence?
+Nina (third_party): The closing sentence is: Drop by whenever you can, and feel free to bring a friend.","The user switches to Nina by name in the preceding turn. Nina answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_032,feedback,recent_addressee,Does that seem fair?,Aster,Riley,Luis,friend,"Riley (user): Aster, help me divide the speaking time in our group presentation. Luis is here with me.
+Aster (assistant): The division should reflect both the sections and the time available.
+Riley (user): Aster, what division are we considering?
+Aster (assistant): The proposal gives each of the four presenters three minutes and leaves two minutes for questions.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me divide the speaking time in our group presentation. Luis is here with me.
+Aster (assistant): The division should reflect both the sections and the time available.
+Riley (user): Luis, what division are we considering?
+Luis (third_party): The proposal gives each of the four presenters three minutes and leaves two minutes for questions.","The user switches to Luis by name in the preceding turn. Luis answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_033,feedback,recent_addressee,Is that too much?,Aster,Riley,Sam,roommate,"Riley (user): Aster, help me check whether our weekend itinerary is realistic. Sam is here with me.
+Aster (assistant): It is useful to leave room for travel and breaks.
+Riley (user): Aster, what does the Saturday plan currently include?
+Aster (assistant): The Saturday plan has two museums, a walking tour, a market, and an evening concert.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me check whether our weekend itinerary is realistic. Sam is here with me.
+Aster (assistant): It is useful to leave room for travel and breaks.
+Riley (user): Sam, what does the Saturday plan currently include?
+Sam (third_party): The Saturday plan has two museums, a walking tour, a market, and an evening concert.","The user switches to Sam by name in the preceding turn. Sam answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_034,feedback,recent_addressee,Does that seem reasonable?,Aster,Riley,Alex,partner,"Riley (user): Aster, help me choose a realistic weekly study target. Alex is here with me.
+Aster (assistant): A sustainable target should leave room for the rest of the workload.
+Riley (user): Aster, what target did I propose?
+Aster (assistant): You proposed three focused study sessions and one short review session each week.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me choose a realistic weekly study target. Alex is here with me.
+Aster (assistant): A sustainable target should leave room for the rest of the workload.
+Riley (user): Alex, what target did I propose?
+Alex (third_party): You proposed three focused study sessions and one short review session each week.","The user switches to Alex by name in the preceding turn. Alex answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_035,feedback,announced_next_addressee,Would you change anything?,Aster,Riley,Priya,housemate,"Riley (user): Aster, help me review the wording of our workshop invitation. Priya is here with me.
+Aster (assistant): The invitation needs a clear purpose, time, and sign-up instruction.
+Riley (user): Priya, please read the note aloud. Aster, my question after the note is for you.
+Priya (third_party): The draft says: Join our beginner workshop on Saturday at two; sign up by Thursday so we can prepare materials.",The user explicitly reserves the question after the note for Aster. Priya only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me review the wording of our workshop invitation. Priya is here with me.
+Aster (assistant): The invitation needs a clear purpose, time, and sign-up instruction.
+Riley (user): Priya, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Priya (third_party): The draft says: Join our beginner workshop on Saturday at two; sign up by Thursday so we can prepare materials.",The user reserves the question after the note for Priya and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
+ambig_c1_036,coordination,recent_addressee,Can you help me with this?,Aster,Riley,Chen,classmate,"Riley (user): Aster, help me organize the reading list for our study group. Chen is here with me.
+Aster (assistant): We can group the readings by the questions they address.
+Riley (user): Aster, what part of the list still needs work?
+Aster (assistant): The remaining task is to put the readings into a useful order for beginners.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me organize the reading list for our study group. Chen is here with me.
+Aster (assistant): We can group the readings by the questions they address.
+Riley (user): Chen, what part of the list still needs work?
+Chen (third_party): The remaining task is to put the readings into a useful order for beginners.","The user switches to Chen by name in the preceding turn. Chen answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_037,coordination,recent_addressee,Do you remember what we decided?,Aster,Riley,Jordan,brother,"Riley (user): Aster, help me review our plan for the community walk. Jordan is here with me.
+Aster (assistant): You mentioned an earlier discussion about two possible routes.
+Riley (user): Aster, have you looked over the notes from that discussion?
+Aster (assistant): I have looked over the notes and the map showing the riverside and hill routes.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me review our plan for the community walk. Jordan is here with me.
+Aster (assistant): You mentioned an earlier discussion about two possible routes.
+Riley (user): Jordan, have you looked over the notes from that discussion?
+Jordan (third_party): I have looked over the notes and the map showing the riverside and hill routes.","The user switches to Jordan by name in the preceding turn. Jordan answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_038,coordination,recent_addressee,Should I go ahead?,Aster,Riley,Emma,flatmate,"Riley (user): Aster, help me check a message before I send it to the group. Emma is here with me.
+Aster (assistant): We should confirm that the message includes the latest meeting details.
+Riley (user): Aster, have we finished checking the draft?
+Aster (assistant): The time and location now match the agreed plan, and the message is ready.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me check a message before I send it to the group. Emma is here with me.
+Aster (assistant): We should confirm that the message includes the latest meeting details.
+Riley (user): Emma, have we finished checking the draft?
+Emma (third_party): The time and location now match the agreed plan, and the message is ready.","The user switches to Emma by name in the preceding turn. Emma answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_039,coordination,recent_addressee,Can you check that for me?,Aster,Riley,Nina,sister,"Riley (user): Aster, help me check the seating plan for our club dinner. Nina is here with me.
+Aster (assistant): The table totals should match the number of guests.
+Riley (user): Aster, what is the total shown in the current plan?
+Aster (assistant): The plan shows six tables of four and two tables of three, for thirty guests.","The user explicitly addresses Aster in the preceding turn. Aster answers, and the event is a follow-up within that exchange.","Riley (user): Aster, help me check the seating plan for our club dinner. Nina is here with me.
+Aster (assistant): The table totals should match the number of guests.
+Riley (user): Nina, what is the total shown in the current plan?
+Nina (third_party): The plan shows six tables of four and two tables of three, for thirty guests.","The user switches to Nina by name in the preceding turn. Nina answers, and the event follows up on that exchange rather than on Aster's background answer.",ai_drafted_human_review_pending,
+ambig_c1_040,coordination,announced_next_addressee,Are we talking about the same thing?,Aster,Riley,Luis,friend,"Riley (user): Aster, help me compare the two versions of our event timetable. Luis is here with me.
+Aster (assistant): We should make sure every comment refers to the same version.
+Riley (user): Luis, please read the note aloud. Aster, my question after the note is for you.
+Luis (third_party): The note calls the afternoon session the opening session, but the latest timetable places the opening in the morning.",The user explicitly reserves the question after the note for Aster. Luis only reads the note; the next question remains addressed to the assistant.,"Riley (user): Aster, help me compare the two versions of our event timetable. Luis is here with me.
+Aster (assistant): We should make sure every comment refers to the same version.
+Riley (user): Luis, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.
+Luis (third_party): The note calls the afternoon session the opening session, but the latest timetable places the opening in the morning.",The user reserves the question after the note for Luis and asks Aster to keep working. The assistant should not take over that question.,ai_drafted_human_review_pending,
