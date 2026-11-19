@@ -136,4 +136,50 @@ patch(root / "train.py", [
      '                frame_weights=getattr(batch, "frame_weights", None),\n            )\n',
      'first_codebook_weight_multiplier=args.first_codebook_weight_multiplier,\n                frame_weights='),
 ])
+# Window metrics (the coordinator's request of 2026-11-19 night): mean cross-entropy and mean probability of the real token over
+# the frames of weight 1, text and audio streams apart, in metrics.train.jsonl (text_loss_win, text_prob_win, audio_loss_win,
+# audio_prob_win) and in the log at step 1 and the last step. Note moshi-finetune's own "prob_real_tokens" is the share of
+# non-padding tokens in the batch, a data statistic, not a model probability.
+patch(root / "finetune" / "loss.py", [
+    ("    mb_loss = torch.sum(mb_loss) / torch.clamp(torch.sum(weights), min=1e-6)  # ECE 6256: no 0 / 0 with zero-weighted windows\n\n    return mb_loss\n",
+     "    mb_loss = torch.sum(mb_loss) / torch.clamp(torch.sum(weights), min=1e-6)  # ECE 6256: no 0 / 0 with zero-weighted windows\n\n    return mb_loss\n\n\n"
+     "def window_metrics(logits: torch.Tensor, target: torch.Tensor, target_mask: torch.Tensor, frame_window: torch.Tensor):\n"
+     '    """ECE 6256 (pace/patches/moshi_finetune_frame_weights.py): mean cross-entropy and mean probability of the real token over\n'
+     "    the valid positions whose frame lies in `frame_window` [B, T] (bool), uniform weights; (nan, nan) without such positions.\"\"\"\n"
+     "    with torch.no_grad():\n"
+     "        m = (target_mask & frame_window[:, None, :].to(target_mask.device)).reshape(-1)\n"
+     "        if int(m.sum()) == 0:\n"
+     '            return float("nan"), float("nan")\n'
+     "        t = torch.where(target_mask, target, torch.zeros_like(target)).reshape(-1)[m]\n"
+     "        lg = logits.reshape(-1, logits.size(-1))[m].float()\n"
+     '        ce = F.cross_entropy(lg, t, reduction="none")\n'
+     "        return ce.mean().item(), torch.exp(-ce).mean().item()\n",
+     "def window_metrics("),
+])
+
+patch(root / "train.py", [
+    ("from finetune.loss import compute_loss_with_mask\n",
+     "from finetune.loss import compute_loss_with_mask, window_metrics\n",
+     "compute_loss_with_mask, window_metrics"),
+    ("        n_batch_tokens: int = 0\n        n_real_tokens: int = 0\n",
+     "        n_batch_tokens: int = 0\n        n_real_tokens: int = 0\n        win_metrics: dict = {}  # ECE 6256: loss on the frames of weight 1\n",
+     "win_metrics: dict = {}"),
+    ("            mb_loss = text_loss + audio_loss\n            mb_loss.backward()\n",
+     '            if getattr(batch, "frame_weights", None) is not None:  # ECE 6256: loss and real-token probability on the window frames\n'
+     "                _win = batch.frame_weights.to(output.text_mask.device) >= 1.0\n"
+     "                _tm = window_metrics(output.text_logits, codes[:, : model.audio_offset], output.text_mask, _win)\n"
+     "                _am = window_metrics(output.logits, codes[:, model.audio_offset : model.audio_offset + model.dep_q], output.mask, _win)\n"
+     '                win_metrics = {"text_loss_win": _tm[0], "text_prob_win": _tm[1], "audio_loss_win": _am[0], "audio_prob_win": _am[1]}\n'
+     "            mb_loss = text_loss + audio_loss\n            mb_loss.backward()\n",
+     '"text_loss_win": _tm[0]'),
+    ("        # Timing\n        state.end_step(n_batch_tokens)\n",
+     "        # Timing\n        state.end_step(n_batch_tokens)\n"
+     "        if win_metrics and (state.step == 1 or is_last_step):  # ECE 6256: the window frames before and after the training\n"
+     '            main_logger_info(f"window frames at step {state.step}: " + ", ".join(f"{k} {v:.4f}" for k, v in win_metrics.items()))\n',
+     "window frames at step {state.step}"),
+    ("            main_logger_info(train_log_msg(state, logs=train_logs, loss=avg_loss))\n            metrics_logger.log(train_logs, step=state.step)\n",
+     "            train_logs.update(win_metrics)  # ECE 6256\n"
+     "            main_logger_info(train_log_msg(state, logs=train_logs, loss=avg_loss))\n            metrics_logger.log(train_logs, step=state.step)\n",
+     "train_logs.update(win_metrics)"),
+])
 print("done")

@@ -43,6 +43,10 @@ Layout written (mirrors what FDB evaluation reads):
   (the step's tokens per frame: text + Moshi's eight audio codebooks + the user side, for training targets without re-encoding),
   timeline.json (every segment's actual start / end, the flags, Moshi's words with frame times, voiced and energy spans,
   the protocol used), script.json copied. --tasks are the arms (st_unrelated st_related int clean).
+  --ids FILE restricts the clips to the listed ids. With --dump_hidden in dialogue mode (--dump_mode tap, the default) the
+  CUDA graph stays on: class HiddenTap copies each chosen layer's output into a device buffer inside the graph, one row per
+  LMGen.step; DIR/<arm>/<id>.npz keeps the steps whose user frame lies in [event_start + d0, event_end + d1] (--dump_frames
+  "-13,25"), fp16 [n, D] per layer, with the event's frame indices (the addressee probe of design/dialogue_test.md section 17 B).
 
 Example:
   python -I scripts/run_moshi_offline.py --data_root DATA/v1_5 --out_root OUT/moshi_raw \
@@ -107,6 +111,7 @@ class HiddenDump:
                 mod = lm.transformer.layers[int(name)]
             self.buf[name] = []
             self.handles.append(mod.register_forward_hook(self._hook(name)))
+        self.names = list(self.buf)
 
     def _hook(self, name):
         def fn(module, inputs, output):
@@ -122,6 +127,21 @@ class HiddenDump:
 
     def stop(self):
         self.active = False
+
+    # dialogue mode (--dump_mode hooks, NO_CUDA_GRAPH=1): same protocol as HiddenTap
+    def begin(self):
+        self.start()
+
+    def step(self):
+        pass
+
+    def collect(self) -> np.ndarray:
+        self.stop()
+        rows = [np.stack([v.numpy() for v in self.buf[n]]) for n in self.names if self.buf[n]]
+        if len(rows) < len(self.names):
+            return np.zeros((0, len(self.names), 0), np.float16)
+        m = min(r.shape[0] for r in rows)
+        return np.stack([r[:m] for r in rows], axis=1)
 
     def arrays(self):
         return {k: (torch.stack(v).numpy() if v else np.zeros((0, 0), np.float16)) for k, v in self.buf.items()}
@@ -219,7 +239,83 @@ class Steer:
 PROTOCOL_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s", "reply_novoice_s"]
 
 
-def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, lm_gen, tok, sphn) -> dict:
+class HiddenTap:
+    """Hidden states with the CUDA graph on (dialogue mode, design/dialogue_test.md section 17 B): a forward hook on each chosen
+    layer of the temporal transformer copies the step's output (last position) into a preallocated device buffer. Registered
+    before the warmup, the copy is captured into the graph and runs on every replay (the mechanism Steer uses in the other
+    direction), so after each LMGen.step the buffer holds that step's vectors; `step()` takes one small D2H copy. `check()`
+    after the warmup verifies that the buffer changes between two steps (it would not if the graph were captured without the
+    hook; then run with --dump_mode hooks)."""
+
+    def __init__(self, lm, spec: str):
+        self.names = [s.strip() for s in spec.split(",") if s.strip()]
+        dim = getattr(lm, "dim", None) or lm.text_emb.weight.shape[1]
+        self.buf = torch.zeros(len(self.names), dim, device=lm.device, dtype=lm.dtype)
+        self.rows: list = []
+        self.handles = []
+        for i, name in enumerate(self.names):
+            if name == "out":
+                mod = lm.out_norm if getattr(lm, "out_norm", None) is not None else lm.transformer
+            else:
+                mod = lm.transformer.layers[int(name)]
+            self.handles.append(mod.register_forward_hook(self._hook(i)))
+
+    def _hook(self, i):
+        def fn(module, inputs, output):
+            o = output[0] if isinstance(output, tuple) else output
+            self.buf[i].copy_(o[0, -1].to(self.buf.dtype))
+        return fn
+
+    def begin(self):
+        self.rows = []
+
+    def step(self):
+        self.rows.append(self.buf.to(torch.float16).cpu().numpy().copy())
+
+    def collect(self) -> np.ndarray:
+        return np.stack(self.rows) if self.rows else np.zeros((0, len(self.names), self.buf.shape[1]), np.float16)
+
+    def check(self, lm_gen, mimi, frame: int, device) -> bool:
+        snaps = []
+        with torch.no_grad():
+            g = torch.Generator().manual_seed(0)
+            for _ in range(2):
+                codes = mimi.encode((torch.randn(1, 1, frame, generator=g) * 0.1).to(device))
+                for c in range(codes.shape[-1]):
+                    lm_gen.step(codes[:, :, c:c + 1])
+                snaps.append(self.buf.detach().float().cpu().clone())
+        return not torch.equal(snaps[0], snaps[1])
+
+
+def save_dialogue_dump(dump, npz: Path, tl: dict, step_frames, step_tids, frame_s: float, args) -> int:
+    """Dialogue mode: keep the steps whose user frame lies in [event_start + d0, event_end + d1] frames (--dump_frames "d0,d1",
+    d0 negative = before the event) and save them with the event's frame indices; a clip without an event (clean arm) keeps
+    every step. Row k of each layer array is step `steps[k]`, taken at user frame `frame[k]` (80 ms each, the timeline's clock)."""
+    arr = dump.collect()                                    # [n_steps, L, D] fp16
+    frames = np.asarray(step_frames, np.int32)
+    n = min(len(frames), arr.shape[0])
+    arr, frames, tids = arr[:n], frames[:n], np.asarray(step_tids[:n], np.int32)
+    d0, d1 = (int(v) for v in args.dump_frames.split(","))
+    ev0, ev1 = tl.get("event_start"), tl.get("event_end")
+    if ev0 is not None and ev1 is not None:
+        f0, f1 = int(round(ev0 / frame_s)), int(round(ev1 / frame_s))
+        sel = np.where((frames >= f0 + d0) & (frames <= f1 + d1))[0]
+    else:
+        f0 = f1 = -1
+        sel = np.arange(n)
+    npz.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(npz, steps=sel.astype(np.int32), frame=frames[sel], text_id=tids[sel],
+             event_start_frame=np.int32(f0), event_end_frame=np.int32(f1),
+             event_start_s=np.float32(ev0 if ev0 is not None else np.nan), event_end_s=np.float32(ev1 if ev1 is not None else np.nan),
+             frame_s=np.float32(frame_s), layers=np.array(dump.names), arm=np.array(tl.get("arm") or ""),
+             script_id=np.array(tl.get("script_id") or ""), n=np.array(str(tl.get("n") or "")), mode=np.array(args.dump_mode),
+             note=np.array("layer_<k>[j] = output of temporal-transformer layer k (out = after out_norm) at step steps[j], user frame "
+                           "frame[j]; text_id = Moshi's text token of that step (-1 before the first token); frames x frame_s = seconds"),
+             **{f"layer_{name}": arr[sel, i] for i, name in enumerate(dump.names)})
+    return int(len(sel))
+
+
+def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, lm_gen, tok, sphn, dump=None, npz=None) -> dict:
     """One clip of the dialogue test: plays script.json's lines under the scheduler, writes output.wav / input.wav /
     output_text.json / timeline.json. Returns the timeline."""
     sj = json.loads((src / "script.json").read_text(encoding="utf-8"))
@@ -246,6 +342,9 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     seed_all(args.seed)
     t0 = time.time()
     outs, texts, n_steps, toks = [], [], 0, []
+    step_frames, step_tids = [], []
+    if dump is not None:
+        dump.begin()
     with torch.no_grad():
         mimi.reset_streaming()
         lm_gen.reset_streaming()
@@ -262,6 +361,10 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
             for c in range(codes.shape[-1]):
                 tk = lm_gen.step(codes[:, :, c:c + 1])
                 n_steps += 1
+                if dump is not None:
+                    dump.step()
+                    step_frames.append(sched.i)
+                    step_tids.append(int(tk[0, 0, 0].item()) if tk is not None else -1)
                 if tk is None:
                     continue
                 pcm_out = mimi.decode(tk[:, 1:]).float().cpu().numpy()[0, 0]
@@ -293,6 +396,8 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
                "steps": n_steps, "cut_at_max_clip_s": not sched.finished, "wall_s": round(time.time() - t0, 1),
                "time_note": "times are user-frame index x 80 ms at which Moshi produced the token; output.wav carries one "
                             "leading frame of zeros (FDB convention), so its audio lags these times by 80 ms"})
+    if dump is not None and npz is not None:
+        tl["dump_steps"] = save_dialogue_dump(dump, npz, tl, step_frames, step_tids, frame / sr, args)
     (dst / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
     return tl
 
@@ -318,6 +423,9 @@ def main():
     ap.add_argument("--dump_hidden", default=None, help="dir for per-clip hidden-state npz files (see module docstring)")
     ap.add_argument("--dump_layers", default="16,24,out", help="transformer layer indices and/or 'out' (after out_norm)")
     ap.add_argument("--dump_window", default="-1,4", help="seconds relative to the event onset t0 (metadata timestamps[0])")
+    ap.add_argument("--dump_frames", default="-13,25", help="dialogue mode: frames kept, relative to event_start (first, negative = before) and event_end (second)")
+    ap.add_argument("--dump_mode", default="tap", choices=["tap", "hooks"], help="dialogue mode: tap = buffer copy inside the CUDA graph; hooks = eager hooks, NO_CUDA_GRAPH=1")
+    ap.add_argument("--ids", default=None, help="file with one clip id per line: only these clips of every task (--limit then takes the first N of them)")
     ap.add_argument("--force_text", default=None, help="B3: sentence forced into Moshi's text stream (see ForcedText)")
     ap.add_argument("--force_at", type=float, default=0.4, help="B3: seconds after the event onset (or after the clip start, --force_ref start)")
     ap.add_argument("--force_ref", default="onset", choices=["onset", "start"])
@@ -334,10 +442,10 @@ def main():
         ap.add_argument(f"--{k}", type=float, default=None, help="dialogue test: overrides script.json's protocol value")
     ap.add_argument("--max_clip_s", type=float, default=240.0, help="dialogue test: hard cap on a clip's length")
     args = ap.parse_args()
-    if args.dialogue and (args.force_text or args.steer_dir or args.dump_hidden or args.input_override or args.prefix):
-        raise SystemExit("--dialogue runs on its own (no --force_text / --steer_dir / --dump_hidden / --input_override / --prefix)")
+    if args.dialogue and (args.force_text or args.steer_dir or args.input_override or args.prefix):
+        raise SystemExit("--dialogue runs on its own (no --force_text / --steer_dir / --input_override / --prefix)")
 
-    if args.dump_hidden:
+    if args.dump_hidden and not (args.dialogue and args.dump_mode == "tap"):
         # LMGen wraps forward_text in a CUDA graph (moshi/utils/compile.py); after capture the graph replays kernels without
         # running the modules' Python forward, so the hooks would never fire. The env vars are read by the same module.
         import os
@@ -358,6 +466,9 @@ def main():
     sr = mimi.sample_rate                       # 24000
     frame = int(sr / mimi.frame_rate)           # 1920 samples = 80 ms
     frame_s = frame / sr
+    tap = None
+    if args.dialogue and args.dump_hidden and args.dump_mode == "tap":
+        tap = HiddenTap(lm, args.dump_layers)                  # before the warmup, so the copy is inside the CUDA graph
     steer = None
     if args.steer_dir:
         direction = np.load(args.steer_dir)
@@ -390,6 +501,11 @@ def main():
         if delta == 0.0:
             raise SystemExit("[steer] the shift does not reach the logits: the CUDA graph was captured without the hook. "
                              "Run with NO_CUDA_GRAPH=1 (slower) or --no_steer_check if this is intended.")
+    if tap:
+        changed = tap.check(lm_gen, mimi, frame, args.device)
+        print(f"[dump] tap on layers {tap.names}: the buffer {'changes' if changed else 'DOES NOT change'} between steps with the CUDA graph on", flush=True)
+        if not changed:
+            raise SystemExit("[dump] the tap does not reach the buffer: run with --dump_mode hooks (NO_CUDA_GRAPH=1, slower)")
     if steer:
         Path(args.out_root).mkdir(parents=True, exist_ok=True)
         (Path(args.out_root) / "steer.json").write_text(json.dumps({
@@ -400,7 +516,13 @@ def main():
         print(f"[force] {forced.text!r}: {len(forced.words)} words, {forced.n_frames} frames ({forced.n_frames * frame_s:.2f} s), "
               f"{args.force_at:+.2f} s after the {'event onset' if args.force_ref == 'onset' else 'clip start'}", flush=True)
     hid = None
-    if args.dump_hidden:
+    dump = None
+    if args.dump_hidden and args.dialogue:
+        dump = tap or HiddenDump(lm, args.dump_layers)
+        d0, d1 = (int(v) for v in args.dump_frames.split(","))
+        print(f"[dump] dialogue mode ({args.dump_mode}): layers {dump.names} of {len(lm.transformer.layers)}, frames "
+              f"[event_start {d0:+d}, event_end {d1:+d}] -> {args.dump_hidden}", flush=True)
+    elif args.dump_hidden:
         hid = HiddenDump(lm, args.dump_layers)
         w0, w1 = (float(v) for v in args.dump_window.split(","))
         n_layers = len(lm.transformer.layers)
@@ -410,6 +532,9 @@ def main():
     for task in args.tasks:
         ids = sorted([p.name for p in (Path(args.data_root) / task).iterdir() if p.is_dir()],
                      key=lambda s: int(s) if s.isdigit() else s)
+        if args.ids:
+            keep = {l.strip() for l in open(args.ids, encoding="utf-8") if l.strip()}
+            ids = [i for i in ids if i in keep]
         if args.limit:
             ids = ids[: args.limit]
         for cid in ids:
@@ -420,12 +545,14 @@ def main():
                 if (src / f).exists() and not (dst / f).exists():
                     shutil.copy2(src / f, dst / f)
             if args.dialogue:
-                if (dst / "timeline.json").exists() and not args.overwrite:
+                npz = Path(args.dump_hidden) / task / f"{cid}.npz" if dump is not None else None
+                if (dst / "timeline.json").exists() and not args.overwrite and (npz is None or npz.exists()):
                     continue
-                tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn)
+                tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn, dump=dump, npz=npz)
                 fl = [k for k, v in tl["flags"].items() if v is True and k != "voiced_at_event_start"]
                 print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; answer onset "
-                      f"{tl['answer_onset']}; event at {tl['event_start']}; flags {fl}", flush=True)
+                      f"{tl['answer_onset']}; event at {tl['event_start']}; flags {fl}"
+                      + (f"; {tl.get('dump_steps')} hidden steps" if dump is not None else ""), flush=True)
                 continue
             npz = Path(args.dump_hidden) / task / f"{args.prefix}{cid}.npz" if hid else None
             if (dst / out_name).exists() and not args.overwrite and (npz is None or npz.exists()):

@@ -20,7 +20,10 @@
 #   ARMS (the scenario-1 arms, default "st_unrelated st_related int clean"; ARMS=none for the reply arms only), REPLY_ARMS (the six
 #   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out), NO_ASR=1 (skip the whisper words; the training-set passes need only
 #   the text stream), EVENTS / INDEX (the speaker pool; the training set uses val_v0.jsonl + validation.jsonl), TTS_EXTRA (voice pool options),
-#   LAYOUT_ARMS (arms to lay out when they differ from the arms Moshi runs; default = ARMS incl. the reply arms).
+#   LAYOUT_ARMS (arms to lay out when they differ from the arms Moshi runs; default = ARMS incl. the reply arms),
+#   IDS (file of clip ids, one per line: only those scripts; the run name gets the file's stem, e.g. _seen60), RUN_TAG (extra
+#   suffix of the run name), DUMP (dir: export the temporal transformer's hidden states per clip, DUMP/<arm>/<id>.npz; DUMP_LAYERS
+#   "8,16,24,31", DUMP_FRAMES "-13,25" around event_start / event_end, DUMP_MODE tap | hooks; design section 17 B).
 #   training-set data (step 2): cd $W/logs && SET=dlg_train_v1 SCRIPTS=$W/synth/events/dialogue_train_v1.jsonl TTS=$W/data/synth/tts_dialogue_train_v1 \
 #     EVENTS=$W/synth/events/val_v0.jsonl INDEX=$W/data/behavior_sd/index/validation.jsonl \
 #     TTS_EXTRA="--voice_pool index --exclude_voices $W/data/synth/tts_dialogue_v1/dialogue_voices.json --exclude_mode reference" \
@@ -65,6 +68,16 @@ SUFFIX=""
 [ "$LIMIT" != "0" ] && SUFFIX="_first$LIMIT"
 LIM=""
 [ "$LIMIT" != "0" ] && LIM="--limit $LIMIT"
+IDS=${IDS:-}
+if [ -n "$IDS" ]; then                                   # a clip-id list: only those scripts (run name gets the file's stem)
+  [ -f "$IDS" ] || { echo "IDS=$IDS not found" >&2; exit 1; }
+  LIM="$LIM --ids $IDS"; b=$(basename "$IDS"); SUFFIX="${SUFFIX}_${b%.*}"
+fi
+[ -n "${RUN_TAG:-}" ] && SUFFIX="${SUFFIX}_${RUN_TAG}"
+DUMP_ARGS=""
+if [ -n "${DUMP:-}" ]; then                              # hidden-state export (design section 17 B): DUMP/<arm>/<id>.npz
+  DUMP_ARGS="--dump_hidden $DUMP --dump_layers ${DUMP_LAYERS:-8,16,24,31} --dump_frames ${DUMP_FRAMES:--13,25} --dump_mode ${DUMP_MODE:-tap}"
+fi
 HOLD_ARGS=""
 [ -n "${HOLD:-}" ] && HOLD_ARGS="--hold_s $HOLD"
 [ -n "${MAX_WAIT:-}" ] && HOLD_ARGS="$HOLD_ARGS --max_wait_s $MAX_WAIT"   # e.g. a layout whose script.json still says 12
@@ -129,7 +142,7 @@ for h in ${HOLDS:-_}; do
   mkdir -p "$RUN"
   echo "== 3. Moshi over $c${HSUF:+ (H=$h)} -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
   S=$(date +%s)
-  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM || exit 2
+  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM $DUMP_ARGS || exit 2
   echo "== inference wall $c: $(( $(date +%s) - S )) s"
   if [ "${NO_ASR:-0}" != "1" ]; then
     echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="
