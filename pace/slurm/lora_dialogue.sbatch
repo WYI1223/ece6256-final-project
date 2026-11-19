@@ -14,6 +14,9 @@
 #   sample's json take the tag token (synth/scripts/add_tag_frames.py writes a tagged copy of the set, train lists included), TAG_W = text
 #   loss weight of the tag tokens (1), TAG_IDS="<me>,<other>" (for the weight and the tag_loss / tag_prob log), e.g.
 #   PAIRS=false NAME=lora_dlg_tag FW_OUT=0.1 TAG=1 TAG_IDS=1019,850 TRAIN="$W/data/synth/train_dlg_v1_tag/train_int.jsonl:1,$W/data/synth/train_dlg_v1_tag/train_st.jsonl:1" sbatch ...
+#   resume-frame text weight (design/roadmap.md A; pace/patches/moshi_finetune_resume_weights.py): RES_W = text-loss weight of the first
+#   RES_K (6) frames from each sample's listen.resume_s (the rearranged set only), e.g. NAME=lora_dlg_listen_tag_w1 TAG=1 TAG_IDS=1019,850
+#   TAG_W=5 RES_W=5 RES_K=6 FW_OUT=0.1 TRAIN="<train_dlg_v1_listen lists>" sbatch ...; the log reads resume_prob_int / resume_prob_st.
 # Env: TRAIN (required; one jsonl, or a comma-separated list of <jsonl>[:<weight>] sources the way moshi-finetune's train_data takes
 # them: every source shuffled per epoch on its own, each sample drawn from a source with probability weight / sum; PAIRS=true takes
 # one source), NAME, PAIRS (true | false; true applies pace/patches/moshi_finetune_pairs.py to the moshi-finetune checkout
@@ -42,10 +45,11 @@ EVAL=${EVAL:-}
 STEPS=${STEPS:-2000}; BATCH=${BATCH:-4}; DUR=${DUR:-60}; LR=${LR:-2e-6}; SEED=${SEED:-0}; CKPT_FREQ=${CKPT_FREQ:-1000}
 FW_OUT=${FW_OUT:-1}; FW_PRE=${FW_PRE:-1.0}; FW_POST=${FW_POST:-5.0}
 TAG=${TAG:-0}; TAG_W=${TAG_W:-1.0}; TAG_IDS=${TAG_IDS:-}
+RES_W=${RES_W:-1.0}; RES_K=${RES_K:-6}
 TAG_BOOL=false; [ "$TAG" = "1" ] && TAG_BOOL=true
 DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
 
-echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR FW_OUT=$FW_OUT FW_PRE=$FW_PRE FW_POST=$FW_POST TAG=$TAG TAG_W=$TAG_W TAG_IDS=$TAG_IDS"
+echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR FW_OUT=$FW_OUT FW_PRE=$FW_PRE FW_POST=$FW_POST TAG=$TAG TAG_W=$TAG_W TAG_IDS=$TAG_IDS RES_W=$RES_W RES_K=$RES_K"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo "== train: $TRAIN"
 if [ "$PAIRS" = "true" ]; then
@@ -65,6 +69,11 @@ fi
 if ! grep -q "tag_frames: bool" "$W/moshi-finetune/finetune/data/args.py"; then
   echo "== applying pace/patches/moshi_finetune_tag_frames.py to $W/moshi-finetune"
   python "$W/pace/patches/moshi_finetune_tag_frames.py" "$W/moshi-finetune"
+fi
+# the resume-frame patch keeps the stock behaviour at resume_weight 1.0 (it only adds the per-class log), applied once and stays
+if ! grep -q "resume_weight: float" "$W/moshi-finetune/finetune/data/args.py"; then
+  echo "== applying pace/patches/moshi_finetune_resume_weights.py to $W/moshi-finetune"
+  python "$W/pace/patches/moshi_finetune_resume_weights.py" "$W/moshi-finetune"
 fi
 RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
 CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
@@ -121,7 +130,7 @@ print(f"== tag frames in the alignment json: {m} of {n} samples", file=sys.stder
 sys.exit(0 if m == n and n else 3)
 PY
 fi
-sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g" \
+sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g; s#__RES_W__#$RES_W#g; s#__RES_K__#$RES_K#g" \
     "$W/pace/configs/lora_dialogue.template.yaml" > "$CFG"
 echo "== config: $CFG"; cat "$CFG"
 

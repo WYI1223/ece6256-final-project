@@ -21,6 +21,10 @@ data:
   tag_frames: __TAG__
   tag_weight: __TAG_W__
   tag_tokens: '__TAG_IDS__'
+  # resume-frame text weight (pace/patches/moshi_finetune_resume_weights.py, roadmap A): the first resume_frames frames from the
+  # sample's listen.resume_s weigh resume_weight in the text loss (1.0 = off; lora_dialogue.sbatch: RES_W, RES_K)
+  resume_weight: __RES_W__
+  resume_frames: __RES_K__
 
 moshi_paths:
   hf_repo_id: "kyutai/moshiko-pytorch-bf16"
