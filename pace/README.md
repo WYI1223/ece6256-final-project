@@ -772,7 +772,10 @@ interruption / unrelated side-talk / related side-talk / unrelated with the othe
 | Gemini 3.8 Live Extended Thinking (high), system instruction | 65 | 28 | 53 | 15 | 44 | 64% |
 
 Separation (interruption minus related side-talk, paired over scripts): Moshi −1 [−13, +10], PersonaPlex −2 [−9, +4] and 0 [−10, +10],
-Gemini default +16 [+5, +28], with the spoken instruction +77 [+65, +89], with the system instruction +67 [+53, +81]. Moshi answers
+Gemini default +16 [+5, +28], with the spoken instruction +77 [+65, +89], with the system instruction +67 [+53, +81]; by the measure
+every later section uses, interruption minus the mean of the four side-talk cells (coordinator, 11/19 evening): Gemini default 97 /
+73 / 82 / 57 / 70, +27 [+18, +35], with the system instruction 96 / 8 / 27 / 6 / 12, +83 [+75, +90] (56 scripts), PersonaPlex −1
+[−7, +5] and −4 [−12, +4] with the instruction. Moshi answers
 every question-shaped line whoever it is for, and the spoken instruction does not change that (all five cells near 80%); PersonaPlex
 answers more still (90–96% in every cell, 60 valid scripts per cell) and the instruction in its system prompt changes nothing; Gemini
 separates once told, in words or in its system prompt. The Moshi rows are the baseline the three adapters are compared against (same
@@ -853,7 +856,8 @@ batches 57 / 42 / 35 / 37 / 37 (53); balanced random batches 51 / 29 / 40 / 27 /
 balanced +19 [+5, +33], unbalanced +21 [+9, +34]; paired − balanced +3 [−16, +23]; on interruptions base − paired +29 [+13, +43]. The
 unseen-voice subset (16–18 valid scripts a row): paired 56 / 25 / 22 / 33 / 28, balanced 44 / 26 / 62 / 24 / 65, unbalanced
 38 / 9 / 22 / 12 / 19 (base 82 / 74 / 85 / 71 / 68). Judges agree 85–89% on the full set. Reading: the three versions separate alike,
-about +20 points as the first version's `both` did and far from Gemini with the instruction (+67 to +77); paired batches bring no visible
+about +20 points as the first version's `both` did and far from Gemini with the system instruction (+83 by the same four-cell
+measure; the +67 to +77 quoted at first counted the related side-talk cell only); paired batches bring no visible
 gain over balanced random batches; the share of interruption samples sets how much the model responds at all (18% of the samples → 37% on
 interruptions, 50% → 51–57%), not how well it tells the two apart; the proxy's hint that the paired version keeps more of its
 interruption responses does not hold on the labels. What did improve on the first version: 53–54 valid scripts against 41, so the
