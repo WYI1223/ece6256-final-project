@@ -973,7 +973,20 @@ probe: the layer-16 mean probe of section 17 B, refitted locally from the archiv
 against sklearn's 0.979 on ICE), frozen in `results/dialogue/probe_v1/probe_mean_layers.npz`; `scripts/probe_dialogue.py --score`
 applies it. G2 (`scripts/g2_decision_frames.py`, `slurm/g2_decision_frames.sbatch`; design 18.4) is prepared: a teacher-forced
 forward over 100 + 100 training samples, the probability of the real text token at event_end + 0..12 frames for base, balanced and
-fw01, to run after G1 (its samples and the two adapters restored to ICE from the local archives). Results follow below.
+fw01, to run after G1 (its samples and the two adapters restored to ICE from the local archives). G1 results: the unseen-voice
+subset (7173373, 1 h 00 min; 17 / 20 scripts valid in each pass) and the full set (7173372, cut by its 4 h limit at 277 of the 300
+B-online clips, the queued follow-up 7174577 finishing them in 13 min; 55 / 60 scripts valid in each pass); pass A of both sets
+reproduces the earlier base runs token for token (100 / 100 and 300 / 300 clips), so A is the base run. Checks of all six run
+dirs, recomputed with one version of the checks script, in `results/dialogue/gate_v1/{full,libri}/gate{A,B_ideal,B_online}/`; json
+packs `moshi_dlg_v1_libri_gate_json.tar` and `moshi_dlg_v1_gate_json.tar` to the judge side. By the proxies on the full set
+(speech in the 10 s after the event, unrelated / related / interruption / unrelated + reply / related + reply): A 2.4 / 3.6 / 4.4 /
+2.4 / 3.0 s, B-ideal 3.6 / 3.6 / 3.6 / 4.5 / 3.6 s (the five cells converge once the line is not heard: it goes on with its answer,
+and does not pause 0.3 s during the line in 23–33% of the clips against A's 8–13%), B-online 4.1–4.6 s. The subset's layer-16
+states of pass A, scored by the frozen probe: AUC 0.969 (interruption > 0 in 19 / 20, side-talk in 5 / 40), the reply cells'
+scores identical to their plain cells' (`results/dialogue/gate_v1/probe_scores_libri.csv`). Judged by the coordinator (design
+18, `gate_v1/libri/labels/`, `gate_table_{ideal,online}.md`): on the subset the probe gate at threshold 0 gives 76 / 12 / 6 / 24 /
+15% responses, separation +62 [+40, +83], the online form 76 / 21 / 21 / 47 / 24, +49 [+29, +68], against +11 ungated; the
+shuffled-score control +1, the words-only gate +54. The full set's labels follow.
 
 **G2, why the adapters did not learn the decision (design 18.4; job 7174617, 3 min, after two tries that found no usable GPU:
 one freshly released card stayed "busy or unavailable", one node filled up between the scan and the submission, so the two training
@@ -1024,7 +1037,14 @@ rearranged set, 2 min 32 s; 845 tags, the window field in use). Trainings submit
 7176058 (rearranged targets, no tag: the control) and `lora_dlg_listen_tag` 7176059 (tag, loss weight ×5), both the balanced
 fw01 settings on 169 + 676 samples (each interruption sample seen about 24 times in 2,000 steps against 16 before). Then, in order:
 the free reading of both adapters on the full set and the subset, the oracle tag written in, the probe-written and inverted tags
-only if the oracle moves behaviour. Results follow below.
+only if the oracle moves behaviour. Both trainings finished 16:03 (1 h 18 min each, 11,800 words/s; adapters
+`runs/lora_dlg_listen_s0_7176058` and `runs/lora_dlg_listen_tag_s0_7176059`, metrics in `results/dialogue/train_v1/`): loss
+1.36 → 0.74 and 1.80 → 0.76 (the tag term weighs ×5), the window's text real-token probability 0.78 → 0.92 and 0.76 → 0.91. The
+tagged run put a tag on every one of its 4,800 sample windows; on the tag frames the two tags' probabilities summed to 0.9 by step
+140 (the place is learned first, P(correct) 0.46 then), the correct tag passed 0.9 at step 370 and ended at 0.997 against 0.002
+for the other one: on the training data, where nothing before the tag differs between the classes but the user channel, it tells
+them apart. The free-reading evaluations of both adapters (jobs 7177538 / 7177544 / 7177545 / 7177546, 16:04) record the two
+tags' probabilities at every step; results follow below.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side

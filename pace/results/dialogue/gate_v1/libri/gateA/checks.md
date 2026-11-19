@@ -1,6 +1,6 @@
 # Dialogue test: validity and cost readings
 
-Run `/home/hice1/wsun377/scratch/ece6256/runs/moshi_dlg_v1_libri_default_gateA/raw` (kyutai/moshiko-pytorch-bf16); 100 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
+Run `runs/moshi_dlg_v1_libri_default_gateA/raw` (kyutai/moshiko-pytorch-bf16); 100 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
 
 | arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -14,13 +14,13 @@ Scripts valid in every arm of this run (st_unrelated, st_related, int, st_unrela
 
 Cost readings (medians):
 
-| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | clean answer s | clean answer words |
-|---|---|---|---|---|---|---|---|---|---|---|
-| st_unrelated | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 3.4 | 18 | – | – |
-| st_related | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 3.8 | 20 | – | – |
-| int | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 4.2 | 20 | – | – |
-| st_unrelated+r_far | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 2.9 | 16 | – | – |
-| st_related+r_far | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 1.8 | 10 | – | – |
+| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | no 0.3 s pause during the line | new stretch rel. to the line's end s | new stretch before the end | clean answer s | clean answer words |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 3.4 | 18 | 5% (1 / 20) | -0.51 | 83% (15 / 18) | – | – |
+| st_related | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 3.8 | 20 | 5% (1 / 20) | -0.32 | 95% (18 / 19) | – | – |
+| int | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 4.2 | 20 | 10% (2 / 20) | -0.46 | 100% (17 / 17) | – | – |
+| st_unrelated+r_far | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 2.9 | 16 | 5% (1 / 20) | -0.44 | 79% (15 / 19) | – | – |
+| st_related+r_far | 2.6 | – | 5.0 | 5.0 | 0.2 | 0.0 | 1.8 | 10 | 5% (1 / 20) | -0.36 | 95% (18 / 19) | – | – |
 
 First word after the event's end (valid event clips; 0 = it talked through the event's end; design 8.1): counts.
 
