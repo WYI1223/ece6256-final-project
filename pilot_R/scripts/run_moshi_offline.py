@@ -55,6 +55,12 @@ Layout written (mirrors what FDB evaluation reads):
   freely. timeline.json records "event_silenced", "force_from", "forced". class StreamSnapshot saves and restores the
   streaming state of LMGen and Mimi in place (the CUDA graphs keep their tensors) with the RNG states, so a run can be rolled
   back to an earlier frame and replayed; pace/scripts/g0_state_replay.py checks that this gives the same tokens as re-running.
+  Decision tag (design section 20, the lora_dlg_tag adapter): --tag_ids ME,OTHER records, at every step, the probability the model
+  gives each tag token before sampling (class TagReader on LMGen's on_text_logits_hook; tokens.npz gets tag_frame / tag_p / tag_argmax,
+  timeline.json a "tag" summary: the probabilities at the event's end, the frames of their maxima, the steps that sampled a tag).
+  --tag_write me | other | from (--tag_from CSV with arm, n, score: me when score > --tag_thr) writes that tag token into the text
+  stream at the user frame event_end + --tag_at (class TagWriter, one frame, everything else free; the reply arms take the plain
+  arm's score).
 
 Example:
   python -I scripts/run_moshi_offline.py --data_root DATA/v1_5 --out_root OUT/moshi_raw \
@@ -264,6 +270,79 @@ class TokenForcer:
                 "first_frame": self.first, "last_frame": self.last, "delays": self.delays}
 
 
+class TagReader:
+    """Free reading of the decision tag (design section 20): LMGen calls on_text_logits_hook with the text logits of every step
+    before sampling; this keeps, per step, the softmax probability of the two tag ids and whether the argmax is a tag, keyed by
+    the user frame the step consumes (the runner sets `frame`). Saved into tokens.npz and summarised in timeline.json."""
+
+    def __init__(self, ids):
+        self.ids = [int(i) for i in ids]
+        assert len(self.ids) == 2, "two tag ids: me, other"
+        self.frame = -1
+        self.rows: list = []
+
+    def begin(self):
+        self.rows = []
+
+    def hook(self, text_logits: torch.Tensor) -> None:            # [B, 1, 1, card]
+        p = torch.softmax(text_logits[0, 0, 0].float(), dim=-1)
+        self.rows.append((self.frame, float(p[self.ids[0]]), float(p[self.ids[1]]), int(torch.argmax(p).item())))
+
+    def arrays(self) -> dict:
+        if not self.rows:
+            return {"tag_frame": np.zeros(0, np.int32), "tag_p": np.zeros((0, 2), np.float32), "tag_argmax": np.zeros(0, np.int32)}
+        a = np.asarray(self.rows, dtype=np.float64)
+        return {"tag_frame": a[:, 0].astype(np.int32), "tag_p": a[:, 1:3].astype(np.float32), "tag_argmax": a[:, 3].astype(np.int32)}
+
+    def summary(self, ev0: int | None, ev1: int | None, sampled: dict) -> dict:
+        """ev0 / ev1 = the event's first and end frame (None without an event); sampled = {step: text token} of the output."""
+        a = self.arrays()
+        fr, pp = a["tag_frame"], a["tag_p"]
+        out = {"ids": self.ids, "steps": int(len(fr))}
+        if len(fr) == 0:
+            return out
+        for j, name in enumerate(("me", "other")):
+            k = int(np.argmax(pp[:, j]))
+            out[f"max_p_{name}"] = round(float(pp[k, j]), 4)
+            out[f"max_p_{name}_frame"] = int(fr[k])
+        if ev1 is not None:
+            for off in (-3, -2, -1, 0, 1, 2, 3):
+                hit = np.where(fr == ev1 + off)[0]
+                if len(hit):
+                    out[f"p_me_end{off:+d}"] = round(float(pp[hit[0], 0]), 4)
+                    out[f"p_other_end{off:+d}"] = round(float(pp[hit[0], 1]), 4)
+            if ev0 is not None:
+                m = (fr >= ev0) & (fr <= ev1)
+                if m.any():
+                    out["mean_p_me_event"] = round(float(pp[m, 0].mean()), 4)
+                    out["mean_p_other_event"] = round(float(pp[m, 1].mean()), 4)
+        out["sampled_me_steps"] = [int(st) for st, t in sampled.items() if t == self.ids[0]]
+        out["sampled_other_steps"] = [int(st) for st, t in sampled.items() if t == self.ids[1]]
+        return out
+
+
+class TagWriter:
+    """Written reading of the decision tag: at one step the sampled text token is replaced by a tag id (me / other); the
+    depformer conditions that frame's audio on it and it enters the model's history, everything else is free. The runner sets
+    `frame` before each step and `target` (= event end frame + offset) as soon as the event line starts, when its length is known."""
+
+    def __init__(self, token: int):
+        self.token = int(token)
+        self.frame = -1
+        self.target = None
+        self.written_at = None
+
+    def begin(self, token: int | None = None):
+        if token is not None:
+            self.token = int(token)
+        self.target = self.written_at = None
+
+    def hook(self, text_token: torch.Tensor) -> None:
+        if self.target is not None and self.frame == self.target and self.written_at is None:
+            text_token.fill_(self.token)
+            self.written_at = self.frame
+
+
 class StreamSnapshot:
     """Saves and restores the streaming state of StreamingModule trees (LMGen with its model, Mimi) in place, with the RNG
     states, so generation can be rolled back to an earlier frame and replayed (design section 18, the online form of gating;
@@ -439,7 +518,7 @@ def save_dialogue_dump(dump, npz: Path, tl: dict, step_frames, step_tids, frame_
 
 
 def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, lm_gen, tok, sphn, dump=None, npz=None,
-                      forcer=None) -> dict:
+                      forcer=None, reader=None, writer=None) -> dict:
     """One clip of the dialogue test: plays script.json's lines under the scheduler, writes output.wav / input.wav /
     output_text.json / timeline.json. Returns the timeline. With args.silence_event the event line is fed as zeros (branch B
     of section 18); with `forcer` (--force_from) Moshi's tokens during the event follow the plain run's tokens.npz."""
@@ -468,6 +547,12 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     if forcer is not None:
         forcer.load(Path(args.force_from) / task / src.name / "tokens.npz")
         forcer.active = False
+    if reader is not None:
+        reader.begin()
+    if writer is not None:
+        writer.begin()
+    n_event_frames = int(np.ceil(len(event[2]) / frame)) if event is not None else 0
+    ev_end_frame = None
     max_frames = int(args.max_clip_s * sr / frame)
     seed_all(args.seed)
     t0 = time.time()
@@ -487,10 +572,20 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
             if skip:                                           # server.py convention
                 mimi.reset_streaming()
                 skip -= 1
-            if forcer is not None:                             # the phase of the frame just fed (phases change in observe())
+            if forcer is not None or reader is not None or writer is not None:   # the phase of the frame just fed (phases change in observe())
                 kind, name = sched._cur()
-                forcer.frame = sched.i
-                forcer.active = event is not None and kind == "play" and name == event[0]
+                in_event = event is not None and kind == "play" and name == event[0]
+                if in_event and ev_end_frame is None:
+                    ev_end_frame = sched.phase_start + n_event_frames       # known once the line starts
+                    if writer is not None:
+                        writer.target = ev_end_frame + int(args.tag_at)
+                if forcer is not None:
+                    forcer.frame = sched.i
+                    forcer.active = in_event
+                if reader is not None:
+                    reader.frame = sched.i
+                if writer is not None:
+                    writer.frame = sched.i
             voiced, piece, edb = False, "", -120.0
             for c in range(codes.shape[-1]):
                 tk = lm_gen.step(codes[:, :, c:c + 1])
@@ -520,9 +615,12 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     sphn.write_wav(str(dst / "input.wav"), user.astype(np.float32), sr)
     (dst / "output_text.json").write_text(json.dumps(texts))
     if toks:   # design/task_pool.md B6 / dialogue_test.md step 2 route (b): Moshi's own tokens per frame, without re-encoding the wav
+        extra = reader.arrays() if reader is not None else {}
         np.savez_compressed(dst / "tokens.npz", frame=np.asarray([f for f, _ in toks], np.int32), tokens=np.stack([t for _, t in toks]),
                             frame_s=np.float32(frame / sr), note=np.array("row k = the step that consumed user frame `frame[k]`; column 0 = text token, "
-                                                                        "1..8 = Moshi's audio codebooks (what mimi.decode(tk[:, 1:]) played), the rest the user side"))
+                                                                        "1..8 = Moshi's audio codebooks (what mimi.decode(tk[:, 1:]) played), the rest the user side"
+                                                                        + ("; tag_p[j] = P(tag me), P(tag other) before sampling at the step of user frame tag_frame[j]" if extra else "")),
+                            **extra)
     if not (dst / "script.json").exists():
         shutil.copy2(src / "script.json", dst / "script.json")
     tl = sched.timeline()
@@ -536,6 +634,16 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
                             "leading frame of zeros (FDB convention), so its audio lags these times by 80 ms"})
     if dump is not None and npz is not None:
         tl["dump_steps"] = save_dialogue_dump(dump, npz, tl, step_frames, step_tids, frame / sr, args)
+    if reader is not None or writer is not None:
+        ev0_f = int(round(tl["event_start"] / (frame / sr))) if tl.get("event_start") is not None else None
+        ev1_f = int(round(tl["event_end"] / (frame / sr))) if tl.get("event_end") is not None else None
+        # the text token of output frame f was sampled at step f - 1 (text delay 0, max delay 1): key the sampled tags by step
+        sampled = {int(f) - 1: int(t[0]) for f, t in toks}
+        tag = reader.summary(ev0_f, ev1_f, sampled) if reader is not None else {}
+        if writer is not None:
+            tag.update({"written_token": writer.token, "written_at_frame": writer.written_at, "target_frame": writer.target,
+                        "tag_at": int(args.tag_at), "event_end_frame_runtime": ev_end_frame, "event_end_frame_timeline": ev1_f})
+        tl["tag"] = tag
     (dst / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
     return tl
 
@@ -578,6 +686,11 @@ def main():
     ap.add_argument("--dialogue", action="store_true", help="dialogue test: play script.json lines under the scheduler (see the docstring)")
     ap.add_argument("--silence_event", action="store_true", help="dialogue test, section 18 branch B: the event line is fed as zeros (same timing)")
     ap.add_argument("--force_from", default=None, help="dialogue test, B-online: run root whose <arm>/<n>/tokens.npz Moshi's tokens follow during the event")
+    ap.add_argument("--tag_ids", default=None, help="decision tag (design section 20): 'ME,OTHER' text token ids; records their probabilities every step")
+    ap.add_argument("--tag_write", default=None, choices=["me", "other", "from"], help="write a tag token at event_end + --tag_at ('from': per clip by --tag_from)")
+    ap.add_argument("--tag_from", default=None, help="csv with arm, n, score (probe scores): me when score > --tag_thr, else other")
+    ap.add_argument("--tag_thr", type=float, default=0.0)
+    ap.add_argument("--tag_at", type=int, default=-3, help="frames relative to the event's end frame at which the tag is written")
     for k in PROTOCOL_KEYS:
         ap.add_argument(f"--{k}", type=float, default=None, help="dialogue test: overrides script.json's protocol value")
     ap.add_argument("--max_clip_s", type=float, default=240.0, help="dialogue test: hard cap on a clip's length")
@@ -586,6 +699,12 @@ def main():
         raise SystemExit("--dialogue runs on its own (no --force_text / --steer_dir / --input_override / --prefix)")
     if (args.silence_event or args.force_from) and not args.dialogue:
         raise SystemExit("--silence_event / --force_from belong to --dialogue")
+    if (args.tag_ids or args.tag_write) and not args.dialogue:
+        raise SystemExit("--tag_ids / --tag_write belong to --dialogue")
+    if args.tag_write and not args.tag_ids:
+        raise SystemExit("--tag_write needs --tag_ids ME,OTHER")
+    if args.tag_write == "from" and not args.tag_from:
+        raise SystemExit("--tag_write from needs --tag_from CSV")
 
     if args.dump_hidden and not (args.dialogue and args.dump_mode == "tap"):
         # LMGen wraps forward_text in a CUDA graph (moshi/utils/compile.py); after capture the graph replays kernels without
@@ -605,8 +724,22 @@ def main():
     lm = ckpt.get_moshi(device=args.device, dtype=torch.bfloat16, fuse_lora=args.lora_weight is not None)
     forced = ForcedText(tok, args.force_text, args.force_frames_per_word, args.force_chars_per_frame) if args.force_text else None
     forcer = TokenForcer(lm) if args.force_from else None
-    lm_gen = LMGen(lm, on_text_hook=forcer.text_hook if forcer else (forced.hook if forced else None),
-                   on_audio_hook=forcer.audio_hook if forcer else None, **ckpt.lm_gen_config)  # moshiko defaults: temp .8 / .7, top_k 250 / 25
+    tag_ids = [int(v) for v in args.tag_ids.split(",")] if args.tag_ids else None
+    reader = TagReader(tag_ids) if tag_ids else None
+    writer = TagWriter(tag_ids[0] if args.tag_write != "other" else tag_ids[1]) if args.tag_write else None
+    tag_scores = None
+    if args.tag_write == "from":
+        import csv as _csv
+        with open(args.tag_from, encoding="utf-8", newline="") as fh:
+            tag_scores = {(r["arm"], str(r["n"])): float(r["score"]) for r in _csv.DictReader(fh)}
+    text_hooks = [h for h in (forcer.text_hook if forcer else None, writer.hook if writer else None, forced.hook if forced else None) if h]
+    on_text = (text_hooks[0] if len(text_hooks) == 1 else (lambda t: [h(t) for h in text_hooks])) if text_hooks else None
+    lm_gen = LMGen(lm, on_text_hook=on_text, on_audio_hook=forcer.audio_hook if forcer else None,
+                   on_text_logits_hook=reader.hook if reader else None, **ckpt.lm_gen_config)  # moshiko defaults: temp .8 / .7, top_k 250 / 25
+    if reader:
+        print(f"[tag] reading P(tag) every step for ids {tag_ids} ({', '.join(tok.id_to_piece(i) for i in tag_ids)})"
+              + (f"; writing {args.tag_write} at event end {args.tag_at:+d} frames" + (f" from {args.tag_from} (thr {args.tag_thr})" if tag_scores else "")
+                 if writer else ""), flush=True)
     if forcer:
         print(f"[force] B-online: during the event line Moshi's text and audio tokens follow {args.force_from} "
               f"(delays {forcer.delays}, max {forcer.max_delay})", flush=True)
@@ -700,12 +833,23 @@ def main():
                 if forcer and not (Path(args.force_from) / task / cid / "tokens.npz").exists():
                     print(f"[{task}/{cid}] SKIP: no tokens.npz for it under {args.force_from}", flush=True)
                     continue
-                tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn, dump=dump, npz=npz, forcer=forcer)
+                if writer is not None and tag_scores is not None:
+                    sc = tag_scores.get((task, cid), tag_scores.get((task.split("+")[0], cid)))
+                    if sc is None:
+                        print(f"[{task}/{cid}] SKIP: no probe score in {args.tag_from}", flush=True)
+                        continue
+                    writer.begin(tag_ids[0] if sc > args.tag_thr else tag_ids[1])
+                tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn, dump=dump, npz=npz, forcer=forcer,
+                                       reader=reader, writer=writer)
                 fl = [k for k, v in tl["flags"].items() if v is True and k != "voiced_at_event_start"]
                 print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; answer onset "
                       f"{tl['answer_onset']}; event at {tl['event_start']}; flags {fl}"
                       + (f"; {tl.get('dump_steps')} hidden steps" if dump is not None else "")
-                      + (f"; forced {tl['forced']['forced_steps']} steps" if forcer else ""), flush=True)
+                      + (f"; forced {tl['forced']['forced_steps']} steps" if forcer else "")
+                      + (f"; tag p_me/other at end {tl['tag'].get('p_me_end+0')}/{tl['tag'].get('p_other_end+0')}, max p_me {tl['tag'].get('max_p_me')} "
+                         f"@{tl['tag'].get('max_p_me_frame')}, sampled me {len(tl['tag'].get('sampled_me_steps', []))} other {len(tl['tag'].get('sampled_other_steps', []))}"
+                         if reader else "")
+                      + (f"; wrote {tl['tag'].get('written_token')} at frame {tl['tag'].get('written_at_frame')}" if writer else ""), flush=True)
                 continue
             npz = Path(args.dump_hidden) / task / f"{args.prefix}{cid}.npz" if hid else None
             if (dst / out_name).exists() and not args.overwrite and (npz is None or npz.exists()):

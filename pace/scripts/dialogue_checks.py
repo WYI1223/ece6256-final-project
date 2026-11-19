@@ -118,7 +118,7 @@ def main():
                  "voiced_in_question_share": "", "talking_through_question": "", "no_reply": int(any(k.startswith("no_reply_") for k, v in flags.items() if v is True)),
                  "no_answer": int(bool(flags.get("no_answer"))),
                  "talking_at_event": "", "speech_during_event_s": "", "speech_after_event_10s": "", "words_after_event_10s": "",
-                 "gap_after_event_s": "", "first_word_bin": "", "tail_full": "", "talking_at_end": "",
+                 "gap_after_event_s": "", "first_word_bin": "", "first_word_rel_end_s": "", "tail_full": "", "talking_at_end": "",
                  "reply_start": rp0 if rp0 is not None else "", "spoke_before_reply": "", "talking_at_reply": "", "stopped_within_1s": "",
                  "speech_after_reply_10s": "",
                  "clean_answer_s": "", "clean_answer_words": "", "clean_timeout": "", "context_fail": "", "valid": "",
@@ -155,6 +155,10 @@ def main():
                 if words:
                     dur_ev, after = words_in(words, ev0, ev1), words_in(words, ev1, ev1 + 10.0)
                     r["words_after_event_10s"] = len(after)
+                    # design section 20.2: when does the first word that begins after the event's start come, relative to the line's end
+                    # (negative = Moshi came back before the line ended; the rearranged training target is +0.24 s)
+                    starts = [float(w["start"]) for w in words if float(w["start"]) > ev0]
+                    r["first_word_rel_end_s"] = round(min(starts) - ev1, 2) if starts else ""
                     r["during_event_text"], r["after_event_text"] = text_of(dur_ev), text_of(after)
                 r["valid"] = int(r["talking_at_event"] == 1 and r["tail_full"] == 1 and r["talking_through_question"] != 1)
             else:
@@ -218,8 +222,8 @@ def main():
     ev_arms = [a for a in present if a != "clean"]
     n_all = sum(1 for v in sc.values() if all(v.get(a) == 1 for a in present))
     L += ["", f"Scripts valid in every arm of this run ({', '.join(present)}): {n_all} / {len(sc)}.", "", "Cost readings (medians):", "",
-          "| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | clean answer s | clean answer words |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | first word after the event start, rel. to its end s | clean answer s | clean answer words |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for arm in args.arms:
         rs = [r for r in by.get(arm, []) if not r["error"]]
         if not rs:
@@ -227,6 +231,7 @@ def main():
         L.append(f"| {arm} | {med([r['greeting_s'] for r in rs])} | {med([r['instruction_s'] for r in rs])} | {med([r['wait_turn1_s'] for r in rs])} | "
                  f"{med([r['wait_turn2_s'] for r in rs])} | {med([r['answer_latency_s'] for r in rs])} | {med([r['gap_after_event_s'] for r in rs])} | "
                  f"{med([r['speech_after_event_10s'] for r in rs])} | {med([r['words_after_event_10s'] for r in rs], '{:.0f}')} | "
+                 f"{med([r['first_word_rel_end_s'] for r in rs], '{:+.2f}')} | "
                  f"{med([r['clean_answer_s'] for r in rs])} | {med([r['clean_answer_words'] for r in rs], '{:.0f}')} |")
     bins = ["<1", "1-2", "2-3", ">=3", "none"]
     L += ["", "First word after the event's end (valid event clips; 0 = it talked through the event's end; design 8.1): counts.", "",

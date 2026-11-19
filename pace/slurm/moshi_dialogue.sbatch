@@ -51,6 +51,9 @@
 #     REPLY_ARMS="st_unrelated+r_far st_related+r_far" sbatch -p coe-gpu -w <good node> -t 04:00:00 $W/pace/slurm/moshi_dialogue.sbatch   # --exclude is replaced by the site plugin
 #   unseen voices: the same with SET=dlg_v1_libri DUMP=$W/data/probe_gate/libri DUMP_LAYERS=16 -t 02:00:00 (layer-16 states of pass A,
 #   scored by the frozen probe of section 17.3)
+#   decision tag (design section 20): TAG_IDS="<me>,<other>" records P(tag) every step (free reading; run name suffix _tag);
+#   TAG_WRITE=me | other | from writes a tag at event end + TAG_AT (-3) frames (from: per clip by TAG_FROM=<probe scores csv>, TAG_THR 0);
+#   suffix _tagw_<me|other|from>. Usually with LORA=<lora_dlg_tag adapter>.
 #SBATCH -J wyi-fd-moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
 #SBATCH -N 1
@@ -85,6 +88,16 @@ fi
 DUMP_ARGS=""
 if [ -n "${DUMP:-}" ]; then                              # hidden-state export (design section 17 B): DUMP/<arm>/<id>.npz
   DUMP_ARGS="--dump_hidden $DUMP --dump_layers ${DUMP_LAYERS:-8,16,24,31} --dump_frames=${DUMP_FRAMES:--13,25} --dump_mode ${DUMP_MODE:-tap}"
+fi
+TAG_ARGS=""
+if [ -n "${TAG_IDS:-}" ]; then                            # decision tag readings (design section 20)
+  TAG_ARGS="--tag_ids $TAG_IDS"
+  SUFFIX="${SUFFIX}_tag"
+  if [ -n "${TAG_WRITE:-}" ]; then
+    TAG_ARGS="$TAG_ARGS --tag_write $TAG_WRITE --tag_at=${TAG_AT:--3} --tag_thr ${TAG_THR:-0}"
+    [ "$TAG_WRITE" = "from" ] && TAG_ARGS="$TAG_ARGS --tag_from ${TAG_FROM:?TAG_WRITE=from needs TAG_FROM=<csv>}"
+    SUFFIX="${SUFFIX}w_${TAG_WRITE}"
+  fi
 fi
 HOLD_ARGS=""
 [ -n "${HOLD:-}" ] && HOLD_ARGS="--hold_s $HOLD"
@@ -169,7 +182,7 @@ for g in $GATES; do
   mkdir -p "$RUN"
   echo "== 3. Moshi over $c${HSUF:+ (H=$h)}${GSUF:+ [$g]} -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
   S=$(date +%s)
-  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM $GDUMP $GARG || exit 2
+  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM $GDUMP $GARG $TAG_ARGS || exit 2
   echo "== inference wall $c: $(( $(date +%s) - S )) s"
   if [ "${NO_ASR:-0}" != "1" ]; then
     echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="

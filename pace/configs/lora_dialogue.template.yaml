@@ -16,6 +16,11 @@ data:
   frame_weight_outside: __FW_OUT__
   frame_weight_pre_s: __FW_PRE__
   frame_weight_post_s: __FW_POST__
+  # decision tag (pace/patches/moshi_finetune_tag_frames.py, design section 20): the "tag" frame of each sample's json takes the
+  # tag token; tag_weight = text loss weight of the tag tokens; tag_tokens = "<me>,<other>" (lora_dialogue.sbatch: TAG, TAG_W, TAG_IDS)
+  tag_frames: __TAG__
+  tag_weight: __TAG_W__
+  tag_tokens: '__TAG_IDS__'
 
 moshi_paths:
   hf_repo_id: "kyutai/moshiko-pytorch-bf16"

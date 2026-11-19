@@ -164,7 +164,7 @@ GPU 任务建议用自己的 ICE 配额跑：仓库所有者的账户文件数�
 - **交付**：α 对回应率的表，20–40 条片段。
 - **脚本和方向（11/16 就位，未跑）**：`pace/scripts/steer_directions.py` 已从存档算出两条单位方向（层 16 残差流，`pace/results/steer/`）：probe 权重方向（类间距 0.49，隐状态模长约 4）和"回应了 − 没回应"均值差方向（间距 0.21），两者余弦 −0.16，几乎正交。`run_moshi_offline.py --steer_dir … --steer_alpha -1 --steer_window 0,4`（第 16 层输出上加常驻缓冲区，捕获进 CUDA graph，窗口内填 α × 间距 × 方向，启动时自检），`pace/slurm/moshi_steer.sbatch` 跑 ALPHAS="0 -1 -2 -4"，α = 0 作对照接进 `vad_metrics.py` 的 clean 列，`summarize_runs.py --compact` 出表。
 
-### B5. 判断标记的训练　状态：待定，等 B3 / B4 有苗头再说（GPU 一次训练加评测）
+### B5. 判断标记的训练　状态：在做（11/19 用户定："我觉得这个思路可以尝试一下"；设计见 `dialogue_test.md` 20 节，第一阶段先查实现可行性）
 
 - **想法**：训练数据里，事件到来时让文本流先出一个标记（对我说的 / 不是对我说的），再决定说不说。只改文本标注，不改模型。之前的 LoRA 没有显式的判断信号。
 

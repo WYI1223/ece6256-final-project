@@ -43,6 +43,10 @@ can run the same scripts under their own account, everything lives under `~/scra
 | `patches/moshi_finetune_frame_weights.py` | Frame-weighted loss for moshi-finetune (step-2 follow-up, design section 17 C): `Sample` / `Batch` carry per-frame weights built from the sample's event times (`"event"` in `<id>.json`), `compute_loss_with_mask` multiplies its mask by them; data args `frame_weight_outside` (1 = the stock loss), `frame_weight_pre_s`, `frame_weight_post_s`; `window_metrics` logs loss and real-token probability on the window frames (text / audio apart). Idempotent, applied by `slurm/lora_dialogue.sbatch` (`FW_OUT` / `FW_PRE` / `FW_POST`); unit-checked on the login node, two 10-step smokes |
 | `../synth/scripts/add_event_times.py` | Copies `event_start` / `event_end` / `reply_*` from the builder's `.ref.json` into the `<id>.json` the trainer reads (done for `train_dlg_v1`'s 1,373 samples; the builder writes them itself for new sets) |
 | `scripts/probe_dialogue.py` | Addressee probe on the dialogue test (design section 17 B): from the runner's `--dump_hidden` npz files (train side 150 training scripts, test side the 60 test scripts; arms int / st_unrelated / st_related), standardise + L2 logistic regression per layer and feature (single frames at event_end + k, the mean over the event line, the control frame event_start + 3), AUC with a bootstrap over scripts, a label-shuffled control, and the probe's score against the judges' labels; `probe_auc.md` / `.csv`. scikit-learn when present (the chatterbox venv), else a numpy Newton solver with the same objective |
+| `scripts/tag_feasibility.py` | Decision-tag feasibility numbers: unused whole-word tokens, tag positions under three rules (design section 20). |
+| `../synth/scripts/add_tag_frames.py` | A tagged copy of the training set with the tag frame per sample (first draft of section 20; the smoke's data). |
+| `../synth/scripts/build_listen_targets.py` | The rearranged "listen" targets of section 20.2: identical Moshi channel up to the tag, silence, tag, response or continuation; checks, summary. |
+| `patches/moshi_finetune_tag_frames.py` | Trainer patch: tag frame → tag token, tag loss weight, the sample's own frame-weight window, tag metrics in the log. |
 | `scripts/compare_tokens.py` | Determinism check of the dialogue runner: two runs' `tokens.npz` (or `output_text.json`) step by step, plus the timeline's onsets |
 | `patches/moshi_finetune_pairs.py`, `patches/moshi_finetune_pairs.patch` | Paired batches for moshi-finetune (the "成对同批" version, task pool B7): `data.pairs: true` yields a side-talk sample and its interruption back to back, pairs shuffled per epoch, so batch 4 = 2 pairs; applied to the ICE checkout (idempotent; the .patch is the resulting diff) |
 | `configs/lora_dialogue.template.yaml`, `slurm/lora_dialogue.sbatch` | The step-2 LoRA runs: rank 128 / scaling 2 as before, 60 s windows × batch 4 (the samples keep the greeting and the warm-up), `PAIRS=true|false` for the two versions on the same data, `STEPS=10` for the memory smoke test. Submitted 11/18 20:16 (jobs 7164669 pairs, 7164670 random), chained on the build; the balanced version 7166889 (two weighted sources) submitted 23:48 |
@@ -970,6 +974,53 @@ against sklearn's 0.979 on ICE), frozen in `results/dialogue/probe_v1/probe_mean
 applies it. G2 (`scripts/g2_decision_frames.py`, `slurm/g2_decision_frames.sbatch`; design 18.4) is prepared: a teacher-forced
 forward over 100 + 100 training samples, the probability of the real text token at event_end + 0..12 frames for base, balanced and
 fw01, to run after G1 (its samples and the two adapters restored to ICE from the local archives). Results follow below.
+
+**G2, why the adapters did not learn the decision (design 18.4; job 7174617, 3 min, after two tries that found no usable GPU:
+one freshly released card stayed "busy or unavailable", one node filled up between the scan and the submission, so the two training
+sbatch files now wait up to two minutes for CUDA before giving up; `results/dialogue/train_v1/decision_frames.{md,csv}`).** 100
+interruption and 100 side-talk training samples, teacher-forced as the trainer reads them, base / balanced / fw01. Over the 13
+frames after the event line the adapters raise the probability of the real text token (0.69 → 0.79 → 0.82 on interruptions,
+0.74 → 0.84 → 0.87 on side-talk) but leave the probability of speaking at all unchanged (0.41 / 0.42 / 0.41 and 0.28 / 0.28 /
+0.28; no frame differs by more than 0.02). Under teacher forcing the history decides most frames (once a word is under way every
+model continues it with 0.94–0.97), so the decision shows only at the frames whose previous real token is PAD: where the real
+stream starts, P(start) is 0.655 (base, both classes) → 0.69 / 0.73 (fw01, interruption / side-talk); where it stays silent, 0.17 /
+0.11 → 0.13 / 0.06. The adapters learned to start less often when they should not and a little more readily when they should,
+for both classes alike; nothing in them separates an interruption from side-talk, which matches the judged results.
+
+**Decision tag (design section 20, task pool B5; from 14:00, the owner's "这个思路可以尝试一下" relayed by the coordinator).** Moshi is
+to put a tag into its own text stream at the end of the event line, "for me" or "not for me", before it decides what to say.
+Feasibility (`scripts/tag_feasibility.py`, login node): moshi's LoRA wraps every `nn.Linear`, the text head included, and leaves the
+embeddings frozen (`ft_embed: false`), so two existing tokens can be learned and a new token cannot; 17,253 whole-word pieces
+never occur in the 1,245 targets nor in 420 test clips of Moshi's own text, and 1019 `▁North` (for me) / 850 `▁South` (not for me)
+were chosen. The position rule of the first draft (two frames before the response's first word) put the tag before the line's end in
+237 of 249 interruption samples, a median 0.64 s early, because base Moshi answers a median 1.76 s after the interruption starts
+while the line lasts 2.56 s (82% of responses begin before it ends: the owner's "回复速度会不会太快" in numbers); and in both that
+rule and a fixed end-of-line rule the two classes differ before the tag (the interruption sample has stopped, the side-talk sample
+keeps talking in 852 of 982), which a teacher-forced model could read instead of listening. So the targets were rearranged
+(`../synth/scripts/build_listen_targets.py`, section 20.2): for every script, every sample's Moshi channel is the no-event audio
+(the side-talk sample's clean answer) up to the pause point (the end of the word being said 0.4 s after the event starts), then
+Moshi's own silence floor (the quietest second of that channel, tiled; −74 dBFS, where its real pauses sit at −72) to the resume
+point three frames after the line ends, with the tag on the first frame after the line; from the resume point the interruption
+sample continues with its own response and the side-talk sample with the clean answer from the pause point on. The user channel
+is untouched, word times move with their audio, the frame-weight window becomes [event start − 1 s, resume + 5 s] for both classes
+(a `window` field the trainer now reads). Interruption samples whose response began under 0.8 s after the event start are dropped
+(77 of 249: Moshi finishing its old sentence), 3 more because a kept word's tokens spill onto the tag frame, and side-talk samples
+follow their script: 169 + 676 samples, all 169 scripts paired. Checks on all 845 (audio equalities, silence level, alignments, the
+trainer's stream has PAD at the tag frame): clean; and the Moshi channels of an interruption sample and each side-talk sample of
+its script are identical, PCM for PCM, up to the tag frame in 676 of 676 pairs, the premise of the design
+(`listen_summary.json`). The trainer patch `patches/moshi_finetune_tag_frames.py` (tag frame → tag token when PAD, tag loss
+weight, `window`, and tag_loss / tag_prob / tag_p_correct / tag_p_other / tag_p_sum in the log), `lora_dialogue.sbatch` `TAG` /
+`TAG_W` / `TAG_IDS`, the runner's `TagReader` (every step's probability of both tags, from LMGen's logits hook, into tokens.npz and
+a timeline summary) and `TagWriter` (one tag written at event end + `--tag_at` frames, `--tag_write me | other | from`), and
+`moshi_dialogue.sbatch` `TAG_IDS` / `TAG_WRITE` are in place; `dialogue_checks.py` gained the reading the rearranged targets aim
+at, the first word after the event's start relative to the line's end (base, run 7156312: a median −1.92 s on interruptions, 100%
+negative; −1.53 / −1.96 s on side-talk; the target is +0.24 s). Smokes: 7175743 (10 steps on an end-of-line tagged copy, 2 min 46 s;
+1,222 tags applied, tag loss 21.3 at step 1, i.e. the token has probability 0 before training) and 7175960 (10 steps on the
+rearranged set, 2 min 32 s; 845 tags, the window field in use). Trainings submitted 14:43 on the coordinator's go: `lora_dlg_listen`
+7176058 (rearranged targets, no tag: the control) and `lora_dlg_listen_tag` 7176059 (tag, loss weight ×5), both the balanced
+fw01 settings on 169 + 676 samples (each interruption sample seen about 24 times in 2,000 steps against 16 before). Then, in order:
+the free reading of both adapters on the full set and the subset, the oracle tag written in, the probe-written and inverted tags
+only if the oracle moves behaviour. Results follow below.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
