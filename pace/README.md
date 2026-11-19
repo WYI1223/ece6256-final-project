@@ -810,6 +810,27 @@ comply with the request and 12–24% decline it; "that was not for me" is 0–3%
 and the one the instruction moves least: it treats the other person's line as its own question in nine cases of ten, with or without
 being told the user is talking to someone else.
 
+**Training on PersonaPlex, feasibility (checked 2026-11-18 night on the login node with the checkpoint's key table and meta-device models;
+nothing run on a GPU).** PersonaPlex is Moshi's architecture with one change in the checkpoint: its depformer models all 16 codebooks
+(`dep_q` 16, the user's 8 included; the fork's `get_moshi_lm` sets it), so its `model.safetensors` has 475 tensors to moshiko's 355
+(gating 8–15, `depformer_in` / `linears` 8–15, 16-step attention projections; 8.37 G parameters to 7.69 G). kyutai's `moshi` 0.2.13,
+the one moshi-finetune uses, builds from moshiko's `_lm_kwargs` plus `dep_q: 16` a model that takes every one of those tensors in a
+strict `load_state_dict`, and its LoRA wrap applies (1,090 LoRA tensors, 800 of them in the depformer). So moshi-finetune can load it
+with a `config.json` of those kwargs (`moshi_paths.config_path`; `moshi_path` = the PersonaPlex weights; Mimi and the text tokenizer are
+the same files as moshiko's). Not checked: the training forward with `dep_q` = `n_q` (the audio loss then also covers the user's 8
+codebooks, which is how the model was trained), memory at 60 s × 4 with the larger depformer, and the way back: the adapter has to be
+fused into the weights for the fork's runner (same key names; add B·A·scaling at load time in `run_personaplex_offline.py` rather than
+writing a 16.7 GB copy). The role prompt is a prefix in the token stream, not a conditioner: the voice prompt is 51 steps (4.1 s) of
+pre-computed transformer input embeddings (`voices/NATF2.pt`: `embeddings` 51 × 4096 bf16 plus a delay cache; the repo ships 18 such
+files and no voice audio), then 6 frames of silence (text PAD, Moshi stream = Mimi codes of a zero frame, user stream = Mimi codes of a
+sine frame), then the `<system> … <system>` text tokens one per frame over the same audio codes, then 6 frames of silence; our runner
+reproduces this framing. moshi-finetune has no such path (its interleaver builds codes from the stereo wav and the word alignments
+only), so training with the prompt means either a codes-only prefix (the text prompt and its silence frames prepended in the dataset,
+loss masked on them, voice prompt dropped: a small change, but training then sees a context inference does not) or an embedding prefix
+in the training forward (the 51 voice-prompt embeddings in front of the temporal transformer's input, the outputs over the prefix
+discarded: faithful, about a day of work plus a smoke test). Either way the adapter would be trained with the default assistant prompt
+and evaluated on both rows.
+
 **The three first-set adapters on the full set's default condition (jobs 7162255 `both`, 7162256 `lexical_only`, 7162257 `acoustic_only`;
 2026-11-18 16:23–17:44, 53 / 81 / 58 min each incl. 78 s load with the LoRA fused and 3–6 min ASR; `results/dialogue/v1/lora_<mix>/`:
 `checks.md`, `clip_checks.csv`; the json for the judge went to the coordinator as `moshi_dlg_v1_lora_json.tar`).** Same 360 clips,
