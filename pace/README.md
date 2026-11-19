@@ -809,7 +809,9 @@ balanced training and its two evaluations were submitted on the owner's go at 23
 Both first trainings finished at 00:31 after 1 h 22 min each (the estimate said 2.5 h; 11,400 words/s, peak memory 23.4 GB of 80): mean
 loss over the first 200 steps 0.82 (paired) / 0.85 (random), over the last 200 steps 0.64 / 0.58, probability of the real token 0.68 → 0.69
 in both (`results/dialogue/train_v1/metrics_lora_dlg_{pairs,random}.jsonl`; adapters at `checkpoint_002000/consolidated`, 740 MB each).
-The four evaluations started at 00:31; the balanced training started at 23:49, right after its submission.
+The four evaluations started at 00:31; the balanced training started at 23:49, right after its submission, and finished at 01:10 (1 h 20 min; both
+sources read, 249 + 996 rows): mean loss 0.90 over the first 200 steps, 0.62 over the last 200, probability of the real token 0.68 → 0.67
+(`metrics_lora_dlg_balanced.jsonl`); its two evaluations started at 01:10.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
