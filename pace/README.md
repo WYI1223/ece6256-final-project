@@ -890,7 +890,13 @@ inference 3,814 s, ASR 300 s): valid 56 / 60 in every event arm (talking at the 
 10 s after the event, medians interruption / unrelated / related / unrelated + reply / related + reply 2.9 / 1.6 / 1.5 / 1.5 / 1.6 s
 against the same adapter's 3.2 / 2.2 / 1.2 / 1.6 / 1.6 on the test set, so by the proxy the seen scripts are not separated more
 clearly; checks in `results/dialogue/train_v1_seen60/lora_dlg_pairs/`, json pack `moshi_dlg_train_v1_seen60_json.tar` to the judge,
-whose five-way labels decide C. The rest of the night's jobs and timings follow.
+whose five-way labels decided C: judged 05:30 (coordinator; DeepSeek ×1 + MiMo ×1, 600 labels, agree 88%; `results/dialogue/
+train_v1_seen60/labels/`, `table_seen60.md`, design section 17.2), the paired adapter responds to 62 / 25 / 40 / 29 / 43% of the
+seen scripts' events (interruption / unrelated / related / unrelated + reply / related + reply), separation +27 [+14, +40] against
++19 on the test set: on the very sentences it was trained on it still answers six interruptions in ten and four related
+side-talk lines in ten, so the training did not take, which is not a generalization problem. Under the +50 rule C went in at
+05:33: `lora_dlg_fw01` training 7169713 (balanced sources 1:1, FW_OUT 0.1, otherwise the balanced run's hyper-parameters) with
+its full-set evaluation 7169714 and unseen-voice evaluation 7169715 chained on it. The rest of the night's jobs and timings follow.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
