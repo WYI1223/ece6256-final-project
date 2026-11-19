@@ -19,12 +19,15 @@
 #   named runs/moshi_<SET>_<cond>_lora_<LORA_TAG>, LORA_TAG defaulting to the run directory's name),
 #   ARMS (the scenario-1 arms, default "st_unrelated st_related int clean"; ARMS=none for the reply arms only), REPLY_ARMS (the six
 #   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out), NO_ASR=1 (skip the whisper words; the training-set passes need only
-#   the text stream), EVENTS / INDEX (the speaker pool; the training set uses val_v0.jsonl + validation.jsonl), TTS_EXTRA (voice pool options).
+#   the text stream), EVENTS / INDEX (the speaker pool; the training set uses val_v0.jsonl + validation.jsonl), TTS_EXTRA (voice pool options),
+#   LAYOUT_ARMS (arms to lay out when they differ from the arms Moshi runs; default = ARMS incl. the reply arms).
 #   training-set data (step 2): cd $W/logs && SET=dlg_train_v1 SCRIPTS=$W/synth/events/dialogue_train_v1.jsonl TTS=$W/data/synth/tts_dialogue_train_v1 \
 #     EVENTS=$W/synth/events/val_v0.jsonl INDEX=$W/data/behavior_sd/index/validation.jsonl \
 #     TTS_EXTRA="--voice_pool index --exclude_voices $W/data/synth/tts_dialogue_v1/dialogue_voices.json --exclude_mode reference" \
-#     ARMS="int clean" NO_REPLY=1 NO_ASR=1 TAR=0 sbatch -t 05:00:00 $W/pace/slurm/moshi_dialogue.sbatch
-#     (the layout writes all six arms, Moshi runs int and clean; then synth/scripts/build_dialogue_train.py on a login node)
+#     LAYOUT_ARMS="st_unrelated st_related int clean st_unrelated+r_far st_related+r_far" ARMS="int clean" NO_REPLY=1 NO_ASR=1 TAR=0 \
+#     sbatch -t 05:00:00 $W/pace/slurm/moshi_dialogue.sbatch
+#     (the layout writes the six arms the builder reads, Moshi runs int and clean; then slurm/build_dialogue_train.sbatch, chained with
+#     --dependency=afterok, assembles the training set with synth/scripts/build_dialogue_train.py on a CPU node)
 #   unseen-voice subset: SET=dlg_v1_libri SCRIPTS=$W/synth/events/dialogue_v1_libri20.jsonl TTS=$W/data/synth/tts_dialogue_libri \
 #     TTS_EXTRA="--voice_pool libri --libri_root $W/data/librispeech/LibriSpeech/dev-clean" sbatch $W/pace/slurm/moshi_dialogue.sbatch
 #   scenario-2 pilot on the existing set: cd $W/logs && ARMS=none sbatch $W/pace/slurm/moshi_dialogue.sbatch   # TTS of the 24 replies,
@@ -103,7 +106,8 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
   [ -n "$PC_CONDS" ] && PC_ARGS="--prefix_conds $PREFIX_CONDS"
   S=$(date +%s)
   ARM_ARGS=""
-  [ -n "$ARMS" ] && ARM_ARGS="--arms $ARMS"            # only the arms this job runs (the full set of 11/18 was laid out with all ten)
+  LAY="${LAYOUT_ARMS:-$ARMS}"                           # the arms laid out: LAYOUT_ARMS, else the arms this job runs (the full set of 11/18 had all ten)
+  [ -n "$LAY" ] && ARM_ARGS="--arms $LAY"
   python -I "$W/synth/scripts/render_dialogue.py" --scripts "$SCRIPTS" --tts "$TTS/manifest.jsonl" --out "$DATA" --cond $CONDS $PC_ARGS --level_db "$LEVEL_DB" $ARM_ARGS $LIM || exit 2
   echo "== render wall: $(( $(date +%s) - S )) s; $(find "$DATA" -type f | wc -l) files, $(du -sh "$DATA" | cut -f1)"
   if [ "${TAR:-1}" = "1" ]; then
