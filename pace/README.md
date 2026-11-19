@@ -823,7 +823,14 @@ less after side-talk, the random one also after the interruption. The json packs
 (subset, 23 min): 51 / 60 and 17 / 20 scripts valid (talking at the event 90%, clean answered 88%); speech in the 10 s after the event
 3.0 / 1.2 / 1.7 / 0.9 / 1.1 s, between the other two on the interruption and lowest after side-talk; checks in `lora_dlg_balanced/` and
 `moshi_lora_dlg_balanced/` beside the others, json pack `moshi_dlg_v1_lora_dlg_balanced_json.tar`. Step 2's GPU use in all: data 2 h 48
-min, three trainings 1 h 21 min each, six evaluations 4 h 50 min, the subset's base run 32 min, about 12 h 15 min of H100.
+min, three trainings 1 h 21 min each, six evaluations 4 h 50 min, the subset's base run 32 min, about 12 h 15 min of H100. Archived off
+ICE the same night (02:25, by the disk session on the owner's OK): the three adapter run dirs `runs/lora_dlg_{pairs_s0_7164669,
+random_s0_7164670,balanced_s0_7166889}` (740 MB each; their 1,000-step checkpoints as separate tars) and the six evaluation run dirs are
+one tar per directory in `F:/Learn/ece6256finalproject/ice/2026-11-19/`, `MD5SUMS` beside them (checked on arrival; the three adapter
+tars checked again locally). The json packs the judge reads stay in the folder above. To evaluate an adapter again: scp its tar to
+`pace:scratch/ece6256/` and `tar xf` it there (restores `runs/<name>/checkpoints/checkpoint_002000/consolidated/`, under a minute), then
+the `moshi_dialogue.sbatch` command with `LORA=` as documented. Left on ICE: `runs/moshi_dlg_v1_libri_default` (391 MB),
+`data/synth/train_dlg_v1` (4.8 GB), `data/synth/dlg_v1_libri` (60 MB), `data/synth/dlg_v1` (902 MB); the account at 272 GB / 872 k files.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
