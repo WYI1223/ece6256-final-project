@@ -38,7 +38,7 @@
 #   seen-script diagnostic (step-2 follow-up, design section 16): an adapter on 60 of its training scripts, six arms, from the
 #   restored dlg_train_v1 layout: cd $W/logs && SET=dlg_train_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default LIMIT=60 KEEP_WAV=0 \
 #     REPLY_ARMS="st_unrelated+r_far st_related+r_far" LORA=<run>/checkpoints/checkpoint_002000/consolidated LORA_TAG=dlg_balanced \
-#     sbatch -t 02:30:00 $W/pace/slurm/moshi_dialogue.sbatch      # run dir runs/moshi_dlg_train_v1_first60_default_lora_<tag>; no LORA = base
+#     sbatch -t 02:30:00 $W/pace/slurm/moshi_dialogue.sbatch      # run dir runs/moshi_dlg_train_v1_default_first60_lora_<tag>; no LORA = base
 #   pilot:  cd $W/logs && HOLDS="0.5 1.0 2.0" sbatch $W/pace/slurm/moshi_dialogue.sbatch   # 12 scripts x 4 arms x 3 H = 144 clips, about 35 min
 #SBATCH -J wyi-fd-moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out

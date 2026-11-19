@@ -850,6 +850,22 @@ unverified (section 16): the loss averages over every frame of the 60 s window w
 the event, and the three trainings barely moved the probability of the real token (0.67–0.69); 249 scripts are few for learning from the
 words whether a line is addressed to the model.
 
+**Step-2 follow-ups (2026-11-19 night; run without per-job approval: before resting for an exam the owner told the coordinator
+session and this one to agree the task line and go, results to be discussed the next day).** Two lines, from section 16's reading.
+(1) Seen-script diagnostic: base Moshi and the three adapters on 60 of their own training scripts, six arms, from the `dlg_train_v1`
+layout restored from the archive (the three adapters restored too, 740 MB each; `LIMIT=60` now also caps the Moshi pass, `--limit`
+clips per arm in string order of the ids, the same 60 in every arm; `KEEP_WAV=0`; run dirs `runs/moshi_dlg_train_v1_default_first60`
+and `..._first60_lora_<tag>`; about 1 h 5 min of H100 each). If an adapter separates interruptions from side-talk on scripts it
+trained on but not on the test set, the problem is generalization; if it does not separate even there, the training signal is too
+weak. (2) Frame-weighted loss (`patches/moshi_finetune_frame_weights.py`, `../synth/scripts/add_event_times.py`,
+`slurm/lora_dialogue.sbatch` `FW_OUT` / `FW_PRE` / `FW_POST`): the frames from 1 s before the event to 5 s after its end (or after the
+other person's reply) keep weight 1, every other frame of the 60 s window gets `FW_OUT`; the event times go into the `<id>.json` the
+trainer reads (done for the 1,373 samples; the builder writes them for new sets). Two trainings on the balanced sources with the
+hyper-parameters as before, `lora_dlg_fw01` (outside 0.1) and `lora_dlg_fw0` (outside 0: loss only inside the window; a sample then
+has about a tenth of its tokens in the loss, so the gradient is noisier), each chained to its full-set and unseen-voice evaluations.
+Checked on the login node (window frames exact, batch shapes, the zero-outside loss equals the loss over the window alone, no NaN on
+all-zero weights); 10-step smoke job 7169171 submitted 03:58. Jobs and timings: see the lines that follow.
+
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
 in 23–31 s), slower than Moshi because the clips are longer: PersonaPlex greets ("Hey, let me know if you have any questions"), answers
