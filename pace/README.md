@@ -797,7 +797,14 @@ voices). Estimate: TTS 1.5 h, base passes 1.8 h, two trainings 2 × 2.5 h, evalu
 Progress: the data job ran 2 h 48 min (TTS of the 2,400 user lines 49 min at 3,200 lines/h, layout 1.5 min for 9,302 files, Moshi over the 600 clips
 1 h 57 min); 94% of the clips valid in each arm, 276 / 300 scripts valid in both (`results/dialogue/train_v1/checks.md`). The build took 3.5 min on a
 CPU node: 1,373 samples, 14.8 h of audio, 4.8 GB (the estimate said 8.6), 249 scripts with both a side-talk sample and the interruption, 38
-interruption and 22 clean clips excluded (`results/dialogue/train_v1/build_summary.md`); the two trainings were waiting for H100s at 23:10.
+interruption and 22 clean clips excluded (`results/dialogue/train_v1/build_summary.md`); the two trainings started at 23:10.
+Design change the same night (design section 12): the random-batch version draws from all 1,373 samples, so interruptions are 18% of its
+batches against 50% in the paired version, and the comparison would confound the pairing with the class mix. A third version,
+`lora_dlg_balanced`, trains on the same samples as the paired version (`train_int.jsonl`, 249 rows, and `train_st.jsonl`, 996 rows: the
+side-talk samples of the 249 scripts that have an interruption sample) with moshi-finetune's weighted sources (`train_data`
+`train_int.jsonl:1,train_st.jsonl:1`: each source shuffled per epoch, each sample drawn from a source with probability 1/2, so batches
+average two and two); `lora_dialogue.sbatch` takes such a list in `TRAIN`. The running random version stays as the unbalanced row; the
+balanced training and its two evaluations (`logs/submit_step2_balanced.sh` on ICE, about 4 h of H100) wait for the owner's go.
 
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s

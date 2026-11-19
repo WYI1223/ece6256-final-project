@@ -2,11 +2,12 @@
 # synth/scripts/build_dialogue_train.py assembles (side-talk targets = the clean pass's own answer; interruption targets =
 # Moshi's own response). Placeholders filled by slurm/lora_dialogue.sbatch: __TRAIN__, __EVAL__, __RUN__, __STEPS__, __BATCH__,
 # __DUR__, __LR__, __SEED__, __CKPT_FREQ__, __DO_EVAL__, __PAIRS__ (true = paired batches: one side-talk sample and its
+# __TRAIN__ may be several sources, <jsonl>:<weight> comma-separated (the balanced version: train_int.jsonl:1,train_st.jsonl:1).
 # interruption in the same batch, needs pace/patches/moshi_finetune_pairs.py applied to moshi-finetune; false = random batches).
 # LoRA settings as in the first version (rank 128, scaling 2); windows 60 s x batch 4 instead of 40 s x 8 (the samples keep the
 # greeting and the warm-up turns, 45-60 s).
 data:
-  train_data: __TRAIN__
+  train_data: '__TRAIN__'
   eval_data: '__EVAL__'
   shuffle: true
   pairs: __PAIRS__

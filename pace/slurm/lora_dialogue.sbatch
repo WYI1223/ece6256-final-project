@@ -4,7 +4,11 @@
 #   PAIRS=true  NAME=lora_dlg_pairs  TRAIN=$W/data/synth/train_dlg_v1/train.jsonl sbatch $W/pace/slurm/lora_dialogue.sbatch
 #   PAIRS=false NAME=lora_dlg_random TRAIN=$W/data/synth/train_dlg_v1/train.jsonl sbatch $W/pace/slurm/lora_dialogue.sbatch
 #   smoke (memory check, 10 steps): STEPS=10 CKPT_FREQ=10 NAME=lora_dlg_smoke PAIRS=true TRAIN=... sbatch -t 00:30:00 ...
-# Env: TRAIN (required), NAME, PAIRS (true | false; true applies pace/patches/moshi_finetune_pairs.py to the moshi-finetune checkout
+#   balanced random batches (half interruption, half side-talk; design 11/18 night): two sources with sampling weights,
+#   PAIRS=false NAME=lora_dlg_balanced TRAIN="$W/data/synth/train_dlg_v1/train_int.jsonl:1,$W/data/synth/train_dlg_v1/train_st.jsonl:1" sbatch ...
+# Env: TRAIN (required; one jsonl, or a comma-separated list of <jsonl>[:<weight>] sources the way moshi-finetune's train_data takes
+# them: every source shuffled per epoch on its own, each sample drawn from a source with probability weight / sum; PAIRS=true takes
+# one source), NAME, PAIRS (true | false; true applies pace/patches/moshi_finetune_pairs.py to the moshi-finetune checkout
 # once), EVAL, STEPS (2000), BATCH (4), DUR (60: the samples are 45-60 s, one window each), LR (2e-6), SEED (0), CKPT_FREQ (1000).
 # Output: $W/runs/<NAME>_s<SEED>_<jobid>/ (checkpoints/ with the adapter, metrics.train.jsonl, args.yaml); the filled config and the
 # filtered sample list in $W/configs/. The adapter then goes through moshi_dialogue.sbatch with LORA=<run>/checkpoints/checkpoint_002000/consolidated.
@@ -32,8 +36,9 @@ DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
 
 echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-echo "== train: $TRAIN ($(wc -l < "$TRAIN") samples, $(python -c "import json,sys;print(round(sum(json.loads(l)['duration'] for l in open(sys.argv[1]))/3600,2))" "$TRAIN") h)"
+echo "== train: $TRAIN"
 if [ "$PAIRS" = "true" ]; then
+  case "$TRAIN" in *,*|*:*) echo "PAIRS=true takes one train jsonl, not $TRAIN" >&2; exit 2;; esac
   if ! grep -q "pairs: bool" "$W/moshi-finetune/finetune/data/args.py"; then
     echo "== applying pace/patches/moshi_finetune_pairs.py to $W/moshi-finetune"
     python "$W/pace/patches/moshi_finetune_pairs.py" "$W/moshi-finetune"
@@ -44,18 +49,30 @@ RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
 CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
 # train.py creates the run dir itself and refuses one that already exists, so nothing is written there beforehand.
 # The loader opens <sample>.json for every sample; keep only the rows whose alignment json exists (the builder writes one per sample).
+# Several sources (<jsonl>[:<weight>], comma-separated) are filtered one by one and handed on with their weights.
 TRAIN_USED="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.train.jsonl"
-python - "$TRAIN" "$TRAIN_USED" <<'PY'
+TRAIN=$(python - "$TRAIN" "$TRAIN_USED" <<'PY'
 import json, os, sys
-src, dst = sys.argv[1], sys.argv[2]
-rows = [json.loads(l) for l in open(src) if l.strip()]
-keep = [r for r in rows if os.path.exists(os.path.splitext(r["path"])[0] + ".json")]
-with open(dst, "w") as f:
+spec, dst = sys.argv[1], sys.argv[2]
+out = []
+for i, source in enumerate(s for s in spec.split(",") if s.strip()):
+    src, _, weight = source.strip().partition(":")
+    rows = [json.loads(l) for l in open(src) if l.strip()]
+    keep = [r for r in rows if os.path.exists(os.path.splitext(r["path"])[0] + ".json")]
+    path = dst if i == 0 else dst.replace(".train.jsonl", f".train{i}.jsonl")
+    with open(path, "w") as f:
+        for r in keep:
+            f.write(json.dumps(r) + "\n")
+    kinds = {}
     for r in keep:
-        f.write(json.dumps(r) + "\n")
-print(f"== {len(keep)} of {len(rows)} samples have an alignment json; {sum(r['duration'] for r in keep)/3600:.2f} h used")
+        kinds[r.get("kind", "?")] = kinds.get(r.get("kind", "?"), 0) + 1
+    print(f"== source {i}: {len(keep)} of {len(rows)} samples have an alignment json; {sum(r['duration'] for r in keep)/3600:.2f} h; "
+          f"kinds {kinds}; weight {weight or '1'}", file=sys.stderr)
+    out.append(path + (":" + weight if weight else ""))
+print(",".join(out))
 PY
-TRAIN="$TRAIN_USED"
+)
+echo "== train_data: $TRAIN"
 sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g" \
     "$W/pace/configs/lora_dialogue.template.yaml" > "$CFG"
 echo "== config: $CFG"; cat "$CFG"
