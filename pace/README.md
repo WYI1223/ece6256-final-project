@@ -807,10 +807,10 @@ average two and two); `lora_dialogue.sbatch` takes such a list in `TRAIN`. The r
 balanced training and its two evaluations were submitted on the owner's go at 23:48 (`logs/submit_step2_balanced.sh` on ICE: job 7166889
 `lora_dlg_balanced` → 7166890 the full set's six arms, 7166891 the unseen-voice subset; about 4 h of H100 on top of the 11 h estimate).
 Both first trainings finished at 00:31 after 1 h 22 min each (the estimate said 2.5 h; 11,400 words/s, peak memory 23.4 GB of 80): mean
-loss over the first 200 steps 0.82 (paired) / 0.85 (random), over the last 200 steps 0.64 / 0.58, probability of the real token 0.68 → 0.69
+loss over the first 200 steps 0.82 (paired) / 0.85 (random), over the last 200 steps 0.64 / 0.58, `prob_real_tokens` 0.68 → 0.69 (the share of non-padding tokens in the batch, a data statistic, not a model probability)
 in both (`results/dialogue/train_v1/metrics_lora_dlg_{pairs,random}.jsonl`; adapters at `checkpoint_002000/consolidated`, 740 MB each).
 The four evaluations started at 00:31; the balanced training started at 23:49, right after its submission, and finished at 01:10 (1 h 20 min; both
-sources read, 249 + 996 rows): mean loss 0.90 over the first 200 steps, 0.62 over the last 200, probability of the real token 0.68 → 0.67
+sources read, 249 + 996 rows): mean loss 0.90 over the first 200 steps, 0.62 over the last 200, `prob_real_tokens` 0.68 → 0.67 (the same data statistic)
 (`metrics_lora_dlg_balanced.jsonl`); its two evaluations started at 01:10.
 The paired and random adapters' evaluations finished 01:34 / 01:36 (full set, 360 clips each, 62–64 min) and 00:57 (unseen-voice subset, 120
 clips, 26 min); checks in `results/dialogue/v1/lora_dlg_{pairs,random}/` and `results/dialogue/v1_libri/moshi_lora_dlg_{pairs,random}/`
@@ -847,7 +847,8 @@ interruptions, 50% → 51–57%), not how well it tells the two apart; the proxy
 interruption responses does not hold on the labels. What did improve on the first version: 53–54 valid scripts against 41, so the
 self-produced targets did not make the model quiet in general; what is not a response is still CONTINUE, not a stop. Possible causes,
 unverified (section 16): the loss averages over every frame of the 60 s window while the decision sits in the one or two seconds after
-the event, and the three trainings barely moved the probability of the real token (0.67–0.69); 249 scripts are few for learning from the
+the event (moshi-finetune's `prob_real_tokens`, read on 11/19 as the probability of the real token, is the share of non-padding tokens in
+the batch, so it says nothing here; the frame-weighted run logs the real-token probability on the window frames); 249 scripts are few for learning from the
 words whether a line is addressed to the model.
 
 **Step-2 follow-ups (2026-11-19 night; run without per-job approval: before resting for an exam the owner told the coordinator
