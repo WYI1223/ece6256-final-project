@@ -1013,8 +1013,12 @@ weight, `window`, and tag_loss / tag_prob / tag_p_correct / tag_p_other / tag_p_
 `TAG_W` / `TAG_IDS`, the runner's `TagReader` (every step's probability of both tags, from LMGen's logits hook, into tokens.npz and
 a timeline summary) and `TagWriter` (one tag written at event end + `--tag_at` frames, `--tag_write me | other | from`), and
 `moshi_dialogue.sbatch` `TAG_IDS` / `TAG_WRITE` are in place; `dialogue_checks.py` gained the reading the rearranged targets aim
-at, the first word after the event's start relative to the line's end (base, run 7156312: a median −1.92 s on interruptions, 100%
-negative; −1.53 / −1.96 s on side-talk; the target is +0.24 s). Smokes: 7175743 (10 steps on an end-of-line tagged copy, 2 min 46 s;
+at, the new stretch: from the event's start, the first pause of 0.3 s or more that begins within the line, then the first word after
+it, relative to the line's end ("no pause" when Moshi never stopped 0.3 s during the line, "silent" when it stopped and said
+nothing new within 10 s; the first draft measured the first word after the event's start, which is the word Moshi was in the
+middle of and so always early). Base, run 7156312, ASR words: no pause in 10 / 13 / 8% of the valid interruption / unrelated /
+related clips, the new stretch a median −0.29 / −0.17 / −0.27 s, before the line's end in 86 / 72 / 84% (the coordinator's
+text-token reading: 7–15% and 72–83%); the rearranged target is +0.24 s. Smokes: 7175743 (10 steps on an end-of-line tagged copy, 2 min 46 s;
 1,222 tags applied, tag loss 21.3 at step 1, i.e. the token has probability 0 before training) and 7175960 (10 steps on the
 rearranged set, 2 min 32 s; 845 tags, the window field in use). Trainings submitted 14:43 on the coordinator's go: `lora_dlg_listen`
 7176058 (rearranged targets, no tag: the control) and `lora_dlg_listen_tag` 7176059 (tag, loss weight ×5), both the balanced

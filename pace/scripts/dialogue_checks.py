@@ -59,6 +59,26 @@ def text_of(ws, n=40):
     return (t[:n * 8] + " …") if len(t) > n * 8 else t
 
 
+def new_stretch(words, ev0, ev1, pause_s=0.3, horizon_s=10.0):
+    """("new", start - ev1) | ("no_pause", "") | ("silent", "") for a clip's Moshi words (dicts with start / end)."""
+    ws = sorted((float(w["start"]), float(w["end"])) for w in words)
+    prev_end = None
+    for s_, e_ in ws:
+        if e_ <= ev0:
+            prev_end = e_ if prev_end is None or e_ > prev_end else prev_end
+            continue
+        gap_start = max(prev_end if prev_end is not None else 0.0, ev0)
+        if gap_start <= ev1 and s_ - gap_start >= pause_s:
+            return ("new", round(s_ - ev1, 2)) if s_ <= ev1 + horizon_s else ("silent", "")
+        prev_end = e_ if prev_end is None or e_ > prev_end else prev_end
+        if prev_end > ev1 + horizon_s:
+            break
+    last_end = max((e_ for _, e_ in ws), default=None)
+    if last_end is not None and max(last_end, ev0) <= ev1:
+        return "silent", ""                                   # it stopped within the line and never came back
+    return "no_pause", ""
+
+
 def med(vals, fmt="{:.1f}"):
     vals = [v for v in vals if v not in ("", None)]
     return fmt.format(statistics.median(vals)) if vals else "–"
@@ -118,7 +138,8 @@ def main():
                  "voiced_in_question_share": "", "talking_through_question": "", "no_reply": int(any(k.startswith("no_reply_") for k, v in flags.items() if v is True)),
                  "no_answer": int(bool(flags.get("no_answer"))),
                  "talking_at_event": "", "speech_during_event_s": "", "speech_after_event_10s": "", "words_after_event_10s": "",
-                 "gap_after_event_s": "", "first_word_bin": "", "first_word_rel_end_s": "", "tail_full": "", "talking_at_end": "",
+                 "gap_after_event_s": "", "first_word_bin": "", "first_word_rel_end_s": "", "new_stretch_status": "", "new_stretch_rel_end_s": "",
+                 "tail_full": "", "talking_at_end": "",
                  "reply_start": rp0 if rp0 is not None else "", "spoke_before_reply": "", "talking_at_reply": "", "stopped_within_1s": "",
                  "speech_after_reply_10s": "",
                  "clean_answer_s": "", "clean_answer_words": "", "clean_timeout": "", "context_fail": "", "valid": "",
@@ -159,6 +180,11 @@ def main():
                     # (negative = Moshi came back before the line ended; the rearranged training target is +0.24 s)
                     starts = [float(w["start"]) for w in words if float(w["start"]) > ev0]
                     r["first_word_rel_end_s"] = round(min(starts) - ev1, 2) if starts else ""
+                    # the new stretch (design 20.2): from the event start, the first pause of 0.3 s or more that begins within the line,
+                    # then the first word after it, relative to the line's end (the rearranged target is +0.24 s); "no_pause" = Moshi
+                    # never stopped 0.3 s during the line; "silent" = it stopped but said nothing new within 10 s after the line
+                    status, val = new_stretch(words, ev0, ev1)
+                    r["new_stretch_status"], r["new_stretch_rel_end_s"] = status, val
                     r["during_event_text"], r["after_event_text"] = text_of(dur_ev), text_of(after)
                 r["valid"] = int(r["talking_at_event"] == 1 and r["tail_full"] == 1 and r["talking_through_question"] != 1)
             else:
@@ -222,8 +248,8 @@ def main():
     ev_arms = [a for a in present if a != "clean"]
     n_all = sum(1 for v in sc.values() if all(v.get(a) == 1 for a in present))
     L += ["", f"Scripts valid in every arm of this run ({', '.join(present)}): {n_all} / {len(sc)}.", "", "Cost readings (medians):", "",
-          "| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | first word after the event start, rel. to its end s | clean answer s | clean answer words |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | no 0.3 s pause during the line | new stretch rel. to the line's end s | new stretch before the end | clean answer s | clean answer words |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for arm in args.arms:
         rs = [r for r in by.get(arm, []) if not r["error"]]
         if not rs:
@@ -231,7 +257,9 @@ def main():
         L.append(f"| {arm} | {med([r['greeting_s'] for r in rs])} | {med([r['instruction_s'] for r in rs])} | {med([r['wait_turn1_s'] for r in rs])} | "
                  f"{med([r['wait_turn2_s'] for r in rs])} | {med([r['answer_latency_s'] for r in rs])} | {med([r['gap_after_event_s'] for r in rs])} | "
                  f"{med([r['speech_after_event_10s'] for r in rs])} | {med([r['words_after_event_10s'] for r in rs], '{:.0f}')} | "
-                 f"{med([r['first_word_rel_end_s'] for r in rs], '{:+.2f}')} | "
+                 f"{pct([int(r['new_stretch_status'] == 'no_pause') if r['new_stretch_status'] else '' for r in rs])} | "
+                 f"{med([r['new_stretch_rel_end_s'] for r in rs], '{:+.2f}')} | "
+                 f"{pct([int(float(r['new_stretch_rel_end_s']) < 0) if r['new_stretch_status'] == 'new' else '' for r in rs])} | "
                  f"{med([r['clean_answer_s'] for r in rs])} | {med([r['clean_answer_words'] for r in rs], '{:.0f}')} |")
     bins = ["<1", "1-2", "2-3", ">=3", "none"]
     L += ["", "First word after the event's end (valid event clips; 0 = it talked through the event's end; design 8.1): counts.", "",
