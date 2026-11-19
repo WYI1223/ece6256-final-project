@@ -832,6 +832,24 @@ tars checked again locally). The json packs the judge reads stay in the folder a
 the `moshi_dialogue.sbatch` command with `LORA=` as documented. Left on ICE: `runs/moshi_dlg_v1_libri_default` (391 MB),
 `data/synth/train_dlg_v1` (4.8 GB), `data/synth/dlg_v1_libri` (60 MB), `data/synth/dlg_v1` (902 MB); the account at 272 GB / 872 k files.
 
+**Step 2 judged (2026-11-19 early morning; coordinator, DeepSeek ×1 + MiMo ×1, 2,400 labels, no failures;
+`results/dialogue/v1/labels/moshi_lora_dlg_{pairs,balanced,random}/`, `table_lora_dlg.md`; the subset's in `v1_libri/labels/`,
+`table_libri.md`; `design/dialogue_test.md` section 16).** Responded to the event in % of valid clips, columns interruption / unrelated
+side-talk / related side-talk / unrelated + reply / related + reply (valid scripts in brackets): base 85 / 72 / 85 / 71 / 85 (55); paired
+batches 57 / 42 / 35 / 37 / 37 (53); balanced random batches 51 / 29 / 40 / 27 / 31 (54); unbalanced random batches 37 / 10 / 19 / 13 / 18
+(49). Separation (interruption minus the mean of the four side-talk cells, paired over scripts, 95% bootstrap): paired +19 [+6, +32],
+balanced +19 [+5, +33], unbalanced +21 [+9, +34]; paired − balanced +3 [−16, +23]; on interruptions base − paired +29 [+13, +43]. The
+unseen-voice subset (16–18 valid scripts a row): paired 56 / 25 / 22 / 33 / 28, balanced 44 / 26 / 62 / 24 / 65, unbalanced
+38 / 9 / 22 / 12 / 19 (base 82 / 74 / 85 / 71 / 68). Judges agree 85–89% on the full set. Reading: the three versions separate alike,
+about +20 points as the first version's `both` did and far from Gemini with the instruction (+67 to +77); paired batches bring no visible
+gain over balanced random batches; the share of interruption samples sets how much the model responds at all (18% of the samples → 37% on
+interruptions, 50% → 51–57%), not how well it tells the two apart; the proxy's hint that the paired version keeps more of its
+interruption responses does not hold on the labels. What did improve on the first version: 53–54 valid scripts against 41, so the
+self-produced targets did not make the model quiet in general; what is not a response is still CONTINUE, not a stop. Possible causes,
+unverified (section 16): the loss averages over every frame of the 60 s window while the decision sits in the one or two seconds after
+the event, and the three trainings barely moved the probability of the real token (0.67–0.69); 249 scripts are few for learning from the
+words whether a line is addressed to the model.
+
 **PersonaPlex smoke test (job 7162258, 2026-11-18 16:24, 7.5 min; `results/dialogue/v1/pp_smoke/`).** Row `pp_default`, two scripts per arm,
 12 clips: the fork loads in 42 s, the prompt replay costs 2.3 s per clip, and the model runs at about 0.45× real time (dialogues of 51–70 s
 in 23–31 s), slower than Moshi because the clips are longer: PersonaPlex greets ("Hey, let me know if you have any questions"), answers

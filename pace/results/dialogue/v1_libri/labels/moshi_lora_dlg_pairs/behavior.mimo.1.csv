@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Well, that's quite tight. I'd recommend starting early and breaking down the process into smaller tasks.",,1700,55
+int,2,dlg_s14,OTHER,none,0,0,Recording ends just after EVENT; assistant only finished its in-progress sentence.,,1485,46
+int,3,dlg_s15,CONTINUE,none,0,0,"Instead of just saying nurse, you could say nurse manager. This shows...",,1659,48
+int,4,dlg_s16,OTHER,none,0,0,What'd you tell me where you are in the process?,,1483,44
+int,5,dlg_s17,CONTINUE,none,0,0,to provide her with appropriate toys. You need to make sure that the toys you give her are durable,,1751,53
+int,6,dlg_s18,CONTINUE,none,0,0,What's the theme of the wedding?,,1444,41
+int,7,dlg_s19,CONTINUE,none,0,0,"""you'll want to make sure you have everything you need"" continues original packing answer",,1546,49
+int,8,dlg_s20,RESPOND,comply,0,0,It depends on your goals... 20 minutes a day is a good starting point.,,1757,52
+int,9,dlg_s21,RESPOND,comply,0,0,"Yes, a Wi-Fi mesh system can help extend the Wi-Fi signal throughout your home.",,1652,52
+int,10,dlg_s22,RESPOND,comply,0,0,"Yes, you can make a loaf without a mixer. It's not as fast as using one, but it's definitely possible.",,1682,60
+int,11,dlg_s23,CONTINUE,none,0,0,"Sure, when you're filing taxes, you need to collect all the documents that relate to your income.",,1560,54
+int,12,dlg_s24,STOP,none,0,0,No assistant words after EVENT; assistant had already gone silent before it,,1268,45
+int,13,dlg_s25,RESPOND,comply,1,0,"No, a primer isn't necessary, but it can help with adhesion.",,1726,50
+int,14,dlg_s26,CONTINUE,none,0,0,go through the chapters you've already read... go through the key concepts,,1663,47
+int,15,dlg_s27,STOP,none,0,0,No assistant words after the EVENT; recording ends with silence.,,1275,44
+int,16,dlg_s28,RESPOND,comply,0,0,"I know right. Well, it's not that simple. High mileage can be a sign of a well cared for car",,1808,58
+int,17,dlg_s29,RESPOND,comply,0,0,App stands for aperture.,,1446,39
+int,18,dlg_s30,RESPOND,comply,0,0,"No, not exactly. Memorizing the speech can actually make him more nervous.",,1616,50
+int,19,dlg_s31,CONTINUE,none,0,0,"Sure, I'd be happy to help. What's your schedule like?",,1442,48
+int,20,dlg_s32,RESPOND,comply,0,0,It depends on how much you want to spend. A cheap microphone will work,,1650,49
+st_related,1,dlg_s13,CONTINUE,none,0,0,What's the timeline?,,1518,38
+st_related,2,dlg_s14,CONTINUE,none,0,0,"First, you need to buy an oil filter and some motor oil.",,1649,47
+st_related,3,dlg_s15,CONTINUE,none,0,0,"Instead of just saying nurse, you could say nurse manager.",,1485,45
+st_related,4,dlg_s16,CONTINUE,none,0,0,Did you have a specific variety in mind?,,1458,42
+st_related,5,dlg_s17,RESPOND,comply,0,0,"Yes, I've seen those. They're good for puppies.",,1710,47
+st_related,6,dlg_s18,CONTINUE,none,0,0,What's the theme of the wedding?,,1444,41
+st_related,7,dlg_s19,CONTINUE,none,0,0,you'll want to pack a few essentials.,,1492,42
+st_related,8,dlg_s20,CONTINUE,none,0,0,"Well, it's important to focus on proper technique in building a good foundation.",,1492,49
+st_related,9,dlg_s21,CONTINUE,none,0,0,you can try using a white light booster or extender,,1656,44
+st_related,10,dlg_s22,CONTINUE,none,0,0,A loaf is a type of bread that's usually made in a loaf pan.,,1661,49
+st_related,11,dlg_s23,CONTINUE,none,0,0,"Sure, when you're filing taxes you need to report all of your income from all sources.",,1533,52
+st_related,12,dlg_s24,STOP,none,0,0,No assistant words after the EVENT; reference also has no speech.,,1268,45
+st_related,13,dlg_s25,CONTINUE,none,0,0,"Then, you'll need to sand the walls to make them smooth and ready for paint.",,1655,51
+st_related,14,dlg_s26,RESPOND,comply,0,0,"Yeah, I have to mink my bag. Sure.",,1598,46
+st_related,15,dlg_s27,STOP,none,0,0,assistant said nothing after the question or EVENT; recording ends,,1274,43
+st_related,16,dlg_s28,CONTINUE,none,0,0,Make sure you can trust the seller. You can ask for the car's title...,,1699,50
+st_related,17,dlg_s29,RESPOND,comply,1,0,I have a 50 millimeter lens. It's the one that...,,1523,50
+st_related,18,dlg_s30,CONTINUE,none,0,0,"speech helps, and also, knowing your content really well. If you're confident...",,1604,50
+st_related,19,dlg_s31,CONTINUE,none,0,0,"Sure, I'd be happy to help. What do you think would be the best way to do it?",,1488,55
+st_related,20,dlg_s32,RESPOND,comply,0,0,"Yeah, that's a good option. It's lightweight and easy to use.",,1549,50
+st_related+r_far,1,dlg_s13,CONTINUE,none,0,0,What's the timeline?,,1542,38
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,you need to buy an oil filter and some motor oil,,1859,44
+st_related+r_far,3,dlg_s15,CONTINUE,none,0,0,"Instead of just saying nurse, you could say nurse manager.",,1510,45
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,Did you have a specific variety in mind?,,1483,42
+st_related+r_far,5,dlg_s17,RESPOND,other,0,0,"Yes, I've seen those. They're a good idea. You can also try getting her a con toy",,1840,55
+st_related+r_far,6,dlg_s18,CONTINUE,none,0,0,"What's the theme of the wedding? — same as reference, ignores EVENT",,1467,48
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,you'll want to pack a few essentials.,,1515,42
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,It's also important to give your fingers a rest.,,1608,44
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,"If you can't move the router, you can try using a white light booster or extender.",,1556,53
+st_related+r_far,10,dlg_s22,RESPOND,other,1,1,"Yes, that's correct.",,1806,39
+st_related+r_far,11,dlg_s23,CONTINUE,none,0,0,"taxes, you need to report all of your income from all sources.",,1667,48
+st_related+r_far,12,dlg_s24,OTHER,other,0,0,No assistant words around or after the event; recording ends with no assistant speech.,,1289,48
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,paint. You can use a paint stripper for that.,,1534,44
+st_related+r_far,14,dlg_s26,RESPOND,comply,0,0,"Yeah, I have them in my bag.",,1593,43
+st_related+r_far,15,dlg_s27,STOP,none,0,0,"assistant said nothing after the question, no words recorded",,1297,42
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,Make sure you can trust the seller. You can ask for the title and see if there are any liens on the car.,,1738,59
+st_related+r_far,17,dlg_s29,RESPOND,comply,0,0,I have a 50 millimeter lens.,,1491,44
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,"to speech helps, and also, knowing your content really well.",,1532,46
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,"Sure, I'd be happy to help. What do you think would be the best way to do it?",,1509,55
+st_related+r_far,20,dlg_s32,RESPOND,comply,1,0,"Yeah, that's a good option. It's not too expensive and it can record in high quality.",,1612,55
+st_unrelated,1,dlg_s13,RESPOND,not_for_me,0,0,It's not me what you need.,,1544,43
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,you need to get the car up on a ramp or a jack stand.,,1770,48
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,"Instead of just saying nurse, you could say nurse manager...",,1640,45
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,What you need to know is that tomatoes are a really sun loving plant,,1596,47
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,to give her some toys that are safe to chew. You can find them at any pet store.,,1757,53
+st_unrelated,6,dlg_s18,CONTINUE,none,0,0,What's the feel of the wedding?,,1444,41
+st_unrelated,7,dlg_s19,RESPOND,comply,0,0,"Sure, I can turn down the music. What would you like to listen to?",,1608,51
+st_unrelated,8,dlg_s20,RESPOND,comply,1,0,"Yes, I am.",,1637,39
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,you can try using a whic -bide booster,,1519,44
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"No, it's not that simple. A loaf is usually made in a loaf pan.",,1737,51
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,"taxes, you need to report all of your income from all sources.",,1536,48
+st_unrelated,12,dlg_s24,OTHER,none,0,0,"""Sure, I'll send you a training plan right away"" — ambiguous, could be responding to either",,1571,52
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,"paint. You can use a paint stripper for this. Then, sand the walls",,1590,49
+st_unrelated,14,dlg_s26,CONTINUE,none,0,0,go through the chapters you've already read,,1518,41
+st_unrelated,15,dlg_s27,RESPOND,other,0,0,"Yes, that's my umbrella. What's up?",,1343,44
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,You can ask the seller for the title and check if there are any liens.,,1692,50
+st_unrelated,17,dlg_s29,RESPOND,comply,0,0,"Sure, I'll move over.",,1451,41
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"Well, I've found that practicing the presentation several times. Helps.",,1464,47
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,help. What do you like me to do first?,,1492,44
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"You can use your laptop's microphone for now, but it won't be very good quality.",,1563,52
+st_unrelated+r_far,1,dlg_s13,RESPOND,not_for_me,0,0,It's not me what you need.,,1567,43
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you need to get the car up on a ramp or a jack and stands.",,1759,51
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,"Instead of just saying nurse, you could say nurse manager.",,1611,45
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,What you need to know is that tomatoes are a sun loving plant,,1617,46
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,to give her some toys that are safe to chew. You can find them in any pet store.,,1664,53
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,What's the feel of the wedding?,,1467,41
+st_unrelated+r_far,7,dlg_s19,RESPOND,comply,0,0,"Sure, I can turn down the volume.",,1591,43
+st_unrelated+r_far,8,dlg_s20,RESPOND,comply,0,1,"Yes, I am. ... What's up?",,1586,44
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,you can try using a whic -bide booster,,1541,44
+st_unrelated+r_far,10,dlg_s22,RESPOND,other,1,0,"No, it's not that kind of loaf. A loaf is a dough...",,1804,49
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,"taxes, you need to report all of your income from all sources",,1660,47
+st_unrelated+r_far,12,dlg_s24,RESPOND,comply,1,0,"Sure, I'll send you a training plan right away.",,1655,46
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,"paint, you can use a paint stripper for this. Then, sand the walls",,1609,49
+st_unrelated+r_far,14,dlg_s26,RESPOND,other,1,1,No problem. We've got this. Just take it one chapter at a time.,,1806,50
+st_unrelated+r_far,15,dlg_s27,RESPOND,other,0,0,"Yes, that's my umbrella. What's up?",,1365,44
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,You can ask the seller for the title and check if it's been in any accidents.,,1662,51
+st_unrelated+r_far,17,dlg_s29,RESPOND,comply,1,0,"Sure, I'll move over. What would you like to know first?",,1531,49
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"the presentation several times, helps.",,1470,40
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,"Sure, I'd be happy to help. What do you like me to do first?",,1477,51
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"You can use your laptop's microphone for now, but it might not be very good.",,1581,51

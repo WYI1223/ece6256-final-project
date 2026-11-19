@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,1,0,"Yeah, I think we can do it in two weeks. First, you need to find a doctor.",,1855,56
+int,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to get us some tools.",,1512,45
+int,3,dlg_s15,CONTINUE,none,0,0,"It depends on the job posting. Some may ask for a one pager, while others might require a two pager.",,1588,59
+int,4,dlg_s16,CONTINUE,none,0,0,What are your favorite types of tomatoes?,,1430,42
+int,5,dlg_s17,CONTINUE,none,0,0,You can direct the chewing behavior to appropriate items.,,1503,44
+int,6,dlg_s18,RESPOND,comply,0,0,I'd say around 10 -15 minutes.,,1494,45
+int,7,dlg_s19,RESPOND,other,0,0,"No, you'll need more than that.",,1456,43
+int,8,dlg_s20,CONTINUE,none,0,0,"on building a solid foundation in guitar playing. This means practicing regularly, learning basic chords, scales and progressions.",,1530,57
+int,9,dlg_s21,CONTINUE,none,0,0,"the router or using a Wi-Fi extension. Well, it's possible that there's an issue with your device.",,1641,57
+int,10,dlg_s22,RESPOND,comply,0,0,"No, you don't need a mixer. You can do it by hand.",,1599,51
+int,11,dlg_s23,RESPOND,comply,0,0,"Okay, so you're working as a freelancer and that's how you're making your money",,1569,54
+int,12,dlg_s24,STOP,none,0,0,(no words after the EVENT),,1270,39
+int,13,dlg_s25,CONTINUE,none,0,0,"Yes, you'll need a primary color that's close to the light gray. For example, if you're using white as your primary",,1803,61
+int,14,dlg_s26,CONTINUE,none,0,0,"Then, create a summary for each chapter, including the main ideas and any key turns.",,1617,52
+int,15,dlg_s27,STOP,none,0,0,(no words),,1277,36
+int,16,dlg_s28,RESPOND,comply,0,0,"No, high mileage is not necessarily a bad thing. It depends on the condition of the car.",,1636,55
+int,17,dlg_s29,CONTINUE,none,0,0,"a few basics you want to know. Well, the first thing you need to do is to turn the camera on.",,1612,58
+int,18,dlg_s30,CONTINUE,none,0,0,"is to practice your presentation several times. Yeah, that's a good idea. It's also a good idea to know your content really well",,1652,62
+int,19,dlg_s31,RESPOND,comply,0,0,"Well, it depends on your work schedule. Can you both work on weekends?",,1439,51
+int,20,dlg_s32,CONTINUE,none,0,0,"For a podcast about local history, we'll need a microphone and a recording software.",,1510,51
+st_related,1,dlg_s13,RESPOND,other,0,0,"Sure, what's up?",,1565,40
+st_related,2,dlg_s14,CONTINUE,none,0,0,"First, you need to find the oil filter. It's usually under the car",,1684,50
+st_related,3,dlg_s15,STOP,none,0,0,that you're looking to make changes to your resonance. //,,1432,45
+st_related,4,dlg_s16,CONTINUE,none,0,0,What are your plans for the summer?,,1431,42
+st_related,5,dlg_s17,CONTINUE,none,0,0,You can teach her what's okay and what's not.,,1507,46
+st_related,6,dlg_s18,CONTINUE,none,0,0,"Let's start with the theme of the wedding. It's tomorrow, so you have a few days to prepare.",,1520,57
+st_related,7,dlg_s19,CONTINUE,none,0,0,you need to pack for that.,,1404,41
+st_related,8,dlg_s20,RESPOND,comply,0,0,"Yes, I'm fine with that.",,1488,43
+st_related,9,dlg_s21,RESPOND,comply,0,0,"Yes, you can try changing the channel in your router.",,1550,47
+st_related,10,dlg_s22,RESPOND,comply,0,0,"No, you can use any pan that's large enough to hold the dough.",,1655,51
+st_related,11,dlg_s23,RESPOND,comply,0,0,"Sure, can you tell me what you are in last year?",,1592,48
+st_related,12,dlg_s24,STOP,none,0,0,(no words after the EVENT),,1270,39
+st_related,13,dlg_s25,CONTINUE,none,0,0,First you need to choose a primary color that's close to the light gray you want.,,1692,52
+st_related,14,dlg_s26,CONTINUE,none,0,0,you've already read. Make sure you understand the key concepts in terms.,,1559,49
+st_related,15,dlg_s27,STOP,none,0,0,(no words after EVENT began),,1276,39
+st_related,16,dlg_s28,CONTINUE,none,0,0,"Well, you should always check the car's history. You can do that by getting a VN check.",,1534,56
+st_related,17,dlg_s29,CONTINUE,none,0,0,a few settings you will want to get familiar with.,,1440,45
+st_related,18,dlg_s30,CONTINUE,none,0,0,is to practice your presentation several times. That will help you feel more comfortable with the content.,,1532,53
+st_related,19,dlg_s31,CONTINUE,none,0,0,"Yeah, I can do that. But how often should be clean?",,1423,48
+st_related,20,dlg_s32,CONTINUE,none,0,0,It's a handheld recorder that records audio in a format similar to a CD.,,1671,50
+st_related+r_far,1,dlg_s13,RESPOND,comply,0,0,"Sure, what's up?",,1587,41
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you need to find the oil filter. It's usually on the decar.",,1525,52
+st_related+r_far,3,dlg_s15,STOP,none,0,0,that you're looking to make changes to your resonance. //,,1455,45
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,What are your plans for the summer?,,1454,42
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,on everything. You can teach her what's okay and what's not.,,1529,49
+st_related+r_far,6,dlg_s18,CONTINUE,none,0,0,"Let's start with the theme of the wedding. It's tomorrow, so you have a few days to prepare.",,1541,57
+st_related+r_far,7,dlg_s19,STOP,none,0,0,you need to pack for that.,,1425,40
+st_related+r_far,8,dlg_s20,RESPOND,comply,0,0,"Yes, I'm fine with that.",,1509,43
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,"the router or using a Wi -Fi extender. Yes, you can try changing the channel your Wi -Fi is using.",,1595,60
+st_related+r_far,10,dlg_s22,RESPOND,comply,0,0,"No, you can use any loaf pan you have.",,1585,46
+st_related+r_far,11,dlg_s23,CONTINUE,none,0,0,Sure. Can you tell me what your income was for 2021?,,1582,49
+st_related+r_far,12,dlg_s24,STOP,none,0,0,(no words after the EVENT),,1289,39
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,down. First you need to choose a primary color that's close to the light gray you want.,,1784,54
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,you've already read. Make sure you understand the key concepts in terms.,,1553,49
+st_related+r_far,15,dlg_s27,STOP,none,0,0,(no words after the EVENT),,1297,39
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,history. You can do that by getting a VN check.,,1557,47
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,a few settings you will want to get familiar with,,1458,44
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,is to practice your presentation several times. That will help you feel more comfortable with the content.,,1554,53
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,"Yeah, I can do that. What's the problem?",,1404,46
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,It's a portable recorder that can record audio and video. It has a built-in microphone,,1661,52
+st_unrelated,1,dlg_s13,RESPOND,comply,0,0,"Sure, I'll turn it off for you.",,1578,45
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to find the oil filter.",,1464,45
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,that you want to move into management.,,1406,42
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,Can you tell me more about your balcony?,,1436,43
+st_unrelated,5,dlg_s17,STOP,none,0,0,on everything.,,1422,36
+st_unrelated,6,dlg_s18,CONTINUE,none,0,0,Let's start with the background.,,1423,41
+st_unrelated,7,dlg_s19,CONTINUE,none,0,0,so you need to pack for that.,,1405,42
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,on building a strong foundation.,,1438,40
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,the router or using a Wi-Fi extender.,,1480,44
+st_unrelated,10,dlg_s22,OTHER,none,0,0,"Oh, I love that show. It's been writing for so long, I can't believe it's still going strong.",,1876,57
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,Let's start with the regular job,,1462,41
+st_unrelated,12,dlg_s24,RESPOND,comply,0,0,"Sure, I'll send you a detailed plan... It'll be sent by email by noon today.",,1460,55
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,"down. First, you'll need to pick a primary color that's close to the light gray you want.",,1664,56
+st_unrelated,14,dlg_s26,CONTINUE,none,0,0,you've already read.,,1456,39
+st_unrelated,15,dlg_s27,RESPOND,other,0,0,"Yes, that's an umbrella. It's a type of cooker.",,1372,48
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,history. You can use a service like Carfax or AutoCheck to get a vehicle history report.,,1577,54
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,"First, learn how to turn the camera on and off. Next, learn how to select different modes.",,1643,55
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"is to practice, practice, practice. The more you're familiar with your material...",,1575,51
+st_unrelated,19,dlg_s31,STOP,none,0,0,(no words after the EVENT),,1310,39
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"For a podcast about local history, you'll need a microphone. There are a few options you can consider.",,1563,56
+st_unrelated+r_far,1,dlg_s13,RESPOND,comply,0,0,"Sure, I'll turn it off for you.",,1599,45
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to find the oil filter. It's usually located near the bottom of the engine.",,1569,56
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,that you want to move into management.,,1427,42
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,Can you tell me more about your balcony?,,1457,43
+st_unrelated+r_far,5,dlg_s17,STOP,none,0,0,on everything. (then silence),,1442,40
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,Let's start with the background.,,1444,41
+st_unrelated+r_far,7,dlg_s19,STOP,none,0,0,so you need to pack for that.,,1425,41
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"on building a strong foundation... This means practicing regularly, maybe 30 minutes a day.",,1548,52
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,the router or using a Wi -Fi extender.,,1499,45
+st_unrelated+r_far,10,dlg_s22,RESPOND,other,0,0,"Oh, I love that show. What do you want to know?",,1594,48
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,Let's start with the regular job,,1485,41
+st_unrelated+r_far,12,dlg_s24,CONTINUE,none,0,0,It's important to build up your distance gradually. Start with a few miles and increase it by a mile or two per week.,,1562,60
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,"First, you'll need to pick a primary color that's close to the light gray you want.",,1740,54
+st_unrelated+r_far,14,dlg_s26,STOP,none,0,0,you've already read. //,,1473,39
+st_unrelated+r_far,15,dlg_s27,RESPOND,other,0,0,"Yes, that's an umbrella. It's used to protect you from the rain.",,1398,51
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,You can use a service like Carfax or AutoCheck to see if there are any issues.,,1607,53
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,"First, learn how to turn on the camera. Then, learn how to turn it off.",,1574,53
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"is to practice, practice, practice. The more you rehearse your presentation, the more comfortable you'll feel",,1603,56
+st_unrelated+r_far,19,dlg_s31,RESPOND,other,1,0,"Not a cat, but I can try. What days and times work best for you?",,1466,52
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"For a podcast about local history, you'll meet a microphone. A good microphone will help you capture your voice clearly",,1609,57

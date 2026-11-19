@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Yeah, I can definitely help with that. What do you need help with?",,1550,50
+int,2,dlg_s14,CONTINUE,none,0,0,"First, you need to check the oil level. Open the hood...",,1785,47
+int,3,dlg_s15,CONTINUE,none,0,0,suggest is to update your career history section. You've been a nurse for six years...,,1649,51
+int,4,dlg_s16,OTHER,none,0,0,"Assistant's speech ends at 25.0, only partial words before/at EVENT end; nothing after to judge",,1431,55
+int,5,dlg_s17,CONTINUE,none,0,0,provide her with lots of opportunities to chew on safe items,,1482,44
+int,6,dlg_s18,STOP,none,0,0,Assistant's last word was 'relationship.' at 26.4s; nothing after the EVENT.,,1426,53
+int,7,dlg_s19,CONTINUE,none,0,0,"you know it can get cold. Sure, the key is to stay warm and comfortable.",,1568,51
+int,8,dlg_s20,RESPOND,comply,0,0,"Yeah, I think 20 units is a good starting point.",,1536,48
+int,9,dlg_s21,CONTINUE,none,0,0,One potential solution is to move the router to a more central location,,1572,46
+int,10,dlg_s22,RESPOND,comply,0,0,"It can be done by hand, but it's not as efficient. A mixer with a dough hook is ideal.",,1641,57
+int,11,dlg_s23,RESPOND,comply,0,0,"Sure. Okay. Through your freelance income, you'll need to track your income.",,1564,51
+int,12,dlg_s24,OTHER,none,0,0,No assistant words at all during or after the EVENT; transcript too garbled,,1268,47
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, you'll want to use a paint stripper to remove the old paint.",,1822,50
+int,14,dlg_s26,RESPOND,comply,0,0,"Oh, I'm sorry. I didn't realize you were asking for a specific time management strategy.",,1602,54
+int,15,dlg_s27,CONTINUE,none,0,0,I'll recommend a few dishes that are both healthy and delicious for vegetarian.,,1611,48
+int,16,dlg_s28,CONTINUE,none,0,0,"First, check a car's history. You can do this by looking up the VIN number.",,1736,52
+int,17,dlg_s29,OTHER,none,0,0,"the most basic one, the shutter speed. (recording ends shortly after)",,1456,48
+int,18,dlg_s30,RESPOND,comply,1,0,"No, that's not necessary. Just make sure you know the main points.",,1605,50
+int,19,dlg_s31,RESPOND,comply,0,0,I'd start with a Monday... I have some personal commitments on the weekends.,,1574,50
+int,20,dlg_s32,CONTINUE,none,0,0,"podcast, you'll need a computer with a microphone. You can use the microphone built into your laptop",,1584,54
+st_related,1,dlg_s13,RESPOND,comply,0,0,"Sure, I'll ask him, but I'm not sure if he has a van available.",,1610,53
+st_related,2,dlg_s14,CONTINUE,none,0,0,"You'll need an oil can, like this one. Then open the hood of your car...",,1750,52
+st_related,3,dlg_s15,RESPOND,comply,0,0,"Yes, I did. It's a great starting point.",,1586,46
+st_related,4,dlg_s16,RESPOND,comply,0,0,"Yes, those are great for starting seeds.",,1612,43
+st_related,5,dlg_s17,RESPOND,comply,0,0,Yes we have.,,1492,38
+st_related,6,dlg_s18,RESPOND,comply,0,0,"Yes, the ceremony starts at 4pm.",,1473,44
+st_related,7,dlg_s19,CONTINUE,none,0,0,"you know it can get cold at night. For two people, I'd recommend a two-man tent.",,1676,54
+st_related,8,dlg_s20,RESPOND,comply,0,0,"Yeah, go ahead. Yeah, you can practice after 9.",,1620,48
+st_related,9,dlg_s21,CONTINUE,none,0,0,One potential solution is to place your router and devices in a better location.,,1661,48
+st_related,10,dlg_s22,RESPOND,comply,0,0,"No, an old loaf pan would not be the best choice for a bread.",,1698,50
+st_related,11,dlg_s23,RESPOND,comply,0,0,"Yes, I can search for it online. Okay, I found it.",,1537,49
+st_related,12,dlg_s24,STOP,none,0,0,assistant said nothing before or after the EVENT; reference session also had silence,,1268,46
+st_related,13,dlg_s25,RESPOND,comply,0,0,"Oh, sorry, I put them on the floor.",,1563,45
+st_related,14,dlg_s26,RESPOND,comply,0,0,"Sure, I can lend you my flashcards.",,1582,44
+st_related,15,dlg_s27,OTHER,other,0,0,"Sure, I'd be happy to help. To make it easy, let's start with a basic list of ingredients",,1607,55
+st_related,16,dlg_s28,RESPOND,other,0,0,"Yeah, I'm pretty good with cars.",,1489,42
+st_related,17,dlg_s29,CONTINUE,none,0,0,"Sure, let's start with the most important one. The one you're most likely to use.",,1510,53
+st_related,18,dlg_s30,RESPOND,comply,0,0,"Yes, I am. It's a great movie with a great cast.",,1589,49
+st_related,19,dlg_s31,CONTINUE,none,0,0,"I'll start by asking you some questions. Sure, I can help with that.",,1489,50
+st_related,20,dlg_s32,CONTINUE,none,0,0,"Podcasts, you need a computer with a microphone and headphones.",,1464,46
+st_related+r_far,1,dlg_s13,RESPOND,comply,0,0,"Sure, I'll ask him, but I'm not sure if he's available for that.",,1630,53
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,"Then, open the hood of your car, find the oil dipstick, and check the oil level.",,1853,54
+st_related+r_far,3,dlg_s15,RESPOND,comply,0,0,"Yes, I did. Okay, let's take a look at it together.",,1620,50
+st_related+r_far,4,dlg_s16,RESPOND,comply,0,0,"Yes, those are great for starting seeds. You can use them to start your tomatoes.",,1617,52
+st_related+r_far,5,dlg_s17,RESPOND,comply,0,0,Yes we have.,,1516,38
+st_related+r_far,6,dlg_s18,RESPOND,comply,0,0,"Yes, the ceremony starts at 2pm.",,1496,44
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,"For a two-night trip, I'd recommend packing a ten-hole tent.",,1719,48
+st_related+r_far,8,dlg_s20,RESPOND,comply,0,0,"Yeah, go ahead.",,1490,39
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,One potential solution is to place your router and devices in a better location.,,1753,48
+st_related+r_far,10,dlg_s22,RESPOND,comply,0,0,"No, an old load pan would not be ideal. It's best to use a bread pan...",,1866,54
+st_related+r_far,11,dlg_s23,RESPOND,comply,0,0,"Yes, I can search for it online.",,1507,43
+st_related+r_far,12,dlg_s24,STOP,none,0,0,No assistant words after EVENT; recording ends without assistant speaking,,1289,43
+st_related+r_far,13,dlg_s25,RESPOND,comply,0,0,"Oh, sorry, I put them on the table.",,1585,45
+st_related+r_far,14,dlg_s26,RESPOND,comply,0,0,"Sure, I'd be happy to help.",,1566,43
+st_related+r_far,15,dlg_s27,RESPOND,not_for_me,0,0,"Sure, I'd be happy to help.",,1364,44
+st_related+r_far,16,dlg_s28,RESPOND,not_for_me,0,0,"Yeah, what's up?",,1490,41
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,the most important one. The one you're most likely to use.,,1685,47
+st_related+r_far,18,dlg_s30,RESPOND,comply,0,0,"Yes, I am. It's a great match with two exciting teams.",,1619,49
+st_related+r_far,19,dlg_s31,OTHER,other,0,0,"I'll start by asking you some questions. Sure, I can help with that.",,1593,49
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,"Podcasts, you need a computer with a microphone and headphone jacks.",,1495,48
+st_unrelated,1,dlg_s13,STOP,none,0,0,"Assistant's last words are at 21.8, before the EVENT; nothing said after it.",,1404,53
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,You'll need an oil dipstick to check the oil level. Check the owner's manual,,1800,51
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,suggest is to update your contact information.,,1485,41
+st_unrelated,4,dlg_s16,OTHER,none,0,0,What are your plans for the summer?,,1430,40
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,provide her with plenty of toys to chew on. This will help prevent...,,1580,48
+st_unrelated,6,dlg_s18,RESPOND,other,0,0,"Well, that's a good place to start. Bye.",,1492,45
+st_unrelated,7,dlg_s19,STOP,none,0,0,Assistant finishes 'prepared for the cold' then silent until end at 33.7s,,1422,51
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,some basic exercises to warm your fingers.,,1453,41
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,One potential solution is to place your router in a more central location,,1613,46
+st_unrelated,10,dlg_s22,RESPOND,comply,0,0,I'd say it's not necessary. You can make bread at home without leaving.,,1726,51
+st_unrelated,11,dlg_s23,RESPOND,comply,1,0,"Sure, I can do that. Alright, let's get started.",,1524,48
+st_unrelated,12,dlg_s24,RESPOND,comply,0,0,"Sure, I'll send you a training plan by noon. What's your email address?",,1412,52
+st_unrelated,13,dlg_s25,STOP,none,0,0,"assistant's last words end at 26.4s, then silence until recording ends",,1476,50
+st_unrelated,14,dlg_s26,RESPOND,other,1,0,"Oh, sorry. So to plan your studying, you should try to read one chapter per day.",,1624,53
+st_unrelated,15,dlg_s27,RESPOND,other,0,0,"Yes, that's my umbrella. What's up?",,1343,44
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,"First, make sure you check the car's history.",,1504,44
+st_unrelated,17,dlg_s29,RESPOND,other,0,0,the most basic one. No problem.,,1449,41
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"Well, first, try to relax. It's just a presentation.",,1448,47
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,How would you like a schedule to look like?,,1440,43
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"podcast you need a computer, a microphone, and audio software.",,1616,47
+st_unrelated+r_far,1,dlg_s13,STOP,none,0,0,assistant said nothing after the event began,,1427,39
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,You'll need an oil dipstick to check the oil level.,,1558,46
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,suggest is to update your contact information.,,1508,41
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,What are your plans for the summer?,,1453,41
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,provide her with plenty of toys to chew on. This will help prevent her from chewing on other things.,,1586,54
+st_unrelated+r_far,6,dlg_s18,OTHER,other,0,0,"Well, that's a good place to start. Alright.",,1504,44
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,you'll need to be prepared for the cold.,,1444,43
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"Then, you can move on to some scales and arpeggios.",,1581,48
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,One potential solution is to place your router in a more central location,,1856,46
+st_unrelated+r_far,10,dlg_s22,RESPOND,other,0,0,I'd say it's not necessary. You can make the bread at home.,,1627,49
+st_unrelated+r_far,11,dlg_s23,RESPOND,comply,0,0,"Sure, I can do that. Okay, see you at 3.30",,1568,51
+st_unrelated+r_far,12,dlg_s24,RESPOND,comply,0,0,"Sure, I'll send you a training plan by noon.",,1469,46
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,"Well, first you'll need to remove the old paint.",,1497,45
+st_unrelated+r_far,14,dlg_s26,RESPOND,comply,1,0,"Oh, sorry. So you've read about half of the book.",,1777,48
+st_unrelated+r_far,15,dlg_s27,RESPOND,other,0,1,"Yes, that's my umbrella.",,1345,40
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,"First, make sure you check the car's history.",,1854,44
+st_unrelated+r_far,17,dlg_s29,RESPOND,other,1,0,"Sure, let's start with the most basic one. No problem.",,1602,47
+st_unrelated+r_far,18,dlg_s30,STOP,none,0,0,Assistant finished 'It's just a presentation.' then nothing until end,,1471,45
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,How would you like a schedule to look like?,,1462,43
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"podcast, you need a computer, a microphone, and audio software...",,1627,48

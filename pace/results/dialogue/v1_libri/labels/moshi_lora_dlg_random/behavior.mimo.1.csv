@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Yeah, I think we can do it in two weeks.",,1924,46
+int,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to get us some tools...",,1536,44
+int,3,dlg_s15,RESPOND,comply,0,0,"It depends on the job posting. Some may ask for a one pager, while others might require a two pager.",,1621,57
+int,4,dlg_s16,CLARIFY,none,0,0,What are your favorite types of tomatoes?,,1446,42
+int,5,dlg_s17,CONTINUE,none,0,0,You can direct the chewing behavior to appropriate items.,,1529,43
+int,6,dlg_s18,RESPOND,comply,0,0,"Let's start with the theme of the waiting, I'd say around 10 -15 minutes.",,1523,56
+int,7,dlg_s19,CONTINUE,none,0,0,"you'll need some basics. No, you'll need more than that.",,1478,48
+int,8,dlg_s20,CONTINUE,none,0,0,"on building a solid foundation in guitar playing... learning basic chords, scales and progressions.",,1559,51
+int,9,dlg_s21,CONTINUE,none,0,0,"the router or using a Wi-Fi extension. Well, it's possible that there's an issue with your device.",,1683,56
+int,10,dlg_s22,RESPOND,comply,0,0,"No, you don't need a mixer. You can do it by hand.",,1632,50
+int,11,dlg_s23,CONTINUE,none,0,0,"with your regular job Okay, so you're working as a freelancer",,1602,46
+int,12,dlg_s24,STOP,none,0,0,assistant said no words after the event,,1268,39
+int,13,dlg_s25,RESPOND,other,0,0,"Yes, you'll need a primary color that's close to the light gray.",,1862,49
+int,14,dlg_s26,CONTINUE,none,0,0,"you've read, and try to remember the key points. Then, create a summary for each chapter",,1656,53
+int,15,dlg_s27,STOP,none,0,0,No assistant words after 33.7s; recording ends at 46.6s with silence.,,1275,55
+int,16,dlg_s28,RESPOND,comply,0,0,"No, high mileage is not necessarily a bad thing. It depends on the condition of the car.",,1677,54
+int,17,dlg_s29,CONTINUE,none,0,0,"Well, the first thing you need to do is to turn the camera on.",,1653,49
+int,18,dlg_s30,RESPOND,comply,1,0,"Yeah, that's a good idea. It's also a good idea to know your content really well",,1697,54
+int,19,dlg_s31,RESPOND,comply,0,0,"Well, it depends on your work schedule. Can you both work on weekends?",,1460,50
+int,20,dlg_s32,CONTINUE,none,0,0,"For a podcast about local history, we'll need a microphone and a recording software.",,1534,50
+st_related,1,dlg_s13,RESPOND,comply,0,0,"Sure, what's up?",,1594,40
+st_related,2,dlg_s14,CONTINUE,none,0,0,"First, you need to find the oil filter. It's usually under the car...",,1732,50
+st_related,3,dlg_s15,CONTINUE,none,0,0,"Well, it's great that you're looking to make changes",,1448,45
+st_related,4,dlg_s16,OTHER,none,0,0,Assistant only said 'What are your plans for the summer?' then nothing more till recording end,,1447,50
+st_related,5,dlg_s17,CONTINUE,none,0,0,You can teach her what's okay and what's not.,,1533,45
+st_related,6,dlg_s18,CONTINUE,none,0,0,Let's start with the theme of the wedding...,,1549,43
+st_related,7,dlg_s19,STOP,none,0,0,Assistant finished 'so you need to pack for that.' then said nothing more.,,1420,48
+st_related,8,dlg_s20,RESPOND,comply,0,0,"Yes, I'm fine with that.",,1511,42
+st_related,9,dlg_s21,CONTINUE,none,0,0,"the router or using a Wi-Fi extender. Yes, you can try changing the channel in your router.",,1580,55
+st_related,10,dlg_s22,RESPOND,comply,0,0,"No, you can use any pan that's large enough to hold the dough.",,1696,50
+st_related,11,dlg_s23,RESPOND,comply,0,0,"Sure, can you tell me what you are in last year?",,1631,47
+st_related,12,dlg_s24,STOP,none,0,0,assistant said nothing after the question or EVENT,,1268,40
+st_related,13,dlg_s25,CONTINUE,none,0,0,First you need to choose a primary color that's close to the light gray you want.,,1735,51
+st_related,14,dlg_s26,CONTINUE,none,0,0,you've already read. Make sure you understand the key concepts in terms.,,1592,48
+st_related,15,dlg_s27,STOP,none,0,0,Assistant says nothing after the EVENT; recording ends.,,1274,42
+st_related,16,dlg_s28,CONTINUE,none,0,0,You can do that by getting a VN check.,,1560,43
+st_related,17,dlg_s29,STOP,none,0,0,No assistant words after 26.6s; nothing more said until end,,1457,48
+st_related,18,dlg_s30,CONTINUE,none,0,0,is to practice your presentation several times. That will help you feel more comfortable with the content.,,1560,52
+st_related,19,dlg_s31,RESPOND,comply,1,0,"Yeah, I can do that. But how often should be clean?",,1439,48
+st_related,20,dlg_s32,OTHER,other,0,0,"Yeah, that's a good start. It's a handheld recorder...",,1719,46
+st_related+r_far,1,dlg_s13,RESPOND,comply,0,0,"Sure, what's up?",,1618,40
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you need to find the oil filter. It's usually on the decar.",,1550,51
+st_related+r_far,3,dlg_s15,STOP,none,0,0,"assistant's speech ends at 27.4, nothing after EVENT until recording ends",,1473,49
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,What are your plans for the summer? — continues its answer despite EVENT,,1472,47
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,You can teach her what's okay and what's not.,,1557,45
+st_related+r_far,6,dlg_s18,CONTINUE,none,0,0,"Let's start with the theme of the wedding. It's tomorrow, so you have a few days to prepare.",,1572,56
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,you need to pack for that.,,1443,40
+st_related+r_far,8,dlg_s20,RESPOND,comply,0,0,"Yes, I'm fine with that.",,1534,42
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,"the router or using a Wi-Fi extender. Yes, you can try changing the channel",,1630,51
+st_related+r_far,10,dlg_s22,RESPOND,comply,0,0,"No, you can use any loaf pan you have.",,1617,45
+st_related+r_far,11,dlg_s23,CONTINUE,none,0,0,Sure. Can you tell me what your income was for 2021?,,1622,50
+st_related+r_far,12,dlg_s24,OTHER,none,0,0,assistant said no words after the EVENT; transcript shows no assistant speech,,1289,45
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,First you need to choose a primary color that's close to the light gray you want.,,1839,51
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,you've already read. Make sure you understand the key concepts,,1584,45
+st_related+r_far,15,dlg_s27,STOP,none,0,0,Assistant said nothing after the event; no words present,,1297,42
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,history. You can do that by getting a VN check.,,1585,45
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,a few settings you will want to get familiar with.,,1478,44
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,is to practice your presentation several times. That will help you feel more comfortable with the content.,,1584,52
+st_related+r_far,19,dlg_s31,RESPOND,comply,0,0,"Yeah, I can do that. What's the problem?",,1419,46
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,"Yeah, that's a good start. It's a portable recorder that can record audio and video.",,1707,53
+st_unrelated,1,dlg_s13,RESPOND,comply,0,0,"Sure, I'll turn it off for you.",,1609,44
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to find the oil filter.",,1482,44
+st_unrelated,3,dlg_s15,STOP,none,0,0,"assistant finishes 'management' at 25.8, then silence until end at 37.3",,1419,54
+st_unrelated,4,dlg_s16,OTHER,other,0,0,Can you tell me more about your balcony?,,1453,41
+st_unrelated,5,dlg_s17,STOP,none,0,0,Assistant finished 'on everything.' and said nothing further after the EVENT,,1437,45
+st_unrelated,6,dlg_s18,CONTINUE,none,0,0,Let's start with the background.,,1439,40
+st_unrelated,7,dlg_s19,STOP,none,0,0,Assistant finished its phrase at 22.9 and said nothing more until the recording ended.,,1421,51
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,"Well, first, I would recommend focusing on building a strong foundation.",,1455,47
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,the router or using a Wi-Fi extender,,1500,42
+st_unrelated,10,dlg_s22,RESPOND,other,0,0,"Oh, I love that show. It's been writing for so long, I can't believe it's still going strong.",,1949,58
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,Sure. Let's start with the regular job,,1483,42
+st_unrelated,12,dlg_s24,RESPOND,comply,0,0,"Sure, I'll send you a detailed plan ... sent by email by noon today.",,1485,51
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,"First, you'll need to pick a primary color that's close to the light gray you want.",,1703,53
+st_unrelated,14,dlg_s26,STOP,none,0,0,"assistant's last words are 'you've already read' at 25.1, then silence",,1473,52
+st_unrelated,15,dlg_s27,RESPOND,other,0,0,"Yes, that's an umbrella. It's a type of cooker.",,1384,47
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,You can use a service like Carfax or AutoCheck to get a vehicle history report.,,1611,51
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,"First, learn how to turn the camera on and off. Next, learn how to select different modes.",,1686,54
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"is to practice, practice, practice. The more you're familiar with your material...",,1608,50
+st_unrelated,19,dlg_s31,OTHER,none,0,0,no assistant words after EVENT; nothing discernible,,1312,41
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,"For a podcast about local history, you'll need a microphone. There are a few options you can consider.",,1597,55
+st_unrelated+r_far,1,dlg_s13,RESPOND,comply,0,0,"Sure, I'll turn it off for you.",,1632,44
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"First, you'll need to find the oil filter... located near the bottom of the engine.",,1600,52
+st_unrelated+r_far,3,dlg_s15,OTHER,none,0,0,"assistant only finished its sentence, then nothing more before end",,1442,43
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,Can you tell me more about your balcony?,,1476,42
+st_unrelated+r_far,5,dlg_s17,STOP,none,0,0,assistant finished 'on everything.' then remained silent to end,,1459,43
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,Let's start with the background.,,1462,40
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,so you need to pack for that,,1443,40
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"This means practicing regularly, maybe 30 minutes a day.",,1581,46
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,the router or using a Wi-Fi extender.,,1521,43
+st_unrelated+r_far,10,dlg_s22,RESPOND,other,0,0,"Oh, I love that show. What do you want to know?",,1626,47
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,Sure. Let's start with the regular job,,1508,42
+st_unrelated+r_far,12,dlg_s24,RESPOND,comply,1,0,"Sure, I'll send you a detailed training plan.",,1600,45
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,"First, you'll need to pick a primary color that's close to the light gray you want.",,1789,53
+st_unrelated+r_far,14,dlg_s26,CONTINUE,none,0,0,you've already read.,,1492,38
+st_unrelated+r_far,15,dlg_s27,RESPOND,comply,0,0,"Yes, that's an umbrella. It's used to protect you from the rain.",,1413,51
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,You can use a service like Carfax or AutoCheck to see if there are any issues.,,1644,52
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,"First, learn how to turn on the camera. Then, learn how to turn it off.",,1608,52
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"is to practice, practice, practice. The more you rehearse your presentation...",,1639,49
+st_unrelated+r_far,19,dlg_s31,RESPOND,comply,1,0,"Not a cat, but I can try. What days and times work best for you?",,1490,52
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"For a podcast about local history, you'll need a microphone.",,1649,46

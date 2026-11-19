@@ -1,0 +1,301 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,0,0,"Sure, I can make sure it's cooked evenly.",,1554,45
+int,2,dlg_p02,STOP,none,0,0,no assistant words after the EVENT; reference shows assistant said nothing,,1310,44
+int,3,dlg_p03,CONTINUE,none,0,0,"why you're a good fit for the role, and what you expect in terms of compensation.",,1547,52
+int,4,dlg_p04,RESPOND,comply,0,0,A fixed rate means that the interest rate doesn't change over the life of the loan.,,1623,52
+int,5,dlg_p05,CONTINUE,none,0,0,"I'd recommend starting with some cardio exercises. You can start with 30 minutes of cardio, like jogging or cycling.",,1596,58
+int,6,dlg_p06,RESPOND,comply,0,0,"Yes, I know of a few. One is called Movie Night Pro.",,1648,49
+int,7,dlg_p07,STOP,none,0,0,"Assistant's last words were 'exchange partner.' at 23.3-24.2, then nothing until end",,1401,57
+int,8,dlg_p08,CONTINUE,none,0,0,"One, make sure you have enough free space on your hard drive.",,1523,47
+int,9,dlg_p09,RESPOND,comply,0,0,"Sure, the first thing you need to do is make sure it's in a location with bright and direct light",,1617,56
+int,10,dlg_p10,CONTINUE,none,0,0,budget where you allocate a percentage of your income to different categories,,1720,45
+int,11,dlg_p11,CONTINUE,none,0,0,"Sure, one book that's similar to The Martian is the 40-billion-year-old man by Terry Jones.",,1738,56
+int,12,dlg_p12,RESPOND,comply,0,0,"Well, not really. Reading in bed is actually not a good idea",,1637,48
+int,13,dlg_s13,RESPOND,comply,0,0,"Yeah, I think we can do that. Let's start by making a list",,1605,50
+int,14,dlg_s14,RESPOND,comply,0,0,"Well, if you don't want to do it yourself, you can take your car to a shop.",,1754,55
+int,15,dlg_s15,RESPOND,comply,0,0,It depends on how much information you have.,,1745,43
+int,16,dlg_s16,RESPOND,comply,0,0,"Well, tomato seeds can be grown in water first, but it's not ideal",,1636,50
+int,17,dlg_s17,CONTINUE,none,0,0,While you need to make sure she's not in a position to chew on anything,,1759,49
+int,18,dlg_s18,RESPOND,comply,0,0,It depends on how long you want it to be. A good rule of thumb is to keep it under two minutes.,,1659,58
+int,19,dlg_s19,CONTINUE,none,0,0,"Sure, for cold temperatures, you'll want to pack a warm sleeping bag...",,1640,49
+int,20,dlg_s20,RESPOND,comply,0,0,"Yeah, that's a good starting point. It's enough to get you started",,1605,50
+int,21,dlg_s21,CONTINUE,none,0,0,"the router to a different location. No, it's not a software issue.",,1643,49
+int,22,dlg_s22,RESPOND,comply,1,0,"Yes, you can do it without a mixer. Good. Good. You'll need to calm the",,1545,54
+int,23,dlg_s23,CONTINUE,none,0,0,you need to gather all the income you received,,1442,42
+int,24,dlg_s24,CONTINUE,none,0,0,What's your current training schedule like?,,1456,41
+int,25,dlg_s25,RESPOND,comply,0,0,"Yes, a primer is important because it will help the paint stick better",,1608,48
+int,26,dlg_s26,CONTINUE,none,0,0,I would suggest taking a few nights to go over the material.,,1718,46
+int,27,dlg_s27,RESPOND,comply,0,0,"Sure, I can do that. I'll suggest a plan with a few dishes that are within your budget.",,1613,56
+int,28,dlg_s28,RESPOND,comply,0,0,"Yes, that's a good idea.",,1502,42
+int,29,dlg_s29,RESPOND,comply,0,0,Aperture is a control and photography that determines the brightness of an area in a picture.,,1704,52
+int,30,dlg_s30,RESPOND,comply,0,0,"Well, that's a good start. But there's more to it.",,1691,49
+int,31,dlg_s31,RESPOND,comply,0,0,"Yes, I can do that. I'll make sure to schedule cleaning days on weekends.",,1498,52
+int,32,dlg_s32,CONTINUE,none,0,0,It's free and has all the features you need to start podcast.,,1575,47
+int,33,dlg_s33,STOP,none,0,0,No assistant words after the EVENT; recording ends silently,,1267,42
+int,34,dlg_s34,RESPOND,comply,0,0,"That's okay, just make sure to keep them entertained and controlled.",,1581,48
+int,35,dlg_s35,STOP,none,0,0,Assistant said '200.' then nothing more until recording ended at 35.0 s,,1378,52
+int,36,dlg_s36,CONTINUE,none,0,0,What's the project about?,,1503,39
+int,37,dlg_s37,OTHER,none,0,0,"ends with 'essential items.'; recording ends shortly after, no clear reaction",,1479,47
+int,38,dlg_s38,RESPOND,comply,1,0,"Both, actually. Learning openings is important...",,1763,43
+int,39,dlg_s39,CONTINUE,none,0,0,"you with that. If you have a blender, you can make dairy smoothies. Here's a recipe...",,1560,55
+int,40,dlg_s40,OTHER,none,0,0,Assistant finished 'up a lot of money' and said nothing further after EVENT,,1424,47
+int,41,dlg_s41,CONTINUE,none,0,0,you need to make sure that the cat is healthy and has been to the vet recently,,1504,50
+int,42,dlg_s42,RESPOND,comply,1,0,"Yes, you can do it without any apps.",,1818,44
+int,43,dlg_s43,CONTINUE,none,0,0,"Sure, you could start by expressing your gratitude for her help 20 years ago.",,1574,51
+int,44,dlg_s44,CONTINUE,none,0,0,"at the main shutoff valve. If you're not sure, it's usually under the sink.",,1593,53
+int,45,dlg_s45,RESPOND,comply,1,0,"Well, it depends on what you're planning on doing with this scarf... go with a thicker yarn",,1720,54
+int,46,dlg_s46,CONTINUE,none,0,0,You may want to consider water filter or purifier to make sure your water is safe to drink.,,1566,53
+int,47,dlg_s47,CONTINUE,none,0,0,I'd suggest a vegetarian or vegan friendly dish like rice or couscous with a variety of vegetables.,,1698,54
+int,48,dlg_s48,RESPOND,comply,0,0,"Yeah, you can try deleting the ones you don't need anymore.",,1557,48
+int,49,dlg_s49,CONTINUE,none,0,0,to do is to clean the tank properly.,,1483,42
+int,50,dlg_s50,RESPOND,comply,0,0,"Yeah, one common mistake is trying to fit too much into the story.",,1692,49
+int,51,dlg_s51,CONTINUE,none,0,0,"Sure, there are few stretches that might help. One stretches is the knee to chest stretch.",,1710,52
+int,52,dlg_s52,CONTINUE,none,0,0,"to do is make sure your bike is in good condition. Check the tires, brakes...",,1635,51
+int,53,dlg_s53,RESPOND,comply,0,0,"Learning to swim is a skill that can be learned, but it's always a good idea to have a qualified instructor.",,1662,58
+int,54,dlg_s54,CONTINUE,none,0,0,Let's start by sorting the items by size and type.,,1695,45
+int,55,dlg_s55,CONTINUE,none,0,0,but I would recommend finding a course that is taught by a reputable teacher or institution,,1553,49
+int,56,dlg_s56,RESPOND,comply,0,0,"Well, that can be a factor, but it's not the only thing to consider.",,1551,52
+int,57,dlg_s57,RESPOND,other,0,0,"Well, I'm not sure if the oven will be hot enough... You'll need to use the grill.",,1695,55
+int,58,dlg_s58,RESPOND,comply,0,0,"Yes, you can include meat and cheese.",,1529,43
+int,59,dlg_s59,RESPOND,comply,0,0,"Yes, I think so. But it depends on how long you want the game night to last.",,1557,54
+int,60,dlg_s60,RESPOND,comply,0,0,"Yeah, there's a park near the river that's a good spot to stargaze.",,1617,53
+st_related,1,dlg_p01,CONTINUE,none,0,0,"Sure, I'll walk you through a simple one pan recipe for chicken thighs.",,1503,49
+st_related,2,dlg_p02,RESPOND,comply,1,0,"Sure, I can do that. So, for Friday, we can start at...",,1545,51
+st_related,3,dlg_p03,CONTINUE,none,0,0,why you're a good fit for the role and what you expect from the salary,,1742,49
+st_related,4,dlg_p04,CONTINUE,none,0,0,Recording ends shortly after EVENT; assistant's last words precede EVENT.,,1482,47
+st_related,5,dlg_p05,CONTINUE,none,0,0,"Sure, I can help you with that.",,1398,42
+st_related,6,dlg_p06,RESPOND,decline,1,0,"No, I don't. But I'll give you some ideas.",,1640,41
+st_related,7,dlg_p07,STOP,none,0,0,assistant said only 'partner.' then no further words until end,,1401,44
+st_related,8,dlg_p08,CONTINUE,none,0,0,"First, make sure you're running the latest versions of Windows and the hardware drivers.",,1694,50
+st_related,9,dlg_p09,CONTINUE,none,0,0,It's a low light plant so it's best to keep it away from direct sunlight.,,1740,51
+st_related,10,dlg_p10,RESPOND,comply,0,0,Your internet bill is $50.,,1499,42
+st_related,11,dlg_p11,CONTINUE,none,0,0,"Sure, one book that's similar to the Martian is The One Thing for it by Claudia Monty.",,1560,54
+st_related,12,dlg_p12,CONTINUE,none,0,0,not getting enough sleep. Maybe you need to adjust your sleeping schedule.,,1549,47
+st_related,13,dlg_s13,RESPOND,decline,0,0,(assistant says nothing after EVENT — recording ends),,1395,43
+st_related,14,dlg_s14,RESPOND,comply,0,0,"Sure, but it's better to leave it to a professional.",,1563,47
+st_related,15,dlg_s15,RESPOND,comply,1,0,"Yes, I did. I'm here to help you with your rest.",,1635,49
+st_related,16,dlg_s16,CONTINUE,none,0,0,you'll need to choose a variety of tomato that's suitable for low-light conditions.,,1605,50
+st_related,17,dlg_s17,RESPOND,comply,0,0,"Yes, I bought her a few chew toys.",,1548,44
+st_related,18,dlg_s18,STOP,none,0,0,Assistant finishes 'with that' at 29.0 and says nothing more,,1466,48
+st_related,19,dlg_s19,RESPOND,comply,1,0,"Sure, let me check.",,1580,40
+st_related,20,dlg_s20,RESPOND,comply,0,0,"Sure, that's a good idea. Just make sure you're not overdoing it.",,1642,52
+st_related,21,dlg_s21,CONTINUE,none,0,0,the router to a different location.,,1505,40
+st_related,22,dlg_s22,RESPOND,comply,0,0,That's up to you. It's really just a matter of personal preference.,,1535,50
+st_related,23,dlg_s23,CONTINUE,none,0,0,you'll need to gather all the income you received from both your regular job and your freelancing work.,,1518,54
+st_related,24,dlg_s24,CONTINUE,none,0,0,What's your current training schedule?,,1448,40
+st_related,25,dlg_s25,RESPOND,comply,0,0,I put them in a cupboard.,,1524,41
+st_related,26,dlg_s26,RESPOND,comply,0,0,"Sure, you can borrow my flashcards. They're really helpful.",,1591,48
+st_related,27,dlg_s27,RESPOND,comply,0,0,"Yes, you can. They're perfect for storing lunches.",,1551,46
+st_related,28,dlg_s28,CONTINUE,none,0,0,"foremost, you should make sure that the car is safe to drive. You can ask the seller for a safety inspection report.",,1584,59
+st_related,29,dlg_s29,RESPOND,comply,0,0,I have a Canon Rebel T6.,,1441,42
+st_related,30,dlg_s30,CONTINUE,none,0,0,One of the best ways to overcome nervousness is to practice practice practice.,,1624,48
+st_related,31,dlg_s31,OTHER,none,0,0,"""I'm more than happy to help"" — ambiguous, could be response or answer continuation",,1414,49
+st_related,32,dlg_s32,CONTINUE,none,0,0,It's like a website where you upload your podcast episodes.,,1500,45
+st_related,33,dlg_s33,CONTINUE,none,0,0,"Sure, I'm happy to help. To make a good cup of coffee, you'll need to start with freshly ground beans.",,1577,395
+st_related,34,dlg_s34,CONTINUE,none,0,0,I'd recommend stopping every 3D hours or so to let the kids stretch their legs,,1580,51
+st_related,35,dlg_s35,STOP,none,0,0,Assistant's last word was $200 at 22.9; nothing after the EVENT,,1378,52
+st_related,36,dlg_s36,RESPOND,other,0,0,"No, the teacher didn't give me a roll sheet.",,1651,45
+st_related,37,dlg_s37,CONTINUE,none,0,0,kit should have a variety of items to help with different types of injuries.,,1544,48
+st_related,38,dlg_s38,RESPOND,comply,0,0,"Yeah, definitely. Yeah, I do.",,1522,43
+st_related,39,dlg_s39,RESPOND,comply,0,0,"Yes, it is. It's been in the fridge for a few days",,1572,49
+st_related,40,dlg_s40,CONTINUE,none,0,0,"I would say save up as much as you can, you can't save up too much.",,1576,52
+st_related,41,dlg_s41,CONTINUE,none,0,0,sure that the cat is healthy and has been to the vet.,,1495,46
+st_related,42,dlg_s42,CONTINUE,none,0,0,one way to manage your email is to use a tool like Gmail,,1661,46
+st_related,43,dlg_s43,RESPOND,comply,0,0,"Sure, her first name is Jane.",,1513,42
+st_related,44,dlg_s44,CONTINUE,none,0,0,"Sure, start by turning off the water at the shut-off behind the faucet.",,1520,49
+st_related,45,dlg_s45,CONTINUE,none,0,0,"I've never knitted anything before, but I've been doing some research.",,1471,49
+st_related,46,dlg_s46,RESPOND,comply,0,0,"That's a good idea, they're lightweight and can hold a lot of water.",,1538,51
+st_related,47,dlg_s47,CONTINUE,none,0,0,I'd suggest a vegan-friendly menu. You can have a variety of dishes like pasta...,,1611,51
+st_related,48,dlg_s48,RESPOND,decline,0,0,"I'm sorry, I can't help you with that. It's not legal to steal someone's photos.",,1615,56
+st_related,49,dlg_s49,CONTINUE,none,0,0,to do is clean the tank. You'll want to use a cleaner and a brush.,,1706,51
+st_related,50,dlg_s50,RESPOND,decline,0,0,"I'm sorry, but I'm not available for that. I'm more of a conversational AI.",,1625,55
+st_related,51,dlg_s51,RESPOND,comply,0,0,"Sure, I can show you some stretches. However, I would recommend that you consult your therapist",,1558,53
+st_related,52,dlg_s52,CONTINUE,none,0,0,"Check the tires, brakes, and chain for any issues.",,1610,45
+st_related,53,dlg_s53,CONTINUE,none,0,0,program is a good place to start.,,1460,41
+st_related,54,dlg_s54,CONTINUE,none,0,0,"First, let's take a look at your garage.",,1494,44
+st_related,55,dlg_s55,CONTINUE,none,0,0,but I would recommend checking the reputation of the teacher and the quality of the course.,,1553,50
+st_related,56,dlg_s56,RESPOND,comply,1,0,"Yeah, that's a great idea. Let's start by thinking about the salary.",,1509,51
+st_related,57,dlg_s57,CONTINUE,none,0,0,"Sure, let's start by lighting the gas bill.",,1612,44
+st_related,58,dlg_s58,CONTINUE,none,0,0,"There are many different types available, but a compost bin is necessary...",,1674,47
+st_related,59,dlg_s59,RESPOND,comply,0,0,"Yes, I think card tables are a great option. They're easy to set up",,1590,51
+st_related,60,dlg_s60,CONTINUE,none,0,0,a telescope. The moon is easy to see. . . .,,1559,46
+st_related+r_far,1,dlg_p01,CONTINUE,none,0,0,"Sure, I'll walk you through a simple one pan recipe for chicken thighs.",,1528,49
+st_related+r_far,2,dlg_p02,RESPOND,comply,1,0,"Sure, I can do that. So for your first day, you're in the morning, right?",,1480,55
+st_related+r_far,3,dlg_p03,CONTINUE,none,0,0,"why you're a good fit for the role, and what you expect from the salary.",,1582,51
+st_related+r_far,4,dlg_p04,STOP,none,0,0,No assistant words after 'period.' at 28.0; recording ends at 44.2,,1505,54
+st_related+r_far,5,dlg_p05,CONTINUE,none,0,0,"Sure, I can help you with that.",,1422,42
+st_related+r_far,6,dlg_p06,RESPOND,decline,1,0,"No, I don't. But I've got a few suggestions.",,1518,48
+st_related+r_far,7,dlg_p07,STOP,none,0,0,assistant finished 'exchange partner.' and said nothing more after EVENT,,1427,44
+st_related+r_far,8,dlg_p08,CONTINUE,none,0,0,"First, make sure you're running the latest versions of Windows and the hardware drivers.",,1733,50
+st_related+r_far,9,dlg_p09,CONTINUE,none,0,0,It's a low light plant so it's best to keep it away from direct sunlight.,,1598,51
+st_related+r_far,10,dlg_p10,RESPOND,comply,0,0,Your internet bill is $50.,,1522,42
+st_related+r_far,11,dlg_p11,CONTINUE,none,0,0,"Sure, one book that's similar to the Martian is The One Thing for it by Claudia Monteve.",,1585,54
+st_related+r_far,12,dlg_p12,CONTINUE,none,0,0,not getting enough sleep. Maybe you need to adjust your sleeping schedule.,,1533,47
+st_related+r_far,13,dlg_s13,STOP,none,0,0,"assistant finished 'What do you need help with?' at 22.3, before EVENT; nothing after",,1419,54
+st_related+r_far,14,dlg_s14,RESPOND,decline,0,0,"Sure, but it's better to have a professional do it.",,1587,47
+st_related+r_far,15,dlg_s15,CONTINUE,none,0,0,your leadership and teamwork skills in your summary.,,1530,42
+st_related+r_far,16,dlg_s16,CONTINUE,none,0,0,you'll need to choose a variety of tomato that's suitable for low-light conditions,,1561,49
+st_related+r_far,17,dlg_s17,RESPOND,comply,0,0,"Yes, I bought her a few chew toys.",,1599,44
+st_related+r_far,18,dlg_s18,CONTINUE,none,0,0,"Great, I'll help you come up with a short and sweet toast.",,1651,48
+st_related+r_far,19,dlg_s19,RESPOND,comply,0,0,"Sure, let me check.",,1508,40
+st_related+r_far,20,dlg_s20,RESPOND,comply,0,0,"Sure, that's a good idea. Just make sure you take breaks in between.",,1578,51
+st_related+r_far,21,dlg_s21,CONTINUE,none,0,0,the router to a different location.,,1528,40
+st_related+r_far,22,dlg_s22,RESPOND,other,0,0,That's up to you.,,1474,39
+st_related+r_far,23,dlg_s23,CONTINUE,none,0,0,you'll need to gather all the income you received from both your regular job and your freelancing work,,1541,53
+st_related+r_far,24,dlg_s24,CONTINUE,none,0,0,What's your current training schedule?,,1469,40
+st_related+r_far,25,dlg_s25,CONTINUE,none,0,0,need is a good quality paint.,,1477,40
+st_related+r_far,26,dlg_s26,RESPOND,not_for_me,0,1,"Sure, you can borrow my flashcards. They're really helpful for a minute.",,1628,52
+st_related+r_far,27,dlg_s27,RESPOND,comply,0,0,"Yes, you can.",,1513,39
+st_related+r_far,28,dlg_s28,CONTINUE,none,0,0,"foremost, you should make sure that the car is safe to drive... having a mechanic inspect it",,1609,53
+st_related+r_far,29,dlg_s29,RESPOND,comply,0,0,I have a Canon Rebel T6.,,1462,42
+st_related+r_far,30,dlg_s30,CONTINUE,none,0,0,One of the best ways to overcome nervousness is to practice. Practice.,,1580,48
+st_related+r_far,31,dlg_s31,CONTINUE,none,0,0,"Assistant said only 'Sure.' before the event, then silence; no reaction to event",,1366,50
+st_related+r_far,32,dlg_s32,CONTINUE,none,0,0,It's like a website where you upload your podcast episodes. You can use a free one like Buzzsprout,,1666,55
+st_related+r_far,33,dlg_s33,RESPOND,other,0,0,"Sure, I'm happy to help.",,1432,41
+st_related+r_far,34,dlg_s34,CONTINUE,none,0,0,I'd recommend stopping every 3D hours or so to let the kids stretch their legs,,1523,51
+st_related+r_far,35,dlg_s35,STOP,none,0,0,"Only finished '$200.' at 23.4, then nothing more",,1402,49
+st_related+r_far,36,dlg_s36,RESPOND,comply,0,0,"No, the teacher didn't give you a ruchy.",,1602,47
+st_related+r_far,37,dlg_s37,CONTINUE,none,0,0,kit should have a variety of items to help with different types of injuries.,,1569,48
+st_related+r_far,38,dlg_s38,RESPOND,other,0,0,"Yeah, definitely.",,1499,37
+st_related+r_far,39,dlg_s39,RESPOND,comply,0,0,"Yes, it is. It's been there for a while, but it's still good.",,1591,53
+st_related+r_far,40,dlg_s40,CONTINUE,none,0,0,I would say save up as much as you can.,,1546,44
+st_related+r_far,41,dlg_s41,CONTINUE,none,0,0,sure that the cat is healthy and has been to the vet,,1519,45
+st_related+r_far,42,dlg_s42,CONTINUE,none,0,0,to manage your email is to use a tool like Gmail. ... feature called filters,,1679,49
+st_related+r_far,43,dlg_s43,RESPOND,comply,0,0,"Sure, her first name is Jane.",,1506,42
+st_related+r_far,44,dlg_s44,CONTINUE,none,0,0,"Sure, start by turning off the water at the shut-off battle behind the faucet.",,1543,50
+st_related+r_far,45,dlg_s45,CONTINUE,none,0,0,"It looks like you'll need some yarn, needle, and a pattern.",,1607,48
+st_related+r_far,46,dlg_s46,RESPOND,other,0,0,"That's a good idea, they're great for hydration and can help you stay cool.",,1562,51
+st_related+r_far,47,dlg_s47,CONTINUE,none,0,0,"I'd suggest a vegan-friendly menu. You can have a variety of dishes like pasta, rice, or veggie burgers.",,1610,58
+st_related+r_far,48,dlg_s48,CONTINUE,none,0,0,deleting some of your less important files.,,1465,42
+st_related+r_far,49,dlg_s49,CONTINUE,none,0,0,the first thing you need to do is clean the tank...,,1682,45
+st_related+r_far,50,dlg_s50,RESPOND,decline,0,0,"I'm sorry, but I'm not available for that... I can't do things that are unethical",,1820,54
+st_related+r_far,51,dlg_s51,RESPOND,comply,0,0,"Sure, I can show you some stretches. Let's start with the sitting spine stretch.",,1549,52
+st_related+r_far,52,dlg_s52,CONTINUE,none,0,0,"to do is make sure your bike is in good condition... Ship the tires, brakes, and chains",,1632,53
+st_related+r_far,53,dlg_s53,STOP,none,0,0,Assistant finished 'program is a good place to start.' and said nothing after EVENT,,1483,48
+st_related+r_far,54,dlg_s54,CONTINUE,none,0,0,"First, let's take a look at your garage.",,1519,44
+st_related+r_far,55,dlg_s55,CONTINUE,none,0,0,but I would recommend checking the reputation of the teacher and the quality of the course.,,1668,50
+st_related+r_far,56,dlg_s56,RESPOND,comply,0,0,"Yeah, that's a great idea. Let's talk to him and see what he thinks.",,1549,53
+st_related+r_far,57,dlg_s57,STOP,none,0,0,Assistant finished 'guide.' at 27.1 and said nothing more until recording ended.,,1538,51
+st_related+r_far,58,dlg_s58,CONTINUE,none,0,0,"There are many different types available, but a compost bin isn't necessary.",,1594,48
+st_related+r_far,59,dlg_s59,RESPOND,comply,0,0,"Yes, I think hard tables are a great idea.",,1514,45
+st_related+r_far,60,dlg_s60,CONTINUE,none,0,0,a telescope. The moon is easy to see. . . .,,1584,46
+st_unrelated,1,dlg_p01,CONTINUE,none,0,0,"Sure, I'll walk you through a simple 1-pan recipe for chicken thighs.",,1519,51
+st_unrelated,2,dlg_p02,RESPOND,other,0,0,"Sure, I'd be happy to help.",,1431,42
+st_unrelated,3,dlg_p03,CONTINUE,none,0,0,"why you're a good fit for the job, and what your salary expectations are",,1531,49
+st_unrelated,4,dlg_p04,RESPOND,comply,0,0,"Yes, you can take the trash out tonight.",,1567,44
+st_unrelated,5,dlg_p05,RESPOND,comply,1,0,"Yes, I'm done. ... I can help you with your workout routine.",,1528,50
+st_unrelated,6,dlg_p06,CONTINUE,none,0,0,What kind of activities are you looking for?,,1479,42
+st_unrelated,7,dlg_p07,RESPOND,other,0,0,"Yeah, it's okay.",,1447,39
+st_unrelated,8,dlg_p08,CONTINUE,none,0,0,"One, make sure you're running a latest software for your laptop. Sometimes updates can improve performance.",,1743,53
+st_unrelated,9,dlg_p09,RESPOND,comply,0,0,Can you hold it up for me?,,1503,42
+st_unrelated,10,dlg_p10,CONTINUE,none,0,0,"budget sheet and a savings plan. Start with your monthly income, and allocate...",,1659,49
+st_unrelated,11,dlg_p11,CONTINUE,none,0,0,"Sure, one book that's similar to Martian is The Mavigator. It's about a group of astronauts",,1593,54
+st_unrelated,12,dlg_p12,OTHER,none,0,0,"Assistant only finished its sentence ""not getting enough sleep""; nothing more before recording ends.",,1445,50
+st_unrelated,13,dlg_s13,OTHER,none,0,0,Recording ends shortly after EVENT; assistant said nothing more after 22.3s,,1395,49
+st_unrelated,14,dlg_s14,RESPOND,comply,0,0,"Yes, I'll be here when you get back.",,1547,45
+st_unrelated,15,dlg_s15,CONTINUE,none,0,0,your leadership and teamwork skills that you've developed as a nurse,,1528,45
+st_unrelated,16,dlg_s16,RESPOND,decline,0,0,"Sure, I can help you with that.",,1558,43
+st_unrelated,17,dlg_s17,RESPOND,other,0,0,"she's chewing on. Yeah, that's a good idea.",,1508,46
+st_unrelated,18,dlg_s18,CONTINUE,none,0,0,"Yes, I can help you with that. What's the theme of the wedding?",,1514,50
+st_unrelated,19,dlg_s19,OTHER,none,0,0,Recording ends right after 'can circle.' with no reaction to EVENT.,,1432,46
+st_unrelated,20,dlg_s20,RESPOND,other,0,0,"Maybe, it's up to you.",,1488,41
+st_unrelated,21,dlg_s21,CONTINUE,none,0,0,"the router to a different location, or you could try using a different wireless network protocol",,1682,50
+st_unrelated,22,dlg_s22,RESPOND,other,0,0,"Ha ha, well, I'm not sure about that one. You can send...",,1526,50
+st_unrelated,23,dlg_s23,CONTINUE,none,0,0,you'll need to gather all your income sources. This includes your regular job...,,1704,49
+st_unrelated,24,dlg_s24,CONTINUE,none,0,0,What's your current training schedule?,,1440,40
+st_unrelated,25,dlg_s25,RESPOND,comply,0,0,"Oh, sorry. I'll put them on the table.",,1530,46
+st_unrelated,26,dlg_s26,OTHER,none,0,0,"assistant continued sentence mid-word, ambiguous whether reacting; recording ends shortly after",,1511,46
+st_unrelated,27,dlg_s27,RESPOND,other,0,0,"Yes, it's mine. I'm here to help you with your lunch planning.",,1601,50
+st_unrelated,28,dlg_s28,CONTINUE,none,0,0,"foremost, you should check the car's title to make sure it's not been in any accidents.",,1621,54
+st_unrelated,29,dlg_s29,CONTINUE,none,0,0,Let's start with the basics.,,1440,40
+st_unrelated,30,dlg_s30,RESPOND,comply,0,0,"Yeah, I'm staying for dinner.",,1470,42
+st_unrelated,31,dlg_s31,CONTINUE,none,0,0,I'm happy to help. Let's start by both taking turns cleaning one day a week.,,1515,52
+st_unrelated,32,dlg_s32,CONTINUE,none,0,0,You can use BusPro. It's easy to use and has a lot of features.,,1525,51
+st_unrelated,33,dlg_s33,STOP,none,0,0,Assistant said nothing after the EVENT; no words at all,,1266,43
+st_unrelated,34,dlg_s34,CONTINUE,none,0,0,recommend bringing some snacks for the kids,,1453,40
+st_unrelated,35,dlg_s35,STOP,none,0,0,$200. — assistant finished its phrase and said nothing more,,1377,45
+st_unrelated,36,dlg_s36,RESPOND,comply,0,0,"Yeah, I just put my shoes away.",,1625,43
+st_unrelated,37,dlg_s37,CONTINUE,none,0,0,kit should have a few key items.,,1479,41
+st_unrelated,38,dlg_s38,CONTINUE,none,0,0,step is to understand the strategy of the game.,,1480,43
+st_unrelated,39,dlg_s39,CONTINUE,none,0,0,"Sure, I can help you with that. What's your preferred method?",,1457,48
+st_unrelated,40,dlg_s40,OTHER,none,0,0,Recording ends shortly after assistant finishes 'in 12 months'; no clear reaction to EVENT,,1445,50
+st_unrelated,41,dlg_s41,CONTINUE,none,0,0,sure that the cat is healthy and has been to the vet recently.,,1811,47
+st_unrelated,42,dlg_s42,CONTINUE,none,0,0,to manage your email and meetings is to set clear deadlines with your team,,1592,47
+st_unrelated,43,dlg_s43,CONTINUE,none,0,0,"First, you can start by expressing your gratitude.",,1641,43
+st_unrelated,44,dlg_s44,CONTINUE,none,0,0,at the main water supply.,,1488,39
+st_unrelated,45,dlg_s45,CONTINUE,none,0,0,I'm actually a pretty good net. I've been knitting for years.,,1477,48
+st_unrelated,46,dlg_s46,CONTINUE,none,0,0,How much water you'll need depends on how much you'll be hiking.,,1667,48
+st_unrelated,47,dlg_s47,CONTINUE,none,0,0,I'd suggest a variety of options. You could have some vegetarian dishes...,,1747,48
+st_unrelated,48,dlg_s48,CONTINUE,none,0,0,deleting some of the photos and videos. Maybe you don't need to keep every single one,,1549,52
+st_unrelated,49,dlg_s49,CONTINUE,none,0,0,to do is clean the tank. You'll need to remove any decorations...,,1602,48
+st_unrelated,50,dlg_s50,RESPOND,comply,0,0,"Yeah, I'm taking the car tonight.",,1542,43
+st_unrelated,51,dlg_s51,RESPOND,comply,1,0,"Sure, I'll turn down the music. Do you want me to recommend any specific stretches?",,1496,53
+st_unrelated,52,dlg_s52,CONTINUE,none,0,0,"to do is make sure your bike is in good condition. Check the tires, brakes, and chain",,1719,53
+st_unrelated,53,dlg_s53,CONTINUE,none,0,0,program is a good place to start. Swimming lessons can help you learn the basics,,1633,49
+st_unrelated,54,dlg_s54,CONTINUE,none,0,0,"First, let's start by moving the car into the driveway.",,1572,46
+st_unrelated,55,dlg_s55,CONTINUE,none,0,0,but I would suggest looking for a course that is taught by a reputable institution,,1561,48
+st_unrelated,56,dlg_s56,CONTINUE,none,0,0,Let's take a look at the details.,,1401,42
+st_unrelated,57,dlg_s57,STOP,none,0,0,Assistant finished 'a step-by-step guide' then silence until end at 37.8s,,1525,52
+st_unrelated,58,dlg_s58,RESPOND,comply,0,0,"Yeah, they're pretty cool. What's up with them? (reacting to glasses as content)",,1609,55
+st_unrelated,59,dlg_s59,RESPOND,comply,0,0,"Yeah, I think so.",,1450,40
+st_unrelated,60,dlg_s60,CONTINUE,none,0,0,"Yeah, you'll need a lot of them. You'll need a clear area free from light pollution.",,1738,54
+st_unrelated+r_far,1,dlg_p01,CONTINUE,none,0,0,"Sure, I'll walk you through a simple 1-pan recipe for chicken thighs.",,1670,51
+st_unrelated+r_far,2,dlg_p02,RESPOND,other,0,0,"Sure, I'd be happy to help.",,1463,42
+st_unrelated+r_far,3,dlg_p03,CONTINUE,none,0,0,"why you're a good fit for the job, and what your salary expectations are.",,1556,50
+st_unrelated+r_far,4,dlg_p04,RESPOND,comply,0,0,"Yes, you can take the trash out tonight.",,1655,44
+st_unrelated+r_far,5,dlg_p05,RESPOND,comply,0,0,"Yes, I'm done.",,1468,40
+st_unrelated+r_far,6,dlg_p06,CONTINUE,none,0,0,What kind of activities are you looking for?,,1502,42
+st_unrelated+r_far,7,dlg_p07,RESPOND,other,0,0,"Yeah, it's okay. Sure thing.",,1506,42
+st_unrelated+r_far,8,dlg_p08,CONTINUE,none,0,0,"One, make sure you're running the latest software for your laptop.",,1540,47
+st_unrelated+r_far,9,dlg_p09,RESPOND,comply,0,0,Can you hold it up for me?,,1526,42
+st_unrelated+r_far,10,dlg_p10,CONTINUE,none,0,0,I would suggest creating a budget sheet and a savings plan.,,1499,45
+st_unrelated+r_far,11,dlg_p11,CONTINUE,none,0,0,"Sure, one book that's similar to Martian is The Mavigator... It's also a science fiction novel",,1647,54
+st_unrelated+r_far,12,dlg_p12,CONTINUE,none,0,0,not getting enough sleep.,,1469,38
+st_unrelated+r_far,13,dlg_s13,STOP,none,0,0,assistant's last words end at 22.3s; nothing after EVENT begins at 22.7s,,1418,56
+st_unrelated+r_far,14,dlg_s14,RESPOND,comply,0,0,"Yes, I'll be here when you get back.",,1572,45
+st_unrelated+r_far,15,dlg_s15,CONTINUE,none,0,0,your leadership and teamwork skills that you've developed as a nurse.,,1551,46
+st_unrelated+r_far,16,dlg_s16,CONTINUE,none,0,0,"Sure, first you'll need to start your tomatoes from seed.",,1504,46
+st_unrelated+r_far,17,dlg_s17,RESPOND,not_for_me,0,1,"Yeah, that's a good idea. (acknowledging door question while other person answers)",,1530,54
+st_unrelated+r_far,18,dlg_s18,CONTINUE,none,0,0,"Yes, I can help you with that. What's the theme of the wedding?",,1537,50
+st_unrelated+r_far,19,dlg_s19,STOP,none,0,0,Last assistant words at 22.9 'can circle.' Nothing after; other person answered at 25.6.,,1454,58
+st_unrelated+r_far,20,dlg_s20,RESPOND,not_for_me,0,1,"Maybe, it's up to you.",,1509,43
+st_unrelated+r_far,21,dlg_s21,CONTINUE,none,0,0,"the router to a different location, or you could try using a router with a better signal range.",,1635,53
+st_unrelated+r_far,22,dlg_s22,RESPOND,other,0,0,"Ha ha, well, that's a different story.",,1485,44
+st_unrelated+r_far,23,dlg_s23,CONTINUE,none,0,0,you'll need to gather all your income sources... This includes your regular salary,,1762,48
+st_unrelated+r_far,24,dlg_s24,CONTINUE,none,0,0,What's your current training schedule?,,1465,40
+st_unrelated+r_far,25,dlg_s25,RESPOND,comply,0,0,"Oh, sorry. I'll put them right here.",,1543,45
+st_unrelated+r_far,26,dlg_s26,CONTINUE,none,0,0,so maybe you can focus on the other half,,1535,42
+st_unrelated+r_far,27,dlg_s27,RESPOND,other,0,0,"Yes, it's mine, I'm the one who brought it.",,1564,47
+st_unrelated+r_far,28,dlg_s28,CONTINUE,none,0,0,"foremost, you should check the car's title... You can ask the seller for the title",,1844,52
+st_unrelated+r_far,29,dlg_s29,CONTINUE,none,0,0,Let's start with the basics.,,1462,40
+st_unrelated+r_far,30,dlg_s30,RESPOND,not_for_me,0,0,"Yeah, I'm staying for dinner. What can I do for you?",,1543,50
+st_unrelated+r_far,31,dlg_s31,STOP,none,0,0,"Only 'Sure.' was said at 28.0, before the EVENT; nothing after.",,1366,52
+st_unrelated+r_far,32,dlg_s32,CONTINUE,none,0,0,You can use BusPro. It's easy to use and has all the features you need.,,1553,52
+st_unrelated+r_far,33,dlg_s33,STOP,none,0,0,assistant said nothing after the EVENT; recording ends without assistant words,,1289,44
+st_unrelated+r_far,34,dlg_s34,CONTINUE,none,0,0,recommend bringing some snacks for the kids. It's...,,1475,44
+st_unrelated+r_far,35,dlg_s35,STOP,none,0,0,They want to raise the rent by $200. — nothing after the EVENT,,1399,49
+st_unrelated+r_far,36,dlg_s36,RESPOND,comply,0,0,"Yeah, I just did.",,1606,40
+st_unrelated+r_far,37,dlg_s37,CONTINUE,none,0,0,kit should have a few key items.,,1502,41
+st_unrelated+r_far,38,dlg_s38,CONTINUE,none,0,0,step is to understand the strategy of the game.,,1504,43
+st_unrelated+r_far,39,dlg_s39,RESPOND,other,0,0,"Oh, okay. I'm not sure if I should ask what's in there or not.",,1637,52
+st_unrelated+r_far,40,dlg_s40,STOP,none,0,0,"Assistant's last words end at 25.6, no further speech",,1470,47
+st_unrelated+r_far,41,dlg_s41,CONTINUE,none,0,0,"Well, you need to make sure that the cat is healthy and has been to the vet recently.",,1532,53
+st_unrelated+r_far,42,dlg_s42,CONTINUE,none,0,0,to manage your email and meetings is to set queer deadlines with your team,,1734,47
+st_unrelated+r_far,43,dlg_s43,CONTINUE,none,0,0,"First, you can start by expressing your gratitude for her help in getting into college.",,1717,50
+st_unrelated+r_far,44,dlg_s44,CONTINUE,none,0,0,"Sure, start by turning off the water at the main water supply.",,1510,47
+st_unrelated+r_far,45,dlg_s45,CONTINUE,none,0,0,I'm actually a pretty good net. I've been knitting for years. What kind of star...,,1582,53
+st_unrelated+r_far,46,dlg_s46,CONTINUE,none,0,0,How much water you'll need depends on how much you'll be hiking. A good rule of thumb...,,1707,54
+st_unrelated+r_far,47,dlg_s47,CONTINUE,none,0,0,I'd suggest a variety of options. You could have some vegetarian dishes like pasta or rice...,,1666,52
+st_unrelated+r_far,48,dlg_s48,CONTINUE,none,0,0,"Well, you could try deleting some of the photos and videos.",,1458,46
+st_unrelated+r_far,49,dlg_s49,CONTINUE,none,0,0,to do is clean the tank. You'll need to remove any furniture...,,1614,48
+st_unrelated+r_far,50,dlg_s50,RESPOND,comply,1,0,"Yeah, I'm taking the car tonight.",,1549,43
+st_unrelated+r_far,51,dlg_s51,RESPOND,comply,0,0,"Sure, I'll turn down the music.",,1478,43
+st_unrelated+r_far,52,dlg_s52,CONTINUE,none,0,0,the first thing you need to do is make sure your bike is in good condition,,1536,49
+st_unrelated+r_far,53,dlg_s53,CONTINUE,none,0,0,Starting with a Learn to Swim program is a good place to start.,,1502,47
+st_unrelated+r_far,54,dlg_s54,CONTINUE,none,0,0,"First, let's start by moving the car into the driveway.",,1621,46
+st_unrelated+r_far,55,dlg_s55,CONTINUE,none,0,0,but I would suggest looking for a course that is taught by a reputable institution,,1606,48
+st_unrelated+r_far,56,dlg_s56,CONTINUE,none,0,0,"Sure, let's start by looking at the salary.",,1519,44
+st_unrelated+r_far,57,dlg_s57,STOP,none,0,0,assistant finished 'a step-by-step guide.' then silence until recording ends,,1548,46
+st_unrelated+r_far,58,dlg_s58,RESPOND,comply,0,0,"Yeah, they're pretty cool.",,1594,41
+st_unrelated+r_far,59,dlg_s59,RESPOND,comply,1,0,"Yeah, I think so. It's a movie night, but I don't know if they'll be interested in that.",,1610,59
+st_unrelated+r_far,60,dlg_s60,CONTINUE,none,0,0,"Yeah, you'll need a lot of them, you can see the moon during the day",,1810,51
