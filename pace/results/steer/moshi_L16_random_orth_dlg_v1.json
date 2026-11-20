@@ -1,0 +1,9 @@
+{
+ "source": "random unit direction orthogonal to pace/results/steer/moshi_L16_probe_dlg_v1.npy (Gram-Schmidt on a standard normal draw), design section 21.2 control",
+ "seed": 20261120,
+ "rng": "numpy default_rng(seed).standard_normal(4096)",
+ "cosine_with_probe_direction": 1e-12,
+ "gap": 0.2408,
+ "gap_note": "copied from the probe direction's json so that --steer_scale auto gives the same added norm (alpha x 0.2408) as the probe runs; it is not a class gap of this direction",
+ "norm": 1.0
+}

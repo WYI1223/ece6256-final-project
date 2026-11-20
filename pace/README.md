@@ -1162,10 +1162,21 @@ largest change at alpha −4 on side-talk (64%). Judged (coordinator; 960 calls;
 alpha 0 (gateA) 81 / 85, −5; −1 83 / 90, −7; −2 78 / 84, −5; −4 86 / 75, +12 [−1, +25]; +4 89 / 75, +15 [+2, +27]. Against no push,
 alpha −4 moves side-talk by −11 [−25, +4] and interruptions by +5, alpha +4 by −11 [−23, 0] and +8. Verdict by the lines set in
 section 21: not useful. The "useful" line (side-talk down 20 points or more) is not reached, and the reversal check fails: pushing
-towards "not for me" and towards "for me" change both cells the same way, so the small change at the largest step is the
-disturbance itself, unrelated to what the direction means; the two smaller steps change nothing. Conclusion: this direction can be
-read at layer 16 (AUC 0.98) but is not on the path by which the model decides whether to answer, the causal version of section
-17.3's finding that the probe's score does not predict the behaviour. GPU of the day with this line: 17.1 h.
+towards "not for me" and towards "for me" change both cells the same way; the two smaller steps change nothing. So no effect
+that varies with the direction's sign was found. What this does not show: the intervals at the largest steps are wide ([−1, +25]
+and [+2, +27]), so statistical equivalence of the two signs cannot be claimed, nor that the direction is off the path by which the
+model decides whether to answer; the direction is readable at layer 16 (AUC 0.98), and pushing along it in either sign did not
+move the two cells apart. Whether the small change at |alpha| 4 belongs to this direction or to any disturbance of that size is
+the control below (section 21.2). GPU of the day with this line: 17.1 h.
+
+**Control: a random direction of the same size (design section 21.2, added 11/20 after the Codex cross-check pointed at the
+missing control; 17:44).** A random unit direction orthogonal to the probe direction (Gram–Schmidt on a standard-normal draw, numpy
+`default_rng(20261120)`, cosine 1e-12 with the probe direction; `results/steer/moshi_L16_random_orth_dlg_v1.{npy,json}`; the json
+carries the probe direction's gap 0.2408 so that `--steer_scale auto` adds the same norm, 0.96), alpha +4, the same window and the
+same two arms × 60 (job 7204273, `runs/moshi_dlg_v1_default_steer_rand4`, about 23 min). Reading set beforehand (section 21.2): if
+under the random direction side-talk also moves by about −11 points and interruptions rise a little, the change at |alpha| 4 in
+the table above is recorded as the effect of a disturbance of that size; if the two cells do not move, the probe direction's
+change is particular to the direction but independent of its sign; the two cases are written apart. Judged result follows.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
