@@ -11,3 +11,5 @@ Base Moshi, full set, the interruption and the related side-talk cells, 55 scrip
 | +4 | 89 | 75 | +15 [+2, +27] | +8 [-3, +19] | -11 [-23, +0] |
 
 Pushing towards "not addressed to me" (-4) and towards "addressed to me" (+4) change the two cells in the same way, so the change at that strength is not specific to the direction.
+
+Control (design 21.3): a random unit direction orthogonal to the probe direction, same size as alpha = 4: interruption 85, related side-talk 80; against alpha 0, +3.6 [-8.2, +15.5] and -5.5 [-16.4, +5.5]. Probe direction minus random direction on related side-talk: -5.5 [-17.3, +6.4] at alpha -4 and -5.5 [-17.3, +5.5] at alpha +4 (paired bootstrap over 55 scripts, seed 42). No direction-specific effect was detected.

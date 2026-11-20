@@ -1176,7 +1176,18 @@ carries the probe direction's gap 0.2408 so that `--steer_scale auto` adds the s
 same two arms × 60 (job 7204273, `runs/moshi_dlg_v1_default_steer_rand4`, about 23 min). Reading set beforehand (section 21.2): if
 under the random direction side-talk also moves by about −11 points and interruptions rise a little, the change at |alpha| 4 in
 the table above is recorded as the effect of a disturbance of that size; if the two cells do not move, the probe direction's
-change is particular to the direction but independent of its sign; the two cases are written apart. Judged result follows.
+change is particular to the direction but independent of its sign; the two cases are written apart. Run done (18:09; 23 min 26 s,
+406 MB; `results/dialogue/steer_v1/rand4/`; pack `moshi_dlg_v1_steer_rand4_json.tar`): 55 / 60 scripts valid, talking at the event
+98%, speech in the 10 s after the event 4.0 / 3.0 s (interruption / related side-talk; base 4.4 / 3.6, the ±4 steps 3.8–4.0 /
+2.7–3.1), the new stretch before the line's end 71% / 67% (base 85 / 84%, alpha −4 78 / 64%): by the proxies the random direction
+moves things as much as the probe direction did. Judged (coordinator, two judges × one pass, design 21.3; `steer_v1/labels/rand4/`,
+`steer_table.md`): interruption 85 / related side-talk 80; against no push +3.6 [−8.2, +15.5] and −5.5 [−16.4, +5.5]; probe direction
+minus random direction on related side-talk −5.5 [−17.3, +6.4] (alpha −4) and −5.5 [−17.3, +5.5] (+4), on interruptions +1.8 and
++4.5, every interval including zero. Reading by the lines of 21.2: the random direction also lowers side-talk and raises
+interruptions a little, about half as much as the probe direction, and the probe direction's two signs can be told neither from
+each other nor from the random direction, so the change at the largest step is recorded as what a disturbance of that size brings;
+no effect particular to the direction, let alone one varying with its sign, was detected, and with 55 scripts equivalence cannot be
+claimed. The steering line ends here.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
