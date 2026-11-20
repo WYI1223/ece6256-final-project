@@ -1132,7 +1132,12 @@ responses rise from 8% to 17%; the remaining errors are the tag's own; fewer scr
 10 / 60 clips give no answer within 8 s). The three rearranged-target versions differ pairwise within intervals that all cross
 zero, so the training line is summarised as "+50 to +57", not as w1 being better. GPU of 2026-11-19 from 09:30 (all wyi-fd jobs,
 failed and timed-out ones included): 15.6 h, of which the gating line 5.4 h and the decision-tag line 10.2 h (two trainings, four
-free readings, two written branches, the w1 training and its reading, three smokes); with the night before, about 23 h.
+free readings, two written branches, the w1 training and its reading, three smokes); with the night before, about 23 h. Archived off ICE the same evening by the disk session on the owner's OK (16:30, 17:50, 21:45): the
+gate line's six run dirs and G0 / probe outputs, the three listen adapters (1.5 GB each) and their seven evaluation run dirs, the
+smoke dirs deleted outright; one tar per directory with `MD5SUMS` in `F:/Learn/ece6256finalproject/ice/2026-11-19/`, the json
+packs the judge reads in the folder above. To evaluate an adapter again, scp its tar back and `tar xf` it under `runs/`. ICE keeps
+`runs/moshi_dlg_v1_libri_default` and the two PersonaPlex run dirs, `data/synth/train_dlg_v1` (restored whole, read-only for a
+teammate) and `data/synth/train_dlg_v1_listen` (3.0 GB, in case of another training); quota 282.4 of 300 GB, 863 k of 1 M files.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
