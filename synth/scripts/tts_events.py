@@ -207,8 +207,11 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
             for k, text in sc["replies"].items():
                 if (sc["id"], f"rep_{k}", "other") not in done:
                     plan.setdefault((osplit, odid, ospk), []).append(({"event_id": sc["id"]}, f"rep_{k}", "other", orow, ospk, text))
-        lines = [(f"turn{j + 1}", t) for j, t in enumerate(sc["turns"])] + [("question", sc["question"])]
-        lines += [("ev_" + k, v) for k, v in sc["events"].items()]
+        if sc.get("lines"):          # scripts with their own line keys (synth/scripts/build_ambiguity_scripts.py, design section 22)
+            lines = list(sc["lines"].items())
+        else:
+            lines = [(f"turn{j + 1}", t) for j, t in enumerate(sc["turns"])] + [("question", sc["question"])]
+            lines += [("ev_" + k, v) for k, v in sc["events"].items()]
         if prefix:
             lines += [(cfg["key"], cfg["text"]) for cfg in prefix.values() if cfg.get("voice", "same") == "same"]
         for key, text in lines:

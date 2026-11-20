@@ -1189,6 +1189,42 @@ each other nor from the random direction, so the change at the largest step is r
 no effect particular to the direction, let alone one varying with its sign, was detected, and with 55 scripts equivalence cannot be
 claimed. The steering line ends here.
 
+**Ambiguity pairs (design section 22, kanban P13; 17:50–18:45; the owner's "可以，我们可以接着做" relayed by the coordinator).** The
+40 pairs of `../synth/events/ambiguity_c1_v0.jsonl` (C1; AI-drafted, human review pending) each play one event sentence after two
+contexts that differ only in the user's second line: ctx_me names the assistant (in the 32 "recent addressee" pairs Moshi then
+answers it), ctx_other names the other person, who answers 1.0 s later in the far-field voice of the test set's r_far cell (in the 8
+"announced" pairs the other person reads the note in both contexts). `../synth/scripts/build_ambiguity_scripts.py` converts the file
+(structure checked: identical first lines and event sentences, who speaks the fourth turn, the announced pairs' identical notes; the
+source's assistant lines are dropped, Moshi speaks for itself) into 160 user lines + 40 other-person lines for the usual TTS step
+(`tts_events.py --dialogue` now takes scripts with their own line keys), `render_ambiguity.py` lays the two arms out with the same n
+per pair (the far-field draw shared by a pair's two clips), and the scheduler's new mode (`dialogue_sched.py`, `"mode": "ambiguity"`
+in script.json's protocol) plays the event once the previous speaker is done and Moshi has been quiet 0.6 s: without the other
+person's line Moshi must have answered the second line (or 5 s pass, flag `no_reply_turn2`), with it the wait starts at that line's
+end; 12 s after the second line's end the event plays regardless (`quiet_cap_hit`). The timeline carries `line2`, `other_line`,
+`quiet_before_event_s`, `event_trigger` and `words_line2_to_event` for the judge's renderer. `dialogue_checks.py` reads the mode
+(valid = the full tail recorded; the quiet spell, cap and no-answer counts, speech after the event, speech while the other person was
+addressed), `ambiguity_readings.py` gives section 22's three paired readings (behaviour as the judges' mean vote, tag P(me), frozen
+probe score; bootstrap over pairs, by context cue), `probe_dialogue.py --score` counts ctx_me as addressed, and `moshi_dialogue.sbatch`
+`AMBIG=1` runs it all. Six scripted model behaviours were simulated offline before any GPU (timings as designed; the test-set mode
+unchanged). Smokes: job 7204767 (2 pairs, 10 min 56 s: TTS of 10 lines 403 s with the chatterbox load, layout 15 s, Moshi 4 clips
+146 s, the layer-16 dump and checks fine) and, after the arm names and the cap rule were settled with the coordinator, job 7205084
+(3 pairs, 5 min 07 s; `results/dialogue/ambiguity_v0/smoke3/`, json pack `p13_smoke_json.tar` for the judge prompt): in all ten clips
+the event came 0.64 s after Moshi fell quiet (no cap, no missing answer), and base Moshi answered it in both contexts (speech between
+the second line and the event 0.9 s in ctx_me, 2.8 s in ctx_other, where it talked when the other person began in 2 of 3). The tagged
+adapter `lora_dlg_listen_tag_s0_7176059` (checkpoint 2000) was restored to ICE from the local archive (md5 verified).
+
+**Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
+original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
+rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
+`train_dlg_v1` (original targets) whose (pair, arm, reply cell) keys are exactly the listen set's (checked), and `lora_dlg_orig169`
+(job 7205155) trains on them with lora_dlg_listen s0's settings (balanced 1:1, FW_OUT 0.1 with the original window, 2000 steps, lr
+2e-6, seed 0, no tag), its six-arm evaluation chained (7205156, `runs/moshi_dlg_v1_default_tag_lora_orig169`); reading set
+beforehand: a separation near +19 to +29 is the rearrangement's gain, near +50 the selection's. (b) The cascade baseline's input:
+`scripts/event_line_asr.py` (`slurm/event_line_asr.sbatch`, job 7205085, 55 s) transcribed the 180 + 60 event-line wavs the runner
+plays with the aligner's Whisper (base.en, same decode settings), whole and cut at 75% of their length →
+`results/dialogue/event_asr/event_lines_asr.csv`: 162 / 180 and 56 / 60 lines exact after normalisation (the misses are spellings
+such as "$200" for "two hundred dollars"); the 75% cut keeps a median 6 of 7 words. For the coordinator's bag-of-words gate.
+
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
 clips, AUC with a bootstrap over scripts (columns: single frames at event_end −6 / 0 / +3 / +6 / +12, then the mean over the event line,

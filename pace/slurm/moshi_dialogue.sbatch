@@ -59,6 +59,13 @@
 #   to layer 16's output from the event line's first frame to its end + 1 s, per clip; run dir runs/moshi_<SET>_<cond>_steer_<tag>, e.g.
 #   SET=dlg_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default ARMS="int st_related" NO_REPLY=1 STEER_DIR=$W/pace/results/steer/moshi_L16_probe_dlg_v1.npy \
 #     STEER_ALPHA=-4 STEER_TAG=m4 sbatch -p coe-gpu -c 4 -t 01:00:00 $W/pace/slurm/moshi_dialogue.sbatch
+#   ambiguity pairs (design section 22, kanban P13): AMBIG=1 takes synth/events/ambiguity_v0_scripts.jsonl (build_ambiguity_scripts.py;
+#   40 pairs, 200 lines), renders the user lines + the other person's line with the usual TTS step, lays the two arms out with
+#   render_ambiguity.py (ctx_me / ctx_other; the event comes once the previous speaker is done and Moshi has been quiet 0.6 s) and
+#   runs Moshi over them; SET ambig_v0, TTS $W/data/synth/tts_ambiguity_v0. Base with the layer-16 states, then the tagged adapter:
+#   cd $W/logs && AMBIG=1 DUMP=$W/data/probe_ambig/base DUMP_LAYERS=16 sbatch -p coe-gpu -c 4 -t 02:00:00 $W/pace/slurm/moshi_dialogue.sbatch
+#   cd $W/logs && AMBIG=1 SKIP_TTS=1 SKIP_RENDER=1 TAG_IDS=1019,850 LORA=<lora_dlg_listen_tag run>/checkpoints/checkpoint_002000/consolidated \
+#     LORA_TAG=listen_tag sbatch -p coe-gpu -c 4 -t 01:30:00 $W/pace/slurm/moshi_dialogue.sbatch      # smoke: LIMIT=2
 #SBATCH -J wyi-fd-moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
 #SBATCH -N 1
@@ -68,6 +75,14 @@
 #SBATCH --mem=64G
 #SBATCH -t 01:00:00
 W=${W:-$HOME/scratch/ece6256}
+if [ "${AMBIG:-0}" = "1" ]; then                        # the ambiguity pairs (design section 22, kanban P13): own scripts, layout and arms
+  SCRIPTS=${SCRIPTS:-$W/synth/events/ambiguity_v0_scripts.jsonl}
+  SET=${SET:-ambig_v0}
+  TTS=${TTS:-$W/data/synth/tts_ambiguity_v0}
+  ARMS=${ARMS:-"ctx_me ctx_other"}
+  NO_REPLY=1
+  TAR=${TAR:-0}
+fi
 SCRIPTS=${SCRIPTS:-$W/synth/events/dialogue_pilot_v1.jsonl}
 SET=${SET:-dlg_pilot_v1}
 CONDS=${CONDS:-default}
@@ -157,7 +172,11 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
   ARM_ARGS=""
   LAY="${LAYOUT_ARMS:-$ARMS}"                           # the arms laid out: LAYOUT_ARMS, else the arms this job runs (the full set of 11/18 had all ten)
   [ -n "$LAY" ] && ARM_ARGS="--arms $LAY"
-  python -I "$W/synth/scripts/render_dialogue.py" --scripts "$SCRIPTS" --tts "$TTS/manifest.jsonl" --out "$DATA" --cond $CONDS $PC_ARGS --level_db "$LEVEL_DB" $ARM_ARGS $LIM || exit 2
+  if [ "${AMBIG:-0}" = "1" ]; then
+    python -I "$W/synth/scripts/render_ambiguity.py" --scripts "$SCRIPTS" --tts "$TTS/manifest.jsonl" --out "$DATA" --level_db "$LEVEL_DB" $LIM || exit 2
+  else
+    python -I "$W/synth/scripts/render_dialogue.py" --scripts "$SCRIPTS" --tts "$TTS/manifest.jsonl" --out "$DATA" --cond $CONDS $PC_ARGS --level_db "$LEVEL_DB" $ARM_ARGS $LIM || exit 2
+  fi
   echo "== render wall: $(( $(date +%s) - S )) s; $(find "$DATA" -type f | wc -l) files, $(du -sh "$DATA" | cut -f1)"
   if [ "${TAR:-1}" = "1" ]; then
     tar -chf "$DATA.tar" -C "$(dirname "$DATA")" "$(basename "$DATA")"

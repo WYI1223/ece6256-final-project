@@ -40,10 +40,11 @@ from pathlib import Path
 import numpy as np
 
 ARMS = {"int": 1, "st_unrelated": 0, "st_related": 0}
+POSITIVE = {"int", "ctx_me"}       # addressed to Moshi: the interruption arm; the ambiguity pairs' context A (design section 22)
 
 
 def label_of(arm: str) -> int:
-    return 1 if arm == "int" else 0
+    return 1 if arm in POSITIVE else 0
 
 
 def load_set(root: Path, layers: list[str], arms=None) -> dict:
@@ -164,9 +165,10 @@ def score_dumps(args) -> None:
         v = s[arms == arm]
         print(f"  {arm:<22} n {len(v):>3}  median {np.median(v):+.2f}  share > 0 {(v > 0).mean() * 100:.0f}%", flush=True)
     if (y == 1).any() and (y == 0).any():
-        for st in sorted(a for a in set(arms) if a != "int"):
-            print(f"  AUC int vs {st:<20} {pair_auc(s, y, arms, ns, st)[0]:.3f}", flush=True)
-        print(f"  AUC int vs all other arms  {pair_auc(s, y, arms, ns, None)[0]:.3f}", flush=True)
+        pos = sorted(a for a in set(arms) if a in POSITIVE)
+        for st in sorted(a for a in set(arms) if a not in POSITIVE):
+            print(f"  AUC {'/'.join(pos)} vs {st:<20} {pair_auc(s, y, arms, ns, st)[0]:.3f}", flush=True)
+        print(f"  AUC {'/'.join(pos)} vs all other arms  {pair_auc(s, y, arms, ns, None)[0]:.3f}", flush=True)
     maj = judge_majority(Path(args.labels)) if args.labels else {}
     out = Path(args.score_out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -193,7 +195,8 @@ def fit(Xtr, ytr, C: float, seed: int = 0):
 def pair_auc(scores, y, arms, ns, st_arm: str | None, rng=None, n_boot: int = 0):
     """AUC of interruption vs one side-talk arm (or both) over scripts, with a bootstrap over scripts (clips of a script move
     together). Returns (auc, lo, hi)."""
-    keep = (arms == "int") | ((arms == st_arm) if st_arm else (arms != "int"))
+    pos = np.isin(arms, sorted(POSITIVE))
+    keep = pos | ((arms == st_arm) if st_arm else ~pos)
     s, yy, nn = scores[keep], y[keep], ns[keep]
     a = auc(s, yy)
     if not n_boot:

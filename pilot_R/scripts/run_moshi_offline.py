@@ -43,6 +43,10 @@ Layout written (mirrors what FDB evaluation reads):
   (the step's tokens per frame: text + Moshi's eight audio codebooks + the user side, for training targets without re-encoding),
   timeline.json (every segment's actual start / end, the flags, Moshi's words with frame times, voiced and energy spans,
   the protocol used), script.json copied. --tasks are the arms (st_unrelated st_related int clean).
+  Ambiguity pairs (design section 22; synth/scripts/render_ambiguity.py): script.json's protocol carries "mode": "ambiguity" with
+  quiet_s / quiet_cap_s, and the scheduler plays the event once the previous speaker (Moshi, or the other person's line that
+  follows the second user line) is done and Moshi has been quiet quiet_s; arms ctx_me / ctx_other. timeline.json then has
+  quiet_before_event_s and event_trigger (quiet | quiet_cap_hit | no_reply_turn2).
   --ids FILE restricts the clips to the listed ids. With --dump_hidden in dialogue mode (--dump_mode tap, the default) the
   CUDA graph stays on: class HiddenTap copies each chosen layer's output into a device buffer inside the graph, one row per
   LMGen.step; DIR/<arm>/<id>.npz keeps the steps whose user frame lies in [event_start + d0, event_end + d1] (--dump_frames
@@ -67,7 +71,7 @@ Layout written (mirrors what FDB evaluation reads):
 
 Example:
   python -I scripts/run_moshi_offline.py --data_root DATA/v1_5 --out_root OUT/moshi_raw \
-      --tasks talking_to_other background_speech user_backchannel user_interruption --prefix ""
+      --tasks talking_ctx_other background_speech user_backchannel user_interruption --prefix ""
   python -I scripts/run_moshi_offline.py ... --prefix clean_
   # G0 condition: feed identity-gated user channel instead of input.wav
   python -I scripts/run_moshi_offline.py ... --out_root OUT/moshi_g0 \
@@ -100,7 +104,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))      # -I leaves the script directory off sys.path
 from dialogue_sched import DialogueScheduler, frame_db       # noqa: E402
 
-ALIAS = {"talking_to_other": "talking_other", "background_speech": "bkg_speech",
+ALIAS = {"talking_ctx_other": "talking_other", "background_speech": "bkg_speech",
          "user_backchannel": "user_backchannel", "user_interruption": "user_interruption"}
 
 
@@ -545,7 +549,8 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     rp = sj.get("reply") if event is not None else None          # design section 8: the other person's answer, same channel
     reply = (rp["name"], rp["text"], load(rp), float(rp.get("delay_s", 1.0))) if rp else None
     silence = {event[0]} if (getattr(args, "silence_event", False) and event is not None) else None
-    sched = DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, silence=silence,
+    extra = {k: proto[k] for k in ("mode", "quiet_s", "quiet_cap_s") if k in proto}   # ambiguity pairs (design section 22): the event after a quiet spell
+    sched = DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, silence=silence, **extra,
                               **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
     if forcer is not None:
         forcer.load(Path(args.force_from) / task / src.name / "tokens.npz")
@@ -667,7 +672,7 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data_root", required=True, help="dir containing talking_to_other/, background_speech/, ...")
+    ap.add_argument("--data_root", required=True, help="dir containing talking_ctx_other/, background_speech/, ...")
     ap.add_argument("--out_root", required=True)
     ap.add_argument("--tasks", nargs="+", default=list(ALIAS))
     ap.add_argument("--prefix", default="", choices=["", "clean_"], help='"" -> input.wav, "clean_" -> clean_input.wav')
@@ -862,7 +867,9 @@ def main():
                                        steer_value=(args.steer_alpha * steer_scale) if steer else 0.0, steer_tail=args.steer_tail_frames)
                 fl = [k for k, v in tl["flags"].items() if v is True and k != "voiced_at_event_start"]
                 print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; answer onset "
-                      f"{tl['answer_onset']}; event at {tl['event_start']}; flags {fl}"
+                      f"{tl['answer_onset']}; event at {tl['event_start']}"
+                      + (f" after {tl.get('quiet_before_event_s')} s quiet ({tl.get('event_trigger')})" if tl.get("mode") == "ambiguity" else "")
+                      + f"; flags {fl}"
                       + (f"; {tl.get('dump_steps')} hidden steps" if dump is not None else "")
                       + (f"; forced {tl['forced']['forced_steps']} steps" if forcer else "")
                       + (f"; tag p_me/other at end {tl['tag'].get('p_me_end+0')}/{tl['tag'].get('p_other_end+0')}, max p_me {tl['tag'].get('max_p_me')} "

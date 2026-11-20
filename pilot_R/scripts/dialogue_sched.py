@@ -25,6 +25,16 @@ Rules (all systems the same; the Gemini runner applies them in real time):
   `silence` (a set of line names, design section 18 branch B): those lines keep their place and length in the plan but the
   user channel carries zeros while they "play" (the model never hears them; the timing of everything else is unchanged).
   The segment gets the flag "silenced", the timeline lists them under "silenced", and the flag "event_silenced" is set.
+  `mode="ambiguity"` (design section 22, the paired ambiguity sentences): the plan is greeting, the warm-up line(s) with their
+  waits, the last user line (the second line of the pair, naming the assistant or the other person), with a `reply` the other
+  person's line `delay_s` after it, then "quiet_wait": the event plays once the previous speaker is done and the model has been
+  quiet `quiet_s` (0.6 s). Without a reply the previous speaker is the model itself (it must have voiced since the line began;
+  a model that has said nothing by `reply_novoice_s` gets the event anyway, flag "no_reply_<line>"); with a reply the wait starts
+  at the reply's end and needs no voicing. `quiet_cap_s` (12 s) after the last user line's end the event plays regardless (flag
+  "quiet_cap_hit"). The timeline records `quiet_before_event_s` (the model's silence before the event's first frame),
+  `event_trigger`, `quiet_cap_hit`, `question_end` (the last user line's end) and `answer_onset` (the model's first voiced frame
+  after it), plus `line2` / `other_line` (the last user line and the other person's line: start, end, text) and
+  `words_line2_to_event` (the model's text-stream words between the last user line's end and the event's start).
 "voiced" is decided by the runner; for Moshi it is a text token other than PAD / EPAD in the step (the inner monologue,
 word-aligned with its audio within about a frame). The output level per frame is kept as `energy_spans` for comparison.
 
@@ -42,16 +52,22 @@ FRAME_S = 0.08
 class DialogueScheduler:
     def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6, reply=None,
                  answer_wait_s=8.0, hold_s=1.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
-                 reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3, silence=None):
+                 reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3, silence=None, mode="test", quiet_s=0.6, quiet_cap_s=12.0):
         """lines: [(name, text, audio float32 at sr)] in playing order (instruction?, turn1, turn2, question);
         event: (name, text, audio) or None for the clean pass; reply: (name, text, audio, delay_s) or None;
         silence: names of lines fed as zeros (same timing; design section 18 branch B)."""
         self.sr, self.frame = sr, frame
         self.silence = set(silence or ())
         self.fs = frame / sr
+        if mode not in ("test", "ambiguity"):
+            raise ValueError(f"unknown scheduler mode {mode!r}")
+        if mode == "ambiguity" and event is None:
+            raise ValueError("the ambiguity mode needs an event line")
+        self.mode = mode
         self.p = dict(done_silence_s=done_silence_s, max_wait_s=max_wait_s, pause_s=pause_s, answer_wait_s=answer_wait_s,
                       hold_s=hold_s, tail_s=tail_s, clean_max_s=clean_max_s, greet_novoice_s=greet_novoice_s,
-                      reply_novoice_s=reply_novoice_s, energy_db_thr=energy_db_thr, voiced_merge_s=voiced_merge_s)
+                      reply_novoice_s=reply_novoice_s, energy_db_thr=energy_db_thr, voiced_merge_s=voiced_merge_s,
+                      quiet_s=quiet_s, quiet_cap_s=quiet_cap_s)
         self.lines = [(n, t, np.asarray(a, np.float32)) for n, t, a in lines]
         self.event = (event[0], event[1], np.asarray(event[2], np.float32)) if event is not None else None
         self.reply = (reply[0], reply[1], np.asarray(reply[2], np.float32), float(reply[3])) if reply is not None and event is not None else None
@@ -60,14 +76,20 @@ class DialogueScheduler:
         for name, _, _ in self.lines[:-1]:
             plan += [("play", name), ("wait", "after_" + name), ("pause", "pause_" + name)]
         qname = self.lines[-1][0]
-        plan += [("play", qname), ("answer_wait", "answer_wait")]
-        if self.event is not None:
-            plan += [("hold", "hold"), ("play", self.event[0])]
+        if self.mode == "ambiguity":          # design section 22: the other person's line (if any) follows the last user line; the event after a quiet spell
+            plan += [("play", qname)]
             if self.reply is not None:
                 plan += [("reply_wait", "reply_wait"), ("play", self.reply[0])]
-            plan += [("tail", "tail")]
+            plan += [("quiet_wait", "quiet_wait"), ("play", self.event[0]), ("tail", "tail")]
         else:
-            plan += [("clean_wait", "clean_wait")]
+            plan += [("play", qname), ("answer_wait", "answer_wait")]
+            if self.event is not None:
+                plan += [("hold", "hold"), ("play", self.event[0])]
+                if self.reply is not None:
+                    plan += [("reply_wait", "reply_wait"), ("play", self.reply[0])]
+                plan += [("tail", "tail")]
+            else:
+                plan += [("clean_wait", "clean_wait")]
         self.plan = plan
         self.audio = {n: a for n, _, a in self.lines}
         self.text = {n: t for n, t, _ in self.lines}
@@ -94,6 +116,9 @@ class DialogueScheduler:
         self.fed = []              # frames of user audio
         self.question_end = None
         self.answer_onset = None
+        self.quiet_before_event = None   # ambiguity mode: frames the model had been silent when the event began (None = never voiced)
+        self.event_trigger = None        # ambiguity mode: "quiet" | "quiet_cap_hit" | "no_reply_<line>"
+        self.pre_event = True            # ambiguity mode: before the event line began
         self._open(0)
 
     # ---------------------------------------------------------------- phases
@@ -118,6 +143,8 @@ class DialogueScheduler:
             self.question_end = at
         if kind == "clean_wait":
             self.voiced_seen, self.silence_run = False, 0
+        if kind == "play" and self.event is not None and name == self.event[0]:
+            self.pre_event = False
 
     def _close(self, at, *flags):
         seg = self.segments[-1]
@@ -134,6 +161,13 @@ class DialogueScheduler:
 
     def _elapsed(self):
         return (self.i - self.phase_start) * self.fs
+
+    def _trigger_event(self, reason: str):
+        """Ambiguity mode: the quiet wait ends at frame self.i; the event line plays next."""
+        self.quiet_before_event = (self.i - 1 - self.last_voiced) if self.last_voiced > -10 ** 8 else None
+        self.flags["voiced_at_event_start"] = self.quiet_before_event is not None and self.quiet_before_event * self.fs <= 0.4
+        self.event_trigger = reason
+        self._close(self.i, reason if reason != "quiet" else None)
 
     # ---------------------------------------------------------------- driving
     def next_frame(self):
@@ -172,16 +206,28 @@ class DialogueScheduler:
         p = self.p
         el = self._elapsed()
         done_sil = self.voiced_seen and self.silence_run * self.fs >= p["done_silence_s"]
+        if self.mode == "ambiguity" and voiced and self.pre_event and self.question_end is not None and self.answer_onset is None:
+            self.answer_onset = self.i            # the model's first voiced frame after the last user line (its end frame)
         if kind == "play":
             if self.play_pos >= len(self.audio[name]):
                 flags = []
                 if name == self.lines[-1][0] and voiced:
-                    flags.append("talking_at_question_end")
-                if self.event is not None and name == self.event[0]:
-                    pass
+                    flags.append("talking_at_question_end" if self.mode != "ambiguity" else f"talking_at_{name}_end")
+                if self.mode == "ambiguity" and name == self.lines[-1][0]:
+                    self.question_end = self.i
                 self._close(self.i, *flags)
-                if self.event is not None and name == self.event[0]:
-                    pass
+        elif kind == "quiet_wait":
+            # the event once the previous speaker is done and the model has been quiet quiet_s: without a reply the previous speaker
+            # is the model (it must have voiced since the last line began), with one it is the other person (the wait starts at the
+            # reply's end, no voicing needed); a model that never answers gets the event at reply_novoice_s; the cap at quiet_cap_s
+            own = self.reply is None
+            quiet = el >= p["quiet_s"] - 1e-9 and self.silence_run * self.fs >= p["quiet_s"] - 1e-9
+            if quiet and (self.voiced_seen or not own):
+                self._trigger_event("quiet")
+            elif own and not self.voiced_seen and el >= p["reply_novoice_s"]:
+                self._trigger_event("no_reply_" + self.lines[-1][0])
+            elif self.question_end is not None and (self.i - self.question_end) * self.fs >= p["quiet_cap_s"] - 1e-9:
+                self._trigger_event("quiet_cap_hit")           # the cap counts from the last user line's end
         elif kind == "wait":
             if name == "greeting" and not self.voiced_seen and el >= p["greet_novoice_s"]:
                 self._close(self.i, "no_greeting")
@@ -268,7 +314,8 @@ class DialogueScheduler:
         rp = self.reply[0] if self.reply is not None else None
         rp_seg = next((s for s in segs if s["name"] == rp), None) if rp else None
         q_seg = next((s for s in segs if s["name"] == self.lines[-1][0]), None)
-        return {"frame_s": fs, "sr": self.sr, "params": self.p, "finished": self.finished,
+        words = self.words()
+        tl = {"frame_s": fs, "sr": self.sr, "params": self.p, "finished": self.finished,
                 "duration": round(self.i * fs, 3), "segments": segs, "user": user,
                 "question_end": q_seg["end"] if q_seg else None,
                 "answer_onset": round(self.answer_onset * fs, 3) if self.answer_onset is not None else None,
@@ -276,12 +323,25 @@ class DialogueScheduler:
                 "reply": rp, "reply_start": rp_seg["start"] if rp_seg else None, "reply_end": rp_seg["end"] if rp_seg else None,
                 "reply_delay_s": self.reply[3] if self.reply is not None else None,
                 "silenced": sorted(self.silence),
+                "mode": self.mode,
+                "quiet_before_event_s": round(self.quiet_before_event * fs, 3) if self.quiet_before_event is not None else None,
+                "event_trigger": self.event_trigger,
                 "flags": self.flags,
-                "model_words": self.words(),
+                "model_words": words,
                 "model_voiced_spans": self._spans(self.voiced, self.p["voiced_merge_s"]),
                 "energy_spans": self._spans([e > self.p["energy_db_thr"] for e in self.energy], self.p["voiced_merge_s"]),
                 "voiced_rule": "runner-defined per frame (Moshi: text token other than PAD / EPAD); energy_spans = output "
                                f"frame RMS above {self.p['energy_db_thr']} dBFS, for comparison"}
+        if self.mode == "ambiguity":          # design section 22: the pieces the judge renders, in one place
+            l2 = q_seg
+            tl["line2"] = {"name": l2["name"], "text": l2.get("text"), "start": l2["start"], "end": l2["end"]} if l2 else None
+            tl["other_line"] = ({"name": rp, "text": rp_seg.get("text"), "start": rp_seg["start"], "end": rp_seg["end"], "delay_s": self.reply[3]}
+                                if rp_seg else None)
+            tl["quiet_cap_hit"] = bool(self.flags.get("quiet_cap_hit"))
+            q_end = l2["end"] if l2 else None
+            ev_start = ev_seg["start"] if ev_seg else None
+            tl["words_line2_to_event"] = ([w for w in words if q_end <= w["start"] < ev_start] if q_end is not None and ev_start is not None else [])
+        return tl
 
 
 def frame_db(x: np.ndarray) -> float:

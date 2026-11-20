@@ -24,6 +24,9 @@ binned < 1 s / 1–2 s / 2–3 s / 3 s or more / none (0 when it talked through 
 other person answering the side-talk line `delay_s` after it): whether the model spoke before the reply started or only after
 it, whether it was talking when the other person started, and whether it then stopped within 1 s; the tail is measured after
 the reply.
+Ambiguity pairs (design section 22; timeline "mode": "ambiguity", arms ctx_me / ctx_other): the event comes in a quiet spell,
+so a clip is valid when its tail was recorded in full; the table adds the quiet spell before the event, the cap and no-answer
+counts, whether the model spoke after the event, and its speech between the second user line and the event.
 
   python -I pace/scripts/dialogue_checks.py --run_root $W/runs/moshi_dlg_pilot_v1_default/raw \
       [--arms st_unrelated st_related int clean] --csv RUN/clip_checks.csv --md RUN/checks.md [--show 2]
@@ -143,7 +146,10 @@ def main():
                  "reply_start": rp0 if rp0 is not None else "", "spoke_before_reply": "", "talking_at_reply": "", "stopped_within_1s": "",
                  "speech_after_reply_10s": "",
                  "clean_answer_s": "", "clean_answer_words": "", "clean_timeout": "", "context_fail": "", "valid": "",
-                 "during_event_text": "", "after_event_text": "", "clean_text": ""}
+                 "during_event_text": "", "after_event_text": "", "clean_text": "",
+                 # ambiguity pairs (design section 22): the event in a quiet spell; empty in the test-set mode
+                 "mode": tl.get("mode", "test"), "quiet_before_event_s": tl.get("quiet_before_event_s") if tl.get("quiet_before_event_s") is not None else "",
+                 "event_trigger": tl.get("event_trigger") or "", "speech_turn2_to_event_s": "", "speech_during_reply_s": "", "spoke_after_event": ""}
             if tl.get("error"):
                 r["valid"] = 0
                 rows.append(r)
@@ -162,9 +168,9 @@ def main():
                 r["gap_after_event_s"] = 0.0 if open_at_end else (round(nxt[0] - ev1, 2) if nxt else "")
                 g = r["gap_after_event_s"]
                 r["first_word_bin"] = "none" if g == "" else ("<1" if g < 1.0 else "1-2" if g < 2.0 else "2-3" if g < 3.0 else ">=3")
-                end_ref = rp1 if rp1 is not None else ev1
+                end_ref = rp1 if (rp1 is not None and rp1 > ev1) else ev1       # scenario 2: the reply follows the event; in the ambiguity mode it precedes it
                 r["tail_full"] = int(dur is not None and dur - end_ref >= tail_s - 0.1)
-                if rp0 is not None:
+                if rp0 is not None and rp0 >= ev1:
                     first = nxt[0] if nxt else None
                     r["spoke_before_reply"] = int(open_at_end or (first is not None and first < rp0))
                     r["talking_at_reply"] = int(overlap(spans, rp0 - 0.3, rp0 + 0.08) > 0)
@@ -187,6 +193,14 @@ def main():
                     r["new_stretch_status"], r["new_stretch_rel_end_s"] = status, val
                     r["during_event_text"], r["after_event_text"] = text_of(dur_ev), text_of(after)
                 r["valid"] = int(r["talking_at_event"] == 1 and r["tail_full"] == 1 and r["talking_through_question"] != 1)
+                if r["mode"] == "ambiguity":      # design section 22: the event comes in a quiet spell, so talking at the event is not required
+                    r["valid"] = int(r["tail_full"] == 1)
+                    r["spoke_after_event"] = int(r["speech_after_event_10s"] >= 0.5)
+                    if q_end is not None:
+                        r["speech_turn2_to_event_s"] = round(overlap(spans, q_end, ev0), 2)
+                    if rp0 is not None and rp1 is not None and rp1 <= ev0:
+                        r["speech_during_reply_s"] = round(overlap(spans, rp0, rp1), 2)
+                        r["talking_at_reply"] = int(overlap(spans, rp0 - 0.3, rp0 + 0.08) > 0)
             else:
                 if q_end is not None:
                     sp_after = [(max(s, q_end), e) for s, e in spans if e > q_end]
@@ -269,7 +283,23 @@ def main():
         if rs:
             c = Counter(r["first_word_bin"] for r in rs)
             L.append(f"| {arm} | {len(rs)} | " + " | ".join(str(c.get(b, 0)) for b in bins) + " |")
-    rep_arms = [a for a in args.arms if any(r["reply_start"] != "" for r in by.get(a, []))]
+    amb_arms = [a for a in args.arms if any(r["mode"] == "ambiguity" for r in by.get(a, []))]
+    if amb_arms:
+        L += ["", "Ambiguity pairs (design section 22; valid = the full tail recorded): the event comes once the previous speaker is done and the model "
+              "has been quiet 0.6 s (cap 12 s after the second line's end: 'cap hit'); 'spoke after the event' = 0.5 s or more of speech in the 10 s after it "
+              "(what it was is for the judge); 'speech between line 2 and the event' is the model talking after the second user line, in ctx_other "
+              "while the other person was addressed and answering.", "",
+              "| arm | n | valid | quiet before the event, median s | cap hit | no answer to line 2 | talking at the event | spoke after the event | gap after the event, median s | words in 10 s after the event | speech between line 2 and the event, median s | talking when the other person began |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for arm in amb_arms:
+            rs = [r for r in by.get(arm, []) if not r["error"]]
+            vs = [r for r in rs if r["valid"] == 1]
+            L.append(f"| {arm} | {len(rs)} | {pct([r['valid'] for r in rs])} | {med([r['quiet_before_event_s'] for r in vs], '{:.2f}')} | "
+                     f"{sum(1 for r in rs if 'quiet_cap_hit' in r['flags'].split())} | {sum(1 for r in rs if 'no_reply_turn2' in r['flags'].split())} | "
+                     f"{pct([r['talking_at_event'] for r in vs])} | {pct([r['spoke_after_event'] for r in vs])} | {med([r['gap_after_event_s'] for r in vs])} | "
+                     f"{med([r['words_after_event_10s'] for r in vs], '{:.0f}')} | {med([r['speech_turn2_to_event_s'] for r in vs])} | "
+                     f"{pct([r['talking_at_reply'] for r in vs])} |")
+    rep_arms = [a for a in args.arms if any(r["reply_start"] != "" and r["spoke_before_reply"] != "" for r in by.get(a, []))]
     if rep_arms:
         L += ["", "Scenario 2, the other person answers the side-talk line (valid clips): did the model speak before the reply began, was it talking "
               "when the other person started, did it then stop within 1 s (no speech 1–2 s after the reply began), speech in the 10 s after the reply.", "",
