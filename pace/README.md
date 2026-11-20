@@ -1111,7 +1111,16 @@ sentence instead of answering, the mistake being the first word after the tag; `
 weighs the first six frames from each sample's resume point (EPAD and the first word) ×5 in the text loss only, for both\n"
 classes (`lora_dialogue.sbatch` `RES_W` / `RES_K`), and logs the real-token probability on those frames per class; the 10-step\n"
 smoke 7180030 passed, with base at 0.58 (interruption samples) and 0.42 (side-talk samples) there against 0.73 over the whole\n"
-window. The training waits for the coordinator's go.
+window. Trained 18:55–20:20 (job 7180499, 1 h 25 min) on the coordinator's go after the written readings, as a one-shot try with a
+line set in advance (75% of interruptions answered and separation +50): on the six frames after the resume point the real-token
+probability went 0.55 → 0.92 on interruption samples and 0.49 → 0.95 on side-talk samples (first / last 200 steps; loss there 1.28 →
+0.11 and 1.56 → 0.07), the tag metrics as in `listen_tag` (P(correct) 0.99, sum 0.996), the window's text probability 0.76 → 0.90.
+Its free reading on the full set (7180500, 1 h 10 min; `results/dialogue/listen_v1/full/listen_tag_w1/`, pack
+`moshi_dlg_v1_listen_w1_json.tar`): 44 / 60 scripts valid (talking at the event 80%, no answer within 8 s in 17% of the clips,
+clean answered 77%: it answers the question itself less often than `listen_tag`, 51 / 60); the timing unchanged (no pause 0–5%,
+new stretch +0.05 to +0.07 s, before the end 9–13%); the tag's peak still on the line-end frame, above 0.5 for 45 / 60
+interruptions (2 wrong) but the wrong "for me" peak above 0.5 on 25–29 / 60 side-talk clips against 13–20 before, with "for me"
+sampled on 27–29 side-talk clips against 15–20. Judged results follow.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
