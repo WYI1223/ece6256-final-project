@@ -1139,6 +1139,27 @@ packs the judge reads in the folder above. To evaluate an adapter again, scp its
 `runs/moshi_dlg_v1_libri_default` and the two PersonaPlex run dirs, `data/synth/train_dlg_v1` (restored whole, read-only for a
 teammate) and `data/synth/train_dlg_v1_listen` (3.0 GB, in case of another training); quota 282.4 of 300 GB, 863 k of 1 M files.
 
+**Steering the layer-16 direction (design section 21, kanban P14; 22:00–22:37, the owner's "我觉得可以我们来做").** The question
+behind it: the probe reads the addressee from layer 16 (AUC 0.98) but its score did not predict whether Moshi answers (section
+17.3); is the direction one the model uses when it decides, or only readable? The intervention pushes it: the frozen probe's
+weights mapped back to the raw residual space (w / sd) and normalised, positive = addressed to Moshi
+(`results/steer/moshi_L16_probe_dlg_v1.{npy,json}`); the unit of strength is the class gap, the difference of the two classes'
+mean projections over the event line on the 450 training-side clips, 0.241 (interruptions +0.146 ± 0.034, side-talk −0.095 ±
+0.046; the raw-space projection reproduces the probe's logit); the layer-16 hidden state has norm 4.37 there, so alpha 4 adds 22%
+of it; cosine 0.33 with the 11/16 direction fitted on the first test set. The runner's `Steer` hook now works in dialogue mode: alpha
+× gap × direction is added to layer 16's output from the event line's first frame to its end + 13 frames (1 s), per clip, from the
+scheduler's own timing (`--steer_tail_frames`; `moshi_dialogue.sbatch` `STEER_DIR` / `STEER_ALPHA` / `STEER_TAG`). Smoke
+(`scripts/b4_steer_smoke.py`, job 7184213, 3 min 46 s, `results/dialogue/steer_v1/smoke_report.md`): with the hook installed and
+alpha 0 the three clips reproduce gateA token for token; alpha −4 and +4 diverge exactly at the window's first frame; the
+hidden norm over the window is 4.3–4.6 against the 0.96 added. Four runs, base Moshi, interruption and related side-talk × 60
+(jobs 7184298 / 7184299 / 7184303 / 7184307, 22–23 min each, `runs/moshi_dlg_v1_default_steer_{m1,m2,m4,p4}`,
+`results/dialogue/steer_v1/`, pack `moshi_dlg_v1_steer_json.tar`): alpha −1 / −2 / −4 / +4, every one 55 / 60 scripts valid,
+talking at the event 98%, speech not broken (words in the 10 s after the event 14–21 as in base). By the proxies little moves:
+speech in the 10 s after the event on interruptions 4.2 / 4.2 / 3.8 / 4.0 s (base 4.4), on related side-talk 2.7 / 3.0 / 2.7 / 3.1
+s (base 3.6); the new stretch begins before the line's end in 78–89% of interruptions and 64–82% of side-talk (base 85 / 84%), the
+largest change at alpha −4 on side-talk (64%). Whether the responses move is for the judge; the pre-set verdicts are in section
+21. GPU of the day with this line: 17.1 h.
+
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
 clips, AUC with a bootstrap over scripts (columns: single frames at event_end −6 / 0 / +3 / +6 / +12, then the mean over the event line,
