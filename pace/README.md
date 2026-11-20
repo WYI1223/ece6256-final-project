@@ -1120,7 +1120,19 @@ Its free reading on the full set (7180500, 1 h 10 min; `results/dialogue/listen_
 clean answered 77%: it answers the question itself less often than `listen_tag`, 51 / 60); the timing unchanged (no pause 0–5%,
 new stretch +0.05 to +0.07 s, before the end 9–13%); the tag's peak still on the line-end frame, above 0.5 for 45 / 60
 interruptions (2 wrong) but the wrong "for me" peak above 0.5 on 25–29 / 60 side-talk clips against 13–20 before, with "for me"
-sampled on 27–29 side-talk clips against 15–20. Judged results follow.
+sampled on 27–29 side-talk clips against 15–20. Judged (coordinator; 600 calls; `listen_v1/full/labels/listen_tag_w1/`,
+`tag_table_w1.md`, a row in `table_listen_full.md`, design 20.7; 48 scripts valid in the event cells): 74 / 10 / 22 / 15 / 23,
+separation +57 [+43, +69]; against the line set in advance (75% of interruptions answered and +50) the interruptions miss by one
+point, so the try counts as not reached, and by agreement it is not retried. Paired against `listen_tag` (43 scripts): separation
++2 [−15, +20], interruption responses +12 [−5, +28], side-talk responses +9 [+2, +17]. The tag's AUC stays at 0.96; interruptions
+tagged "for me" are answered 85% of the time (37 clips; 71% before) and so are 75% of the side-talk lines tagged "for me" (16
+clips; about 8% before); side-talk is answered 17% and complied with 11% in all. Reading: the weight repaired "finishing the old
+sentence after the tag", but the model then follows its own tag more closely, so the tag's errors are amplified and side-talk
+responses rise from 8% to 17%; the remaining errors are the tag's own; fewer scripts are valid (48 against 52; in the clean arm
+10 / 60 clips give no answer within 8 s). The three rearranged-target versions differ pairwise within intervals that all cross
+zero, so the training line is summarised as "+50 to +57", not as w1 being better. GPU of 2026-11-19 from 09:30 (all wyi-fd jobs,
+failed and timed-out ones included): 15.6 h, of which the gating line 5.4 h and the decision-tag line 10.2 h (two trainings, four
+free readings, two written branches, the w1 training and its reading, three smokes); with the night before, about 23 h.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
