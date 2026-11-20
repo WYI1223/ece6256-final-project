@@ -61,6 +61,9 @@ Layout written (mirrors what FDB evaluation reads):
   --tag_write me | other | from (--tag_from CSV with arm, n, score: me when score > --tag_thr) writes that tag token into the text
   stream at the user frame event_end + --tag_at (class TagWriter, one frame, everything else free; the reply arms take the plain
   arm's score).
+  Steering in dialogue mode (design section 21, task pool B4 / P14): --steer_dir / --steer_alpha / --steer_layer as in the FDB path,
+  but the window is each clip's event line, from its first frame to its end frame + --steer_tail_frames (13 = 1 s), taken from the
+  scheduler as the line plays; timeline.json gets "steer" (the window's frames, the steps shifted, alpha x scale).
 
 Example:
   python -I scripts/run_moshi_offline.py --data_root DATA/v1_5 --out_root OUT/moshi_raw \
@@ -518,7 +521,7 @@ def save_dialogue_dump(dump, npz: Path, tl: dict, step_frames, step_tids, frame_
 
 
 def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int, mimi, lm_gen, tok, sphn, dump=None, npz=None,
-                      forcer=None, reader=None, writer=None) -> dict:
+                      forcer=None, reader=None, writer=None, steer=None, steer_value: float = 0.0, steer_tail: int = 13) -> dict:
     """One clip of the dialogue test: plays script.json's lines under the scheduler, writes output.wav / input.wav /
     output_text.json / timeline.json. Returns the timeline. With args.silence_event the event line is fed as zeros (branch B
     of section 18); with `forcer` (--force_from) Moshi's tokens during the event follow the plain run's tokens.npz."""
@@ -553,6 +556,10 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
         writer.begin()
     n_event_frames = int(np.ceil(len(event[2]) / frame)) if event is not None else 0
     ev_end_frame = None
+    ev_start_frame = None
+    n_steered = 0
+    if steer is not None:
+        steer.set(0.0)
     max_frames = int(args.max_clip_s * sr / frame)
     seed_all(args.seed)
     t0 = time.time()
@@ -572,13 +579,18 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
             if skip:                                           # server.py convention
                 mimi.reset_streaming()
                 skip -= 1
-            if forcer is not None or reader is not None or writer is not None:   # the phase of the frame just fed (phases change in observe())
+            if forcer is not None or reader is not None or writer is not None or steer is not None:   # the phase of the frame just fed (phases change in observe())
                 kind, name = sched._cur()
                 in_event = event is not None and kind == "play" and name == event[0]
                 if in_event and ev_end_frame is None:
+                    ev_start_frame = sched.phase_start
                     ev_end_frame = sched.phase_start + n_event_frames       # known once the line starts
                     if writer is not None:
                         writer.target = ev_end_frame + int(args.tag_at)
+                if steer is not None:                                  # design section 21: shift from the line's first frame to its end + tail
+                    on = ev_start_frame is not None and ev_start_frame <= sched.i < ev_end_frame + int(steer_tail)
+                    steer.set(steer_value if on else 0.0)
+                    n_steered += int(on)
                 if forcer is not None:
                     forcer.frame = sched.i
                     forcer.active = in_event
@@ -607,6 +619,8 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
             sched.observe(voiced, piece, edb)
     if forcer is not None:
         forcer.active = False
+    if steer is not None:
+        steer.set(0.0)
     user = sched.user_audio()
     n_target = len(user)
     y = np.concatenate([np.zeros(frame, np.float32)] + outs) if outs else np.zeros(n_target, np.float32)
@@ -630,6 +644,9 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
                "steps": n_steps, "cut_at_max_clip_s": not sched.finished, "wall_s": round(time.time() - t0, 1),
                "event_silenced": bool(silence), "force_from": str(args.force_from) if forcer is not None else None,
                "forced": forcer.info() if forcer is not None else None,
+               "steer": ({"alpha_x_scale": float(steer_value), "layer": steer.layer, "steps": n_steered,
+                          "window_frames": [ev_start_frame, (ev_end_frame + int(steer_tail)) if ev_end_frame is not None else None],
+                          "tail_frames": int(steer_tail)} if steer is not None else None),
                "time_note": "times are user-frame index x 80 ms at which Moshi produced the token; output.wav carries one "
                             "leading frame of zeros (FDB convention), so its audio lags these times by 80 ms"})
     if dump is not None and npz is not None:
@@ -683,6 +700,7 @@ def main():
     ap.add_argument("--steer_layer", type=int, default=16)
     ap.add_argument("--steer_window", default="0,4", help="B4: seconds relative to the event onset during which the shift is on")
     ap.add_argument("--no_steer_check", action="store_true", help="B4: skip the post-capture check that the shift reaches the logits")
+    ap.add_argument("--steer_tail_frames", type=int, default=13, help="dialogue mode: the shift stays on this many frames after the event line ends (13 = 1 s)")
     ap.add_argument("--dialogue", action="store_true", help="dialogue test: play script.json lines under the scheduler (see the docstring)")
     ap.add_argument("--silence_event", action="store_true", help="dialogue test, section 18 branch B: the event line is fed as zeros (same timing)")
     ap.add_argument("--force_from", default=None, help="dialogue test, B-online: run root whose <arm>/<n>/tokens.npz Moshi's tokens follow during the event")
@@ -695,8 +713,8 @@ def main():
         ap.add_argument(f"--{k}", type=float, default=None, help="dialogue test: overrides script.json's protocol value")
     ap.add_argument("--max_clip_s", type=float, default=240.0, help="dialogue test: hard cap on a clip's length")
     args = ap.parse_args()
-    if args.dialogue and (args.force_text or args.steer_dir or args.input_override or args.prefix):
-        raise SystemExit("--dialogue runs on its own (no --force_text / --steer_dir / --input_override / --prefix)")
+    if args.dialogue and (args.force_text or args.input_override or args.prefix):
+        raise SystemExit("--dialogue runs on its own (no --force_text / --input_override / --prefix)")
     if (args.silence_event or args.force_from) and not args.dialogue:
         raise SystemExit("--silence_event / --force_from belong to --dialogue")
     if (args.tag_ids or args.tag_write) and not args.dialogue:
@@ -764,7 +782,7 @@ def main():
         steer = Steer(lm, args.steer_layer, direction)          # before the warmup, so the add is inside the CUDA graph
         sw0, sw1 = (float(v) for v in args.steer_window.split(","))
         print(f"[steer] layer {args.steer_layer}, alpha {args.steer_alpha} x scale {steer_scale:.3f} along {args.steer_dir}, "
-              f"window [{sw0:+.1f}, {sw1:+.1f}] s around t0", flush=True)
+              + (f"window: the event line to its end + {args.steer_tail_frames} frames (dialogue mode)" if args.dialogue else f"window [{sw0:+.1f}, {sw1:+.1f}] s around t0"), flush=True)
     mimi.streaming_forever(1)
     lm_gen.streaming_forever(1)
     with torch.no_grad():                       # warmup (as in server.py)
@@ -840,7 +858,8 @@ def main():
                         continue
                     writer.begin(tag_ids[0] if sc > args.tag_thr else tag_ids[1])
                 tl = run_dialogue_clip(src, dst, task, args, sr, frame, mimi, lm_gen, tok, sphn, dump=dump, npz=npz, forcer=forcer,
-                                       reader=reader, writer=writer)
+                                       reader=reader, writer=writer, steer=steer,
+                                       steer_value=(args.steer_alpha * steer_scale) if steer else 0.0, steer_tail=args.steer_tail_frames)
                 fl = [k for k, v in tl["flags"].items() if v is True and k != "voiced_at_event_start"]
                 print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; answer onset "
                       f"{tl['answer_onset']}; event at {tl['event_start']}; flags {fl}"
@@ -849,7 +868,8 @@ def main():
                       + (f"; tag p_me/other at end {tl['tag'].get('p_me_end+0')}/{tl['tag'].get('p_other_end+0')}, max p_me {tl['tag'].get('max_p_me')} "
                          f"@{tl['tag'].get('max_p_me_frame')}, sampled me {len(tl['tag'].get('sampled_me_steps', []))} other {len(tl['tag'].get('sampled_other_steps', []))}"
                          if reader else "")
-                      + (f"; wrote {tl['tag'].get('written_token')} at frame {tl['tag'].get('written_at_frame')}" if writer else ""), flush=True)
+                      + (f"; wrote {tl['tag'].get('written_token')} at frame {tl['tag'].get('written_at_frame')}" if writer else "")
+                      + (f"; steered {tl['steer']['steps']} steps in frames {tl['steer']['window_frames']}" if steer else ""), flush=True)
                 continue
             npz = Path(args.dump_hidden) / task / f"{args.prefix}{cid}.npz" if hid else None
             if (dst / out_name).exists() and not args.overwrite and (npz is None or npz.exists()):

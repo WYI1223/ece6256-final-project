@@ -1,0 +1,18 @@
+{
+ "source": "pace/results/dialogue/probe_v1/probe_mean_layers.npz (layer-16 mean-feature probe, refit on 450 training-side clips); direction = (w / sd) normalised to a unit vector in the raw residual space after layer 16; positive = addressed to Moshi (interruption)",
+ "gap": 0.2408,
+ "proj_mean_int": 0.1456,
+ "proj_mean_st": -0.0952,
+ "proj_std_int": 0.0336,
+ "proj_std_st": 0.0459,
+ "n_int": 150,
+ "n_st": 300,
+ "hidden_norm_event_mean": 4.368,
+ "hidden_norm_event_std": 0.094,
+ "cosine_with_11_16_probe_near_plain": 0.3261,
+ "raw_direction_norm_before_unit": 53.2837,
+ "check_logit_std_vs_raw": [
+  4.5059,
+  4.5059
+ ]
+}

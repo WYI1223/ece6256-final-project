@@ -54,6 +54,11 @@
 #   decision tag (design section 20): TAG_IDS="<me>,<other>" records P(tag) every step (free reading; run name suffix _tag);
 #   TAG_WRITE=me | other | from writes a tag at event end + TAG_AT (-3) frames (from: per clip by TAG_FROM=<probe scores csv>, TAG_THR 0);
 #   suffix _tagw_<me|other|from>. Usually with LORA=<lora_dlg_tag adapter>.
+#   steering (design section 21, kanban P14): STEER_DIR=<.npy unit direction with a .json sidecar holding "gap"> STEER_ALPHA=<a>
+#   STEER_TAG=<name for the run suffix, e.g. m4> [STEER_LAYER 16, STEER_TAIL 13 frames, STEER_SCALE auto]: alpha x gap x direction added
+#   to layer 16's output from the event line's first frame to its end + 1 s, per clip; run dir runs/moshi_<SET>_<cond>_steer_<tag>, e.g.
+#   SET=dlg_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default ARMS="int st_related" NO_REPLY=1 STEER_DIR=$W/pace/results/steer/moshi_L16_probe_dlg_v1.npy \
+#     STEER_ALPHA=-4 STEER_TAG=m4 sbatch -p coe-gpu -c 4 -t 01:00:00 $W/pace/slurm/moshi_dialogue.sbatch
 #SBATCH -J wyi-fd-moshi_dialogue
 #SBATCH -o moshi_dialogue_%j.out
 #SBATCH -N 1
@@ -98,6 +103,12 @@ if [ -n "${TAG_IDS:-}" ]; then                            # decision tag reading
     [ "$TAG_WRITE" = "from" ] && TAG_ARGS="$TAG_ARGS --tag_from ${TAG_FROM:?TAG_WRITE=from needs TAG_FROM=<csv>}"
     SUFFIX="${SUFFIX}w_${TAG_WRITE}"
   fi
+fi
+STEER_ARGS=""
+if [ -n "${STEER_DIR:-}" ]; then                          # steering (design section 21)
+  [ -f "$STEER_DIR" ] && [ -f "${STEER_DIR%.npy}.json" ] || { echo "STEER_DIR=$STEER_DIR needs the .npy and its .json sidecar" >&2; exit 1; }
+  STEER_ARGS="--steer_dir $STEER_DIR --steer_alpha ${STEER_ALPHA:?STEER_DIR needs STEER_ALPHA} --steer_scale ${STEER_SCALE:-auto} --steer_layer ${STEER_LAYER:-16} --steer_tail_frames ${STEER_TAIL:-13}"
+  SUFFIX="${SUFFIX}_steer_${STEER_TAG:?STEER_DIR needs STEER_TAG}"
 fi
 HOLD_ARGS=""
 [ -n "${HOLD:-}" ] && HOLD_ARGS="--hold_s $HOLD"
@@ -182,7 +193,7 @@ for g in $GATES; do
   mkdir -p "$RUN"
   echo "== 3. Moshi over $c${HSUF:+ (H=$h)}${GSUF:+ [$g]} -> $RUN (arms: $ARMS; the scheduler waits on Moshi's speech between the lines) =="
   S=$(date +%s)
-  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM $GDUMP $GARG $TAG_ARGS || exit 2
+  python -I run_moshi_offline.py --dialogue --data_root "$DATA/$c" --out_root "$RUN/raw" --tasks $ARMS $HOLD_ARGS $HARG $LORA_ARGS $LIM $GDUMP $GARG $TAG_ARGS $STEER_ARGS || exit 2
   echo "== inference wall $c: $(( $(date +%s) - S )) s"
   if [ "${NO_ASR:-0}" != "1" ]; then
     echo "== ASR words (whisper base.en on output.wav, the Gemini side's aligner) =="
