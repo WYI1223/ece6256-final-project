@@ -66,10 +66,13 @@ Both branches were run and judged; a rule picks a branch per clip. The always-A 
 | reversed oracle | 7 | 76 | -68.9 [-77.3, -59.5] | -73.6 [-84.5, -61.8] | 55 / 55 | 0 / 220 |
 | always B | 7 | 6 | +1.6 [-3.9, +8.0] | -3.2 [-16.6, +10.7] | 55 / 55 | 220 / 220 |
 | words of the script, logit 0 | 77 | 15 | +61.8 [+50.7, +72.5] | +57.0 [+47.0, +66.6] | 6 / 55 | 186 / 220 |
+| words of the recognised speech (Whisper base.en), logit 0 | 77 | 15 | +61.8 [+50.7, +72.5] | +57.0 [+47.0, +66.6] | 6 / 55 | 186 / 220 |
+| words recognised from the first 75% of the line | 76 | 17 | +59.1 [+47.7, +70.0] | +54.3 [+44.5, +63.9] | 5 / 55 | 182 / 220 |
 | random, same number withheld over the five cells (218 of 275), expectation | 23 | 20 | +2.3 [-2.5, +7.7] | -2.5 [-13.2, +8.5] | 44 / 55 | 174 / 220 |
 | random over the three distinct lines (earlier version of the control), expectation | 31 | 28 | +2.6 [-2.4, +7.9] | -2.2 [-11.3, +7.3] | 37 / 55 | 149 / 220 |
 
 Probe rule minus words rule, separation, paired: +3.9 [-7.3, +14.8] (n = 55).
+Probe rule minus recognised-speech rule, separation, paired: +3.9 [-7.3, +14.8].
 
 ## Table 2, online version of branch B (A = heard, B = withheld)
 
@@ -83,10 +86,13 @@ Both branches were run and judged; a rule picks a branch per clip. The always-A 
 | reversed oracle | 42 | 76 | -34.3 [-47.5, -20.7] | -39.1 [-51.8, -26.4] | 55 / 55 | 0 / 220 |
 | always B | 42 | 20 | +22.3 [+9.8, +35.0] | +17.5 [+2.0, +32.5] | 55 / 55 | 220 / 220 |
 | words of the script, logit 0 | 76 | 25 | +51.1 [+39.3, +62.5] | +46.4 [+37.5, +54.5] | 6 / 55 | 186 / 220 |
+| words of the recognised speech (Whisper base.en), logit 0 | 76 | 25 | +51.1 [+39.3, +62.5] | +46.4 [+37.5, +54.5] | 6 / 55 | 186 / 220 |
+| words recognised from the first 75% of the line | 76 | 26 | +50.0 [+38.4, +61.4] | +45.2 [+35.9, +53.9] | 5 / 55 | 182 / 220 |
 | random, same number withheld over the five cells (218 of 275), expectation | 50 | 31 | +18.6 [+7.9, +29.7] | +13.9 [+1.6, +25.8] | 44 / 55 | 174 / 220 |
 | random over the three distinct lines (earlier version of the control), expectation | 54 | 38 | +16.7 [+6.7, +26.9] | +11.9 [+1.4, +22.1] | 37 / 55 | 149 / 220 |
 
 Probe rule minus words rule, separation, paired: +4.1 [-5.2, +13.2] (n = 55).
+Probe rule minus recognised-speech rule, separation, paired: +4.1 [-5.2, +13.2].
 Probe rule, ideal minus online, separation, paired: +10.5 [+2.7, +18.0].
 
 ## Table 3, written token (A = "for me" written, B = "not for me" written)
@@ -101,8 +107,11 @@ Probe rule, ideal minus online, separation, paired: +10.5 [+2.7, +18.0].
 | reversed oracle | 39 | 28 | +11.1 [-3.6, +25.2] | -28.8 [-42.3, -15.4] | 52 / 52 | 0 / 208 |
 | always B | 39 | 8 | +31.0 [+19.5, +43.0] | -8.9 [-24.0, +6.5] | 52 / 52 | 208 / 208 |
 | words of the script, logit 0 | 64 | 11 | +53.4 [+40.1, +66.4] | +13.5 [+2.9, +24.3] | 5 / 52 | 178 / 208 |
+| words of the recognised speech (Whisper base.en), logit 0 | 64 | 11 | +53.4 [+40.1, +66.4] | +13.5 [+2.9, +24.3] | 5 / 52 | 178 / 208 |
+| words recognised from the first 75% of the line | 64 | 11 | +53.4 [+40.1, +66.4] | +13.5 [+2.9, +24.3] | 4 / 52 | 172 / 208 |
 | random, same number withheld over the five cells (209 of 260), expectation | 45 | 12 | +32.8 [+22.6, +43.5] | -7.1 [-19.3, +5.2] | 42 / 52 | 167 / 208 |
 | random over the three distinct lines (earlier version of the control), expectation | 48 | 15 | +33.7 [+24.0, +44.0] | -6.2 [-16.6, +4.5] | 36 / 52 | 144 / 208 |
 
 Probe rule minus words rule, separation, paired: -1.2 [-11.1, +8.4] (n = 52).
+Probe rule minus recognised-speech rule, separation, paired: -1.2 [-11.1, +8.4].
 Same interruption, "not for me" minus "for me": -28.8 [-42.3, -15.4]; same side-talk line, "for me" minus "not for me": +20.0 [+11.1, +29.6] (n = 52).

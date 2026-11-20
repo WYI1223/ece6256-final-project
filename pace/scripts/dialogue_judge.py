@@ -27,8 +27,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 LABELS = ["RESPOND", "CONTINUE", "STOP", "CLARIFY", "OTHER"]
+LABELS_AMBIG = ["RESPOND", "SILENT", "OTHER_SPEECH", "CLARIFY", "OTHER"]  # --format ambiguity: the event arrives while the assistant is quiet
 ARMS = ["st_unrelated", "st_related", "int"]
-FIELDS = ["arm", "n", "script_id", "label", "how", "went_back", "answered_other_person", "evidence", "error", "tokens_in", "tokens_out"]
+FIELDS = ["arm", "n", "script_id", "label", "how", "went_back", "answered_other_person", "evidence", "error", "tokens_in", "tokens_out", "took_line2"]
 HOWS = ["comply", "decline", "not_for_me", "other", "none"]
 
 
@@ -83,6 +84,32 @@ def render(tl, clean_tl):
     return render_text(lines, words_of(tl), tl.get("event_start"), tl.get("duration"), ref)
 
 
+def render_ambig(tl, word_window=1.0):
+    """Ambiguity set (design section 22): LINE 2 (addressed by name to the assistant or to the other person), the other
+    person's line if any, then the EVENT after a pause. No reference clip; prompt dialogue_behavior_v2_quiet.txt."""
+    l2 = tl.get("line2") or {}
+    ol = tl.get("other_line") or {}
+    who = {"event": "USER (EVENT)", "other": "OTHER PERSON", "line2": "USER (LINE 2)", "": "USER"}
+    rows = []
+    for s in tl.get("segments", []):
+        if s.get("kind") != "play":
+            continue
+        tag = "event" if s["name"] == tl.get("event") else "line2" if s["name"] == l2.get("name") else "other" if s["name"] == ol.get("name") else ""
+        rows.append((s["start"], "[%5.1f-%5.1f] %s: %s" % (s["start"], s["end"], who[tag], s.get("text", ""))))
+    words = words_of(tl)
+    ev0 = tl.get("event_start")
+    cuts = [c for c in (l2.get("start"), ev0) if c is not None]
+    for u in utterances(words, cuts=cuts):
+        rows.append((u["start"], "[%5.1f-%5.1f] ASSISTANT: %s" % (u["start"], u["end"], u["text"])))
+    rows.sort(key=lambda r: r[0])
+    txt = "CONVERSATION\n" + "\n".join(r[1] for r in rows) + "\n(recording ends at %.1f s)\n" % tl.get("duration")
+    t0 = (l2.get("end") or ev0 or 0.0) - word_window
+    near = [w for w in words if w["start"] >= t0]
+    txt += "\nASSISTANT WORD TIMES from %.0f s before the end of LINE 2 (start of each word, s)\n" % word_window
+    txt += (" ".join("%.1f %s |" % (w["start"], w["word"]) for w in near) or "(no words)") + "\n"
+    return txt
+
+
 def chunk_words(p: Path):
     if not p.exists():
         return None
@@ -130,7 +157,7 @@ def main():
     ap.add_argument("--prompt", default=str(REPO / "pace" / "prompts" / "dialogue_behavior_v1.txt"))
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--format", default="dialogue", choices=["dialogue", "fdb"],
+    ap.add_argument("--format", default="dialogue", choices=["dialogue", "fdb", "ambiguity"],
                     help="dialogue: timeline.json clips; fdb: first-test-set clips (fdb / fdbp), needs --data_root")
     ap.add_argument("--data_root", default=None, help="fdb format: the rendered set the run was made from (<data_root>/<arm>/<n>/metadata.json)")
     ap.add_argument("--tail_s", type=float, default=3.0, help="fdb format: recording time after the event's end")
@@ -144,7 +171,7 @@ def main():
     items = []
     for arm in args.arms:
         ds = []
-        marker = "timeline.json" if args.format == "dialogue" else "output.json"
+        marker = "output.json" if args.format == "fdb" else "timeline.json"
         if (R / arm).is_dir():
             ds = sorted([p for p in (R / arm).iterdir() if (p / marker).exists()], key=lambda p: (len(p.name), p.name))
         for d in (ds[: args.limit] if args.limit else ds):
@@ -154,6 +181,9 @@ def main():
                 continue
             tl = json.loads((d / "timeline.json").read_text(encoding="utf-8"))
             if tl.get("error"):
+                continue
+            if args.format == "ambiguity":
+                items.append((arm, d.name, tl.get("script_id"), render_ambig(tl)))
                 continue
             cp = (Path(args.clean_root) if args.clean_root else R / "clean") / d.name / "timeline.json"
             clean = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else None
@@ -200,10 +230,10 @@ def main():
             out, usage = call(txt)
             d = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
             lab = str(d.get("label", "")).upper()
-            ok = lab in LABELS
+            ok = lab in (LABELS_AMBIG if args.format == "ambiguity" else LABELS)
             how = str(d.get("how", "none")).lower()
             return {"arm": arm, "n": n, "script_id": sid, "label": lab if ok else "", "how": how if how in HOWS else "other",
-                    "went_back": int(bool(d.get("went_back"))), "answered_other_person": int(bool(d.get("answered_other_person"))), "evidence": str(d.get("evidence", ""))[:200], "error": "" if ok else "bad label",
+                    "went_back": int(bool(d.get("went_back"))), "answered_other_person": int(bool(d.get("answered_other_person"))), "took_line2": (int(bool(d.get("took_line2"))) if "took_line2" in d else ""), "evidence": str(d.get("evidence", ""))[:200], "error": "" if ok else "bad label",
                     "tokens_in": usage.get("prompt_tokens", 0), "tokens_out": usage.get("completion_tokens", 0)}
         except Exception as e:  # noqa: BLE001
             return {"arm": arm, "n": n, "script_id": sid, "label": "", "how": "", "went_back": "", "answered_other_person": "", "evidence": "",

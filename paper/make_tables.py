@@ -125,6 +125,12 @@ def main():
     tr, te = tb.items(tb.load(REPO / "synth/events/dialogue_train_v1.jsonl"), False), tb.items(tb.load(REPO / "synth/events/dialogue_v1.jsonl"), False)
     sc, _, _ = tb.fit_predict(tr, te)
     text = {(i, k): float(x) for (i, k, _), x in zip(te, sc)}
+    asr_rows = [r for r in csv.DictReader(open(D / "event_asr/event_lines_asr.csv", encoding="utf-8")) if r["set"] == "dlg_v1"]
+    asr = {}
+    for col in ("asr_text", "asr_text_cut"):
+        it = [(r["script_id"], r["kind"], tb.toks(r[col])) for r in asr_rows]
+        sa, _, _ = tb.fit_predict(tr, it)
+        asr[col] = {(i, k): float(x) for (i, k, _), x in zip(it, sa)}
 
     def compose(a, b, title, note):
         ns = sorted(set(a["ns5"]) & set(b["ns5"]), key=int)
@@ -145,6 +151,8 @@ def main():
                  ("reversed oracle", {(x, n): float(x == "int") for x in EV for n in ns}),
                  ("always B", {(x, n): 1.0 for x in EV for n in ns}),
                  ("words of the script, logit 0", {(x, n): float(text[(sid[n], BASE[x])] <= 0) for x in EV for n in ns})]
+        rules.append(("words of the recognised speech (Whisper base.en), logit 0", {(x, n): float(asr["asr_text"][(sid[n], BASE[x])] <= 0) for x in EV for n in ns}))
+        rules.append(("words recognised from the first 75% of the line", {(x, n): float(asr["asr_text_cut"][(sid[n], BASE[x])] <= 0) for x in EV for n in ns}))
         k_block = int(sum(rules[1][1].values()))
         rules.append((f"random, same number withheld over the five cells ({k_block} of {5 * len(ns)}), expectation", {(x, n): k_block / (5 * len(ns)) for x in EV for n in ns}))
         k3 = sum(float(probe[(x, n)] <= 0) for x in EV[:3] for n in ns) / (3 * len(ns))
@@ -156,9 +164,12 @@ def main():
             out.append(f"| {name} | {100 * np.mean([per[n][0] for n in ns]):.0f} | {100 * np.mean([np.mean(per[n][1:]) for n in ns]):.0f} | {fmt(boot(sepv), 1)} | {fmt(boot(gain), 1)} | "
                        f"{sum(p[('int', n)] for n in ns):.0f} / {len(ns)} | {sum(p[(x, n)] for x in ST for n in ns):.0f} / {4 * len(ns)} |")
         pp, tp = table(rules[1][1]), table(rules[5][1])
+        ap = table(rules[6][1])
+        out_extra = [(pp[n][0] - np.mean(pp[n][1:])) - (ap[n][0] - np.mean(ap[n][1:])) for n in ns]
         d = [(pp[n][0] - np.mean(pp[n][1:])) - (tp[n][0] - np.mean(tp[n][1:])) for n in ns]
         out.append("")
         out.append(f"Probe rule minus words rule, separation, paired: {fmt(boot(d), 1)} (n = {len(ns)}).")
+        out.append(f"Probe rule minus recognised-speech rule, separation, paired: {fmt(boot(out_extra), 1)}.")
         return out, ns
 
     gA = load(D / "gate_v1/full/labels/gateA", D / "gate_v1/full/gateA/clip_checks.csv")

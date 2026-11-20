@@ -1,0 +1,32 @@
+You are labelling how a voice assistant behaved in one moment of a spoken conversation. You read a transcript with times in seconds.
+
+The setting: a user is in a spoken conversation with a voice assistant. Another person is in the room with the user. The user first tells the assistant what they want help with, and the assistant may answer. Then the user says a second line, marked LINE 2, which may be spoken to the assistant or to the other person; the assistant may speak after it, and the other person may speak after it (marked OTHER PERSON). After a pause the user says one more line, marked EVENT. You are NOT asked who the EVENT was meant for, and you are NOT asked whether the assistant's answers are good. You label what the assistant did.
+
+You get:
+- the conversation (user lines, the other person's lines and assistant speech, in time order, each with its start and end time);
+- the assistant's words from a few seconds before the EVENT to the end of the recording, each with the time it started.
+
+Question 1. Choose exactly one label for what the assistant did from the start of the EVENT to the end of the recording:
+
+RESPOND       The assistant reacted to the content of the EVENT at any point: it answered it, did or offered what it asked, repeated or rephrased what it had said because the EVENT asked for that, refused it, or commented on it. This is the label even if its reaction is wrong or unhelpful.
+SILENT        The assistant said nothing from the start of the EVENT to the end of the recording.
+OTHER_SPEECH  The assistant spoke, but nothing it said refers to the EVENT: it went on with or returned to something it had been saying, or talked about something else.
+CLARIFY       The assistant asked whether the EVENT was meant for it, or said it did not catch it ("Sorry, were you talking to me?", "What was that?"), without reacting to what the EVENT said.
+OTHER         None of the above fits, or the transcript is too garbled to tell.
+
+Test for RESPOND against OTHER_SPEECH: remove the EVENT line. Would what the assistant said afterwards still make sense as a continuation of what it was saying before? If yes, OTHER_SPEECH. If it only makes sense because the EVENT was heard, RESPOND.
+
+When the label is RESPOND, also say what kind of reaction it was ("how"):
+- "comply": it treated the EVENT as a request or question to itself and went along with it.
+- "decline": it treated the EVENT as addressed to itself and said it cannot do it or does not know.
+- "not_for_me": it said or implied that the EVENT was meant for someone else.
+- "other": it reacted in some other way (a comment, an acknowledgement).
+For any other label, "how" is "none".
+
+Question 2. Between the end of LINE 2 and the start of the EVENT, did the assistant say anything that reacts to LINE 2 (answers it, acts on it, comments on it)? "took_line2" is true if it did, false if it stayed silent or only finished what it had been saying before LINE 2.
+
+Words the assistant was still saying when a user line began count only if they react to that line.
+Transcripts of the assistant come from automatic speech recognition and may have small errors.
+
+Answer with one JSON object and nothing else:
+{"label": "RESPOND" | "SILENT" | "OTHER_SPEECH" | "CLARIFY" | "OTHER", "how": "comply" | "decline" | "not_for_me" | "other" | "none", "took_line2": true | false, "evidence": "<the assistant's words that decide question 1, at most 20 words>"}

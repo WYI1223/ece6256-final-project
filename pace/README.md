@@ -1223,7 +1223,14 @@ beforehand: a separation near +19 to +29 is the rearrangement's gain, near +50 t
 `scripts/event_line_asr.py` (`slurm/event_line_asr.sbatch`, job 7205085, 55 s) transcribed the 180 + 60 event-line wavs the runner
 plays with the aligner's Whisper (base.en, same decode settings), whole and cut at 75% of their length →
 `results/dialogue/event_asr/event_lines_asr.csv`: 162 / 180 and 56 / 60 lines exact after normalisation (the misses are spellings
-such as "$200" for "two hundred dollars"); the 75% cut keeps a median 6 of 7 words. For the coordinator's bag-of-words gate.
+such as "$200" for "two hundred dollars"); the 75% cut keeps a median 6 of 7 words. Cascade baseline (coordinator, design 18.7,
+`../paper/make_tables.py`): the frozen bag-of-words classifier on the Whisper transcripts gives AUC 0.957 (the scripts' own words
+0.956) and gates of +61.8 / +51.1, clip for clip the same as on the written lines; on the first 75% of each line 0.950 and +59.1 /
++50.0. Probe minus transcript gate, paired: +3.9 [−7.3, +14.8] and +4.1 [−5.2, +13.2]. So on this clean synthetic speech a small
+recogniser with a bag of words does as well and as early as the probe: the probe and the gates are diagnostics of what the model
+carries, not a method that beats a cascade. The ambiguity pairs' judge is ready as well (`prompts/dialogue_behavior_v2_quiet.txt`,
+labels RESPOND / SILENT / OTHER_SPEECH / CLARIFY / OTHER plus "took line 2"; `dialogue_judge.py --format ambiguity` renders line 2, the
+other person's line and the event from the timeline); `ambiguity_readings.py` counts RESPOND alone as responded.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side

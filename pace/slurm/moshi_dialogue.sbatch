@@ -59,6 +59,10 @@
 #   to layer 16's output from the event line's first frame to its end + 1 s, per clip; run dir runs/moshi_<SET>_<cond>_steer_<tag>, e.g.
 #   SET=dlg_v1 SKIP_TTS=1 SKIP_RENDER=1 CONDS=default ARMS="int st_related" NO_REPLY=1 STEER_DIR=$W/pace/results/steer/moshi_L16_probe_dlg_v1.npy \
 #     STEER_ALPHA=-4 STEER_TAG=m4 sbatch -p coe-gpu -c 4 -t 01:00:00 $W/pace/slurm/moshi_dialogue.sbatch
+#   training additions v2 (design section 23): the 508 new scripts only (synth/events/dialogue_train_v2_new.jsonl), the v1 recipe above in
+#   three jobs: PREP_ONLY=1 SKIP_RENDER=1 (TTS alone, about 2 h), then PREP_ONLY=1 SKIP_TTS=1 with LAYOUT_ARMS (layout alone), then the
+#   Moshi pass of int + clean split by IDS=$W/configs/v2_shard{1,2,3}.txt (SKIP_TTS=1 SKIP_RENDER=1 NO_ASR=1 TAR=0; run dirs
+#   runs/moshi_dlg_train_v2_default_v2_shard<k>, merged before build_listen_targets.py).
 #   ambiguity pairs (design section 22, kanban P13): AMBIG=1 takes synth/events/ambiguity_v0_scripts.jsonl (build_ambiguity_scripts.py;
 #   40 pairs, 200 lines), renders the user lines + the other person's line with the usual TTS step, lays the two arms out with
 #   render_ambiguity.py (ctx_me / ctx_other; the event comes once the previous speaker is done and Moshi has been quiet 0.6 s) and
@@ -184,6 +188,9 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
   fi
 fi
 
+if [ "${PREP_ONLY:-0}" = "1" ]; then                      # TTS and / or layout only (the v2 training additions, design section 23): no Moshi pass
+  echo "== PREP_ONLY=1: stopping before the Moshi pass. quota used: $(quota)"; echo "== done: $(date)  total $(( $(date +%s) - T0 )) s"; echo DIALOGUE_DONE; exit 0
+fi
 cd "$W/pilot_R/scripts"
 for i in 1 2 3 4 5 6; do                       # a GPU just released by another job can report "busy or unavailable" for a while
   python -c "import torch; torch.zeros(1).cuda()" 2>/dev/null && break
