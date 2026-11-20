@@ -1,6 +1,6 @@
 # 我们在做什么（2026-11-19 晚）
 
-给全队看的一页。具体的活在 [`task_pool.md`](task_pool.md) 顶部的 P1–P12，谁有空谁领。数字的出处在 [`dialogue_test.md`](dialogue_test.md) 的 11–20 节。
+给全队看的一页。具体的活在 [`task_pool.md`](task_pool.md) 顶部的看板里（P1–P14），想做哪项先在看板上填名字认领，避免两个人做同一项。数字的出处在 [`dialogue_test.md`](dialogue_test.md) 的 11–20 节。
 
 ## 目标
 
