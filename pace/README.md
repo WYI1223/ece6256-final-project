@@ -1157,8 +1157,15 @@ hidden norm over the window is 4.3–4.6 against the 0.96 added. Four runs, base
 talking at the event 98%, speech not broken (words in the 10 s after the event 14–21 as in base). By the proxies little moves:
 speech in the 10 s after the event on interruptions 4.2 / 4.2 / 3.8 / 4.0 s (base 4.4), on related side-talk 2.7 / 3.0 / 2.7 / 3.1
 s (base 3.6); the new stretch begins before the line's end in 78–89% of interruptions and 64–82% of side-talk (base 85 / 84%), the
-largest change at alpha −4 on side-talk (64%). Whether the responses move is for the judge; the pre-set verdicts are in section
-21. GPU of the day with this line: 17.1 h.
+largest change at alpha −4 on side-talk (64%). Judged (coordinator; 960 calls; `results/dialogue/steer_v1/labels/{m1,m2,m4,p4}/`,
+`steer_table.md`, design 21.1; 55 scripts; responses in % for interruption / related side-talk, separation = the difference):
+alpha 0 (gateA) 81 / 85, −5; −1 83 / 90, −7; −2 78 / 84, −5; −4 86 / 75, +12 [−1, +25]; +4 89 / 75, +15 [+2, +27]. Against no push,
+alpha −4 moves side-talk by −11 [−25, +4] and interruptions by +5, alpha +4 by −11 [−23, 0] and +8. Verdict by the lines set in
+section 21: not useful. The "useful" line (side-talk down 20 points or more) is not reached, and the reversal check fails: pushing
+towards "not for me" and towards "for me" change both cells the same way, so the small change at the largest step is the
+disturbance itself, unrelated to what the direction means; the two smaller steps change nothing. Conclusion: this direction can be
+read at layer 16 (AUC 0.98) but is not on the path by which the model decides whether to answer, the causal version of section
+17.3's finding that the probe's score does not predict the behaviour. GPU of the day with this line: 17.1 h.
 
 **B, the addressee probe on base Moshi (exports 7169311 / 7169312, 04:30–05:08 and 04:30–05:48; analysis 06:17; `results/dialogue/probe_v1/`,
 `scripts/probe_dialogue.py`).** 630 clips, 1.4 GB of fp16 hidden states. Fitted on the 450 training-side clips, scored on the 180 test-side
