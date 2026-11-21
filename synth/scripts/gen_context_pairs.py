@@ -34,6 +34,8 @@ REPO = Path(__file__).resolve().parents[2]
 ASSISTANT, USER = "Aster", "Riley"
 NAMES = ["Maya", "Omar", "Leo", "Hana", "Ben", "Zoe", "Ivan", "Tara", "Noah", "Mia", "Raj", "Elena", "Kofi", "Lucy", "Owen", "Sara",
          "Diego", "Anna", "Felix", "Ruth", "Tom", "Lena", "Marco", "Aisha"]
+NAMES_ALT = ["Wren", "Jonas", "Amara", "Theo", "Nadia", "Kenji", "Rosa", "Milo", "Ingrid", "Samir", "Chloe", "Dmitri", "Yara", "Oscar", "Leila", "Hugo",
+             "Freya", "Mateo", "Noor", "Elias", "Greta", "Tariq", "Imani", "Bruno"]   # --names alt: none of these is in NAMES or the test set
 RELATIONS = ["roommate", "partner", "housemate", "classmate", "flatmate", "friend", "colleague", "cousin", "neighbor"]
 EVENT_REPEATS = 2   # an event sentence may serve at most this many training pairs; none is a test sentence
 EXAMPLE_EVENTS = ["Is that enough time for everything?", "What should we sort out first?", "Is that going too far?"]
@@ -162,6 +164,8 @@ def main():
     ap.add_argument("--batch", type=int, default=10)
     ap.add_argument("--temperature", type=float, default=0.9)
     ap.add_argument("--prefix", default="ctx_t")
+    ap.add_argument("--exclude", action="append", default=[], help="more pair files (e.g. ambiguity_train_v1_scripts.jsonl) whose topics, sentences and other-person names are excluded too")
+    ap.add_argument("--names", default="main", choices=["main", "alt"], help="other-person name list: main (the first training set's) or alt (24 other names, for --exclude runs)")
     args = ap.parse_args()
     load_env()
     cfg = json.loads((REPO / "synth/configs/judges.json").read_text(encoding="utf-8"))
@@ -194,9 +198,13 @@ def main():
 
     test = [json.loads(l) for l in Path(args.test).read_text(encoding="utf-8").splitlines() if l.strip()]
     test = [t for t in test if "id" in t]
+    for ex in args.exclude:     # earlier training pairs: kept apart like the test pairs (design section 26.2)
+        more = [json.loads(l) for l in Path(ex).read_text(encoding="utf-8").splitlines() if l.strip()]
+        test += [t for t in more if "id" in t]
+    names_pool = NAMES if args.names == "main" else NAMES_ALT
     test_names = sorted({t["third_party"]["name"] for t in test})
-    assert not set(test_names) & set(NAMES), "a training name is a test name"
-    all_names = NAMES + test_names
+    assert not set(test_names) & set(names_pool), "a training name is an excluded name: %s" % sorted(set(test_names) & set(names_pool))
+    all_names = names_pool + test_names
     seen = set()
     for t in test:
         for x in list(t["lines"].values()) + list(t["replies"].values()):
@@ -247,7 +255,7 @@ def main():
         for t in batch:
             i = len(work["pairs"]) + len(spec) + rounds
             spec.append({"topic": t, "cue": "announced" if rnd.random() < args.announced else "recent", "kind": KINDS[i % len(KINDS)],
-                         "other person": {"name": rnd.choice(NAMES), "relation": rnd.choice(RELATIONS)}})
+                         "other person": {"name": rnd.choice(names_pool), "relation": rnd.choice(RELATIONS)}})
         used_ev = test_events + EXAMPLE_EVENTS + sorted({p["lines"]["ev_amb"] for p in work["pairs"]})
         prompt = (RULES + "\nalready used: " + json.dumps(used_ev, ensure_ascii=False) + "\n\nNow write the scripts for these. Answer with a JSON array of " +
                   str(len(spec)) + " objects in the same order, nothing else.\n" +
@@ -278,7 +286,7 @@ def main():
     n_lines = sum(len(p["lines"]) + len(p["replies"]) for p in pairs)
     cues = Counter(p["context_cue"] for p in pairs)
     head = {"_meta": {"version": Path(args.out).stem, "date": time.strftime("%Y-%m-%d"), "written_by": j["model"], "script": "synth/scripts/gen_context_pairs.py",
-                      "design": "design/dialogue_test.md section 25", "seed": args.seed, "temperature": args.temperature, "excluded": str(args.test),
+                      "design": "design/dialogue_test.md section 25", "seed": args.seed, "temperature": args.temperature, "excluded": [str(args.test)] + list(args.exclude), "names": args.names,
                       "n_pairs": len(pairs), "n_tts_lines": n_lines, "cues": dict(cues),
                       "arms": {"ctx_me": "context A: the second line says the next question is for the assistant", "ctx_other": "context B: it is for the other person"},
                       "note": "training pairs; no topic, sentence or other-person name shared with the test pairs; checked mechanically, not read one by one"}}

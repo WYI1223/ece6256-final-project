@@ -118,16 +118,18 @@ PY
 fi
 if [ "$TAG" = "1" ]; then
   [ -n "$TAG_IDS" ] || { echo "TAG=1 needs TAG_IDS=<me>,<other>" >&2; exit 3; }
-  python - "$TRAIN" <<'PY' || { echo "TAG=1 needs a 'tag' in every sample's json: synth/scripts/add_tag_frames.py writes the tagged copy of the set" >&2; exit 3; }
+  python - "$TRAIN" <<'PY' || { echo "TAG=1 needs a 'tag' in every sample's json (except in sources whose samples have no event: the no-event samples of design section 26.1, json 'clean'): synth/scripts/add_tag_frames.py writes the tagged copy of the set" >&2; exit 3; }
 import json, os, sys
-n = m = 0
+n = m = c = 0
 for src in sys.argv[1].split(","):
     for line in open(src.partition(":")[0]):
         if line.strip():
             n += 1
-            m += "tag" in json.load(open(os.path.splitext(json.loads(line)["path"])[0] + ".json"))
-print(f"== tag frames in the alignment json: {m} of {n} samples", file=sys.stderr)
-sys.exit(0 if m == n and n else 3)
+            js = json.load(open(os.path.splitext(json.loads(line)["path"])[0] + ".json"))
+            m += "tag" in js
+            c += "tag" not in js and "clean" in js and js.get("event") is None
+print(f"== tag frames in the alignment json: {m} of {n} samples ({c} no-event samples without a tag)", file=sys.stderr)
+sys.exit(0 if m + c == n and m else 3)
 PY
 fi
 sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g; s#__RES_W__#$RES_W#g; s#__RES_K__#$RES_K#g" \
