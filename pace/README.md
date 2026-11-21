@@ -1211,7 +1211,20 @@ unchanged). Smokes: job 7204767 (2 pairs, 10 min 56 s: TTS of 10 lines 403 s wit
 (3 pairs, 5 min 07 s; `results/dialogue/ambiguity_v0/smoke3/`, json pack `p13_smoke_json.tar` for the judge prompt): in all ten clips
 the event came 0.64 s after Moshi fell quiet (no cap, no missing answer), and base Moshi answered it in both contexts (speech between
 the second line and the event 0.9 s in ctx_me, 2.8 s in ctx_other, where it talked when the other person began in 2 of 3). The tagged
-adapter `lora_dlg_listen_tag_s0_7176059` (checkpoint 2000) was restored to ICE from the local archive (md5 verified).
+adapter `lora_dlg_listen_tag_s0_7176059` (checkpoint 2000) was restored to ICE from the local archive (md5 verified). Full runs
+(18:34–19:13): base, job 7205250, 22 min 48 s (TTS of the remaining 185 lines 356 s, layout of 80 clips 5 s, Moshi 826 s with the
+layer-16 dump `data/probe_ambig/base`), and the tagged adapter, job 7205251, 14 min 39 s (`runs/moshi_ambig_v0_default` and
+`..._tag_lora_listen_tag`; checks in `results/dialogue/ambiguity_v0/{base,listen_tag}/`; packs `moshi_ambig_v0_base_json.tar`,
+`moshi_ambig_v0_listen_tag_json.tar`). All 80 + 80 clips valid; the event came after Moshi's 0.64 s quiet in 39 / 38 (base) and
+37 / 39 (adapter) clips per arm, the cap in 2 + 1, no answer to line 2 in 1 + 3; before the event the adapter was quiet a median 3.9 s
+in ctx_other (base 0.6 s). Proxies before the judge (`ambiguity_readings.py`, `readings_proxy.md`; speech of 0.5 s or more in the 10 s
+after the event): base answered the event in 90% of ctx_me and 82% of ctx_other clips (+8 [−5, +20]; the 32 recent-addressee pairs
++12 [+3, +25], the 8 announced −12), the adapter in 60% / 68% (−8 [−25, +10]); while the other person was addressed and answering,
+base spoke in 85% of ctx_other clips, the adapter in 70%. Tag P(me) at the event's end: paired share of pairs with ctx_me above
+ctx_other 0.29 [0.16, 0.42] (medians 0.018 vs 0.235: the tag leans "for me" after the other person has spoken, the opposite of the
+context). Frozen layer-16 probe on base (`probe_scores_base.csv`): ctx_me vs ctx_other AUC 0.616, paired share 0.55 [0.40, 0.70]
+(recent 0.62 [0.44, 0.78], announced 0.25). By section 22's lines neither tag nor probe reads the context (lower bounds below 0.5);
+the behaviour reading waits for the judge (prompt v2, the coordinator).
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
