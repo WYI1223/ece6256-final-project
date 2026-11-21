@@ -1224,7 +1224,17 @@ base spoke in 85% of ctx_other clips, the adapter in 70%. Tag P(me) at the event
 ctx_other 0.29 [0.16, 0.42] (medians 0.018 vs 0.235: the tag leans "for me" after the other person has spoken, the opposite of the
 context). Frozen layer-16 probe on base (`probe_scores_base.csv`): ctx_me vs ctx_other AUC 0.616, paired share 0.55 [0.40, 0.70]
 (recent 0.62 [0.44, 0.78], announced 0.25). By section 22's lines neither tag nor probe reads the context (lower bounds below 0.5);
-the behaviour reading waits for the judge (prompt v2, the coordinator).
+the behaviour reading waits for the judge (prompt v2, the coordinator). Judged (coordinator, prompt v2, DeepSeek + MiMo one pass each,
+320 calls; `ambiguity_v0/labels/{base,listen_tag}/`; design 22.1; `ambiguity_readings.py` with the judges' mean vote, paired over
+the 40 pairs, bootstrap seed 42 × 10,000, `readings.md`, numbers agreeing with the coordinator's own): the event answered in
+ctx_me / ctx_other, base 91% / 72%, +19 [+6, +33] (recent-addressee pairs +20 [+6, +36], announced +12 [−25, +50]); the tagged
+adapter 62% / 57%, +5 [−12, +24] (recent −2, announced +31 [+6, +62]); adapter minus base −13.8 [−38.8, +10.0]. Line 2 taken when it
+was for the other person: base answered it in 60% of ctx_other clips against 86% in ctx_me (+26 [+12, +40]), the adapter 39% vs 64%
+(+25 [+9, +40]). Probe paired share 0.55 [0.40, 0.70]; tag P(me) paired share 0.29 [0.16, 0.42] at the line's last frame, 0.38
+[0.23, 0.53] with the peak over ±3 frames (the tag fired in only 23 / 40 clips per context). By section 22's lines: base's
+behaviour crosses the line ("the context was used"), by 19 points only, and it still answers 72% of the events meant for the other
+person; probe and tag do not read the context; the adapter does not show the effect. Not "the model cannot use the context", not
+"base already can": a small, real behavioural effect that neither the readable direction nor the trained tag carries.
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
