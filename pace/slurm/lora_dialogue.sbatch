@@ -17,6 +17,12 @@
 #   resume-frame text weight (design/roadmap.md A; pace/patches/moshi_finetune_resume_weights.py): RES_W = text-loss weight of the first
 #   RES_K (6) frames from each sample's listen.resume_s (the rearranged set only), e.g. NAME=lora_dlg_listen_tag_w1 TAG=1 TAG_IDS=1019,850
 #   TAG_W=5 RES_W=5 RES_K=6 FW_OUT=0.1 TRAIN="<train_dlg_v1_listen lists>" sbatch ...; the log reads resume_prob_int / resume_prob_st.
+#   DPO stage (design section 27.2; pace/patches/moshi_finetune_dpo.py): INIT_LORA=<stage-1 lora.safetensors> DPO=1 with the lists of
+#   synth/scripts/build_dpo_pairs.py (rows carry "neg"); DPO_BETA (0.1), DPO_FRAMES (25), DPO_W (1.0; 0 = the SFT-only control on the
+#   same sampling, no second forward), SFT_W (1.0), DPO_REF=<dpo_ref.json> (empty with DPO_W > 0: the reference pass alone, the job
+#   writes <run>/dpo_ref.json and stops; STEPS=1 then). E.g. the reference pass: NAME=lora_dlg_dpo_ref INIT_LORA=$L DPO=1 STEPS=1 TAG=1
+#   TAG_IDS=1019,850 TAG_W=5 FW_OUT=0.1 TRAIN="<dpo int list>:1,<dpo st list>:1" sbatch -t 01:00:00 ...; training: NAME=lora_dlg_dpo_nall
+#   INIT_LORA=$L DPO=1 DPO_REF=<run>/dpo_ref.json STEPS=1000 CKPT_FREQ=1000 ...; control: NAME=lora_dlg_sft2_nall INIT_LORA=$L DPO=1 DPO_W=0 ...
 # Env: TRAIN (required; one jsonl, or a comma-separated list of <jsonl>[:<weight>] sources the way moshi-finetune's train_data takes
 # them: every source shuffled per epoch on its own, each sample drawn from a source with probability weight / sum; PAIRS=true takes
 # one source), NAME, PAIRS (true | false; true applies pace/patches/moshi_finetune_pairs.py to the moshi-finetune checkout
@@ -46,10 +52,13 @@ STEPS=${STEPS:-2000}; BATCH=${BATCH:-4}; DUR=${DUR:-60}; LR=${LR:-2e-6}; SEED=${
 FW_OUT=${FW_OUT:-1}; FW_PRE=${FW_PRE:-1.0}; FW_POST=${FW_POST:-5.0}
 TAG=${TAG:-0}; TAG_W=${TAG_W:-1.0}; TAG_IDS=${TAG_IDS:-}
 RES_W=${RES_W:-1.0}; RES_K=${RES_K:-6}
+DPO=${DPO:-0}; DPO_BETA=${DPO_BETA:-0.1}; DPO_FRAMES=${DPO_FRAMES:-25}; DPO_W=${DPO_W:-1.0}; SFT_W=${SFT_W:-1.0}; DPO_REF=${DPO_REF:-}; INIT_LORA=${INIT_LORA:-}
+DPO_BOOL=false; [ "$DPO" = "1" ] && DPO_BOOL=true
+INIT_LORA_Y=null; [ -n "$INIT_LORA" ] && { [ -f "$INIT_LORA" ] || { echo "INIT_LORA=$INIT_LORA is not a file" >&2; exit 2; }; INIT_LORA_Y="'$INIT_LORA'"; }
 TAG_BOOL=false; [ "$TAG" = "1" ] && TAG_BOOL=true
 DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
 
-echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR FW_OUT=$FW_OUT FW_PRE=$FW_PRE FW_POST=$FW_POST TAG=$TAG TAG_W=$TAG_W TAG_IDS=$TAG_IDS RES_W=$RES_W RES_K=$RES_K"
+echo "== node: $(hostname)  job: $SLURM_JOB_ID  $(date)  NAME=$NAME PAIRS=$PAIRS STEPS=$STEPS BATCH=$BATCH DUR=$DUR FW_OUT=$FW_OUT FW_PRE=$FW_PRE FW_POST=$FW_POST TAG=$TAG TAG_W=$TAG_W TAG_IDS=$TAG_IDS RES_W=$RES_W RES_K=$RES_K DPO=$DPO DPO_BETA=$DPO_BETA DPO_FRAMES=$DPO_FRAMES DPO_W=$DPO_W SFT_W=$SFT_W DPO_REF=${DPO_REF:-none} INIT_LORA=${INIT_LORA:-none}"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 echo "== train: $TRAIN"
 if [ "$PAIRS" = "true" ]; then
@@ -74,6 +83,11 @@ fi
 if ! grep -q "resume_weight: float" "$W/moshi-finetune/finetune/data/args.py"; then
   echo "== applying pace/patches/moshi_finetune_resume_weights.py to $W/moshi-finetune"
   python "$W/pace/patches/moshi_finetune_resume_weights.py" "$W/moshi-finetune"
+fi
+# the DPO patch keeps the stock behaviour at dpo false (and lora.init_from null), applied once and stays (the config keys need it)
+if ! grep -q "dpo_beta: float" "$W/moshi-finetune/finetune/data/args.py"; then
+  echo "== applying pace/patches/moshi_finetune_dpo.py to $W/moshi-finetune"
+  python "$W/pace/patches/moshi_finetune_dpo.py" "$W/moshi-finetune"
 fi
 RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
 CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
@@ -132,7 +146,7 @@ print(f"== tag frames in the alignment json: {m} of {n} samples ({c} no-event sa
 sys.exit(0 if m + c == n and m else 3)
 PY
 fi
-sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g; s#__RES_W__#$RES_W#g; s#__RES_K__#$RES_K#g" \
+sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g; s#__RES_W__#$RES_W#g; s#__RES_K__#$RES_K#g; s#__DPO__#$DPO_BOOL#g; s#__DPO_BETA__#$DPO_BETA#g; s#__DPO_FRAMES__#$DPO_FRAMES#g; s#__DPO_W__#$DPO_W#g; s#__SFT_W__#$SFT_W#g; s#__DPO_REF__#$DPO_REF#g; s#__INIT_LORA__#$INIT_LORA_Y#g" \
     "$W/pace/configs/lora_dialogue.template.yaml" > "$CFG"
 echo "== config: $CFG"; cat "$CFG"
 

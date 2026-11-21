@@ -25,6 +25,15 @@ data:
   # sample's listen.resume_s weigh resume_weight in the text loss (1.0 = off; lora_dialogue.sbatch: RES_W, RES_K)
   resume_weight: __RES_W__
   resume_frames: __RES_K__
+  # DPO stage (pace/patches/moshi_finetune_dpo.py, design section 27.2): rows carry "neg"; loss = dpo_sft_weight * SFT(preferred) +
+  # dpo_weight * DPO over text frames [tag, tag + dpo_frames); dpo_ref = reference log-prob json (empty with dpo_weight > 0: the
+  # reference pass, written to the run dir, no training) (lora_dialogue.sbatch: DPO, DPO_BETA, DPO_FRAMES, DPO_W, SFT_W, DPO_REF)
+  dpo: __DPO__
+  dpo_beta: __DPO_BETA__
+  dpo_frames: __DPO_FRAMES__
+  dpo_weight: __DPO_W__
+  dpo_sft_weight: __SFT_W__
+  dpo_ref: '__DPO_REF__'
 
 moshi_paths:
   hf_repo_id: "kyutai/moshiko-pytorch-bf16"
@@ -35,6 +44,7 @@ lora:
   rank: 128
   scaling: 2.
   ft_embed: false
+  init_from: __INIT_LORA__   # a lora.safetensors to start from (lora_dialogue.sbatch: INIT_LORA), null = fresh
 
 first_codebook_weight_multiplier: 100.
 text_padding_weight: .5
