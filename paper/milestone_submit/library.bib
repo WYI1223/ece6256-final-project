@@ -1,0 +1,644 @@
+% ECE 6256 final project: literature library, built 2026-11-12.
+% Entries already in ../proposal/proposal.bib are NOT repeated here; use those keys as they are:
+%   defossez2024moshi, roy2026personaplex, lin2025fdb15, wang2026humdial, xiong2026msibench, lu2026survey,
+%   zhong2026iraf, chen2025fireredchat, ohashi2026alignment, wang2024freezeomni.
+% Verification level per entry is in README.md (this folder). Titles and author lists were copied from the
+% fetched arXiv / ACL Anthology / ISCA / Crossref / conference pages. Lines marked "% CHECK" need a second look
+% before the entry is cited.
+
+% ---------------------------------------------------------------- 1. clarification, confirmation, grounding
+
+@article{siegert2021admitting,
+  title   = {Admitting the addressee detection faultiness of voice assistants to improve the activation performance using a continuous learning framework},
+  author  = {Siegert, Ingo and Wei{\ss}kirchen, Norman and Kr{\"u}ger, Julia and Akhtiamov, Oleg and Wendemuth, Andreas},
+  journal = {Cognitive Systems Research},
+  volume  = {70},
+  pages   = {65--79},
+  year    = {2021},
+  doi     = {10.1016/j.cogsys.2021.07.005}
+}
+% CHECK siegert2021admitting: bibliographic record only (Crossref); abstract not read from the publisher page.
+
+@article{rudovic2024ddsd,
+  title   = {Device-Directed Speech Detection for Follow-up Conversations Using Large Language Models},
+  author  = {Rudovic, Ognjen and Dighe, Pranay and Su, Yi and Garg, Vineet and Dharur, Sameer and Niu, Xiaochuan and Abdelaziz, Ahmed H. and Adya, Saurabh and Tewfik, Ahmed},
+  journal = {arXiv preprint arXiv:2411.00023},
+  year    = {2024}
+}
+
+@article{peng2026proactive,
+  title   = {Proactive for Uncertainty: Cause-Aware Error Diagnosis and Interactive Clarification for Spoken Dialogue Systems},
+  author  = {Peng, Yizhou and Ma, Ziyang and Liu, Changsong and Chao, Yi-Wen and Chen, Xie and Chng, Eng Siong},
+  journal = {arXiv preprint arXiv:2605.25404},
+  year    = {2026},
+  note    = {Findings of EMNLP 2026}
+}
+
+@inproceedings{huang2026pardon,
+  title     = {Pardon? Evaluating Conversational Repair in Large Audio-Language Models},
+  author    = {Huang, Shuanghong and Xu, Jinlei and Zhou, Youchao and Zhou, Yanghao and Zhao, Xuan and Feng, Chong and Zhang, Wenxuan},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
+  pages     = {19528--19541},
+  year      = {2026}
+}
+
+@article{zhang2023clarify,
+  title   = {Clarify When Necessary: Resolving Ambiguity Through Interaction with {LM}s},
+  author  = {Zhang, Michael J.Q. and Choi, Eunsol},
+  journal = {arXiv preprint arXiv:2311.09469},
+  year    = {2023}
+}
+
+@inproceedings{shaikh2024grounding,
+  title     = {Grounding Gaps in Language Model Generations},
+  author    = {Shaikh, Omar and Gligori{\'c}, Kristina and Khetan, Ashna and Gerstgrasser, Matthias and Yang, Diyi and Jurafsky, Dan},
+  booktitle = {Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics},
+  year      = {2024},
+  note      = {arXiv:2311.09144}
+}
+
+@inproceedings{zhang2024clamber,
+  title     = {{CLAMBER}: A Benchmark of Identifying and Clarifying Ambiguous Information Needs in Large Language Models},
+  author    = {Zhang, Tong and Qin, Peixin and Deng, Yang and Huang, Chen and Lei, Wenqiang and Liu, Junhong and Jin, Dingnan and Liang, Hongru and Chua, Tat-Seng},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics},
+  year      = {2024},
+  note      = {arXiv:2405.12063}
+}
+
+@article{gan2024clarqllm,
+  title   = {{ClarQ-LLM}: A Benchmark for Models Clarifying and Requesting Information in Task-Oriented Dialog},
+  author  = {Gan, Yujian and Li, Changling and Xie, Jinxia and Wen, Luou and Purver, Matthew and Poesio, Massimo},
+  journal = {arXiv preprint arXiv:2409.06097},
+  year    = {2024}
+}
+
+@incollection{clark1991grounding,
+  title     = {Grounding in communication},
+  author    = {Clark, Herbert H. and Brennan, Susan E.},
+  booktitle = {Perspectives on Socially Shared Cognition},
+  publisher = {American Psychological Association},
+  pages     = {127--149},
+  year      = {1991},
+  doi       = {10.1037/10096-006}
+}
+
+@article{clark1989contributing,
+  title   = {Contributing to Discourse},
+  author  = {Clark, Herbert H. and Schaefer, Edward F.},
+  journal = {Cognitive Science},
+  volume  = {13},
+  number  = {2},
+  pages   = {259--294},
+  year    = {1989},
+  doi     = {10.1207/s15516709cog1302_7}
+}
+
+@inproceedings{purver2001means,
+  title     = {On the Means for Clarification in Dialogue},
+  author    = {Purver, Matthew and Ginzburg, Jonathan and Healey, Patrick},
+  booktitle = {Proceedings of the Second {SIGdial} Workshop on Discourse and Dialogue},
+  year      = {2001}
+}
+
+@article{williams2007pomdp,
+  title   = {Partially observable {M}arkov decision processes for spoken dialog systems},
+  author  = {Williams, Jason D. and Young, Steve},
+  journal = {Computer Speech \& Language},
+  volume  = {21},
+  number  = {2},
+  pages   = {393--422},
+  year    = {2007},
+  doi     = {10.1016/j.csl.2006.06.008}
+}
+
+@article{young2013pomdp,
+  title   = {{POMDP}-Based Statistical Spoken Dialog Systems: A Review},
+  author  = {Young, Steve and Ga{\v{s}}i{\'c}, Milica and Thomson, Blaise and Williams, Jason D.},
+  journal = {Proceedings of the IEEE},
+  volume  = {101},
+  number  = {5},
+  pages   = {1160--1179},
+  year    = {2013},
+  doi     = {10.1109/JPROC.2012.2225812}
+}
+
+@inproceedings{bohus2005sorry,
+  title     = {Sorry, {I} Didn't Catch That! - An Investigation of Non-understanding Errors and Recovery Strategies},
+  author    = {Bohus, Dan and Rudnicky, Alexander I.},
+  booktitle = {Proceedings of the 6th {SIGdial} Workshop on Discourse and Dialogue},
+  pages     = {128--143},
+  year      = {2005}
+}
+
+@article{tang2026instructfd,
+  title   = {{Instruct-FD}: Can Your Full-Duplex Speech System Follow Turn-Taking Instructions?},
+  author  = {Tang, Yuzhi and Ma, Wentao and Zhao, Xiling and Salimi, Ahmad and Moridani, Sepehr Harfi and Shen, Dongming and Wang, Jixuan and Abdulrazzag, Abdulrahman and Aubry, Murdock and Chen, Yu-Hua and Lee, Daniel and Lee, Jaewon and Mackey, Jonah and Meng, Silin and Stranges, Nicholas and Xiong, Chenxu and Yu, Hao and Zhu, Yi and Li, Mu and Smola, Alex},
+  journal = {arXiv preprint arXiv:2607.20460},
+  year    = {2026}
+}
+% CHECK tang2026instructfd: the abs page shows v1 dated 15 May 2026 under a 2607 identifier; per-system adherence
+% figures (Moshi 21.1%, PersonaPlex 47.0%, human 89.6%) are from the full text, the abstract gives only 64.4%.
+
+@article{peng2026floor,
+  title   = {Full-Duplex Speech Models Take the Floor When Asked, Not When Needed},
+  author  = {Peng, Linkai and Nuchged, Baorian and Fu, Kaiqi and Yao, Yuyang},
+  journal = {arXiv preprint arXiv:2609.19596},
+  year    = {2026}
+}
+
+% ---------------------------------------------------------------- 2. addressee / device-directed speech detection
+
+@inproceedings{shriberg2012listen,
+  title     = {Learning when to listen: detecting system-addressed speech in human-human-computer dialog},
+  author    = {Shriberg, Elizabeth and Stolcke, Andreas and Hakkani-T{\"u}r, Dilek and Heck, Larry},
+  booktitle = {Proceedings of Interspeech 2012},
+  pages     = {334--337},
+  year      = {2012},
+  doi       = {10.21437/Interspeech.2012-83}
+}
+
+@inproceedings{shriberg2013style,
+  title     = {Addressee detection for dialog systems using temporal and spectral dimensions of speaking style},
+  author    = {Shriberg, Elizabeth and Stolcke, Andreas and Ravuri, Suman},
+  booktitle = {Proceedings of Interspeech 2013},
+  pages     = {2559--2563},
+  year      = {2013},
+  doi       = {10.21437/Interspeech.2013-576}
+}
+
+@inproceedings{mallidi2018ddud,
+  title     = {Device-directed Utterance Detection},
+  author    = {Mallidi, Sri Harish and Maas, Roland and Goehner, Kyle and Rastrow, Ariya and Matsoukas, Spyros and Hoffmeister, Bj{\"o}rn},
+  booktitle = {Proceedings of Interspeech 2018},
+  year      = {2018},
+  note      = {arXiv:1808.02504}
+}
+
+@article{wagner2024multimodal,
+  title   = {A Multimodal Approach to Device-Directed Speech Detection with Large Language Models},
+  author  = {Wagner, Dominik and Churchill, Alexander and Sigtia, Siddharth and Georgiou, Panayiotis and Mirsamadi, Matt and Mishra, Aarshee and Marchi, Erik},
+  journal = {arXiv preprint arXiv:2403.14438},
+  year    = {2024}
+}
+
+@article{cohn2021alexa,
+  title   = {Prosodic Differences in Human- and {Alexa}-Directed Speech, but Similar Local Intelligibility Adjustments},
+  author  = {Cohn, Michelle and Zellou, Georgia},
+  journal = {Frontiers in Communication},
+  volume  = {6},
+  year    = {2021},
+  doi     = {10.3389/fcomm.2021.675704}
+}
+
+@article{kim2026sas,
+  title   = {Selective Attention System ({SAS}): Device-Addressed Speech Detection for Real-Time On-Device Voice {AI}},
+  author  = {Kim, David Joohun and Anjum, Daniyal and Banerjee, Bonny and Abbasi, Omar},
+  journal = {arXiv preprint arXiv:2604.08412},
+  year    = {2026}
+}
+
+@article{fukuda2026meetings,
+  title   = {Evaluating Large Language Models Abilities for Addressee, Turn-change, and Next Speaker Prediction in Meetings},
+  author  = {Fukuda, Ryo and Kano, Takatomo and Arora, Siddhant and Delcroix, Marc and Tawara, Naohiro and Ogawa, Atsunori and Chiba, Yuya and Ando, Atsushi and Chen, William and Watanabe, Shinji},
+  journal = {arXiv preprint arXiv:2606.17542},
+  year    = {2026},
+  note    = {Accepted to Interspeech 2026}
+}
+
+@inproceedings{jovanovic2006addressee,
+  title     = {Addressee Identification in Face-to-Face Meetings},
+  author    = {Jovanovic, Natasa and op den Akker, Rieks and Nijholt, Anton},
+  booktitle = {Proceedings of the 11th Conference of the European Chapter of the Association for Computational Linguistics},
+  pages     = {169--176},
+  year      = {2006}
+}
+
+@article{inoue2025addressee,
+  title   = {An {LLM} Benchmark for Addressee Recognition in Multi-modal Multi-party Dialogue},
+  author  = {Inoue, Koji and Lala, Divesh and Elmers, Mikey and Ochi, Keiko and Kawahara, Tatsuya},
+  journal = {arXiv preprint arXiv:2501.16643},
+  year    = {2025},
+  note    = {IWSDS 2025}
+}
+
+@article{mori2026address,
+  title   = {On the Structure of Address in Multi-Party Dialogue: From Discrete Labels to Continuous Levels},
+  author  = {Mori, Taiga and Inoue, Koji and Lala, Divesh and Kawahara, Tatsuya},
+  journal = {arXiv preprint arXiv:2607.15648},
+  year    = {2026}
+}
+
+@article{chen2026hithink,
+  title   = {{HiThink Turn}: An Intent-Aware Turn-Taking Control Module for Full-Duplex Dialogue},
+  author  = {Chen, Feiyang and Yang, Wenhan and Wang, Bohan and Gao, Xinjian and Zhang, Rongjunchen and Wang, Jun and Hu, Xinhui},
+  journal = {arXiv preprint arXiv:2609.34096},
+  year    = {2026}
+}
+
+@article{wang2026pitch,
+  title   = {When Should {AI} Chime In? Benchmarking Timely Contribution of Proactive Agents in Multi-Party Chat},
+  author  = {Wang, Ruotong and Yu, Brian S. and Zhou, Xinyi and Chang, Joseph Chee and Siangliulue, Pao and Bragg, Jonathan and Jiang, Liwei and Zhang, Amy X.},
+  journal = {arXiv preprint arXiv:2610.25896},
+  year    = {2026}
+}
+
+% ---------------------------------------------------------------- 3. multi-party benchmarks and systems
+
+@article{ma2026duplexmpe,
+  title   = {{Duplex-MPE}: Benchmarking Multi-Party Interaction in Full-Duplex Dialogue},
+  author  = {Ma, Chengqian and Feng, Wenhao and Jin, Weixuan and Dai, Gaole and Xie, Tianyu and Ma, Yuexiao and Kang, Zhaolu and Zhao, Xiangyu and Zheng, Xiawu and Chao, Fei},
+  journal = {arXiv preprint arXiv:2609.31948},
+  year    = {2026}
+}
+
+@article{shih2026mpbench,
+  title   = {{MP-Bench}: Evaluating Voice Agents as a Multiparty Conversation Participant},
+  author  = {Shih, Yi-Jen and Kuan, Shih-Yun Shan and Lin, Guan-Ting and Chang, Kai-Wei and Arora, Siddhant and Yang, Shu-wen and Mohamed, Abdelrahman and Watanabe, Shinji and Lee, Hung-yi and Harwath, David},
+  journal = {arXiv preprint arXiv:2609.13076},
+  year    = {2026},
+  note    = {Accepted to Findings of EMNLP 2026}
+}
+
+@inproceedings{liu2026lychee,
+  title     = {Hierarchical Acoustic-Semantic Modeling: Modality Separation and Semantic Coherence for Full-Duplex {SLM}s},
+  author    = {Liu, Zhenyu and Zhang, Xuanyu and Li, Yunxin and Teng, Qixun and Jiang, Shenyuan and Chen, Haolan and Zhao, Mingjun and Meng, Fanbo and Xu, Yu and He, Yancheng and Hu, Baotian and Li, Haizhou and Zhang, Min},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics},
+  pages     = {9264--9280},
+  year      = {2026},
+  note      = {arXiv:2607.06540}
+}
+
+% ---------------------------------------------------------------- 4. full-duplex models, turn-taking, training
+
+@article{chen2025survey,
+  title   = {From Turn-Taking to Synchronous Dialogue: A Survey of Full-Duplex Spoken Language Models},
+  author  = {Chen, Yuxuan and Yu, Haoyuan},
+  journal = {arXiv preprint arXiv:2509.14515},
+  year    = {2025}
+}
+
+@article{nguyen2022dgslm,
+  title   = {Generative Spoken Dialogue Language Modeling},
+  author  = {Nguyen, Tu Anh and Kharitonov, Eugene and Copet, Jade and Adi, Yossi and Hsu, Wei-Ning and Elkahky, Ali and Tomasello, Paden and Algayres, Robin and Sagot, Benoit and Mohamed, Abdelrahman and Dupoux, Emmanuel},
+  journal = {arXiv preprint arXiv:2203.16502},
+  year    = {2022}
+}
+% CHECK nguyen2022dgslm: the TACL venue was not confirmed from a fetched page.
+
+@article{chen2025minmo,
+  title   = {{MinMo}: A Multimodal Large Language Model for Seamless Voice Interaction},
+  author  = {Chen, Qian and Chen, Yafeng and Chen, Yanni and Chen, Mengzhe and Chen, Yingda and Deng, Chong and Du, Zhihao and Gao, Ruize and Gao, Changfeng and Gao, Zhifu and Li, Yabin and Lv, Xiang and Liu, Jiaqing and Luo, Haoneng and Ma, Bin and Ni, Chongjia and Shi, Xian and Tang, Jialong and Wang, Hui and Wang, Hao and Wang, Wen and Wang, Yuxuan and Xu, Yunlan and Yu, Fan and Yan, Zhijie and Yang, Yexin and Yang, Baosong and Yang, Xian and Yang, Guanrou and Zhao, Tianyu and Zhang, Qinglin and Zhang, Shiliang and Zhao, Nan and Zhang, Pei and Zhang, Chong and Zhou, Jinren},
+  journal = {arXiv preprint arXiv:2501.06282},
+  year    = {2025}
+}
+
+@article{yu2025salmonn,
+  title   = {{SALMONN-omni}: A Standalone Speech {LLM} without Codec Injection for Full-duplex Conversation},
+  author  = {Yu, Wenyi and Wang, Siyin and Yang, Xiaoyu and Chen, Xianzhao and Tian, Xiaohai and Zhang, Jun and Sun, Guangzhi and Lu, Lu and Wang, Yuxuan and Zhang, Chao},
+  journal = {arXiv preprint arXiv:2505.17060},
+  year    = {2025}
+}
+
+@article{stivers2009universals,
+  title   = {Universals and cultural variation in turn-taking in conversation},
+  author  = {Stivers, Tanya and Enfield, N. J. and Brown, Penelope and Englert, Christina and Hayashi, Makoto and Heinemann, Trine and Hoymann, Gertie and Rossano, Federico and de Ruiter, Jan Peter and Yoon, Kyung-Eun and Levinson, Stephen C.},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {106},
+  number  = {26},
+  pages   = {10587--10592},
+  year    = {2009},
+  doi     = {10.1073/pnas.0903616106}
+}
+
+@article{levinson2015timing,
+  title   = {Timing in turn-taking and its implications for processing models of language},
+  author  = {Levinson, Stephen C. and Torreira, Francisco},
+  journal = {Frontiers in Psychology},
+  volume  = {6},
+  year    = {2015},
+  doi     = {10.3389/fpsyg.2015.00731}
+}
+
+@article{schlangen2011iu,
+  title   = {A General, Abstract Model of Incremental Dialogue Processing},
+  author  = {Schlangen, David and Skantze, Gabriel},
+  journal = {Dialogue \& Discourse},
+  volume  = {2},
+  pages   = {83--111},
+  year    = {2011},
+  doi     = {10.5087/dad.2011.105}
+}
+
+@inproceedings{ekstedt2020turngpt,
+  title     = {{TurnGPT}: a Transformer-based Language Model for Predicting Turn-taking in Spoken Dialog},
+  author    = {Ekstedt, Erik and Skantze, Gabriel},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2020},
+  year      = {2020},
+  doi       = {10.18653/v1/2020.findings-emnlp.268}
+}
+
+@article{ekstedt2022vap,
+  title   = {Voice Activity Projection: Self-supervised Learning of Turn-taking Events},
+  author  = {Ekstedt, Erik and Skantze, Gabriel},
+  journal = {arXiv preprint arXiv:2205.09812},
+  year    = {2022}
+}
+% CHECK ekstedt2022vap: Interspeech 2022 venue not confirmed from a fetched ISCA page.
+
+@article{skantze2025hri,
+  title   = {Applying General Turn-taking Models to Conversational Human-Robot Interaction},
+  author  = {Skantze, Gabriel and Irfan, Bahar},
+  journal = {arXiv preprint arXiv:2501.08946},
+  year    = {2025},
+  note    = {HRI 2025}
+}
+
+@inproceedings{ekstedt2022prosody,
+  title     = {How Much Does Prosody Help Turn-taking? Investigations using Voice Activity Projection Models},
+  author    = {Ekstedt, Erik and Skantze, Gabriel},
+  booktitle = {Proceedings of the 23rd Annual Meeting of the Special Interest Group on Discourse and Dialogue},
+  pages     = {541--551},
+  year      = {2022},
+  doi       = {10.18653/v1/2022.sigdial-1.51}
+}
+
+@article{russell2026prosodic,
+  title   = {The Role of Prosodic and Lexical Cues in Turn-Taking with Self-Supervised Speech Representations},
+  author  = {{OConnor Russell}, Sam and Charuau, Delphine and Harte, Naomi},
+  journal = {arXiv preprint arXiv:2601.13835},
+  year    = {2026},
+  note    = {ICASSP 2026}
+}
+
+@article{lin2025fdb,
+  title   = {{Full-Duplex-Bench}: A Benchmark to Evaluate Full-duplex Spoken Dialogue Models on Turn-taking Capabilities},
+  author  = {Lin, Guan-Ting and Lian, Jiachen and Li, Tingle and Wang, Qirui and Anumanchipalli, Gopala and Liu, Alexander H. and Lee, Hung-yi},
+  journal = {arXiv preprint arXiv:2503.04721},
+  year    = {2025},
+  note    = {ASRU 2025}
+}
+
+@article{lin2025fdb2,
+  title   = {{Full-Duplex-Bench-v2}: A Multi-Turn Evaluation Framework for Duplex Dialogue Systems with an Automated Examiner},
+  author  = {Lin, Guan-Ting and Kuan, Shih-Yun Shan and Shi, Jiatong and Chang, Kai-Wei and Arora, Siddhant and Watanabe, Shinji and Lee, Hung-yi},
+  journal = {arXiv preprint arXiv:2510.07838},
+  year    = {2025},
+  note    = {ACL 2026}
+}
+
+@article{lin2026fdb3,
+  title   = {{Full-Duplex-Bench-v3}: Benchmarking Tool Use for Full-Duplex Voice Agents Under Real-World Disfluency},
+  author  = {Lin, Guan-Ting and Chen, Chen and Chen, Zhehuai and Lee, Hung-yi},
+  journal = {arXiv preprint arXiv:2604.04847},
+  year    = {2026}
+}
+
+@article{kim2026duplexgen,
+  title   = {{DuplexGen}: Adaptive Synthesis of Human-{AI} Turn-Taking Dialogues},
+  author  = {Kim, Takyoung and Kim, Kang-wook and Woo, Sang Hoon and Hirschberg, Julia and Kim, Gunhee and Hakkani-T{\"u}r, Dilek},
+  journal = {arXiv preprint arXiv:2607.26178},
+  year    = {2026},
+  note    = {EMNLP 2026}
+}
+
+@article{li2026duplexpo,
+  title   = {Decoupling Conversational Dynamics in Full-Duplex Spoken Models through Reinforcement Learning},
+  author  = {Li, Yuxin and Wu, Donghang and Lin, Guan-Ting and Lee, Hung-yi and Qin, Chengwei and Chen, Zhehuai and Chen, Chen},
+  journal = {arXiv preprint arXiv:2607.07148},
+  year    = {2026}
+}
+
+@article{hsiao2026aspirin,
+  title   = {{ASPIRin}: Action Space Projection for Interactivity-Optimized Reinforcement Learning in Full-Duplex Speech Language Models},
+  author  = {Hsiao, Chi-Yuan and Lu, Ke-Han and Fu, Yu-Kuan and Lin, Guan-Ting and Hung, Hsiao-Tsung and Lee, Hung-yi},
+  journal = {arXiv preprint arXiv:2604.10065},
+  year    = {2026}
+}
+
+@article{arora2026rlaif,
+  title   = {Optimizing Conversational Quality in Spoken Dialogue Systems with Reinforcement Learning from {AI} Feedback},
+  author  = {Arora, Siddhant and Tian, Jinchuan and Shi, Jiatong and Futami, Hayato and Kashiwagi, Yosuke and Tsunoo, Emiru and Watanabe, Shinji},
+  journal = {arXiv preprint arXiv:2601.19063},
+  year    = {2026}
+}
+
+@inproceedings{arora2025talkingturns,
+  title     = {Talking Turns: Benchmarking Audio Foundation Models on Turn-Taking Dynamics},
+  author    = {Arora, Siddhant and Lu, Zhiyun and Chiu, Chung-Cheng and Pang, Ruoming and Watanabe, Shinji},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2025},
+  note      = {arXiv:2503.01174}
+}
+
+% ---------------------------------------------------------------- 5. probing and internal representations
+
+@article{riera2026sync,
+  title   = {Synchronization and Turn-Taking in Full-Duplex Speech Dialogue Models},
+  author  = {Riera, Pablo and Brusco, Pablo and Kuo, Cristina and Sancinetti, Marcelo and Branavan, S.R.K.},
+  journal = {arXiv preprint arXiv:2605.20356},
+  year    = {2026}
+}
+
+@misc{udupa2026turnmoshi,
+  title        = {{TurnMoshi}: Pruning and Distillation of a Full-Duplex Model for Real-Time Turn-Taking},
+  author       = {Udupa, Sathvik and Bandekar, Jesuraj and Han, Jiangyu and Sedl{\'a}{\v{c}}ek, {\v{S}}imon and Szoke, Igor and Watanabe, Shinji and Schwarz, Petr and Burget, Luk{\'a}{\v{s}}},
+  howpublished = {NeurIPS 2026 Workshop on Real-Time Multimodal Conversational AI (poster), \url{https://neurips.cc/virtual/2026/166990}},
+  year         = {2026}
+}
+
+@article{zufle2026backchannel,
+  title   = {Controlling Backchannels in Streamable Full-duplex Models},
+  author  = {Z{\"u}fle, Maike and Pol{\'a}k, Peter and Eskimez, Sefik Emre and Niehues, Jan and Bell, Peter and Klejch, Ond{\v{r}}ej},
+  journal = {arXiv preprint arXiv:2609.29418},
+  year    = {2026}
+}
+
+@article{avsian2026latentim,
+  title   = {{Latent-IM}: Latent Interaction Management for Speech {LLM}s},
+  author  = {Avsian, Adar and Dokme, Atahan and Woo, Tony and Heck, Larry},
+  journal = {arXiv preprint arXiv:2607.26928},
+  year    = {2026}
+}
+
+@article{chang2026inertia,
+  title   = {Overcoming State Inertia in Full-Duplex Spoken Language Models via Activation Steering},
+  author  = {Chang, Cheng-Kuang and Chang, Kai-Wei and Liu, Alexander H. and Glass, James},
+  journal = {arXiv preprint arXiv:2606.11386},
+  year    = {2026}
+}
+
+@article{chen2026styletransfer,
+  title   = {Reference-Guided Turn-Taking Style Transfer for Full-Duplex Spoken Language Models},
+  author  = {Chen, Yuxuan and Xiao, Yang and Sun, Jack and Sun, Chak and Li, Brick and others},
+  journal = {arXiv preprint arXiv:2610.20763},
+  year    = {2026}
+}
+% CHECK chen2026styletransfer: sixth author's name was truncated on the fetched page; complete the list before citing.
+
+@article{kuzmin2026privacy,
+  title   = {Privacy-Preserving End-to-End Full-Duplex Speech Dialogue Models},
+  author  = {Kuzmin, Nikita and Zhong, Tao and Deng, Jiajun and Zhu, Yingke and Tsoi, Tristan and Cao, Tianxiang and Lui, Simon and Lee, Kong Aik and Chng, Eng Siong},
+  journal = {arXiv preprint arXiv:2603.08179},
+  year    = {2026}
+}
+
+% ---------------------------------------------------------------- 6. prosody and paralinguistics
+
+@inproceedings{chen2026listen,
+  title     = {Do Audio {LLM}s Really {LISTEN}, or Just Transcribe? Measuring Lexical vs. Acoustic Emotion Cues Reliance},
+  author    = {Chen, Jingyi and Guo, Zhimeng and Chun, Jiyun and Wang, Pichao and Perrault, Andrew and Elsner, Micha},
+  booktitle = {Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics},
+  pages     = {5848--5877},
+  year      = {2026},
+  doi       = {10.18653/v1/2026.eacl-long.274}
+}
+
+@article{pang2026voxparadox,
+  title   = {Do Audio {LLM}s Listen or Read? Analyzing and Mitigating Paralinguistic Failures with {VoxParadox}},
+  author  = {Pang, Jiacheng and Chaubey, Ashutosh and Soleymani, Mohammad},
+  journal = {arXiv preprint arXiv:2605.27772},
+  year    = {2026},
+  note    = {ICML 2026}
+}
+
+@article{yosha2025stresstest,
+  title   = {{StressTest}: Can {YOUR} Speech {LM} Handle the Stress?},
+  author  = {Yosha, Iddo and Maimon, Gallil and Adi, Yossi},
+  journal = {arXiv preprint arXiv:2505.22765},
+  year    = {2025}
+}
+
+@article{chen2026sarcasm,
+  title   = {When Models Hear What They Expect: Diagnosing Prosodic Heuristics in Multimodal Sarcasm Detection},
+  author  = {Chen, Yongjian and Wei, Pengfei and Sun, Yiqun and Li, Zhu and Hsieh, Lawrence B.},
+  journal = {arXiv preprint arXiv:2608.30204},
+  year    = {2026},
+  note    = {Findings of EMNLP 2026}
+}
+
+@article{yadavalli2025prosodytext,
+  title   = {What Do Prosody and Text Convey? Characterizing How Meaningful Information is Distributed Across Multiple Channels},
+  author  = {Yadavalli, Aditya and Pimentel, Tiago and Regev, Tamar I and Wilcox, Ethan and Warstadt, Alex},
+  journal = {arXiv preprint arXiv:2512.16832},
+  year    = {2025}
+}
+
+@inproceedings{lunsford2006addressee,
+  title     = {Human perception of intended addressee during computer-assisted meetings},
+  author    = {Lunsford, Rebecca and Oviatt, Sharon},
+  booktitle = {Proceedings of the 8th International Conference on Multimodal Interfaces},
+  pages     = {20--27},
+  year      = {2006},
+  doi       = {10.1145/1180995.1181002}
+}
+
+@article{shriberg1998prosody,
+  title   = {Can Prosody Aid the Automatic Classification of Dialog Acts in Conversational Speech?},
+  author  = {Shriberg, Elizabeth and Bates, Rebecca and Stolcke, Andreas and Taylor, Paul and Jurafsky, Daniel and Ries, Klaus and Coccaro, Noah and Martin, Rachel and Meteer, Marie and Van Ess-Dykema, Carol},
+  journal = {Language and Speech},
+  volume  = {41},
+  number  = {3--4},
+  pages   = {439--487},
+  year    = {1998}
+}
+% CHECK shriberg1998prosody: the fetched page lists authors by initial; first names here are expanded and should be confirmed.
+
+% ---------------------------------------------------------------- 7. synthetic-speech realism, modality gap
+
+@article{turetzky2026cast,
+  title   = {Knowing What to Stress: A Discourse-Conditioned Text-to-Speech Benchmark},
+  author  = {Turetzky, Arnon and Dekel, Avihu and Aronowitz, Hagai and Hoory, Ron and Adi, Yossi},
+  journal = {arXiv preprint arXiv:2604.10580},
+  year    = {2026}
+}
+
+@inproceedings{lau2023tts,
+  title     = {Synthesizing Speech Test Cases with Text-to-Speech? An Empirical Study on the False Alarms in Automated Speech Recognition Testing},
+  author    = {Lau, Julia Kaiwen and Kong, Kelvin Kai Wen and Yong, Julian Hao and Tan, Per Hoong and Yang, Zhou and Yong, Zi Qian and Low, Joshua Chern Wey and Chong, Chun Yong and Lim, Mei Kuan and Lo, David},
+  booktitle = {Proceedings of the 32nd ACM SIGSOFT International Symposium on Software Testing and Analysis},
+  year      = {2023},
+  note      = {arXiv:2305.17445}
+}
+
+@article{gosai2025multichallenge,
+  title   = {Audio {MultiChallenge}: A Multi-Turn Evaluation of Spoken Dialogue Systems on Natural Human Interaction},
+  author  = {Gosai, Advait and Vuong, Tyler and Tyagi, Utkarsh and Li, Steven and You, Wenjia and Bavare, Miheer and U{\c{c}}ar, Arda and Fang, Zhongwang and Jang, Brian and Liu, Bing and He, Yunzhong},
+  journal = {arXiv preprint arXiv:2512.14865},
+  year    = {2025}
+}
+
+@article{quintas2024synthetic,
+  title   = {Enhancing Synthetic Training Data for Speech Commands: From {ASR}-Based Filtering to Domain Adaptation in {SSL} Latent Space},
+  author  = {Quintas, Sebasti{\~a}o and Ferran{\'e}, Isabelle and Pellegrini, Thomas},
+  journal = {arXiv preprint arXiv:2409.12745},
+  year    = {2024}
+}
+% CHECK quintas2024synthetic: surnames come from the fetched page, first names do not; confirm them.
+
+@misc{bigbenchaudio2024,
+  title        = {Evaluating Audio Reasoning with {Big Bench Audio}},
+  author       = {Hill-Smith, Micah and Cameron, George},
+  howpublished = {Artificial Analysis, Hugging Face blog post, \url{https://huggingface.co/blog/big-bench-audio-release}},
+  year         = {2024},
+  note         = {Published 20 December 2024}
+}
+
+@article{chen2024voicebench,
+  title   = {{VoiceBench}: Benchmarking {LLM}-Based Voice Assistants},
+  author  = {Chen, Yiming and Yue, Xianghu and Zhang, Chen and Gao, Xiaoxue and Tan, Robby T. and Li, Haizhou},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume  = {14},
+  pages   = {378--398},
+  year    = {2026},
+  doi     = {10.1162/tacl.a.628}
+}
+
+@article{cuervo2025gap,
+  title   = {Closing the Gap Between Text and Speech Understanding in {LLM}s},
+  author  = {Cuervo, Santiago and Seto, Skyler and de Seyssel, Maureen and Bai, Richard He and Gu, Zijin and Likhomanenko, Tatiana and Jaitly, Navdeep and Aldeneh, Zakaria},
+  journal = {arXiv preprint arXiv:2510.13632},
+  year    = {2025}
+}
+
+% ---------------------------------------------------------------- 8. conversation without gaze
+
+@article{sellen1995remote,
+  title   = {Remote Conversations: The Effects of Mediating Talk With Technology},
+  author  = {Sellen, Abigail J.},
+  journal = {Human-Computer Interaction},
+  volume  = {10},
+  number  = {4},
+  pages   = {401--444},
+  year    = {1995},
+  doi     = {10.1207/s15327051hci1004_2}
+}
+
+@inproceedings{vertegaal2001gaze,
+  title     = {Eye Gaze Patterns in Conversations: There is More to Conversational Agents Than Meets the Eyes},
+  author    = {Vertegaal, Roel and Slagter, Robert and van der Veer, Gerrit C. and Nijholt, Anton},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems},
+  pages     = {301--308},
+  year      = {2001},
+  doi       = {10.1145/365024.365119}
+}
+% CHECK vertegaal2001gaze: the fetched record gives initials for the first two authors; first names are expanded here.
+
+@inproceedings{aoki2006party,
+  title     = {Where's the ``Party'' in ``Multi-Party''? Analyzing the Structure of Small-Group Sociable Talk},
+  author    = {Aoki, Paul M. and Szymanski, Margaret H. and Plurkowski, Luke and Thornton, James D. and Woodruff, Allison and Yi, Weilie},
+  booktitle = {Proceedings of the 2006 Conference on Computer Supported Cooperative Work},
+  pages     = {393--402},
+  year      = {2006},
+  doi       = {10.1145/1180875.1180934}
+}
+
+@article{lerner2003selecting,
+  title   = {Selecting next speaker: The context-sensitive operation of a context-free organization},
+  author  = {Lerner, Gene H.},
+  journal = {Language in Society},
+  volume  = {32},
+  number  = {2},
+  pages   = {177--201},
+  year    = {2003},
+  doi     = {10.1017/S004740450332202X}
+}
