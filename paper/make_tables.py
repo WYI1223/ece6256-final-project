@@ -76,6 +76,7 @@ SYSTEMS = [
     ("LoRA retimed + token", "listen_v1/full/labels/listen_tag", "listen_v1/full/listen_tag/clip_checks.csv"),
     ("LoRA retimed + token, seed 1", "listen_v1/full/labels/listen_tag_s1", "listen_v1/full/listen_tag_s1/clip_checks.csv"),
     ("LoRA retimed + token, first word weighted", "listen_v1/full/labels/listen_tag_w1", "listen_v1/full/listen_tag_w1/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts", "train_v2/labels/nall_s0", "train_v2/nall_s0/clip_checks.csv"),
 ]
 
 
@@ -114,6 +115,8 @@ def main():
              ("Moshi", "LoRA retimed, seed 1"), ("Moshi", "LoRA retimed + token, seed 1"),
              ("LoRA orig. timing, the 169 scripts", "LoRA retimed"), ("LoRA orig. timing, the 169 scripts", "LoRA retimed, seed 1"),
              ("LoRA orig. timing, window weighted", "LoRA orig. timing, the 169 scripts"), ("Moshi", "LoRA orig. timing, the 169 scripts"),
+             ("LoRA retimed + token", "LoRA retimed + token, 457 scripts"), ("LoRA retimed + token, seed 1", "LoRA retimed + token, 457 scripts"),
+             ("Moshi", "LoRA retimed + token, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
     for a, b in pairs:
