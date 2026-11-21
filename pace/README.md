@@ -1236,6 +1236,18 @@ behaviour crosses the line ("the context was used"), by 19 points only, and it s
 person; probe and tag do not read the context; the adapter does not show the effect. Not "the model cannot use the context", not
 "base already can": a small, real behavioural effect that neither the readable direction nor the trained tag carries.
 
+**Seed rerun of the listen trainings (kanban P11; 17:40–20:07; the owner's "可以，我们可以接着做").** What the seed changes in
+moshi-finetune: `set_random_seed` (the LoRA A matrices' init; B starts at zero) and the data loader's order of samples and sources;
+there is no dropout, and bf16 matmuls add a little run-to-run noise even at a fixed seed. `lora_dlg_listen` and `lora_dlg_listen_tag`
+were retrained with seed 1 and otherwise identical settings (jobs 7204212 / 7204219, 1 h 22 min each, `runs/lora_dlg_listen_s1_7204212`
+and `lora_dlg_listen_tag_s1_7204219`; metrics `results/dialogue/train_v1/metrics_lora_dlg_{listen,listen_tag}_s1.jsonl`): final losses
+0.830 / 0.844 (seed 0: 0.800 / 0.845), window text loss 0.121 / 0.133 (0.145 / 0.158), tag P(correct) 0.997 at the end as with seed 0.
+Six-arm evaluations with the tag reading (7204213 / 7204220, 1 h 03 min each, `runs/moshi_dlg_v1_default_tag_lora_listen_s1` and
+`..._listen_tag_s1`; checks `results/dialogue/listen_v1/full/{listen_s1,listen_tag_s1}/`; packs `moshi_dlg_v1_listen_s1_json.tar`,
+`moshi_dlg_v1_listen_tag_s1_json.tar`): scripts valid in every arm 54 / 60 and 48 / 60 (seed 0: 52 / 52); the new stretch begins
+before the line's end in 2–11% of clips, +0.04 to +0.09 s after it, as with seed 0. Reading set beforehand: a seed-1 separation
+inside seed 0's intervals (listen +37 to +64, listen_tag +36 to +63) reads as "stable". Judged result follows.
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
