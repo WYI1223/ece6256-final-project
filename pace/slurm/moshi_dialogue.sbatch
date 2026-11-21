@@ -150,6 +150,11 @@ quota() { lfs quota -u "$USER" /storage/ice1 | tail -1 | awk '{printf "%.1f GB, 
 echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  SCRIPTS=$SCRIPTS SET=$SET CONDS=$CONDS LIMIT=$LIMIT HOLD=${HOLD:-script.json} LORA=${LORA:-none}"
 echo "== quota used: $(quota)"
 T0=$(date +%s)
+for i in 1 2 3 4 5 6; do                       # the GPU check before any step: a node's card can be "busy or unavailable" (010-25-0, 011-28-0)
+  "$W/envs/moshi-ft/bin/python" -c "import torch; torch.zeros(1).cuda()" 2>/dev/null && break
+  echo "== CUDA not ready on $(hostname) (try $i), waiting 20 s"; sleep 20
+  [ $i -eq 6 ] && { echo "== CUDA unavailable on this node; giving up (resubmit elsewhere)"; exit 3; }
+done
 EVENTS=${EVENTS:-$W/synth/events/test_v0.jsonl}
 INDEX=${INDEX:-"$W/data/behavior_sd/index/test.jsonl $W/data/behavior_sd/index/validation.jsonl"}
 TTS_EXTRA=${TTS_EXTRA:-}     # e.g. "--voice_pool index --exclude_voices $W/data/synth/tts_dialogue_v1/dialogue_voices.json --exclude_mode reference" (training set)
