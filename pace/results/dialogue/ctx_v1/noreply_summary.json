@@ -11,5 +11,6 @@
  "duration_s_median": 31.8,
  "hours": 2.27,
  "floor_dbfs_median": -71.7,
- "rule": "C = B up to the end of line 2; then 5.04 s of silence on the user channel (reply_novoice_s 5.0: the first frame with elapsed >= 5.0 s), B's event audio, 10 s tail; Moshi = B's floor tiled; tag 'other' at event end + 1 frame; window [line 2 start - 1 s, event end + 3 frames + 5 s]"
+ "rule": "C = B up to the end of line 2; then 5.04 s of silence on the user channel (reply_novoice_s 5.0: the first frame with elapsed >= 5.0 s), B's event audio, 10 s tail; Moshi = B's floor tiled; tag 'other' at event end + 1 frame; window [line 2 start - 1 s, event end + 3 frames + 5 s]",
+ "limitation": "the event comes a fixed 5.04 s after line 2's end with Moshi silent throughout, while in context A Moshi has answered line 2 and the event comes 0.6 s after it went quiet: besides the name, C and A differ in whether Moshi answered line 2 and in the gap, so the tag may follow either of those; at test time an A clip in which Moshi did not answer line 2 also gets its event after 5 s and differs from C only in the name (report A split by no_reply_turn2)"
 }

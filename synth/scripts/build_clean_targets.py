@@ -103,8 +103,9 @@ def main():
             continue
         user, moshi = read_mono(d / "input.wav"), read_mono(d / "output.wav")
         need = int(math.ceil((onset + args.post) * SR / FRAME)) * FRAME + FRAME   # the pass ends 1.2 s after Moshi's last word: a short
-        L = max(int(math.ceil(max(len(user), len(moshi)) / FRAME)) * FRAME, need)  # answer needs zeros appended to hold the window
-        padded = L > len(user)
+        L0 = int(math.ceil(max(len(user), len(moshi)) / FRAME)) * FRAME
+        L = max(L0, need)                                                           # answer needs zeros appended to hold the window
+        padded = need > L0
         cut = False
         if L > args.duration_sec * SR:
             L, cut = int(args.duration_sec * SR), True
@@ -122,7 +123,7 @@ def main():
         js = {"alignments": alignments(tl.get("model_words") or [], dur), "event": None,
               "window": {"start": round(q_end - args.pre, 3), "end": round(onset + args.post, 3)},
               "clean": {"set": name, "script_id": tl.get("script_id") or r.get("script_id"), "n": n, "question_end_s": q_end, "answer_onset_s": onset,
-                        "built_from": str(d), "padded_s": round(dur - len(user) / SR, 2) if padded else 0.0,
+                        "built_from": str(d), "padded_s": round((L - L0) / SR, 2) if padded else 0.0,
                         "target": "the clean pass's own output, unchanged (zeros appended when the pass ended before answer onset + post); no event, no tag"}}
         (dst / "data_stereo" / f"{cid}.json").write_text(json.dumps(js, ensure_ascii=False), encoding="utf-8")
         rows.append({"path": f"{root_out}/data_stereo/{cid}.wav", "duration": round(dur, 3), "pair_id": f"{name}_p{int(n):03d}", "kind": "clean",
