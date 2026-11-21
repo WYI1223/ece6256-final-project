@@ -1269,9 +1269,9 @@ PAD → 288 + 1,150 samples, 1,150 / 1,150 pairs identical up to the tag, silenc
 (`configs/v2_{nall,n400}_{int,st}.jsonl`): nall = v1's 169 + 676 and v2's 288 + 1,150 = 457 + 1,826; n400 = v1 + the v2 scripts up
 to dlg_t400. GPU so far on this line about 4.4 h. Trainings follow (settings of `lora_dlg_listen_tag`: nall seeds 0 and 1, n400 seed
 0), each with the six-arm evaluation, and nall seed 0 once more over the ambiguity pairs.
-Results (design section 23.3; trainings `lora_dlg_listen_tag_nall_s0` job 7209023 1 h 24 min, `_nall_s1` 7209024 1 h 23 min, `_n400_s0`
-7209627 3 h 35 min on 010-25-0 after 7209479 failed on the CUDA-less 011-28-0; evaluations 7209025 / 7209026 / 7209628, 1 h 05 –
-1 h 33 min; `results/dialogue/train_v2/{metrics_lora_dlg_listen_tag_*.jsonl, nall_s0, nall_s1, n400_s0, labels/}`; the coordinator's
+Results (design section 23.3; trainings `lora_dlg_listen_tag_nall_s0` job 7209023 1 h 24 min, `_nall_s1` 7209476 1 h 23 min, `_n400_s0`
+7209627 3 h 35 min on 010-25-0 after 7209479 failed on the CUDA-less 011-28-0; evaluations 7209024 / 7209477 / 7209628, 1 h 08 /
+1 h 08 / 1 h 33 min; `results/dialogue/train_v2/{metrics_lora_dlg_listen_tag_*.jsonl, nall_s0, nall_s1, n400_s0, labels/}`; the coordinator's
 judges, one vote each per clip, no failed calls). The three trainings with more scripts give separations of +62.7 [+50.9, +73.8] (229
 scripts, 53 valid), +52.9 [+39.6, +65.4] (457 scripts seed 0, 44 valid) and +67.3 [+55.3, +78.5] (457 scripts seed 1, 47 valid), the
 interruption answered in 76 / 65 / 78% (the 169-script adapters 57–58%), the side-talk cells 10–16 / 11–20 / 8–17%. The line set
