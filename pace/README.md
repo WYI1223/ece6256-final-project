@@ -1279,7 +1279,12 @@ rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 1
 beforehand: a separation near +19 to +29 is the rearrangement's gain, near +50 the selection's. Done (training 2 h 50 min on a node
 shared with three other jobs of this account, loss 1.52 → 0.91, `results/dialogue/train_v1/metrics_lora_dlg_orig169.jsonl`;
 evaluation 1 h 06 min, `runs/moshi_dlg_v1_default_tag_lora_orig169`, `results/dialogue/listen_v1/full/orig169/`, pack
-`moshi_dlg_v1_orig169_json.tar`): 51 / 60 scripts valid per arm, 50 in every arm, talking at the event 87%. Judged result follows.
+`moshi_dlg_v1_orig169_json.tar`): 51 / 60 scripts valid per arm, 50 in every arm, talking at the event 87%. Judged (coordinator, two
+judges × one pass, 600 calls; `listen_v1/full/labels/orig169/`; design 24.1): interruptions 47%, the four side-talk cells 25 / 28 / 25 /
+31, separation +19.6 [+6.4, +33.1] (51 scripts; +19.0 over the 50 valid in all six arms). Paired: the rearranged seed-0 adapter minus
+this control +28.0 [+9.5, +45.1] (n 46), seed 1 minus control +20.8 [+4.7, +37.5] (n 48); control minus fw01 −7.1 [−26.4, +11.9],
+control minus Moshi +13.8 [−1.1, +29.0]. So the same 169 scripts trained with the original timing give only +20: the gain of the
+rearranged targets comes from the targets, not from the selection of scripts. Limits: one training, one seed.
 (b) The cascade baseline's input:
 `scripts/event_line_asr.py` (`slurm/event_line_asr.sbatch`, job 7205085, 55 s) transcribed the 180 + 60 event-line wavs the runner
 plays with the aligner's Whisper (base.en, same decode settings), whole and cut at 75% of their length →
