@@ -50,6 +50,17 @@ def frame_of(sec: float) -> int:
     return int(round(sec * FPS))
 
 
+def snap(t: float) -> float:
+    """A word time that lands within float noise of a frame boundary is moved 0.5 ms past it: the trainer's interleaver places a
+    word at the frame t with start * fps < t + 1, so 34.8 s (434.99999... frames in float) would fall one frame early and put the
+    end-of-padding marker on the tag frame."""
+    t = round(t, 3)
+    f = t * FPS
+    if abs(f - round(f)) < 1e-6:
+        return round(round(f) / FPS + 0.0005, 4)
+    return t
+
+
 def build_neg(xp: np.ndarray, jp: dict, xs: np.ndarray, js: dict, token: int, label: str, variant: str, src_path: str):
     """The rejected sample: preferred up to its resume frame, then the source's Moshi channel from the source's resume frame."""
     res_p, res_s = frame_of(jp["listen"]["resume_s"]), frame_of(js["listen"]["resume_s"])
@@ -72,9 +83,9 @@ def build_neg(xp: np.ndarray, jp: dict, xs: np.ndarray, js: dict, token: int, la
     words = [w for w in jp["alignments"] if float(w[1][0]) < jp["listen"]["resume_s"] - 1e-6]
     for w in js["alignments"]:
         if float(w[1][0]) >= js["listen"]["resume_s"] - 1e-6:
-            s, e = float(w[1][0]) + shift, float(w[1][1]) + shift
+            s, e = snap(float(w[1][0]) + shift), snap(float(w[1][1]) + shift)
             if s < T / SR:
-                words.append([w[0], [round(s, 3), round(min(e, T / SR), 3)], w[2]])
+                words.append([w[0], [s, min(e, round(T / SR, 3))], w[2]])
     js_out = {"alignments": words, "event": jp["event"], "window": jp.get("window"), "tag": {"frame": tag_f, "token": token, "label": label},
               "listen": jp.get("listen"), "dpo": {"tag_frame": tag_f, "frames": 25, "variant": variant, "continuation_from": src_path,
                                                  "shift_s": round(shift, 3), "floor_tiled_s": round(tiled, 2), "role": "rejected"}}
