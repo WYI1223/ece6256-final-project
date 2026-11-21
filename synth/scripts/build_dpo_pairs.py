@@ -13,7 +13,7 @@ move with their audio; the file keeps the preferred sample's length (the continu
 copies event / window / listen from the preferred sample, sets "tag" (same frame, the rejected token) and adds "dpo"
 {"tag_frame", "frames", "variant", "continuation_from", "shift_s"}.
 
-Output: <dst>/data_stereo/<id>_neg_<variant>.{wav,json}; lists <dst>/train_dpo_int.jsonl and train_dpo_st.jsonl (the preferred rows
+Output: <dst>/data_stereo/<set>_<id>_neg_<variant>.{wav,json} (set = v1 | v2, the listen sets reuse ids); lists <dst>/train_dpo_int.jsonl and train_dpo_st.jsonl (the preferred rows
 of the given lists with "neg": [paths]); <dst>/dpo_summary.json. --check: user channel identical, Moshi identical before the tag
 frame, tag token, continuation audio equal to its source, no word across the tag frame, alignments inside the file, and with
 --finetune_dir PAD at the tag frame in the trainer's stream.
@@ -34,6 +34,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_listen_targets import FPS, FRAME, PAD, SR, read_wav, tile, write_wav  # noqa: E402
+
+
+def set_tag(path: str) -> str:
+    """v1 and v2 listen sets reuse sample ids (p001_int in both): the set directory's name tells them apart in the output ids."""
+    return Path(path).parent.parent.name.replace("train_dlg_", "").replace("_listen", "")
 
 
 def load_sample(path: str):
@@ -115,7 +120,7 @@ def main():
         for variant, token, label in (("a", args.token_other, "other"), ("b", args.token_me, "me")):
             x, j = build_neg(xp, jp, xs, js, token, label, variant, src["path"])
             j["dpo"]["frames"] = args.frames
-            cid = f"{Path(r['path']).stem}_neg_{variant}"
+            cid = f"{set_tag(r['path'])}_{Path(r['path']).stem}_neg_{variant}"
             write_wav(D / "data_stereo" / f"{cid}.wav", x)
             (D / "data_stereo" / f"{cid}.json").write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
             negs.append(str(D / "data_stereo" / f"{cid}.wav"))
@@ -131,7 +136,7 @@ def main():
         xs, js = load_sample(it["path"])
         x, j = build_neg(xp, jp, xs, js, args.token_me, "me", "st", it["path"])
         j["dpo"]["frames"] = args.frames
-        cid = f"{Path(r['path']).stem}_neg_st"
+        cid = f"{set_tag(r['path'])}_{Path(r['path']).stem}_neg_st"
         write_wav(D / "data_stereo" / f"{cid}.wav", x)
         (D / "data_stereo" / f"{cid}.json").write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
         out_st.append(dict(r, neg=[str(D / "data_stereo" / f"{cid}.wav")]))
