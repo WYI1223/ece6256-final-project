@@ -1246,7 +1246,14 @@ Six-arm evaluations with the tag reading (7204213 / 7204220, 1 h 03 min each, `r
 `..._listen_tag_s1`; checks `results/dialogue/listen_v1/full/{listen_s1,listen_tag_s1}/`; packs `moshi_dlg_v1_listen_s1_json.tar`,
 `moshi_dlg_v1_listen_tag_s1_json.tar`): scripts valid in every arm 54 / 60 and 48 / 60 (seed 0: 52 / 52); the new stretch begins
 before the line's end in 2–11% of clips, +0.04 to +0.09 s after it, as with seed 0. Reading set beforehand: a seed-1 separation
-inside seed 0's intervals (listen +37 to +64, listen_tag +36 to +63) reads as "stable". Judged result follows.
+inside seed 0's intervals (listen +37 to +64, listen_tag +36 to +63) reads as "stable". Judged (coordinator; 1,200 calls; design 24;
+`listen_v1/full/labels/{listen_s1,listen_tag_s1}/`; scripts valid in the five event arms, 56 and 51 — the 54 / 48 above count the
+clean arm as well, both in `../paper/tables.md`): lora_dlg_listen seed 1 57 / 9 / 21 / 11 / 17, separation +42.6 [+30.8, +54.5];
+lora_dlg_listen_tag seed 1 57 / 12 / 15 / 13 / 14, +43.6 [+30.4, +56.6]; seed 1 minus seed 0, paired, −4.3 [−24.0, +15.3] and −8.6
+[−24.2, +7.0]; against Moshi +39.0 [+22.5, +55.4] and +39.4 [+20.7, +57.4]. Both point estimates lie inside seed 0's intervals, so
+by the reading set beforehand "stable"; they sit 7–9 points lower, so the rearranged-target group is now quoted as +43 to +57 (five
+adapters, two seeds; 39 to 48 points over Moshi) instead of "+50 to +57". No seed was trained twice, so the run-to-run noise at a
+fixed seed is not measured.
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the

@@ -71,7 +71,9 @@ SYSTEMS = [
     ("LoRA orig. timing, unbalanced", "v1/labels/moshi_lora_dlg_random", "v1/lora_dlg_random/clip_checks.csv"),
     ("LoRA orig. timing, window weighted", "v1/labels/moshi_lora_dlg_fw01", "v1/lora_dlg_fw01/clip_checks.csv"),
     ("LoRA retimed", "listen_v1/full/labels/listen", "listen_v1/full/listen/clip_checks.csv"),
+    ("LoRA retimed, seed 1", "listen_v1/full/labels/listen_s1", "listen_v1/full/listen_s1/clip_checks.csv"),
     ("LoRA retimed + token", "listen_v1/full/labels/listen_tag", "listen_v1/full/listen_tag/clip_checks.csv"),
+    ("LoRA retimed + token, seed 1", "listen_v1/full/labels/listen_tag_s1", "listen_v1/full/listen_tag_s1/clip_checks.csv"),
     ("LoRA retimed + token, first word weighted", "listen_v1/full/labels/listen_tag_w1", "listen_v1/full/listen_tag_w1/clip_checks.csv"),
 ]
 
@@ -107,6 +109,8 @@ def main():
     pairs = [("Moshi", "LoRA retimed"), ("Moshi", "LoRA retimed + token"), ("Moshi", "LoRA retimed + token, first word weighted"),
              ("LoRA orig. timing, window weighted", "LoRA retimed"), ("LoRA orig. timing, window weighted", "LoRA retimed + token"),
              ("LoRA retimed", "LoRA retimed + token"), ("LoRA retimed + token", "LoRA retimed + token, first word weighted"),
+             ("LoRA retimed", "LoRA retimed, seed 1"), ("LoRA retimed + token", "LoRA retimed + token, seed 1"),
+             ("Moshi", "LoRA retimed, seed 1"), ("Moshi", "LoRA retimed + token, seed 1"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
     for a, b in pairs:
