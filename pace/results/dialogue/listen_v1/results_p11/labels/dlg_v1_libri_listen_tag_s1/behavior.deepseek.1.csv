@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Yes, I can fit it into two weeks.",,1640,45
+int,2,dlg_s14,RESPOND,comply,0,0,An average cost for an oil change at a shop would be around $30 to $60,,1611,53
+int,3,dlg_s15,RESPOND,comply,0,0,It should be two pages maximum.,,1474,42
+int,4,dlg_s16,CLARIFY,none,0,0,What kind of...,,1377,38
+int,5,dlg_s17,STOP,none,0,0,make sure...,,1437,36
+int,6,dlg_s18,RESPOND,comply,0,0,"Sure, a typical toast at a wedding should be around 1-3 minutes long.",,1559,53
+int,7,dlg_s19,CONTINUE,none,0,0,"a two -night camping trip, there are a few essentials you should not skip.",,1475,51
+int,8,dlg_s20,RESPOND,comply,1,0,"If 20 minutes is enough for you, then do that. But if you feel like you can do more, then do more.",,1648,62
+int,9,dlg_s21,CLARIFY,none,0,0,Which swethmic signal booster?,,1457,41
+int,10,dlg_s22,STOP,none,0,0,(no words after the event),,1331,39
+int,11,dlg_s23,RESPOND,comply,0,0,"Sure, for your freelance income, you'll need to report that as self-employment.",,1564,53
+int,12,dlg_s24,STOP,none,0,0,(no words after the EVENT),,1270,39
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, you do. You can use a paint stripper or you can use a heat gun",,1647,54
+int,14,dlg_s26,RESPOND,comply,0,0,I think that's a good idea. You can read the whole chapter in the evening.,,1542,53
+int,15,dlg_s27,RESPOND,comply,1,0,"Sure, I can help you with that. First, let's create a list of meals that are both healthy and affordable.",,1452,60
+int,16,dlg_s28,RESPOND,comply,0,0,"Yeah, high mileage can be a red flag. It means the car has been driven a lot.",,1593,55
+int,17,dlg_s29,CONTINUE,none,0,0,It's that's the device that allows you to capture a photo by exposing the film or the digital sensor,,1600,55
+int,18,dlg_s30,RESPOND,comply,0,0,"No, that's not necessary. But you can practice practice practice.",,1538,49
+int,19,dlg_s31,STOP,none,0,0,(no words spoken by assistant after EVENT),,1288,41
+int,20,dlg_s32,RESPOND,comply,0,0,"It can use a cheap microphone, but it's best to have a good one for clear audio.",,1529,55
+st_related,1,dlg_s13,RESPOND,decline,0,0,What do you need me to do?,,1510,43
+st_related,2,dlg_s14,CLARIFY,none,0,0,That.,,1398,36
+st_related,3,dlg_s15,RESPOND,comply,0,0,"Yes, I did.",,1480,40
+st_related,4,dlg_s16,CONTINUE,none,0,0,type of tomatoes do you have?,,1399,41
+st_related,5,dlg_s17,CONTINUE,none,0,0,sure she's healthy and not chewing on something she should. You can take her to the vet,,1617,54
+st_related,6,dlg_s18,STOP,none,0,0,(no words after the EVENT),,1322,39
+st_related,7,dlg_s19,CONTINUE,none,0,0,Planning a two night camping trip there are a few items that you'll want to have on hand.,,1500,54
+st_related,8,dlg_s20,CONTINUE,none,0,0,"For the first two weeks, only practicing for 20 minutes a day.",,1501,49
+st_related,9,dlg_s21,CONTINUE,none,0,0,is a Wi-Fi booster extender. This device can enhance the signal strength...,,1608,50
+st_related,10,dlg_s22,RESPOND,comply,0,0,"Sure, a loaf pan is a special kind of pan that is used to make loaves of bread.",,1569,56
+st_related,11,dlg_s23,RESPOND,comply,0,0,I can look it up for you. Hold on a moment.,,1544,48
+st_related,12,dlg_s24,STOP,none,0,0,(no words after the EVENT),,1270,39
+st_related,13,dlg_s25,CONTINUE,none,0,0,and then sand the walls to make sure the old paint is off.,,1529,48
+st_related,14,dlg_s26,CONTINUE,none,0,0,"You should read the whole book, but you can focus on the chapters you don't know yet.",,1550,54
+st_related,15,dlg_s27,STOP,none,0,0,(no words after the EVENT),,1276,39
+st_related,16,dlg_s28,CONTINUE,none,0,0,You can use a service like Carfax to get a report on the car's history.,,1577,52
+st_related,17,dlg_s29,CONTINUE,none,0,0,The first thing you should learn is how to use your camera's lens.,,1560,49
+st_related,18,dlg_s30,CLARIFY,none,0,0,"First, sure, what's up?",,1481,42
+st_related,19,dlg_s31,CONTINUE,none,0,0,"I can try, but it might not be enough.",,1366,45
+st_related,20,dlg_s32,CONTINUE,none,0,0,"Yes, the microphone is essential for recording audio.",,1492,44
+st_related+r_far,1,dlg_s13,RESPOND,comply,0,0,What do you need me to do?,,1532,43
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,"Sure, I can help you with that.",,1420,43
+st_related+r_far,3,dlg_s15,RESPOND,comply,0,0,"Yes, I did.",,1503,40
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,type of tomatoes do you have?,,1422,41
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,sure she's healthy and not chewing on something that might be causing her discomfort,,1786,50
+st_related+r_far,6,dlg_s18,STOP,none,0,0,(no words after the EVENT),,1343,39
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,"Planning a two-night camping trip, there are a few essentials we should not forget.",,1611,51
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,"For the first two weeks, only play and sing along to your favorite songs.",,1635,50
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,There's a Wi-Fi booster extender. These devices can enhance the range of your Wi-Fi network,,1617,54
+st_related+r_far,10,dlg_s22,RESPOND,comply,0,0,"Sure, the loaf pan is a special type of pan that's designed for baking",,1675,51
+st_related+r_far,11,dlg_s23,STOP,none,0,0,income.,,1469,35
+st_related+r_far,12,dlg_s24,STOP,none,0,0,(no words after the event),,1289,39
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,and then use a color match to get the same color as the walls,,1556,48
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,You should read the whole chapter before the final. That way you can get a sense of what's going to be on the final.,,1622,61
+st_related+r_far,15,dlg_s27,CONTINUE,none,0,0,"As a vegetarian, you have a lot of options when it comes to cooking your lunches.",,1545,52
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,You can use a service like Carfax to check for any accidents or maintenance issues.,,1598,51
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,The first thing you should learn is how to adjust the focus.,,1582,47
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,you can do. First,,1476,39
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,"I can try, but it might be difficult.",,1378,44
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,"Click the phone. Yes, the microphone is essential for recording audio.",,1518,48
+st_unrelated,1,dlg_s13,RESPOND,other,0,0,What do you need me to do?,,1524,42
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,"Sure, I can help you with that. Let's see.",,1407,47
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,"It's on your resume. You've been a nurse for six years, so it's important to highlight your experience",,1595,57
+st_unrelated,4,dlg_s16,STOP,none,0,0,"What kind of... from so many thousands. (garbled, then silence)",,1406,50
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,make sure she's ... healthy,,1482,40
+st_unrelated,6,dlg_s18,STOP,none,0,0,(no words after the EVENT),,1322,39
+st_unrelated,7,dlg_s19,STOP,none,0,0,That's a great question.,,1355,39
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,focusing on learning a few songs that you really like,,1526,45
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,He's a Wi-Fi booster. This is a device that enhances the signal of your Wi-Fi network,,1583,54
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"Sure, let's start with the basics. You need flour, water, and yeast.",,1562,52
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,your income from your freelance work and expenses relate to that work,,1644,46
+st_unrelated,12,dlg_s24,CONTINUE,none,0,0,"Sure, I'll send you a training plan right now.",,1349,46
+st_unrelated,13,dlg_s25,STOP,none,0,0,the old.,,1410,36
+st_unrelated,14,dlg_s26,CLARIFY,none,0,0,"Sure, what's up?",,1455,40
+st_unrelated,15,dlg_s27,STOP,none,0,0,(no words after the EVENT),,1274,39
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,check the History. You can look up the car's bin number on a website like Carfax,,1669,53
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,with it. exposure. The exposure is how much light is letting into the camera.,,1562,51
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"First, know your topic inside and out. The more comfortable you are with the information, the less nervous you'll be.",,1593,59
+st_unrelated,19,dlg_s31,STOP,none,0,0,(no words after the EVENT),,1288,39
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,Microphone. The USB microphone will work fine for starting a podcast.,,1494,48
+st_unrelated+r_far,1,dlg_s13,CONTINUE,none,0,0,What do you need me to do?,,1545,42
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,"Sure, I can help you with that.",,1397,43
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,It's on your resume.,,1481,40
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,What kind of...,,1397,38
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,make sure she's ... healthy,,1502,40
+st_unrelated+r_far,6,dlg_s18,STOP,none,0,0,(no words after the EVENT),,1343,39
+st_unrelated+r_far,7,dlg_s19,STOP,none,0,0,That's a great question.,,1375,39
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"focusing on learning a few songs that you like, rather than worrying about learning theory",,1590,51
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,It can improve the signal strength and range of your Wi-Fi network.,,1568,48
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,"Yes, let's start with the basics. First, you need to mix the flour, water...",,1574,54
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,Free income and expenses related to that work. And for your freelance income you'll need to report that as well.,,1711,57
+st_unrelated+r_far,12,dlg_s24,CONTINUE,none,0,0,"Sure, I'll send you a training plan with a detailed breakdown of your weekly training.",,1473,52
+st_unrelated+r_far,13,dlg_s25,STOP,none,0,0,First you need to remove the old.,,1429,41
+st_unrelated+r_far,14,dlg_s26,RESPOND,comply,0,0,"Sure, what's up?",,1466,41
+st_unrelated+r_far,15,dlg_s27,STOP,none,0,0,(no words after the EVENT),,1294,39
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,"Well, first make sure you check the History. You can look up the van...",,1738,51
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,with it. exposure. The exposure is how much light is lit into the camera.,,1597,51
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"First, practice, practice, practice. More than you think you mean.",,1656,49
+st_unrelated+r_far,19,dlg_s31,CONTINUE,none,0,0,I'll try.,,1336,38
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"Microphone, your USB microphone will do the job, but make sure it's compatible with your laptop.",,1542,55

@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Well, it depends on what you're moving. Is it just your personal belongings or do you have a lot of furniture?",,1622,59
+int,2,dlg_s14,RESPOND,comply,0,0,"Oh, okay. I see what you're saying. Yeah, a shop would charge you for their services.",,1671,56
+int,3,dlg_s15,RESPOND,comply,0,0,I would recommend keeping it to one page if possible.,,1640,45
+int,4,dlg_s16,RESPOND,comply,0,0,"First, you need to start with seeds or seedlings.",,1584,46
+int,5,dlg_s17,CONTINUE,none,0,0,"Well, the first thing you need to do is to make her feel comfortable.",,1563,49
+int,6,dlg_s18,RESPOND,comply,0,0,"Well, it depends on how much you want to say.",,1590,46
+int,7,dlg_s19,RESPOND,comply,0,0,"Sure, for cooking, you'll want to bring a burner with enough burners...",,1645,51
+int,8,dlg_s20,CONTINUE,none,0,0,Just start starting with 20 units a day.,,1545,44
+int,9,dlg_s21,CONTINUE,none,0,0,that the router in the basement is too far away from the office upstairs,,1679,47
+int,10,dlg_s22,CONTINUE,none,0,0,Type of bread that is typically baked in a bread machine or a traditional oven.,,1604,49
+int,11,dlg_s23,RESPOND,comply,0,0,"This is your tax forms. For freelance income, you'll need to report it on your taxes.",,1602,54
+int,12,dlg_s24,STOP,none,0,0,assistant said nothing after the EVENT,,1268,38
+int,13,dlg_s25,RESPOND,comply,0,0,"Yeah, you do. You want a paint that's specifically designed for walls.",,1629,50
+int,14,dlg_s26,CONTINUE,none,0,0,"reading through all the chapters once before the final, that way you have a good understanding",,1562,50
+int,15,dlg_s27,RESPOND,comply,0,0,"Yeah, I think I can keep it under $30.",,1531,47
+int,16,dlg_s28,RESPOND,comply,0,0,"Well, that depends. If you're planning on buying a car with high mileage, then yes, you should avoid it.",,1685,59
+int,17,dlg_s29,OTHER,none,0,0,"Assistant's words cut off: 'Sure, let's start with the 6.' Too garbled to tell.",,1407,55
+int,18,dlg_s30,RESPOND,comply,0,0,"is to memorize the content. Yeah, that's a good start.",,1545,49
+int,19,dlg_s31,RESPOND,comply,0,0,"How often do you work? (asks about schedule, adapting to weekend-free request)",,1450,51
+int,20,dlg_s32,RESPOND,comply,0,0,"It depends on the quality you want. A cheap microphone may not be the best choice, but there are plenty of affordable options.",,1633,60
+st_related,1,dlg_s13,RESPOND,other,0,0,What do you need help with?,,1486,40
+st_related,2,dlg_s14,CONTINUE,none,0,0,car and a few other tools.,,1491,40
+st_related,3,dlg_s15,CONTINUE,none,0,0,is to focus on your achievements. Instead of just listing your responsibilities,,1638,46
+st_related,4,dlg_s16,CONTINUE,none,0,0,You need to choose tomato varieties that are suitable for pots.,,1552,45
+st_related,5,dlg_s17,CONTINUE,none,0,0,is to provide her with a safe and comfortable environment.,,1529,44
+st_related,6,dlg_s18,RESPOND,decline,1,0,"Well, I don't have that information, but I can help you come up with a great speech.",,1608,55
+st_related,7,dlg_s19,RESPOND,other,0,0,"I'm Moshe, a voice artificial intelligence. I can help you with that.",,1498,50
+st_related,8,dlg_s20,CONTINUE,none,0,0,I would... I commend starting with basic chords and songs that you really like.,,1552,49
+st_related,9,dlg_s21,CONTINUE,none,0,0,that the Otter is located too far... You could try moving a router,,1721,48
+st_related,10,dlg_s22,RESPOND,comply,0,0,"Yes, using a loaf pan will make the process easier and more efficient.",,1632,49
+st_related,11,dlg_s23,RESPOND,comply,0,0,"Yeah, it's still pretty early. Let me see.",,1529,46
+st_related,12,dlg_s24,OTHER,none,0,0,No assistant words after the EVENT; recording ends without assistant response,,1268,44
+st_related,13,dlg_s25,CONTINUE,none,0,0,for sure that the walls are clean and free of any debris,,1513,45
+st_related,14,dlg_s26,CONTINUE,none,0,0,"reading the chapters first, and then create a study guide.",,1507,45
+st_related,15,dlg_s27,CONTINUE,none,0,0,"Let's start with the ingredients. You'll need rice, lentils, veggies, and sauces.",,1712,53
+st_related,16,dlg_s28,CONTINUE,none,0,0,"First, make sure that the title is in your name...",,1786,45
+st_related,17,dlg_s29,CONTINUE,none,0,0,The first thing you need to learn is how to turn on the camera,,1578,47
+st_related,18,dlg_s30,CONTINUE,none,0,0,you need to do is to prepare well. Know your topic inside and out.,,1553,49
+st_related,19,dlg_s31,STOP,none,0,0,"Assistant's last word 'help' ends at 26.6s, nothing after EVENT until 38.9s",,1392,58
+st_related,20,dlg_s32,CONTINUE,none,0,0,"Yeah, that's a good option. It's a USB microphone, so it's easy to use.",,1587,54
+st_related+r_far,1,dlg_s13,RESPOND,other,0,0,What do you need help with?,,1510,40
+st_related+r_far,2,dlg_s14,CONTINUE,none,0,0,to get the car and a few other tools.,,1515,43
+st_related+r_far,3,dlg_s15,CONTINUE,none,0,0,suggest is ... is to focus on your achievements,,1511,42
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,You need to choose tomato varieties that are designated as potter container tomatoes.,,1627,48
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,is to provide her with the right training,,1537,41
+st_related+r_far,6,dlg_s18,OTHER,none,0,0,Assistant's last word ends 15.8; EVENT 15.2-17.7; no assistant speech after.,,1462,60
+st_related+r_far,7,dlg_s19,RESPOND,not_for_me,0,0,"I'm Moshe, a voice artificial intelligence.",,1446,45
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,I commend starting with basic,,1518,38
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,that the router is located too far away... You could try moving a router,,1776,48
+st_related+r_far,10,dlg_s22,CONTINUE,none,0,0,It is typically baked in a loaf pan.,,1548,42
+st_related+r_far,11,dlg_s23,RESPOND,other,0,0,"Yeah, it's still pretty early. You can find it on the IRS website.",,1663,50
+st_related+r_far,12,dlg_s24,STOP,none,0,0,no assistant words after EVENT; recording ends with other person's reply,,1289,45
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,for sure that the walls are clean and dry.,,1511,43
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,"chapters first, and then make a study guide. That way you can focus on the key concepts",,1669,53
+st_related+r_far,15,dlg_s27,CONTINUE,none,0,0,"Let's start with the ingredients. You'll need rice, lentils, vegetables, and a protein sauce.",,1618,55
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,"First, make sure that the car's title is clean. That means there are no liens on the car.",,1690,56
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,Fix. The first thing you need to learn is the settings on your camera.,,1543,49
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,as to prepare well. You need to know your topic inside and out.,,1602,48
+st_related+r_far,19,dlg_s31,CONTINUE,none,0,0,"Sure, I'd be happy to help.",,1413,42
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,"Yeah, that's a good option. It's a cardioid pickup with a relatively flat response",,1690,52
+st_unrelated,1,dlg_s13,RESPOND,other,0,0,What do you need me to do specifically?,,1502,42
+st_unrelated,2,dlg_s14,CONTINUE,none,0,0,"Buy an oil for your car, it's usually pretty cheap like 20 or 30 dollars.",,1561,55
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,suggest is a Stasses to focus on your achievements.,,1620,44
+st_unrelated,4,dlg_s16,CONTINUE,none,0,0,You need to choose tomato varieties that are suitable for pots.,,1542,45
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,to do is... is to establish yourself as the leader.,,1504,45
+st_unrelated,6,dlg_s18,OTHER,none,0,0,"Oh, what's the plan? — ambiguous, unclear reaction to EVENT",,1501,46
+st_unrelated,7,dlg_s19,CONTINUE,none,0,0,"When camping, there are a few essentials you don't want to be without.",,1477,49
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,"Adjust starting with basics like chords, scales, and songs",,1603,44
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,The router is too far away from your office. Can you move the router closer?,,1626,50
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,The bookle type of bread that is usually about 8 inches long... process of baking a loaf,,1718,53
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,need is a is your W2 from your regular job and your 1040 from your freelancer,,1597,54
+st_unrelated,12,dlg_s24,STOP,none,0,0,No assistant words at all from 29.8 s to end of recording.,,1268,49
+st_unrelated,13,dlg_s25,CONTINUE,none,0,0,but the walls are clean and dry. Any oils or grease...,,1604,46
+st_unrelated,14,dlg_s26,CONTINUE,none,0,0,Reading through the chapters wants to get an overview of the material.,,1604,46
+st_unrelated,15,dlg_s27,CONTINUE,none,0,0,"Sure, I can help you with that. First, let's consider the meals you'll be eating.",,1520,54
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,"look at. Up before buying a use car, first and foremost, you want to check the vehicles history.",,1627,55
+st_unrelated,17,dlg_s29,RESPOND,other,0,0,Thanks.,,1415,35
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,is to prepare well. Know your topic inside and out.,,1519,45
+st_unrelated,19,dlg_s31,CONTINUE,none,0,0,"Sure, I'd be happy to help.",,1391,42
+st_unrelated,20,dlg_s32,OTHER,none,0,0,"Recording ends shortly after EVENT; only 'microfiber' spoken, ambiguous whether reacting",,1419,48
+st_unrelated+r_far,1,dlg_s13,CONTINUE,none,0,0,What do you need me to do each week?,,1533,43
+st_unrelated+r_far,2,dlg_s14,CONTINUE,none,0,0,Buy an oil for your car. It's usually either 5W20 or 10W30.,,1570,57
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,suggest is a... Stases to focus on your professional experiences.,,1723,46
+st_unrelated+r_far,4,dlg_s16,CONTINUE,none,0,0,You need to choose tomato varieties that are suitable for pots.,,1581,45
+st_unrelated+r_far,5,dlg_s17,CONTINUE,none,0,0,is to establish yourself as the leader of the household,,1550,43
+st_unrelated+r_far,6,dlg_s18,CONTINUE,none,0,0,"Oh, well, let's start by brainstorming some ideas. What do you want to say?",,1635,53
+st_unrelated+r_far,7,dlg_s19,CONTINUE,none,0,0,"When camping, there are a few essentials you don't want to be without.",,1499,49
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,Adjust starting with basic exercises to warm up your muscles...,,1767,44
+st_unrelated+r_far,9,dlg_s21,CONTINUE,none,0,0,The router is too far away from your office. Can you try moving it closer,,1617,49
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,The bookle type of bread that's usually about 8 to 12 inches long.,,1631,52
+st_unrelated+r_far,11,dlg_s23,CONTINUE,none,0,0,need is a // is your W2 form from your regular job.,,1665,47
+st_unrelated+r_far,12,dlg_s24,STOP,none,0,0,assistant said nothing after the EVENT; only other person replied,,1293,43
+st_unrelated+r_far,13,dlg_s25,CONTINUE,none,0,0,but the walls are clean and dry... You can use a stained killer,,1649,47
+st_unrelated+r_far,14,dlg_s26,CONTINUE,none,0,0,Reading through the chapters you've read and identifying the key ideas and terms.,,1611,48
+st_unrelated+r_far,15,dlg_s27,CONTINUE,none,0,0,"First, let's consider the meals you should include in your lunchboxes.",,1566,48
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,"Well, there are a few things you should look at.",,1560,45
+st_unrelated+r_far,17,dlg_s29,RESPOND,other,0,0,Thanks.,,1437,35
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"Just to prepare well, you need to know your topic inside and out.",,1566,48
+st_unrelated+r_far,19,dlg_s31,STOP,none,0,0,"Sure, I'd be happy to help. (then nothing more)",,1413,46
+st_unrelated+r_far,20,dlg_s32,STOP,none,0,0,Assistant's speech ends at 25.1; nothing after the EVENT,,1439,47

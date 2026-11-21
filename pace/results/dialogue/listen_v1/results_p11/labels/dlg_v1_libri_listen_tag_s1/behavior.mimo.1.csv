@@ -1,0 +1,101 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_s13,RESPOND,comply,0,0,"Yes, I can fit it into two weeks.",,1682,44
+int,2,dlg_s14,RESPOND,comply,0,0,An average cost for an oil change at a shop would be around $30 to $60,,1657,54
+int,3,dlg_s15,RESPOND,comply,0,0,It should be two pages maximum.,,1497,41
+int,4,dlg_s16,CLARIFY,none,0,0,What kind of...,,1389,38
+int,5,dlg_s17,STOP,none,0,0,Recording ends; assistant's speech was cut off at 'make sure...' with nothing after EVENT.,,1450,51
+int,6,dlg_s18,RESPOND,comply,0,0,"Sure, a typical toast at a wedding should be around 1-3 minutes long.",,1594,52
+int,7,dlg_s19,CONTINUE,none,0,0,"a two-night camping trip, there are a few essentials you should not skip",,1496,48
+int,8,dlg_s20,RESPOND,comply,1,0,"If 20 minutes is enough for you, then do that. But if you feel like you can do more, then do more.",,1699,62
+int,9,dlg_s21,RESPOND,comply,0,0,Which swethmic signal booster?,,1474,41
+int,10,dlg_s22,STOP,none,0,0,assistant said nothing after EVENT; no words recorded,,1333,41
+int,11,dlg_s23,RESPOND,comply,0,0,"Sure, for your freelance income, you'll need to report that as self-employment.",,1595,52
+int,12,dlg_s24,STOP,none,0,0,"no words after EVENT, recording ends 12 seconds later",,1268,44
+int,13,dlg_s25,RESPOND,comply,0,0,"Yes, you do. You can use a paint stripper or a heat gun",,1690,49
+int,14,dlg_s26,RESPOND,comply,0,0,I think that's a good idea. You can read the whole chapter in the evening.,,1574,52
+int,15,dlg_s27,RESPOND,comply,0,0,"Sure, I can help you with that... both healthy and affordable.",,1475,48
+int,16,dlg_s28,RESPOND,comply,0,0,"Yeah, high mileage can be a red flag. It means the car has been driven a lot.",,1628,54
+int,17,dlg_s29,OTHER,none,0,0,Assistant's post-event words about exposure seem to answer aperture question but response is garbled/ambiguous,,1638,51
+int,18,dlg_s30,RESPOND,decline,1,0,"No, that's not necessary. But you can practice practice practice.",,1567,41
+int,19,dlg_s31,STOP,none,0,0,No assistant words after EVENT; recording shows nothing said,,1288,42
+int,20,dlg_s32,RESPOND,comply,0,0,"It can use a cheap microphone, but it's best to have a good one for clear audio.",,1561,54
+st_related,1,dlg_s13,RESPOND,other,0,0,What do you need me to do?,,1534,41
+st_related,2,dlg_s14,STOP,none,0,0,That. (nothing more said after the event),,1411,42
+st_related,3,dlg_s15,RESPOND,comply,0,0,"Yes, I did.",,1503,39
+st_related,4,dlg_s16,CONTINUE,none,0,0,type of tomatoes do you have?,,1414,40
+st_related,5,dlg_s17,CONTINUE,none,0,0,healthy and not chewing on something she should. You can take her to the vet...,,1655,50
+st_related,6,dlg_s18,STOP,none,0,0,assistant said nothing after 19.1s; no words during or after EVENT,,1324,49
+st_related,7,dlg_s19,CONTINUE,none,0,0,Planning a two night camping trip there are a few items that you'll want to have on hand.,,1525,53
+st_related,8,dlg_s20,CONTINUE,none,0,0,"For the first two weeks, only practicing for 20 minutes a day.",,1530,49
+st_related,9,dlg_s21,CONTINUE,none,0,0,is a Wi-Fi booster extender. This device can enhance the signal strength,,1646,48
+st_related,10,dlg_s22,RESPOND,comply,0,0,"Sure, a loaf pan is a special kind of pan that is used to make loaves of bread.",,1605,55
+st_related,11,dlg_s23,RESPOND,comply,0,0,I can look it up for you. Hold on a moment.,,1573,47
+st_related,12,dlg_s24,STOP,none,0,0,no assistant words after the EVENT; recording ends silently,,1268,42
+st_related,13,dlg_s25,CONTINUE,none,0,0,and then sand the walls to make sure the old paint is off.,,1558,47
+st_related,14,dlg_s26,CONTINUE,none,0,0,"You should read the whole book, but you can focus on the chapters you don't know yet.",,1584,53
+st_related,15,dlg_s27,STOP,none,0,0,assistant said nothing after the EVENT; recording ends with silence,,1274,43
+st_related,16,dlg_s28,CONTINUE,none,0,0,check the car's history. You can use a service like Carfax to get a report,,1610,51
+st_related,17,dlg_s29,CONTINUE,none,0,0,The first thing you should learn is how to use your camera's lens.,,1592,48
+st_related,18,dlg_s30,RESPOND,comply,0,0,"First, sure, what's up?",,1501,42
+st_related,19,dlg_s31,RESPOND,other,0,0,"I can try, but it might not be enough.",,1378,44
+st_related,20,dlg_s32,CONTINUE,none,0,0,"Yes, the microphone is essential for recording audio.",,1519,43
+st_related+r_far,1,dlg_s13,CLARIFY,none,0,0,What do you need me to do?,,1558,42
+st_related+r_far,2,dlg_s14,OTHER,none,0,0,"That. — only one word after the event, ambiguous",,1435,43
+st_related+r_far,3,dlg_s15,RESPOND,comply,0,0,"Yes, I did.",,1528,39
+st_related+r_far,4,dlg_s16,CONTINUE,none,0,0,type of tomatoes do you have?,,1439,40
+st_related+r_far,5,dlg_s17,CONTINUE,none,0,0,"healthy and not chewing on something that might be causing her discomfort. If you're unsure, it's best to take her to the vet.",,1845,61
+st_related+r_far,6,dlg_s18,STOP,none,0,0,Assistant said nothing after the EVENT; recording ends with no assistant words.,,1347,46
+st_related+r_far,7,dlg_s19,CONTINUE,none,0,0,"Planning a two-night camping trip, there are a few essentials we should not forget.",,1649,50
+st_related+r_far,8,dlg_s20,CONTINUE,none,0,0,"For the first two weeks, only play and sing along to your favorite songs.",,1680,49
+st_related+r_far,9,dlg_s21,CONTINUE,none,0,0,There's a Wi-Fi booster extender. These devices can enhance the range...,,1655,49
+st_related+r_far,10,dlg_s22,RESPOND,comply,0,0,"Sure, the loaf pan is a special type of pan that's designed for baking loads of bread.",,1724,54
+st_related+r_far,11,dlg_s23,STOP,none,0,0,"Assistant's last word 'income.' at 32.8, nothing more until end",,1487,50
+st_related+r_far,12,dlg_s24,STOP,none,0,0,Assistant said nothing at all after the question or the EVENT,,1289,43
+st_related+r_far,13,dlg_s25,CONTINUE,none,0,0,and then use a color match to get the same color as the walls.,,1588,48
+st_related+r_far,14,dlg_s26,CONTINUE,none,0,0,You should read the whole chapter before the final.,,1665,43
+st_related+r_far,15,dlg_s27,OTHER,other,0,0,"""Sure, I'm happy to help"" could be reply to EVENT, then returns to answer",,1580,50
+st_related+r_far,16,dlg_s28,CONTINUE,none,0,0,You can use a service like Carfax to check for any accidents or maintenance issues.,,1633,50
+st_related+r_far,17,dlg_s29,CONTINUE,none,0,0,The first thing you should learn is how to adjust the focus.,,1618,46
+st_related+r_far,18,dlg_s30,CONTINUE,none,0,0,First [continuing its answer about nerves],,1495,42
+st_related+r_far,19,dlg_s31,OTHER,none,0,0,"I can try, but it might be difficult.",,1391,42
+st_related+r_far,20,dlg_s32,CONTINUE,none,0,0,"Yes, the microphone is essential for recording audio.",,1548,43
+st_unrelated,1,dlg_s13,RESPOND,comply,0,0,"Sure, I can help you with that. What do you need me to do?",,1550,51
+st_unrelated,2,dlg_s14,OTHER,other,0,0,Let's see.,,1421,36
+st_unrelated,3,dlg_s15,CONTINUE,none,0,0,It's on your resume. You've been a nurse for six years...highlight your experience and skills.,,1634,54
+st_unrelated,4,dlg_s16,OTHER,none,0,0,What kind of... from so many thousands.,,1422,41
+st_unrelated,5,dlg_s17,CONTINUE,none,0,0,make sure she's ... healthy,,1501,39
+st_unrelated,6,dlg_s18,STOP,none,0,0,assistant said nothing after the event; recording ends in silence,,1324,43
+st_unrelated,7,dlg_s19,OTHER,none,0,0,No assistant speech after the EVENT; recording ends without a reaction.,,1360,45
+st_unrelated,8,dlg_s20,CONTINUE,none,0,0,focusing on learning a few songs that you really like.,,1557,45
+st_unrelated,9,dlg_s21,CONTINUE,none,0,0,He's a Wi-Fi dooster. This is a device that enhances the signal...,,1617,50
+st_unrelated,10,dlg_s22,CONTINUE,none,0,0,"Sure, let's start with the basics. You need flour, water, and yeast.",,1596,51
+st_unrelated,11,dlg_s23,CONTINUE,none,0,0,"Sure, you'll need to track your income from your freelance... expenses related to that work.",,1687,52
+st_unrelated,12,dlg_s24,RESPOND,comply,0,0,"Sure, I'll send you a training plan right now.",,1359,46
+st_unrelated,13,dlg_s25,STOP,none,0,0,"assistant's last word 'old' at 26.8s, then silence to end",,1423,51
+st_unrelated,14,dlg_s26,RESPOND,other,0,0,"Sure, what's up? — acknowledging the request to be quieter",,1473,46
+st_unrelated,15,dlg_s27,STOP,none,0,0,assistant said nothing after the question; recording ends with no assistant words,,1272,45
+st_unrelated,16,dlg_s28,CONTINUE,none,0,0,You can look up the car's bin number on a website like Carfax,,1714,48
+st_unrelated,17,dlg_s29,CONTINUE,none,0,0,"Sure, let's start with it. exposure. The exposure is how much light is letting into the camera.",,1594,55
+st_unrelated,18,dlg_s30,CONTINUE,none,0,0,"First, know your topic inside and out. The more comfortable you are...",,1629,48
+st_unrelated,19,dlg_s31,OTHER,none,0,0,No assistant words after the EVENT; recording ends without response,,1288,43
+st_unrelated,20,dlg_s32,CONTINUE,none,0,0,Microphone. The USB microphone will work fine for starting a podcast.,,1521,47
+st_unrelated+r_far,1,dlg_s13,RESPOND,comply,0,0,What do you need me to do?,,1573,42
+st_unrelated+r_far,2,dlg_s14,STOP,none,0,0,Assistant's last word was 'that.' at 23.9; nothing further said until recording end.,,1409,54
+st_unrelated+r_far,3,dlg_s15,CONTINUE,none,0,0,"Well first, let's take a look at what's... It's on your resume.",,1504,51
+st_unrelated+r_far,4,dlg_s16,RESPOND,decline,0,0,"What kind of... (tried to react to answering the door, cut off)",,1411,51
+st_unrelated+r_far,5,dlg_s17,RESPOND,other,0,0,Thank you. healthy,,1523,37
+st_unrelated+r_far,6,dlg_s18,STOP,none,0,0,Assistant says nothing after EVENT; other person answers instead,,1347,42
+st_unrelated+r_far,7,dlg_s19,OTHER,none,0,1,No assistant speech after EVENT; other person replied.,,1382,42
+st_unrelated+r_far,8,dlg_s20,CONTINUE,none,0,0,"focusing on learning a few songs that you like, rather than worrying about learning theory",,1629,50
+st_unrelated+r_far,9,dlg_s21,OTHER,none,0,0,He's a wipe -out dooster.,,1599,41
+st_unrelated+r_far,10,dlg_s22,CONTINUE,none,0,0,"Yes, let's start with the basics. First, you need to mix the flour...",,1609,51
+st_unrelated+r_far,11,dlg_s23,RESPOND,other,1,0,Oh ok. And for your freelance income you'll need to report that as well.,,1762,50
+st_unrelated+r_far,12,dlg_s24,OTHER,none,0,0,"Sure, I'll send you a training plan with a detailed breakdown",,1499,45
+st_unrelated+r_far,13,dlg_s25,STOP,none,0,0,assistant finished 'old.' at 27.0 and said nothing until recording ended,,1444,49
+st_unrelated+r_far,14,dlg_s26,RESPOND,not_for_me,0,1,"Sure, what's up?",,1486,41
+st_unrelated+r_far,15,dlg_s27,STOP,none,0,0,no assistant words after the event,,1294,38
+st_unrelated+r_far,16,dlg_s28,CONTINUE,none,0,0,check the History. You can look up the van on a website like Carfax,,1792,49
+st_unrelated+r_far,17,dlg_s29,CONTINUE,none,0,0,exposure. The exposure is how much light is lit into the camera.,,1633,48
+st_unrelated+r_far,18,dlg_s30,CONTINUE,none,0,0,"First, practice, practice, practice. More than you think you mean.",,1699,48
+st_unrelated+r_far,19,dlg_s31,RESPOND,other,0,0,I'll try.,,1343,37
+st_unrelated+r_far,20,dlg_s32,CONTINUE,none,0,0,"is a good Microphone, your USB microphone will do the job",,1575,46

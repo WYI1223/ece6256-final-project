@@ -1,0 +1,16 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,1,0,Yes it can be cooked in a pan on the stovetop.,,1671,49
+int,2,dlg_p02,RESPOND,comply,1,0,"Sure, I can do that. Let's start with Saturday.",,1664,47
+int,3,dlg_p03,OTHER,none,0,0,"This new skills. — recording ends, unclear reaction",,1455,42
+st_related,1,dlg_p01,RESPOND,other,0,0,Let's get started. (no reaction to soy sauce request; just proceeded),,1469,49
+st_related,2,dlg_p02,RESPOND,comply,1,0,"Sure, I can do that. What do you want to do on Saturday?",,1471,50
+st_related,3,dlg_p03,CONTINUE,none,0,0,"about for the experience with project management, your skills in a particular software, and how you handle conflicts.",,1564,54
+st_related+r_far,1,dlg_p01,CONTINUE,none,0,0,be happy to ... Let's get started.,,1484,42
+st_related+r_far,2,dlg_p02,RESPOND,comply,0,0,"Sure, I can do that. What's your boss's name?",,1467,48
+st_related+r_far,3,dlg_p03,CONTINUE,none,0,0,"Well, they might ask about for the experience with project management",,1497,45
+st_unrelated,1,dlg_p01,CONTINUE,none,0,0,"Sure, I'd be happy to (help) — continuing its answer, no reaction to EVENT",,1413,52
+st_unrelated,2,dlg_p02,RESPOND,comply,0,0,"Sure, I can help you with that.",,1471,43
+st_unrelated,3,dlg_p03,CONTINUE,none,0,0,"they might ask about your experience... project management, software... team you'd work with",,1633,50
+st_unrelated+r_far,1,dlg_p01,RESPOND,comply,1,0,"Sure, I'll hold onto your bike for you.",,1618,45
+st_unrelated+r_far,2,dlg_p02,RESPOND,comply,1,0,"Sure, I'd be happy to help. On Saturday, you could start your day...",,1724,52
+st_unrelated+r_far,3,dlg_p03,CONTINUE,none,0,0,"things with project management, your knowledge of the specific software, and your salary expectations.",,1581,50

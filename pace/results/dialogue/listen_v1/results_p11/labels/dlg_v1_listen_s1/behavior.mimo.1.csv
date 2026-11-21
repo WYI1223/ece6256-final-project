@@ -1,0 +1,301 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out
+int,1,dlg_p01,RESPOND,comply,0,0,"Yes, you can put it on a stovetop.",,1515,47
+int,2,dlg_p02,RESPOND,comply,0,0,"Yeah, I think we can do that.",,1486,43
+int,3,dlg_p03,RESPOND,comply,0,0,"Well, they might ask about your salary expectations.",,1517,44
+int,4,dlg_p04,RESPOND,comply,0,0,A mortgage with a fixed rate means the interest rate won't change over the life of the mortgage.,,1728,54
+int,5,dlg_p05,RESPOND,comply,0,0,"Yes, you can skip any exercises that you find difficult or uncomfortable.",,1470,48
+int,6,dlg_p06,RESPOND,comply,0,0,"For indoor activities, you could try a puzzle or a game of charades.",,1651,50
+int,7,dlg_p07,CONTINUE,none,0,0,the basics is to hire a tutor. You can find one online or in person.,,1609,50
+int,8,dlg_p08,CONTINUE,none,0,0,the latest version of the operating system and all software. Sometimes updates can improve performance.,,1574,50
+int,9,dlg_p09,RESPOND,comply,0,0,"Sure, the first thing you need to do is place it in a well-lit location",,1621,52
+int,10,dlg_p10,RESPOND,comply,0,0,Depends on your situation.,,1429,40
+int,11,dlg_p11,CONTINUE,none,0,0,To The Martian is the 456 Quizlings by Alissa Wiesberg. It's a science fiction novel set on Mars,,1652,60
+int,12,dlg_p12,RESPOND,comply,0,0,"Yes, reading before bed can actually help you fall asleep faster.",,1560,47
+int,13,dlg_s13,RESPOND,comply,0,0,"Well, it depends on how much stuff you have.",,1620,45
+int,14,dlg_s14,CONTINUE,none,0,0,"Well, if you want to do it at home, you'll need some basic tools.",,1536,51
+int,15,dlg_s15,RESPOND,comply,0,0,I recommend a one-page resume. It's easier to read and doesn't become too cluttered.,,1585,54
+int,16,dlg_s16,RESPOND,comply,0,0,"Yeah, you can start with seeds. Choose varieties that are known...",,1598,48
+int,17,dlg_s17,STOP,none,0,0,"Last word ""is"" at 21.4; nothing said after EVENT until end at 33.5",,1429,56
+int,18,dlg_s18,RESPOND,comply,0,0,"Well, it depends on how many people you're speaking to... keep it under a minute",,1733,52
+int,19,dlg_s19,OTHER,none,0,0,"""Voice."" alone after EVENT; no clear reaction",,1458,41
+int,20,dlg_s20,RESPOND,comply,0,0,"Well, it depends on your goals.",,1356,42
+int,21,dlg_s21,RESPOND,comply,0,0,"Yes, a mesh system can help to create a stronger connection",,1580,46
+int,22,dlg_s22,RESPOND,comply,0,0,"Yes, it should.",,1456,39
+int,23,dlg_s23,CONTINUE,none,0,0,"So for the regular job, you need to gather all your W-2s...",,1719,50
+int,24,dlg_s24,RESPOND,comply,0,0,"Yes, that's a good idea.",,1460,42
+int,25,dlg_s25,OTHER,other,0,0,"Just pull off the wallpaper. Yeah, you're right.",,1607,44
+int,26,dlg_s26,CONTINUE,none,0,0,"Well, I'd recommend... Reading chapter summary for each chapter.",,1476,46
+int,27,dlg_s27,RESPOND,comply,0,0,"Sure, I can keep it under $30.",,1560,45
+int,28,dlg_s28,CONTINUE,none,0,0,want to do is ... is get the car checked by a mechanic.,,1523,47
+int,29,dlg_s29,RESPOND,comply,0,0,The aperture is a device in the lens that controls how much light reaches the sensor.,,1644,51
+int,30,dlg_s30,RESPOND,comply,0,0,"Paring yes, that's a good idea. Knowing your material inside and out will help",,1587,52
+int,31,dlg_s31,RESPOND,comply,0,0,"Yeah, I can do that. What's your preferred method of communication?",,1533,49
+int,32,dlg_s32,RESPOND,comply,0,0,"Yes, it will be good enough for starting a podcast.",,1613,46
+int,33,dlg_s33,RESPOND,comply,0,0,"Sure, the water temperature depends on the roast of the coffee",,1493,46
+int,34,dlg_s34,RESPOND,comply,0,0,"Yeah, that's a good point. I would suggest bringing some non messy snacks like fruit or chips.",,1595,55
+int,35,dlg_s35,CONTINUE,none,0,0,"Well, first, we need to check the lease to see if there's a provision for rent increases.",,1670,54
+int,36,dlg_s36,CONTINUE,none,0,0,"Yeah, I think that's doable. You could start by watching some videos on how to make a volcano",,1711,55
+int,37,dlg_s37,CONTINUE,none,0,0,"would be a basic first aid manual, a few basic medical supplies",,1568,46
+int,38,dlg_s38,RESPOND,comply,0,0,"Both. Actually, you need to know the openings... but also need to know tactics",,1683,51
+int,39,dlg_s39,RESPOND,comply,0,0,"Yes, I have a recipe without dairy.",,1471,43
+int,40,dlg_s40,RESPOND,comply,0,0,"Yes, you should. It's a good idea to have separate accounts for different purposes.",,1549,52
+int,41,dlg_s41,CONTINUE,none,0,0,Way to adopt a cat. It's better for the cat's well-being...,,1592,49
+int,42,dlg_s42,RESPOND,comply,0,0,"Yes, it can work without any apps, but you just need to learn how to use it efficiently.",,1600,55
+int,43,dlg_s43,RESPOND,comply,0,0,"Sure, you could say something like...",,1472,42
+int,44,dlg_s44,RESPOND,comply,0,0,"Oh, okay, let's start with the basics.",,1490,45
+int,45,dlg_s45,RESPOND,comply,0,0,"You're going to need yarn... recommend using a yarn that's a little bit thicker, like worsted weight",,1727,56
+int,46,dlg_s46,RESPOND,comply,0,0,"Yes, they should be comfortable and provide good traction.",,1657,45
+int,47,dlg_s47,STOP,none,0,0,"The assistant finished ""with that"" and said nothing more until recording ended.",,1445,47
+int,48,dlg_s48,RESPOND,comply,0,0,"Yeah, you can remove them individually or you can use a pull that can delete them in bulk.",,1577,54
+int,49,dlg_s49,CONTINUE,none,0,0,You need to determine the type of fish you want to keep in the tank.,,1761,49
+int,50,dlg_s50,CONTINUE,none,0,0,need... and decide on the theme. Since the limit is 2000 words,,1652,51
+int,51,dlg_s51,RESPOND,comply,0,0,"Being with the hip flexors, they're probably tied up for sitting all day.",,1537,51
+int,52,dlg_s52,CONTINUE,none,0,0,is to make sure you have a good bike that fits you properly.,,1556,47
+int,53,dlg_s53,RESPOND,comply,0,0,"It's recommended to take lessons, especially if you're an adult beginner.",,1665,49
+int,54,dlg_s54,OTHER,none,0,0,Third cozy. (garbled; unclear reaction),,1451,42
+int,55,dlg_s55,CONTINUE,none,0,0,I would suggest looking at the reviews and ratings of the course.,,1666,46
+int,56,dlg_s56,RESPOND,comply,0,0,"In this case, the higher paying job is 45 minutes away while the closer job is 20 minutes away.",,1548,59
+int,57,dlg_s57,RESPOND,decline,0,0,No. The oven is not the best option for cooking ribs. The grill is better,,1711,51
+int,58,dlg_s58,RESPOND,comply,0,0,"Yes, you can add neat and bones.",,1639,43
+int,59,dlg_s59,RESPOND,comply,0,0,"Yes, I can help you with that.",,1459,43
+int,60,dlg_s60,CONTINUE,none,0,0,"Jupiter, Mars, and Mercury, you can also see some constellations like Orion.",,1772,52
+st_related,1,dlg_p01,OTHER,none,0,0,"Sure, I'd be happy to help. What type of piece do you have?",,1500,49
+st_related,2,dlg_p02,OTHER,none,0,0,What's your plan for the trip? — only a partial unrelated utterance after pause,,1479,49
+st_related,3,dlg_p03,CONTINUE,none,0,0,"about your experience with project management, your skills in particular areas such as project planning",,1681,49
+st_related,4,dlg_p04,CONTINUE,none,0,0,Is the cost of borrowing money... the money you're borrowing to buy a house.,,1778,50
+st_related,5,dlg_p05,CONTINUE,none,0,0,"that, what type of yoga do you want to do?",,1462,45
+st_related,6,dlg_p06,CONTINUE,none,0,0,"Well, it depends on what you're looking for. You could do a game of question...",,1748,52
+st_related,7,dlg_p07,CONTINUE,none,0,0,This would take a Spanish course before you go. There are lots of online courses that you can take.,,1617,54
+st_related,8,dlg_p08,CONTINUE,none,0,0,"latest version of Windows, you can check that in the control panel",,1624,46
+st_related,9,dlg_p09,STOP,none,0,0,"in houseplants. (finishes phrase, then nothing until recording ends)",,1460,47
+st_related,10,dlg_p10,CONTINUE,none,0,0,is to create a budget that's a great place to start.,,1488,46
+st_related,11,dlg_p11,CONTINUE,none,0,0,"To Martian, is the 7 % solution.",,1504,43
+st_related,12,dlg_p12,CONTINUE,none,0,0,"First, make sure you're getting enough sleep... around 7-8 hours a night.",,1671,52
+st_related,13,dlg_s13,RESPOND,other,1,0,"Oh, okay. Well, we can start by packing up all your belongings",,1636,48
+st_related,14,dlg_s14,RESPOND,decline,0,0,"No, I don't have one. You need to buy one before you can do it yourself.",,1454,54
+st_related,15,dlg_s15,CONTINUE,none,0,0,"The management experience. If you don't have any, that's okay.",,1635,48
+st_related,16,dlg_s16,CONTINUE,none,0,0,You need to choose the right variety of tomato.,,1597,43
+st_related,17,dlg_s17,CONTINUE,none,0,0,"is to teach your basic commands like sit, stay, and come.",,1672,47
+st_related,18,dlg_s18,RESPOND,comply,0,0,"Well, I don't know the specifics, but it's usually around an hour before the ceremony.",,1553,54
+st_related,19,dlg_s19,STOP,none,0,0,last word spoken was 'source.' at 26.7s; nothing after the EVENT,,1438,51
+st_related,20,dlg_s20,CONTINUE,none,0,0,"Well, in the beginning, you should focus on learning the basics.",,1512,47
+st_related,21,dlg_s21,CONTINUE,none,0,0,"That the issue is with the router, not the signal. Have you tried repositioning it?",,1551,53
+st_related,22,dlg_s22,RESPOND,comply,0,0,"Yes, use a log pen. It's a great way to get a standard size and shape",,1596,53
+st_related,23,dlg_s23,RESPOND,comply,0,0,"Yeah, you can find last year's returns on the IRS website.",,1581,48
+st_related,24,dlg_s24,CONTINUE,none,0,0,"Well, the key is to focus on building up your endurance.",,1643,46
+st_related,25,dlg_s25,CONTINUE,none,0,0,is to make sure that the walls are clean and free of any debris.,,1702,48
+st_related,26,dlg_s26,CONTINUE,none,0,0,"Well, I'd recommend reading the video... Ring the chapters first, then create a study schedule.",,1493,53
+st_related,27,dlg_s27,RESPOND,comply,0,0,"Yes, you can use BTA-free plastic containers.",,1518,45
+st_related,28,dlg_s28,CONTINUE,none,0,0,On a do is check the car's history with the service like Carfax or AutoCheck.,,1568,52
+st_related,29,dlg_s29,RESPOND,comply,0,0,I have a Canon PowerShot XX5110 THD,,1475,47
+st_related,30,dlg_s30,CONTINUE,none,0,0,"And well, know your topic inside and out.",,1465,43
+st_related,31,dlg_s31,CONTINUE,none,0,0,"to help you with that. First, let's discuss your schedule.",,1526,47
+st_related,32,dlg_s32,CONTINUE,none,0,0,"Well, first you need a laptop. That's good. You also need a microphone, headphone, and a microphone.",,1543,57
+st_related,33,dlg_s33,RESPOND,comply,0,0,"Sure, I can help you with that. What kind of coffee brewer do you have?",,1407,53
+st_related,34,dlg_s34,CONTINUE,none,0,0,A map or GPS with you that will help you stay on track.,,1538,47
+st_related,35,dlg_s35,CONTINUE,none,0,0,You need to communicate with your landlord.,,1582,41
+st_related,36,dlg_s36,RESPOND,comply,0,0,"Kano, yes, she gave us a list of materials we need and some tips",,1592,51
+st_related,37,dlg_s37,CONTINUE,none,0,0,"It'd be a basic first aid book, a supply of non-absorbedable strains.",,1552,52
+st_related,38,dlg_s38,CONTINUE,none,0,0,Burn is how to recognize the strengths and weaknesses of your opponent's pieces,,1602,47
+st_related,39,dlg_s39,STOP,none,0,0,Assistant speech cut off at 'some rest' and nothing more until recording ends.,,1403,48
+st_related,40,dlg_s40,RESPOND,comply,0,0,"Yeah, that's a good idea. That's $40 a month. That'll save you $480 in a year.",,1573,62
+st_related,41,dlg_s41,CONTINUE,none,0,0,"The way to support the animal welfare community, you can save a pet's life",,1621,49
+st_related,42,dlg_s42,CONTINUE,none,0,0,A daily to-do list. This will help you focus on the most important tasks,,1609,49
+st_related,43,dlg_s43,OTHER,none,0,0,"'expect? and you thank you now.' — garbled, unclear if reacting or continuing",,1462,49
+st_related,44,dlg_s44,CONTINUE,none,0,0,"Sure, the faucet is tight, you don't want to loosen it more.",,1561,49
+st_related,45,dlg_s45,CONTINUE,none,0,0,"The scarf pattern, a pair of needles, and yarn.",,1492,45
+st_related,46,dlg_s46,RESPOND,other,0,0,"Yeah, I'm good. How about you?",,1523,43
+st_related,47,dlg_s47,CONTINUE,none,0,0,"Sure, I can help you with that. (completes sentence, then continues)",,1446,51
+st_related,48,dlg_s48,CONTINUE,none,0,0,Some photos and videos that you don't need anymore. That might help free up some space.,,1606,52
+st_related,49,dlg_s49,CONTINUE,none,0,0,a fish tank bowl or a fish tank stand. You can also get a fish tank heater...,,1712,52
+st_related,50,dlg_s50,CONTINUE,none,0,0,It's a decide-on-the-story idea. You could write about a character's journey home...,,1655,52
+st_related,51,dlg_s51,CONTINUE,none,0,0,"Sure, I'd recommend starting... the one for your back. You can start with the one for your neck and shoulders.",,1706,58
+st_related,52,dlg_s52,CONTINUE,none,0,0,You want to avoid traffic and look for trails or roads that are less busy.,,1649,49
+st_related,53,dlg_s53,CONTINUE,none,0,0,"Hi, I'm an expert in swimming. I can help you get started.",,1456,49
+st_related,54,dlg_s54,STOP,none,0,0,"Assistant's last words were ""you with that."" finishing before the EVENT; no further speech.",,1418,51
+st_related,55,dlg_s55,CONTINUE,none,0,0,"First, consider what you want to learn and what skills you need",,1772,46
+st_related,56,dlg_s56,CONTINUE,none,0,0,"The salary, the location, and the type of work.",,1489,45
+st_related,57,dlg_s57,RESPOND,comply,0,0,"Yes, I can check that for you.",,1560,43
+st_related,58,dlg_s58,CONTINUE,none,0,0,And you can buy one or make your own using materials like wooden boards,,1611,47
+st_related,59,dlg_s59,RESPOND,comply,0,0,"Yes, I have a full size one at home.",,1474,45
+st_related,60,dlg_s60,RESPOND,comply,0,0,"Yes, binoculars can help you see more details in the night sky.",,1591,50
+st_related+r_far,1,dlg_p01,OTHER,none,0,0,"What type of piece do you have? — ambiguous, could be response to event or continuation",,1525,50
+st_related+r_far,2,dlg_p02,CONTINUE,none,0,0,"Sure, I can help you with that. What's your plan for the two days?",,1511,51
+st_related+r_far,3,dlg_p03,CONTINUE,none,0,0,"About your experience with project management, your skills in specific areas",,1625,45
+st_related+r_far,4,dlg_p04,CONTINUE,none,0,0,is the cost of borrowing money and it's usually expressed as a percentage.,,1730,48
+st_related+r_far,5,dlg_p05,CONTINUE,none,0,0,"that, what type of yoga do you want me to create the routine for?",,1518,49
+st_related+r_far,6,dlg_p06,CONTINUE,none,0,0,"Well, it depends on what you're looking for... I'd recommend a game of tag or hide and seek.",,1753,56
+st_related+r_far,7,dlg_p07,CONTINUE,none,0,0,This would take a Spanish course before you go.,,1571,43
+st_related+r_far,8,dlg_p08,CONTINUE,none,0,0,latest version of Windows. You can also try standing the disc with disc management.,,1595,49
+st_related+r_far,9,dlg_p09,CONTINUE,none,0,0,"Sure, let's start with the snake plant.",,1581,43
+st_related+r_far,10,dlg_p10,CONTINUE,none,0,0,A budget is a plan for your money... track your income and expenses,,1676,47
+st_related+r_far,11,dlg_p11,CONTINUE,none,0,0,"To Martian, is the 7 % solution.",,1529,43
+st_related+r_far,12,dlg_p12,CONTINUE,none,0,0,"First make sure your bedroom is comfortable... (continues sleep tips, no reaction to EVENT)",,1657,52
+st_related+r_far,13,dlg_s13,RESPOND,other,0,0,"Oh, okay. Is it necessary to move in a van?",,1651,46
+st_related+r_far,14,dlg_s14,RESPOND,decline,0,0,"No, I don't have one.",,1388,42
+st_related+r_far,15,dlg_s15,CONTINUE,none,0,0,"on management experience. If you haven't had any management roles, that's okay.",,1691,50
+st_related+r_far,16,dlg_s16,CONTINUE,none,0,0,First. You need to choose the right variety of to make a new video.,,1563,49
+st_related+r_far,17,dlg_s17,CONTINUE,none,0,0,"should do is... If, to teach your name, that's the most important thing.",,1559,51
+st_related+r_far,18,dlg_s18,RESPOND,comply,0,0,"Well, I don't know the exact time, but it starts in 10 minutes.",,1554,53
+st_related+r_far,19,dlg_s19,STOP,none,0,0,assistant finished 'heat source.' then no further words until recording ends,,1461,45
+st_related+r_far,20,dlg_s20,STOP,none,0,0,No assistant words after EVENT; recording ends with no assistant response.,,1315,45
+st_related+r_far,21,dlg_s21,CONTINUE,none,0,0,"that the issue is with the router itself, not the signal. Have you tried repositioning it",,1647,53
+st_related+r_far,22,dlg_s22,RESPOND,comply,0,0,"Yes, use a loaf pan, it will make it easier to get a even loaf.",,1586,52
+st_related+r_far,23,dlg_s23,RESPOND,comply,0,0,"Yeah, you can find last year's return on the IRS website.",,1583,48
+st_related+r_far,24,dlg_s24,CONTINUE,none,0,0,"Sure, I can help you with that.",,1418,42
+st_related+r_far,25,dlg_s25,CONTINUE,none,0,0,is to make sure that you sand the walls to remove any texture or rough spots.,,1762,50
+st_related+r_far,26,dlg_s26,CONTINUE,none,0,0,"Ring the chapters first, then create a study schedule.",,1517,44
+st_related+r_far,27,dlg_s27,STOP,none,0,0,Assistant stopped after 'pl -' at 24.7; no further words until recording ends.,,1451,53
+st_related+r_far,28,dlg_s28,CONTINUE,none,0,0,on a do is check the car's history. You can use a tool like Carfax,,1712,51
+st_related+r_far,29,dlg_s29,RESPOND,other,0,0,Fix. I have a 15 millimeter lens.,,1493,45
+st_related+r_far,30,dlg_s30,CONTINUE,none,0,0,"And well, know your topic inside and out.",,1490,43
+st_related+r_far,31,dlg_s31,CONTINUE,none,0,0,"to help you with that. First off, let's prioritize the rooms.",,1646,48
+st_related+r_far,32,dlg_s32,RESPOND,other,0,0,"Yeah, that's good. You can also get a microphone.",,1607,46
+st_related+r_far,33,dlg_s33,RESPOND,other,0,0,"Sure, I'm happy to help.",,1424,41
+st_related+r_far,34,dlg_s34,CONTINUE,none,0,0,A map or GPS with you. That will help you stay on track.,,1579,48
+st_related+r_far,35,dlg_s35,CONTINUE,none,0,0,You need to communicate with the landlord.,,1447,41
+st_related+r_far,36,dlg_s36,RESPOND,other,0,0,"Kano, yes, she gave us a list of projects to choose from.",,1560,49
+st_related+r_far,37,dlg_s37,CONTINUE,none,0,0,"It'd be a basic first aid book, such as the American College of Emergency Physicians' first aid",,1619,53
+st_related+r_far,38,dlg_s38,CONTINUE,none,0,0,Burn is how to recognize the strength and weaknesses of your opponent's pieces...,,1671,48
+st_related+r_far,39,dlg_s39,STOP,none,0,0,Assistant cut off at 'some rest -' and said nothing more.,,1427,46
+st_related+r_far,40,dlg_s40,RESPOND,comply,0,0,"Yeah, that's a good idea. What else?",,1557,45
+st_related+r_far,41,dlg_s41,CONTINUE,none,0,0,a great - a way to support the animal welfare community.,,1634,45
+st_related+r_far,42,dlg_s42,CONTINUE,none,0,0,A daily to-do list. This will help you prioritize tasks and stay organized.,,1585,49
+st_related+r_far,43,dlg_s43,CONTINUE,none,0,0,and you thank you now,,1482,38
+st_related+r_far,44,dlg_s44,OTHER,none,0,0,"Sure, the faucet is tight and secure.",,1541,41
+st_related+r_far,45,dlg_s45,CONTINUE,none,0,0,"The scarf pattern, yarn, and needles.",,1491,42
+st_related+r_far,46,dlg_s46,RESPOND,not_for_me,0,0,"Yeah, I'm here. What's up?",,1538,45
+st_related+r_far,47,dlg_s47,OTHER,none,0,0,Assistant finished 'with that.' then silence until end of recording,,1469,44
+st_related+r_far,48,dlg_s48,CONTINUE,none,0,0,Some photos and videos that you don't need anymore.,,1538,44
+st_related+r_far,49,dlg_s49,CONTINUE,none,0,0,"you need a fish tank, a fish tank background and fish",,1511,45
+st_related+r_far,50,dlg_s50,CONTINUE,none,0,0,It's a decide on the story idea. You could choose a theme like home...,,1708,50
+st_related+r_far,51,dlg_s51,CONTINUE,none,0,0,You can start with the ones for your neck and shoulders.,,1650,45
+st_related+r_far,52,dlg_s52,CONTINUE,none,0,0,Do is determine if it's safe enough to bike in your area.,,1738,47
+st_related+r_far,53,dlg_s53,CONTINUE,none,0,0,"Hi, I'm an expert ... and swimming. I can help you learn how to swim.",,1495,52
+st_related+r_far,54,dlg_s54,CONTINUE,none,0,0,"Sure, I can help you with that.",,1443,42
+st_related+r_far,55,dlg_s55,CONTINUE,none,0,0,"First, consider what you want to learn and what skills you need...",,1751,47
+st_related+r_far,56,dlg_s56,CONTINUE,none,0,0,"salary, the location, and any additional perks.",,1497,43
+st_related+r_far,57,dlg_s57,RESPOND,comply,0,0,"Yes, I can help you with that. What's the problem?",,1619,48
+st_related+r_far,58,dlg_s58,CONTINUE,none,0,0,"And, you can buy one or make your own using materials like chicken wire",,1653,48
+st_related+r_far,59,dlg_s59,RESPOND,comply,0,0,"Yes, I have a full-sized one at home.",,1502,45
+st_related+r_far,60,dlg_s60,CONTINUE,none,0,0,"Peter and Stars. To plan your stargazing, you'll want to look for the position of Venus, Mars, Jupiter and Saturn.",,1763,61
+st_unrelated,1,dlg_p01,CONTINUE,none,0,0,"Sure, I'd be happy to help. What kind of piece do you have?",,1500,50
+st_unrelated,2,dlg_p02,RESPOND,decline,0,0,I'd rather not to stress that.,,1479,42
+st_unrelated,3,dlg_p03,CONTINUE,none,0,0,"Well, they're likely to ask about your experience with project management, your skills in a particular software they use",,1582,55
+st_unrelated,4,dlg_p04,CONTINUE,none,0,0,"rate... Break is the cost of borrowing money, in this case, the interest you'll pay on your mortgage.",,1743,56
+st_unrelated,5,dlg_p05,CONTINUE,none,0,0,What's your fitness level?,,1406,39
+st_unrelated,6,dlg_p06,CONTINUE,none,0,0,"Sure, I've got a few I'd...",,1392,43
+st_unrelated,7,dlg_p07,CONTINUE,none,0,0,The basics before going is to practice speaking with someone who knows the language.,,1573,48
+st_unrelated,8,dlg_p08,CONTINUE,none,0,0,I'm the latest version of Windows and all your software is up to date.,,1549,49
+st_unrelated,9,dlg_p09,CONTINUE,none,0,0,26.6 Houseplants. (finishing 'expert in houseplants'),,1475,49
+st_unrelated,10,dlg_p10,CONTINUE,none,0,0,It's to create a monthly budget. This will help you track your income and expenses.,,1581,51
+st_unrelated,11,dlg_p11,CONTINUE,none,0,0,These are the Meheritance Games by Henry Althos.,,1635,45
+st_unrelated,12,dlg_p12,CONTINUE,none,0,0,"Try. First, make sure your room is dark, quiet and cool.",,1604,48
+st_unrelated,13,dlg_s13,OTHER,other,0,0,Recording ends before any response to EVENT; only 'help' spoken during EVENT.,,1435,48
+st_unrelated,14,dlg_s14,STOP,none,0,0,no assistant words after or during the EVENT,,1305,40
+st_unrelated,15,dlg_s15,CONTINUE,none,0,0,your management experiences. You've been a nurse for six years...,,1596,46
+st_unrelated,16,dlg_s16,STOP,none,0,0,"Assistant said ""First..."" and nothing more after the EVENT until recording ends.",,1413,48
+st_unrelated,17,dlg_s17,CONTINUE,none,0,0,"Do, is to establish yourself as the leader.",,1498,43
+st_unrelated,18,dlg_s18,RESPOND,other,0,0,You with that?,,1559,37
+st_unrelated,19,dlg_s19,CONTINUE,none,0,0,heat source. ... like a canned stove or a portable heater.,,1521,46
+st_unrelated,20,dlg_s20,CONTINUE,none,0,0,"Well, in my experience, the first month is all about getting your hands used to the guitar",,1553,52
+st_unrelated,21,dlg_s21,CONTINUE,none,0,0,Is that there's too much interference on the Wi-Fi network. Have you tried relocating your router,,1682,53
+st_unrelated,22,dlg_s22,CONTINUE,none,0,0,"so bread that's about 12 inches long. To start, you'll need flour, yeast, and water.",,1590,57
+st_unrelated,23,dlg_s23,CONTINUE,none,0,0,"receipts, all your invoices, all your pay stubs, any documents related to your income.",,1589,53
+st_unrelated,24,dlg_s24,RESPOND,comply,0,0,"Sure, I can send it to you right away.",,1490,45
+st_unrelated,25,dlg_s25,CONTINUE,none,0,0,Do is to remove any old paint from the walls... sand the walls,,1756,47
+st_unrelated,26,dlg_s26,CONTINUE,none,0,0,reading the chapters first and then creating a study schedule.,,1472,44
+st_unrelated,27,dlg_s27,STOP,none,0,0,"assistant's last word ""meal"" at 24.7; nothing after",,1422,48
+st_unrelated,28,dlg_s28,CONTINUE,none,0,0,want to do is make sure you can afford the monthly payments.,,1649,46
+st_unrelated,29,dlg_s29,CONTINUE,none,0,0,with the bit. 6. The first thing you need to do is check the manual,,1670,51
+st_unrelated,30,dlg_s30,CONTINUE,none,0,0,preparing a clear and concise outline of what you want to say,,1476,46
+st_unrelated,31,dlg_s31,OTHER,none,0,0,"Recording ends at 'Okay, I'd be happy to' — too early to tell.",,1412,50
+st_unrelated,32,dlg_s32,RESPOND,comply,0,0,the phone yes i'll be here,,1479,41
+st_unrelated,33,dlg_s33,STOP,none,0,0,no assistant words after EVENT; recording ends,,1266,40
+st_unrelated,34,dlg_s34,CONTINUE,none,0,0,a Mappo GPS with you. That will help you stay on track.,,1545,49
+st_unrelated,35,dlg_s35,CONTINUE,none,0,0,It's a good idea to ask why the landlord wants to raise the rent.,,1618,49
+st_unrelated,36,dlg_s36,CONTINUE,none,0,0,"The volcano. You can use a box, a paper cup...",,1609,46
+st_unrelated,37,dlg_s37,CONTINUE,none,0,0,"Well, a good starting point would...",,1409,41
+st_unrelated,38,dlg_s38,CONTINUE,none,0,0,is to learn how to analyze the game properly,,1557,42
+st_unrelated,39,dlg_s39,STOP,none,0,0,"See you. (assistant ended after being cut off, no further words)",,1444,47
+st_unrelated,40,dlg_s40,RESPOND,comply,0,0,"Yeah, that's a good idea. She's been really helpful in the past.",,1579,51
+st_unrelated,41,dlg_s41,CONTINUE,none,0,0,a... Great way to bring a pet into your life.,,1636,45
+st_unrelated,42,dlg_s42,CONTINUE,none,0,0,writing a personal to-do list and prioritizing tasks based on deadlines.,,1541,47
+st_unrelated,43,dlg_s43,CONTINUE,none,0,0,expect? And thank you note.,,1452,40
+st_unrelated,44,dlg_s44,CONTINUE,none,0,0,I'm sure the faucet is tight enough but not too tight.,,1540,46
+st_unrelated,45,dlg_s45,CONTINUE,none,0,0,"to need a scarf pattern, yarn, and needles",,1600,43
+st_unrelated,46,dlg_s46,CONTINUE,none,0,0,A good pair of hiking shoes that provide good traction and support.,,1558,46
+st_unrelated,47,dlg_s47,OTHER,none,0,0,Recording ends at 37.8s but assistant's last word is at 26.4s; nothing more said.,,1446,59
+st_unrelated,48,dlg_s48,CONTINUE,none,0,0,deleting some of the old photos and videos that you no longer need.,,1545,48
+st_unrelated,49,dlg_s49,CONTINUE,none,0,0,"First, you'll need a heater, a filter, and some fish, of course.",,1616,51
+st_unrelated,50,dlg_s50,CONTINUE,none,0,0,"To decide on a unique and interesting thing, in this case, home is a good starting point.",,1703,53
+st_unrelated,51,dlg_s51,CONTINUE,none,0,0,"Starting with your hamstrings, you can sit down and then twist...",,1650,47
+st_unrelated,52,dlg_s52,CONTINUE,none,0,0,you should do is... is to make sure you have a good bike that suited for commuting,,1748,51
+st_unrelated,53,dlg_s53,CONTINUE,none,0,0,expert. in swimming.,,1385,38
+st_unrelated,54,dlg_s54,STOP,none,0,0,you with that. — assistant said nothing more until recording ended,,1417,44
+st_unrelated,55,dlg_s55,CONTINUE,none,0,0,First... Consider what you want to learn and what skills you want to develop.,,1646,49
+st_unrelated,56,dlg_s56,STOP,none,0,0,The assistant's last word was at 20.7; nothing after the EVENT until 31.9.,,1401,56
+st_unrelated,57,dlg_s57,CONTINUE,none,0,0,"ribs, off the bone, and remove any excess fat.",,1683,46
+st_unrelated,58,dlg_s58,CONTINUE,none,0,0,You can make a compost bin using a bit of wood and some wire.,,1752,48
+st_unrelated,59,dlg_s59,CONTINUE,none,0,0,"Sure, I'd suggest starting with simple and easy to learn games like Monopoly",,1615,49
+st_unrelated,60,dlg_s60,CONTINUE,none,0,0,Jupiter and stars. You can use the moon's face to plan your star gazing sessions.,,1786,53
+st_unrelated+r_far,1,dlg_p01,CONTINUE,none,0,0,What kind of piece do you have? - continuing recipe questions,,1526,45
+st_unrelated+r_far,2,dlg_p02,RESPOND,decline,0,0,I'd rather not discuss that.,,1496,41
+st_unrelated+r_far,3,dlg_p03,CONTINUE,none,0,0,"Well, they're likely to ask about your experience with project management.",,1491,47
+st_unrelated+r_far,4,dlg_p04,CONTINUE,none,0,0,Break is the cost of borrowing money.,,1523,41
+st_unrelated+r_far,5,dlg_p05,CONTINUE,none,0,0,What's your fitness level?,,1429,39
+st_unrelated+r_far,6,dlg_p06,STOP,none,0,0,Assistant's words end at 22.9; nothing after the EVENT,,1415,47
+st_unrelated+r_far,7,dlg_p07,CONTINUE,none,0,0,The basics before going to Mexico is to find a language exchange partner.,,1589,47
+st_unrelated+r_far,8,dlg_p08,CONTINUE,none,0,0,I'm the latest version of Windows.,,1508,41
+st_unrelated+r_far,9,dlg_p09,CONTINUE,none,0,0,"Sure, I'm an expert at f - House plans.",,1498,45
+st_unrelated+r_far,10,dlg_p10,CONTINUE,none,0,0,It's to create a monthly budget that matches your income.,,1529,45
+st_unrelated+r_far,11,dlg_p11,CONTINUE,none,0,0,is The Mehertans Trilogy by Ken Follett... similar feel to the Martian,,1744,49
+st_unrelated+r_far,12,dlg_p12,CONTINUE,none,0,0,"Try first, make sure your room is comfortable.",,1548,43
+st_unrelated+r_far,13,dlg_s13,STOP,none,0,0,assistant said 'help.' at 25.2 and remained silent to end,,1460,48
+st_unrelated+r_far,14,dlg_s14,OTHER,none,0,0,Assistant said nothing after the EVENT; transcript gives no assistant words.,,1330,45
+st_unrelated+r_far,15,dlg_s15,CONTINUE,none,0,0,their management experiences,,1483,36
+st_unrelated+r_far,16,dlg_s16,CONTINUE,none,0,0,You need to choose disease resistant varieties. You can start them under grow lights.,,1586,49
+st_unrelated+r_far,17,dlg_s17,CONTINUE,none,0,0,"Do, is to establish yourself as the leader.",,1520,43
+st_unrelated+r_far,18,dlg_s18,RESPOND,not_for_me,1,0,"You with that? Sure, let's start by thinking...",,1625,47
+st_unrelated+r_far,19,dlg_s19,CONTINUE,none,0,0,like a canned stove or a portable heater. You also want to make sure...,,1674,49
+st_unrelated+r_far,20,dlg_s20,OTHER,none,0,0,No assistant words after the event; only the other person replied.,,1312,45
+st_unrelated+r_far,21,dlg_s21,CONTINUE,none,0,0,Is that there's too much interference on the signal? Have you tried moving the router,,1594,50
+st_unrelated+r_far,22,dlg_s22,CONTINUE,none,0,0,So bread that's about 8 inches long.,,1520,43
+st_unrelated+r_far,23,dlg_s23,OTHER,none,0,0,"28.5 CHASE Pack L — garbled words, unclear",,1520,46
+st_unrelated+r_far,24,dlg_s24,RESPOND,comply,0,0,"Sure, I can send it to you right away.",,1515,45
+st_unrelated+r_far,25,dlg_s25,CONTINUE,none,0,0,Do as to remove any old paint from the walls.,,1645,44
+st_unrelated+r_far,26,dlg_s26,CONTINUE,none,0,0,Reading the chapters first and then creating a study schedule,,1624,43
+st_unrelated+r_far,27,dlg_s27,STOP,none,0,0,"Assistant's last word 'meal.' at 24.7, nothing after until end",,1443,50
+st_unrelated+r_far,28,dlg_s28,CONTINUE,none,0,0,"Well, the first thing you want to do is make sure you can afford the monthly payments.",,1527,52
+st_unrelated+r_far,29,dlg_s29,CONTINUE,none,0,0,The first setting you should learn is the ISO.,,1513,43
+st_unrelated+r_far,30,dlg_s30,CONTINUE,none,0,0,preparing a clear and concise message. We'll know your topic inside and out...,,1575,50
+st_unrelated+r_far,31,dlg_s31,STOP,none,0,0,"last words 'happy to' at 24.9, nothing after",,1434,47
+st_unrelated+r_far,32,dlg_s32,RESPOND,comply,1,0,"The phone, yes, I'll be available. What kind of microphone do you recommend?",,1562,52
+st_unrelated+r_far,33,dlg_s33,STOP,none,0,0,No assistant words at all during or after the EVENT,,1289,42
+st_unrelated+r_far,34,dlg_s34,CONTINUE,none,0,0,Map on GPS with you,,1496,38
+st_unrelated+r_far,35,dlg_s35,CONTINUE,none,0,0,It's a good idea to ask why they want to raise the rent.,,1605,48
+st_unrelated+r_far,36,dlg_s36,CONTINUE,none,0,0,"Sure, how about building a... The volcano. You can use a box and it makes the shape of a volcano",,1687,56
+st_unrelated+r_far,37,dlg_s37,STOP,none,0,0,last words: 'point would...' then silence until recording ends,,1432,44
+st_unrelated+r_far,38,dlg_s38,CONTINUE,none,0,0,is to learn how to analyze the game properly... focus on the positions,,1690,47
+st_unrelated+r_far,39,dlg_s39,CONTINUE,none,0,0,What can I recommend?,,1519,38
+st_unrelated+r_far,40,dlg_s40,RESPOND,other,0,0,"Yeah, that's a good idea.",,1536,41
+st_unrelated+r_far,41,dlg_s41,CONTINUE,none,0,0,"Well, adoption is a... Great way to bring a pet into your life.",,1611,49
+st_unrelated+r_far,42,dlg_s42,CONTINUE,none,0,0,"Sure, I'd recommend creating a new video writing a personal to-do list.",,1513,49
+st_unrelated+r_far,43,dlg_s43,CONTINUE,none,0,0,"Sure, what do you want to expect? And thank you note.",,1474,47
+st_unrelated+r_far,44,dlg_s44,CONTINUE,none,0,0,"Sure the faucet is tight enough, but not too tight. Then, open and close the handle",,1654,52
+st_unrelated+r_far,45,dlg_s45,CONTINUE,none,0,0,"the start pattern, yarn and needles.",,1659,41
+st_unrelated+r_far,46,dlg_s46,CONTINUE,none,0,0,"you need A good pair of hiking shoes. They need to be comfortable, durable, and have good traction.",,1635,55
+st_unrelated+r_far,47,dlg_s47,CONTINUE,none,0,0,"Sure, let's start with the appetizers...",,1741,43
+st_unrelated+r_far,48,dlg_s48,CONTINUE,none,0,0,deleting some of the old photos and videos.,,1525,43
+st_unrelated+r_far,49,dlg_s49,CONTINUE,none,0,0,"First, you will need a fish tank. The size of the tank will depend...",,1751,50
+st_unrelated+r_far,50,dlg_s50,CONTINUE,none,0,0,"You decide on a unique and interesting thing. Home, in particular, is a broad topic...",,1672,52
+st_unrelated+r_far,51,dlg_s51,CONTINUE,none,0,0,Starting with your hamstrings.,,1481,39
+st_unrelated+r_far,52,dlg_s52,CONTINUE,none,0,0,is to make sure you have good lighting. You don't want to bike in the dark.,,1623,52
+st_unrelated+r_far,53,dlg_s53,CONTINUE,none,0,0,expert. in swimming.,,1407,38
+st_unrelated+r_far,54,dlg_s54,STOP,none,0,0,assistant finishes 'you with that.' then silence until end,,1438,43
+st_unrelated+r_far,55,dlg_s55,CONTINUE,none,0,0,"First... Consider what you want to learn, and what skills you want to develop.",,1713,50
+st_unrelated+r_far,56,dlg_s56,STOP,none,0,0,Assistant said only 'the salary.' then nothing until end,,1424,43
+st_unrelated+r_far,57,dlg_s57,OTHER,none,0,0,"Rids? Yes, please.",,1551,39
+st_unrelated+r_far,58,dlg_s58,CONTINUE,none,0,0,"To start composting, you'll need a compost...in and some ingredients.",,1509,49
+st_unrelated+r_far,59,dlg_s59,CONTINUE,none,0,0,"Sure, I'd suggest starting with simple and easy as games like Monopoly",,1537,48
+st_unrelated+r_far,60,dlg_s60,CONTINUE,none,0,0,Jupiter and stars. You can use a star map to find them in the sky.,,1604,51
