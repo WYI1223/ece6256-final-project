@@ -1255,6 +1255,21 @@ by the reading set beforehand "stable"; they sit 7–9 points lower, so the rear
 adapters, two seeds; 39 to 48 points over Moshi) instead of "+50 to +57". No seed was trained twice, so the run-to-run noise at a
 fixed seed is not measured.
 
+**Training additions v2 (design section 23; the owner's "可以，开始", then "可以，15小时没问题" for the corrected GPU estimate; 18:40–21:26).**
+The coordinator wrote 508 more scripts with the v1 generator (`../synth/events/dialogue_train_v2.jsonl`: the 300 of v1 unchanged +
+dlg_t301–t812 with four numbers dropped for a repeated sentence; two v1 scripts, dlg_t176 / t178, share one warm-up line with
+dlg_t012 / t014, kept as they were). Only the additions were made (`dialogue_train_v2_new.jsonl`), v1's listen samples being reused:
+TTS 4,064 lines (job 7205390, 1 h 33 min; 254 male / 254 female voices of the index pool, the test voices excluded), layout of six
+arms (7205790, 3 min, 3,048 clips), base Moshi's int and clean passes in three shards by clip ids (7205791–7205793, 53–56 min each,
+508 + 508 clips, merged into `runs/moshi_dlg_train_v2_default`; the side-talk samples are assembled offline as in v1, so two passes,
+not six), the CPU builder (7208646, 5 min; `results/dialogue/train_v2/build_summary.md`: 474 scripts with a valid clean pass, 437
+with the interruption too → 437 + 1,748 samples, 8.2 GB), and the rearranged targets with the v1 rules (`build_listen_targets.py
+--check`, login node, 142 s; `listen_summary.json`): 139 interruptions dropped for a response under 0.8 s, 12 for a tag frame not
+PAD → 288 + 1,150 samples, 1,150 / 1,150 pairs identical up to the tag, silence floor −73.7 dBFS, no check failures. Training lists
+(`configs/v2_{nall,n400}_{int,st}.jsonl`): nall = v1's 169 + 676 and v2's 288 + 1,150 = 457 + 1,826; n400 = v1 + the v2 scripts up
+to dlg_t400. GPU so far on this line about 4.4 h. Trainings follow (settings of `lora_dlg_listen_tag`: nall seeds 0 and 1, n400 seed
+0), each with the six-arm evaluation, and nall seed 0 once more over the ambiguity pairs.
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of

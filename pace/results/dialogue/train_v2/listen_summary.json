@@ -1,0 +1,63 @@
+{
+ "stats": {
+  "int written": 288,
+  "st written": 1150,
+  "side-talk Moshi channels differ within a script": 174,
+  "int dropped: response < min_response after the event start": 139,
+  "st dropped with their interruption": 596,
+  "tag frame not PAD in the trainer's stream: skipped": 12
+ },
+ "response_onset_minus_event_start_s": {
+  "n": 288,
+  "median": 2.32,
+  "p10": 1.28,
+  "p90": 3.2
+ },
+ "pause_point_minus_event_start_s": {
+  "n": 1438,
+  "median": 0.4,
+  "p10": 0.4,
+  "p90": 0.48
+ },
+ "resume_minus_event_end_s": {
+  "n": 1438,
+  "median": 0.24,
+  "p10": 0.24,
+  "p90": 0.24
+ },
+ "interruption_rescale_db": {
+  "n": 298,
+  "median": 0.0,
+  "p10": -0.001,
+  "p90": 0.0,
+  "max_abs": 0.002
+ },
+ "identical_before_tag": {
+  "pairs_checked": 1150,
+  "identical_up_to_tag": 1150,
+  "identical_up_to_resume": 64,
+  "first_differences": []
+ },
+ "args": {
+  "src": "/home/hice1/wsun377/scratch/ece6256/data/synth/train_dlg_v2",
+  "dst": "/home/hice1/wsun377/scratch/ece6256/data/synth/train_dlg_v2_listen",
+  "lists": [
+   "/home/hice1/wsun377/scratch/ece6256/data/synth/train_dlg_v2/train_int.jsonl",
+   "/home/hice1/wsun377/scratch/ece6256/data/synth/train_dlg_v2/train_st.jsonl"
+  ],
+  "pause_after": 0.4,
+  "min_response": 0.8,
+  "response_pause": 0.3,
+  "tag_frame_offset": 1,
+  "resume_offset": 3,
+  "token_me": 1019,
+  "token_other": 850,
+  "pre": 1.0,
+  "post": 5.0,
+  "report": 5,
+  "check": true,
+  "finetune_dir": "/home/hice1/wsun377/scratch/ece6256/moshi-finetune",
+  "hf_repo": "kyutai/moshiko-pytorch-bf16",
+  "limit": 0
+ }
+}
