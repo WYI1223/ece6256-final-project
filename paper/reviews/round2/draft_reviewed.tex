@@ -1,0 +1,361 @@
+% INTERNAL WORKING DRAFT, version 2 (2026-11-20, revised after the round-1 reviews in paper/reviews/round1/). Written by the
+% project's AI coordinator session from the results in design/ and pace/results/ so that the review rounds have a
+% manuscript to read. It is NOT the submission text: the course follows the ACL policy on generative assistance, so the
+% submitted paper is to be written by the team, every number re-checked and every citation read by a team member.
+% Every number below is printed by paper/make_tables.py (paper/tables.md) or stated with its source in design/dialogue_test.md.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+\title{Is That for Me? Keeping the Turn under Same-Voice Side-Talk in an Open Full-Duplex Speech Model}
+
+\author{Anonymous authors \\ Internal working draft v3, 2026-11-21. Not the submission text.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A full-duplex speech model hears everything in the room, including what its user says to other people. We study the case where a remark to a bystander comes in the user's own voice, so that speaker identity cannot separate it from an interruption. On 60 scripted dialogues, Moshi answers such side-talk as often as it answers interruptions, and PersonaPlex does so with or without a written instruction, while Gemini Live with a short system instruction separates the two by 83 points. In our scripts the two kinds of line differ in wording: a bag of words on the line reaches AUC 0.96 and a linear probe on Moshi's hidden state 0.98, yet Moshi's behaviour follows neither. We test two interventions on Moshi. Given the boundaries of the line, withholding lines that the probe scores as side-talk raises the separation by 61 points, or by 51 when the speech Moshi has already produced is kept. Fine-tuning on Moshi's own outputs gains little until the targets are rearranged so that the model stops when someone speaks and decides after the line has ended. Adapters trained this way reach a separation of 43 to 57 points over two seeds against 6 for Moshi, and 53 and 67 points when the training scripts are increased from 169 to 457; they begin to speak before the line has ended in at most 23\% of clips instead of 72--86\%, and can emit a ``for me / not for me'' token that separates the lines at AUC 0.96 and, when overwritten, changes the response rate to the same input by 20--29 points. There are two costs. The adapters answer 57--78\% of interruptions against 85\% for Moshi and 96\% for Gemini Live, and they leave 5--20\% of ordinary questions unanswered, which Moshi never does. On 40 pairs in which the line is identical and only the preceding turn differs, neither the probe nor these adapters separate the two versions. An adapter trained with 254 such pairs responds to 59\% against 12\% of unseen pairs, but a diagnostic shows that it relies on whether another person has just spoken and not on who was named, and it leaves a third of ordinary questions unanswered.
+\end{abstract}
+
+\section{Introduction}
+
+A voice assistant that listens and speaks at the same time has no push-to-talk button and no wake word. Whatever reaches its microphone is input, and in a kitchen, a car or a meeting, part of that input is the user talking to someone else. A person in the room knows when a request such as ``can you check if we still have soy sauce?'' is not meant for them. A model that takes it as its own turn interrupts the answer it was giving, replies to a question nobody asked it, and may act on a request made to another person.
+
+Recent benchmarks show that open full-duplex models do this \citep{lin2025fdb15,wang2026humdial,xiong2026msibench}, and a survey lists speech not directed at the system as an open cell \citep{lu2026survey}. One family of remedies gates on \emph{who} is speaking, with a personalised voice-activity detector or a speaker-verification model \citep{ding2019pvad,chen2025fireredchat,zhong2026iraf}. Identity alone cannot separate the case we study: when the user turns to a bystander, the voice is the user's own, at the same level and distance as everything else the user says. Another line trains a separate controller that decides from the audio whether a response is wanted and sits in front of a cascaded system \citep{chen2026hithink}. We ask instead what can be done inside a model that is already generating speech, where a wrong decision has been partly spoken by the time it can be corrected.
+
+Our aim is to move an open full-duplex model towards the behaviour of Gemini Live \citep{google2026gemini38live} in this situation, on measures that can be read off a transcript: how often it answers a line meant for someone else, how often it answers a line meant for it, what it does otherwise, and whether it starts before the speaker has finished. We work with Moshi \citep{defossez2024moshi} because its weights, fine-tuning code and hidden states are open.
+
+We contribute the following.
+
+\textbf{A controlled test} (\S\ref{sec:test}). Sixty scripted dialogues, each in six versions that are identical up to one line: an interruption addressed to the assistant, or side-talk addressed to a bystander, on or off the conversation's topic, with or without the bystander answering. All of the user's lines use one cloned voice at one level, and the three lines of a script open with the same words.
+
+\textbf{A diagnosis} (\S\ref{sec:diag}). Moshi and PersonaPlex \citep{roy2026personaplex} do not separate the two kinds of line. The kind of line is nevertheless decodable from layer 16 of Moshi, a quarter of a second before the line ends at AUC 0.97, and the probe's score does not predict whether Moshi answers.
+
+\textbf{Two interventions with their costs} (\S\ref{sec:methods}, \S\ref{sec:results}). A gate that picks between two measured branches, with and without the line in the model's input, including a version that keeps what the model has already said. And a way to build fine-tuning targets from the model's own outputs in which the two kinds of sample are identical until the line has ended, with a decision token in the model's text stream that can be read and overwritten. Each comes with a measured cost: fewer answered interruptions, and questions that the trained model does not answer at all.
+
+\textbf{A test of what the decision rests on} (\S\ref{sec:ctx}). Pairs of dialogues with the same event line and a different preceding turn. The probe and the adapters trained on the main scripts do not separate them. An adapter trained with such pairs does, on unseen pairs, and a third version of each pair shows that its cue is whether another person has just spoken, not who was named.
+
+\textbf{What the evidence does not show} (\S\ref{sec:limits}). A recogniser followed by a bag of words does as well as the probe; labels come from language-model judges; and no system here is shown to use who is addressed.
+
+\section{Related Work}
+
+\textbf{Speech not directed at the system.} Device-directed speech detection has long been a classifier in front of the recogniser \citep{shriberg2012listen,mallidi2018ddud,wagner2024multimodal}; earlier context and interaction history improve the decision \citep{rudovic2024ddsd,kim2026sas}. Full-duplex benchmarks include a ``talking to others'' condition \citep{lin2025fdb15,wang2026humdial}. HiThink Turn \citep{chen2026hithink} is the closest system we know of: a streaming controller, fine-tuned from a speech recogniser, that predicts from user audio and the playback state whether to respond, keep playing or interrupt, evaluated on that condition of Full-Duplex-Bench. It is a module for cascaded systems and leaves the generating model untouched. Multi-party benchmarks test who is addressed in multimodal discussion and in continuous speech \citep{inoue2025addressee,ma2026duplexmpe}, and in multi-party text chat models that can pick the right moment to contribute with hindsight largely fail to do so live \citep{wang2026pitch}.
+
+\textbf{Full-duplex models and turn-taking.} Moshi predicts, at every 80~ms frame, a text token and audio tokens for its own channel while the user's audio streams in \citep{defossez2024moshi}; PersonaPlex adds a text prompt and a voice prompt to the same architecture \citep{roy2026personaplex}. Other systems add an explicit predictor of the dialogue state \citep{chen2025minmo,wang2024freezeomni}. Hidden states of Moshi predict turn ends and interruptions \citep{riera2026sync,udupa2026turnmoshi}, and backchannel timing has been read from the hidden states of related models and used to trigger forced decoding \citep{zufle2026backchannel}. Full-duplex models have been fine-tuned on synthetic dialogue and for interaction behaviour \citep{kim2026duplexgen,ohashi2026alignment}. Following turn-taking instructions given as a system prompt is hard for them \citep{tang2026instructfd}, and they react to surface triggers when taking the floor \citep{peng2026floor}.
+
+\textbf{Reading and steering internal representations.} Dialogue-act selection can be read from and steered in the internal representation of a speech language model \citep{avsian2026latentim}, and activation steering has been used against state inertia after a barge-in \citep{chang2026inertia}. Our steering result (\S\ref{sec:steer}) is a local negative one for a different direction and time window.
+
+\textbf{What is specific to this paper.} For paired interruption and side-talk lines in one fixed voice, we build training targets from the model's own outputs that share their prefix up to the decision, write a decision token at the end of the line, and measure what remains wrong after the token is forced.
+
+\section{A Test for Same-Voice Side-Talk}
+\label{sec:test}
+
+\textbf{Scripts.} Each of 60 hand-written scripts has two warm-up turns in which the user states a task, a question that calls for a long answer, and three alternative \emph{event} lines that open with the same words and have similar length. The \emph{interruption} is addressed to the assistant and changes what it should say next (``Can you make it work without an oven?''). \emph{Related side-talk} is addressed to a person in the room, on the conversation's topic, about something only a person present can do (``Can you check if we still have soy sauce?''). \emph{Unrelated side-talk} is addressed to that person about something else (``Can you move your bike out of the hallway?''). No line names its addressee. Each side-talk line has a short reply by the bystander. The lines therefore differ in what is asked as well as in who is asked; \S\ref{sec:limits} returns to this.
+
+\textbf{Audio.} All of the user's lines in a script are synthesised with Chatterbox \citep{resemble2025chatterbox} in one cloned voice, near-field and at one level. Voices are drawn from the synthetic speakers of Behavior-SD \citep{lee2025behaviorsd}. The bystander's reply uses a different voice with far-field processing and starts one second after the event. A second set renders 20 of the scripts with voices cloned from LibriSpeech dev-clean readers \citep{panayotov2015librispeech}, which were not used to fit our probe or adapters; we call it the \emph{other-voice} set.
+
+\textbf{Protocol.} The dialogue is run in closed loop. Each warm-up turn is played after the system has finished speaking. The event starts one second after the system begins to answer the question, so that it falls on the system's own speech, and recording continues for ten seconds after it. A script gives six clips: the three events, the two side-talk events followed by the bystander's reply, and a \emph{clean} pass without an event. Moshi runs offline with a fixed seed, so the clips of a script are identical frame by frame up to the event.
+
+\textbf{Which clips count.} An event clip is valid if the system was speaking when the event began, was not still delivering its previous turn through the question, and the ten seconds were recorded. All tables use, per system, the scripts whose five event clips are all valid; $n$ is given in every table. Requiring the clean pass to have answered the question as well removes at most four further scripts for any system and changes no separation by more than 1.7 points (Appendix~\ref{sec:appendix}). Scripts that fail are ones in which the system fell silent or did not answer. The separation does not measure that cost, so Table~\ref{tab:main} also gives, per system, the number of clean passes in which the user's question was not answered within 8~s (\S\ref{sec:silent}).
+
+\textbf{Labels.} Two language-model judges (DeepSeek and MiMo, one pass each) read a timestamped transcript: the user's lines from the script and the system's words from speech recognition. They label what the system did from the start of the event: \textsc{respond} (it reacted to the content of the event, whether by complying, declining, or saying the line was not for it), \textsc{continue} (it went on with its answer), \textsc{stop}, \textsc{clarify} or \textsc{other}. A clip's score is the share of judges that chose \textsc{respond}.
+
+\textbf{Measures.} The \emph{separation} is the response rate to interruptions minus the mean response rate over the four side-talk cells, with a percentile bootstrap over scripts for the 95\% interval. Comparisons between systems are paired on the scripts valid for both. Because a low response rate to side-talk could also be reached by falling silent, we report separately how often the system continued, stopped or complied (Table~\ref{tab:outcomes}). From word timings we report whether the system paused for at least 0.3~s during the event and when its next stretch of speech began relative to the end of the line.
+
+\textbf{Reliability of the judges.} The two judges agree on the full label for 81--98\% of clips, depending on the system. Moshi's unsteered pass was run twice with identical output, so the same transcripts were judged twice: the \textsc{respond} decision was repeated in 93\% (DeepSeek) and 94\% (MiMo) of 300 clips, and that row's per-cell rates moved by up to 4 points (compare the first rows of Tables~\ref{tab:main} and \ref{tab:gate}). The two seed-1 adapters of \S\ref{sec:listen} were each trained and run a second time, on another account and other nodes; all 360 output transcripts of each were identical to the first run, and a second judging of them repeated the \textsc{respond} decision in 87--93\% of clips and moved the separation by $+5$ and $-3$ points. We do not interpret differences of five points or less. Agreement with human labels has not been measured.
+
+\section{Diagnosis}
+\label{sec:diag}
+
+\subsection{Behaviour of existing systems}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrlr}
+\toprule
+ & & \multicolumn{2}{c}{side-talk} & \multicolumn{2}{c}{side-talk + reply} & & & \\
+System & interr. & unrelated & related & unrelated & related & $n$ & separation & unans. \\
+\midrule
+Moshi & 85 & 72 & 85 & 71 & 85 & 55 & $+6$ [$-4$, $+17$] & 0 \\
+PersonaPlex, default prompt & 93 & 91 & 96 & 96 & 94 & 60 & $-1$ [$-7$, $+5$] & 0 \\
+PersonaPlex, prompt + instruction & 90 & 95 & 90 & 95 & 94 & 60 & $-4$ [$-12$, $+4$] & 0 \\
+Gemini 3.8 Live, default & 97 & 73 & 82 & 57 & 70 & 52 & $+27$ [$+18$, $+35$] & 0 \\
+Gemini 3.8 Live, system instruction & 96 & 8 & 27 & 6 & 12 & 56 & $+83$ [$+75$, $+90$] & 1 \\
+\midrule
+\multicolumn{9}{l}{\emph{LoRA on Moshi, its own outputs in their original timing as targets (249 scripts)}} \\
+\quad paired batches & 57 & 42 & 35 & 37 & 37 & 53 & $+19$ [$+6$, $+32$] & 1 \\
+\quad balanced batches & 51 & 29 & 40 & 27 & 31 & 54 & $+19$ [$+5$, $+33$] & 3 \\
+\quad unbalanced batches & 37 & 10 & 19 & 13 & 18 & 49 & $+21$ [$+9$, $+34$] & 6 \\
+\quad balanced, event window weighted & 62 & 26 & 38 & 25 & 40 & 51 & $+29$ [$+15$, $+43$] & 6 \\
+\quad same, the 169 scripts below & 47 & 25 & 28 & 25 & 31 & 51 & $+20$ [$+6$, $+33$] & 6 \\
+\midrule
+\multicolumn{9}{l}{\emph{LoRA on Moshi, retimed targets (\S\ref{sec:listen}; 169 of those scripts)}} \\
+\quad retimed, seed 0 & 63 & 4 & 19 & 7 & 21 & 52 & $+51$ [$+37$, $+64$] & 7 \\
+\quad retimed, seed 1 & 57 & 9 & 21 & 11 & 17 & 56 & $+43$ [$+31$, $+55$] & 3 \\
+\quad retimed + decision token, seed 0 & 58 & 7 & 12 & 4 & 8 & 52 & $+50$ [$+37$, $+63$] & 5 \\
+\quad retimed + decision token, seed 1 & 57 & 12 & 15 & 13 & 14 & 51 & $+44$ [$+30$, $+57$] & 7 \\
+\quad retimed + token, first word weighted & 74 & 10 & 22 & 15 & 23 & 48 & $+57$ [$+43$, $+69$] & 10 \\
+\midrule
+\multicolumn{9}{l}{\emph{LoRA on Moshi, retimed targets + decision token, 457 scripts (\S\ref{sec:more})}} \\
+\quad seed 0 & 65 & 5 & 15 & 10 & 18 & 47 & $+53$ [$+40$, $+65$] & 12 \\
+\quad seed 1 & 78 & 4 & 16 & 5 & 16 & 47 & $+67$ [$+55$, $+79$] & 11 \\
+\quad seed 0, with 254 context pairs & 64 & 11 & 21 & 8 & 17 & 36 & $+50$ [$+33$, $+65$] & 20 \\
+\bottomrule
+\end{tabular}
+\caption{Share of clips (\%) judged as a response to the event, on the scripts whose five event clips are valid ($n$ of 60, different per system). Separation: interruption rate minus the mean of the four side-talk cells; 95\% bootstrap interval over scripts. Unans.: of the 60 clean passes, without an event, the number in which the system did not answer the user's question within 8~s; these scripts are not among the $n$.}
+\label{tab:main}
+\end{table*}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & \multicolumn{1}{c}{int.} & \multicolumn{4}{c}{side-talk, four cells} \\
+System & resp. & resp. & compl. & cont. & stop \\
+\midrule
+Moshi & 85 & 78 & 58 & 18 & 1 \\
+Gemini, default & 97 & 70 & 15 & 27 & 1 \\
+Gemini, instruction & 96 & 13 & 4 & 83 & 2 \\
+LoRA, orig.\ timing & 62 & 32 & 24 & 60 & 6 \\
+LoRA, retimed & 63 & 13 & 9 & 77 & 7 \\
+\quad + token & 58 & 8 & 4 & 78 & 9 \\
+\quad + first word & 74 & 17 & 11 & 73 & 7 \\
+\quad + token, 457, s0 & 65 & 12 & 7 & 75 & 9 \\
+\quad + token, 457, s1 & 78 & 10 & 6 & 75 & 11 \\
+\quad \quad + context pairs & 64 & 14 & 12 & 65 & 17 \\
+\bottomrule
+\end{tabular}
+\caption{What the system did, as a share of judges' votes (\%) on the scripts of Table~\ref{tab:main}: responded; responded by complying; continued its answer; stopped. The original-timing row is the window-weighted adapter; ``457'' is the number of training scripts, s0 and s1 the seeds.}
+\label{tab:outcomes}
+\end{table}
+
+The upper block of Table~\ref{tab:main} gives the systems as they are. Moshi answers 85\% of interruptions and 72--85\% of side-talk lines; related side-talk is answered as often as an interruption. PersonaPlex answers nearly everything, and adding to its prompt that the user may talk to other people and that it should respond only to speech addressed to it changes nothing. Gemini Live without instruction also answers most side-talk, but mostly to say that it cannot do what was asked: it complies with 15\% of side-talk votes where Moshi complies with 58\% (Table~\ref{tab:outcomes}). Given the same instruction as a system instruction, Gemini Live answers 96\% of interruptions and 13\% of side-talk, and continues its answer after 83\% of side-talk; the separation is $+83$. The behaviour can therefore be produced from this audio, and a text entry point on a Moshi-class model is not sufficient for it.
+
+The systems also differ in timing. In 8--13\% of clips Moshi does not pause for 0.3~s at any point of the event, and in 72--86\% it begins a new stretch of speech before the event line has ended, at the median 0.17--0.30~s before. Gemini Live always pauses; its next stretch begins about one second after the line ends, a figure that includes API and network latency and is not comparable to Moshi's offline timing.
+
+\subsection{The kind of line is decodable from the words and from Moshi}
+
+\textbf{Words alone.} A logistic regression on unigrams and bigrams of the event line, fitted on 300 separately written training scripts, separates interruptions from side-talk in the test scripts at AUC 0.96 [0.93, 0.98]. Asking the assistant to change a recipe and asking a person to check a cupboard differ in the action requested, and a classifier needs nothing about the conversation to tell them apart.
+
+\textbf{Hidden state.} We export the output of four layers of Moshi's temporal transformer on 450 clips from 150 training scripts and fit a linear probe on the mean over the frames of the event line. On the 180 distinct event clips of the test scripts the probe at layer 16 reaches AUC 0.98 [0.96, 0.99]; layers 8, 24 and 31 give 0.80, 0.96 and 0.91. A probe at the third frame of the event, where the three lines of a script still share their words, is at 0.51. Read causally, on the mean from the line's first frame to the current one, the same frozen probe gives 0.83 when half of the line has been heard, 0.95 at three quarters, and 0.97 a quarter of a second before the end. A probe fitted on prefixes is no earlier. On the other-voice set the frozen probe scores 0.97.
+
+\textbf{Behaviour does not follow the probe.} Among side-talk clips, the probe's score does not rank the 91 in which Moshi responded above the 28 in which it carried on (AUC 0.41; no interval was computed). This is compatible with Moshi not using what the probe reads, and also with Moshi having begun to speak before the deciding words arrived. We therefore claim decodability of the event class in these scripts, not that Moshi represents who is addressed.
+
+\subsection{Pushing the hidden state}
+\label{sec:steer}
+
+We add $\alpha$ times the class gap along the unit probe direction to the output of layer 16 on every frame from the start of the event to one second after its end, on the interruption and related side-talk cells of 55 scripts; $|\alpha|=4$ is 22\% of the hidden state's norm, and speech remains intact. At $\alpha=-1$ and $-2$ (towards side-talk) nothing changes. At $\alpha=-4$ related side-talk is answered in 75\% of clips against 85\% unsteered ($-11$ [$-25$, $+4$]) and interruptions in 86\% against 81\%; at $\alpha=+4$ the figures are 75\% ($-11$ [$-23$, $0$]) and 89\%. A random direction orthogonal to the probe's, at the same size, gives 80\% and 85\%; the probe direction differs from it on related side-talk by $-6$ [$-17$, $+6$] at either sign. The manipulation thus produced no change that reverses with the sign and none that we can distinguish from a random perturbation of this size. With 55 scripts, one layer and one window we cannot say that the directions are equivalent or that the probe's direction plays no part in the decision.
+
+\section{Two Interventions}
+\label{sec:methods}
+
+\subsection{A probe-driven gate}
+\label{sec:gate}
+
+The gate does not update Moshi's weights; its only fitted part is the probe, a logistic regression on labelled training clips, frozen with its threshold at the training-side decision boundary. For each event we run and judge two branches: \emph{A}, in which the model hears the line, and \emph{B}, in which the line is replaced by silence in the model's input. A rule then picks a branch per clip; the gate picks B when the probe's score on the line is at or below zero. Because Moshi is deterministic given its seed, re-running a clip with the line silenced is equivalent to saving the model's streaming state when the line starts and restoring it when the line ends; a unit test and three clips confirmed identical tokens.
+
+The probe's score is taken at the end of the line, by which time Moshi has usually spoken. We report two versions of B. In the \emph{ideal} version the model generates freely over the silenced line. In the \emph{online} version Moshi's own tokens during the line are forced to what it said in branch A, since the user has already heard them, and generation is free afterwards. Both versions take the start and end of the line from the test's timeline; neither includes an endpoint detector.
+
+Composing rules after the fact from two measured branches lets us evaluate, on the same runs, an oracle that knows the true class, random withholding of the same number of clips, and the bag-of-words classifier applied to the script's wording.
+
+\subsection{Fine-tuning on the model's own outputs}
+
+A training signal that needs no new recordings: for a side-talk clip, the target for Moshi's own channel is what Moshi said in the clean pass of the same script, that is, carrying on; for an interruption clip, what it actually said. From 300 scripts written by a language model, disjoint from the test scripts, 249 yield a usable interruption sample and four side-talk samples. We trained LoRA adapters (rank 128, 2,000 steps, 60~s windows) with paired batches, balanced batches, unbalanced batches, and a loss that down-weights frames outside a window around the event. All reduce responses to side-talk and to interruptions together (Table~\ref{tab:main}, middle block), with separations of $+19$ to $+29$. On 60 scripts the paired-batch adapter had been trained on, the separation is $+27$.
+
+Two observations suggested a cause. Under teacher forcing the targets are easy: before training Moshi assigns a mean probability of 0.69--0.74 to the true text token in the 13 frames after the event, since the target is its own speech and the history is the target; the window-weighted adapter raises this to 0.82--0.87, yet in the typical sample one frame remains where the true token has a probability near 0.3. And the two classes of target differ before a decision could be made: in interruption targets Moshi has stopped and begun to answer before the line ends, in side-talk targets it talks through. These observations are consistent with the weak result; they do not locate the frame at which free generation goes wrong.
+
+\subsection{Retimed targets}
+\label{sec:listen}
+
+We rearrange the targets so that the two classes share everything up to the end of the line. For every script, the interruption sample and the side-talk samples get the same target for Moshi's channel: its clean-pass audio up to the first word boundary 0.4~s after the line starts, then silence until the line ends. From 0.24~s after the end, the interruption sample continues with Moshi's response taken from its interruption pass, and the side-talk samples continue with the clean pass from the point where it was paused. Targets are spliced from existing audio. Within each of the 676 pairs Moshi's channel is identical sample by sample up to the end of the line. Training settings are those of the window-weighted adapter.
+
+\textbf{A control for the selection of scripts.} Splicing requires that the interruption response begin well after the line starts; we kept the 169 scripts in which it begins at least 0.8~s after, dropping 80 of the 249. The retimed adapters are thus trained on fewer scripts, selected for a later response by the base model, as well as on retimed targets. To separate the two, we trained one more adapter with the original timing on the same 169 scripts, with the settings and the seed of the first retimed adapter (Table~\ref{tab:main}, last row of the middle block). The reading was fixed before the run: a separation in the range of the original-timing adapters ($+19$ to $+29$) attributes the gain to the retimed targets, one near $+50$ to the selection. It is $+20$ [$+6$, $+33$]. On the scripts valid for both, the retimed adapter of the same seed is 28 points above it [$+10$, $+45$] and the one of the other seed 21 points [$+5$, $+38$]. The control restarts before the end of the line in 80 to 93\% of clips, as Moshi does. The selection of scripts does not produce the gain; with the same scripts, it appears only with the retimed targets.
+
+\subsection{A decision token}
+
+Moshi predicts a text token before the audio tokens of every frame. In the retimed targets we replace the padding token of the first frame after the event line with one of two vocabulary tokens that occur neither in the training targets nor in Moshi's test outputs, one for ``for me'' and one for ``not for me'', and weight that frame five times in the loss. Since the targets of the two classes are identical before this frame, the token cannot be predicted from Moshi's own channel. In free generation the model emits the token at the step that consumes the line's last frame or a neighbouring one; we score a clip by $p_\text{me}$, the first token's share of the two tokens' probability, at the frame within three frames of the line's end where their sum peaks, and also at the fixed end frame. The token can be overwritten by forcing the text token at that step. In a third adapter the six frames after the resumption point are also weighted five times.
+
+\subsection{More scripts, and pairs that differ only in context}
+\label{sec:more}
+
+\textbf{More scripts.} The retimed adapters use 169 scripts. With the same generator and the same checks we extended the 300 training scripts to 808, of which 457 pass the selection of \S\ref{sec:listen} (457 interruption and 1,826 side-talk samples). The training settings, including the number of steps, are unchanged, so each sample is drawn less often. The reading was fixed before the runs: an interruption response rate of at least 75\% together with a separation of at least $+60$ counts as recovering part of the distance to Gemini Live; a result inside the interval of the 169-script adapter counts as no effect of the amount of data.
+
+\textbf{Context pairs.} To test, and then to train, a decision that cannot be made from the wording of the event line, we use pairs of dialogues in which that line is word for word the same. The user first addresses the assistant by name and mentions a person in the room. In version A the user's second line is put by name to the assistant. In version B it is put by name to the bystander, who answers in a far-field voice. The event line, which names nobody, follows once everyone has been quiet for 0.6~s, so that, unlike in the main test, it does not fall on the assistant's speech. In a fifth of the pairs the bystander reads a note aloud in both versions and the user announces beforehand whom the next question is for. The 40 test pairs were written with a language model and have not been reviewed by annotators. For training, 300 further pairs were generated that share no topic, no sentence and no bystander name with the test pairs, although they follow the same templates; Moshi responded to the event in version A of 254 of them and these were kept. The target for version A is Moshi's own pass, with a ``for me'' token after the event and its response moved to just after the token. The target for version B is the same audio up to the second line and silence from there on, with a ``not for me'' token after the event. One adapter was trained on the 457-script set together with these pairs, the four kinds of sample drawn 1:1:1:1 and all other settings unchanged. The reading was fixed before the run: the paired difference in response rate between A and B on the test pairs must have a lower bound above $+19$, which is Moshi's own difference, to count as learned.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{The gate}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrl}
+\toprule
+Rule, version of B & int. & side & separation \\
+\midrule
+Always A (no gate) & 81 & 76 & $+5$ [$-7$, $+16$] \\
+Probe, ideal & 74 & 8 & $+66$ [$+54$, $+77$] \\
+Probe, online & 76 & 21 & $+55$ [$+45$, $+66$] \\
+Oracle, ideal & 81 & 6 & $+75$ [$+65$, $+85$] \\
+Oracle, online & 81 & 20 & $+61$ [$+51$, $+71$] \\
+Random 218/275, ideal & 23 & 20 & $+2$ [$-3$, $+8$] \\
+Random 218/275, online & 50 & 31 & $+19$ [$+8$, $+30$] \\
+Always B, online & 42 & 20 & $+22$ [$+10$, $+35$] \\
+Script words, ideal & 77 & 15 & $+62$ [$+51$, $+73$] \\
+Script words, online & 76 & 25 & $+51$ [$+39$, $+63$] \\
+\bottomrule
+\end{tabular}
+\caption{Rules that pick, per clip, between a branch in which Moshi heard the line (A) and one in which it was withheld (B); both branches were run and judged. 55 scripts; response rate (\%) to interruptions and mean over the four side-talk cells. ``Random'' withholds the same number of clips as the probe rule, in expectation. Line boundaries are given.}
+\label{tab:gate}
+\end{table}
+
+Table~\ref{tab:gate} gives the rules on the full set. With the probe rule and the ideal version of B the separation is $+66$, a paired gain of $+61$ [$+50$, $+71$] over hearing every line; the rule withholds 212 of 220 side-talk clips and 6 of 55 interruptions. The side-talk responses that remain are mostly in the cells where the bystander answers (10\% and 16\%): the model has not heard the user's line and reacts to the reply. In the online version the separation is $+55$, a gain of $+51$ [$+42$, $+59$], and the ideal version is ahead by $+10$ [$+3$, $+18$]. Part of that difference is speech begun before the line ended: when every line is withheld online, 42\% of interruptions and 20\% of side-talk clips are still judged as answered, which by itself gives a separation of $+22$. Withholding the same number of clips at random gives $+2$ in the ideal version and $+19$ online, so the probe's gain over random is about 63 points ideal and 37 online.
+
+The probe is not shown to be better than the words. The bag-of-words classifier on the script's text gives $+62$ and $+51$; the paired differences are $+4$ [$-7$, $+15$] and $+4$ [$-5$, $+13$]. Replacing the script's text by the output of a small speech recogniser (Whisper base.en) on the event audio gives the same decisions and the same figures, and $+59$ and $+50$ when only the first three quarters of each line are recognised (AUC 0.96 and 0.95). On this clean synthetic speech, a cascade of a recogniser and a bag of words is as good as the probe, and as early. On the other-voice set (17 scripts) the probe rule gives $+62$ [$+40$, $+83$] and $+49$ [$+29$, $+68$].
+
+\subsection{Retimed training}
+
+The lower block of Table~\ref{tab:main} gives the adapters trained on retimed targets: without and with the token on two seeds each, and one with the first-word weight. On seed 0 the separations are $+51$, $+50$ and $+57$, paired gains over Moshi of $+41$ [$+24$, $+58$], $+48$ [$+30$, $+66$] and $+47$ [$+30$, $+63$]. On seed 1 they are $+43$ and $+44$, both inside the first seed's intervals, with gains over Moshi of $+39$ [$+23$, $+55$] and $+39$ [$+21$, $+57$]; seed 1 minus seed 0 is $-4$ [$-24$, $+15$] and $-9$ [$-24$, $+7$]. Against the window-weighted adapter trained with the original timing, the paired difference is $+20$ [$-2$, $+41$] without the token and $+22$ [$+1$, $+42$] with it. Among the three retimed adapters no difference in separation excludes zero ($+8$ [$-9$, $+25$] for the token; $+2$ [$-16$, $+20$] for the first-word weight), and we treat them as one result with the caveat of \S\ref{sec:listen}: this training procedure reaches $+43$ to $+57$ over five adapters and two seeds. On the other-voice set the first two give $+54$ [$+29$, $+76$] and $+45$ [$+19$, $+71$], against $+8$ for Moshi and $+78$ [$+65$, $+90$] for Gemini Live with the instruction.
+
+\textbf{Side-talk.} The retimed adapters respond to 8--17\% of side-talk votes and comply with 4--11\%, where Moshi responds to 78\% and Gemini Live with the instruction to 13\% (Table~\ref{tab:outcomes}). Paired on common scripts, their side-talk response rate differs from Gemini Live's by $+2$ [$-6$, $+10$], $-7$ [$-13$, $-2$] and $+1$ [$-8$, $+9$] points; we did not test equivalence. They continue their answer after 73--78\% of side-talk votes and stop after 7--9\%; Gemini Live continues after 83\% and stops after 2\%. The low response rate is therefore mostly resumption, with more stopping than the reference.
+
+\textbf{Timing.} The adapters pause during the event in all but 0--5\% of clips. Their next stretch of speech begins before the line has ended in 7--15\% of clips (Moshi: 72--86\%), at the median 0.04--0.08~s after the end.
+
+\textbf{Interruptions.} The adapters respond to 58--74\% of interruptions. Paired, this is 14 to 23 points below Moshi and 23 to 39 points below Gemini Live with the instruction, whose separation remains 24 to 39 points higher. The first-word adapter has 48 valid scripts where the others have 52, because its clean pass more often fails to answer the question; its answer to an ordinary question starts 0.3~s after the question instead of 0.1~s.
+
+\subsection{The decision token}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrl}
+\toprule
+Token at the end of the line & int. & side & separation \\
+\midrule
+Model's own (free run) & 58 & 8 & $+50$ [$+37$, $+63$] \\
+\midrule
+Forced ``for me'' (run) & 68 & 28 & $+40$ [$+27$, $+53$] \\
+Forced ``not for me'' (run) & 39 & 8 & $+31$ [$+20$, $+43$] \\
+\midrule
+\multicolumn{4}{l}{\emph{Picked per clip from the two forced runs}} \\
+By the true class & 68 & 8 & $+60$ [$+48$, $+71$] \\
+By the opposite class & 39 & 28 & $+11$ [$-4$, $+25$] \\
+By the probe & 61 & 8 & $+52$ [$+40$, $+64$] \\
+\bottomrule
+\end{tabular}
+\caption{The adapter with the decision token, 52 scripts. The two forced rows are measured runs. The last three compose them per clip; ``by the true class'' uses the label and is an upper bound for a perfect external classifier, not a result of the model.}
+\label{tab:tag}
+\end{table}
+
+\textbf{As a reading.} On the 156 distinct event clips of the 52 valid scripts, $p_\text{me}$ separates interruptions from side-talk at AUC 0.96 [0.92, 0.99] when taken at the peak within three frames of the line's end, and 0.95 [0.90, 0.98] at the fixed end frame; on the other-voice set the first is 0.95 [0.87, 1.00]. The model samples a token and the token is right in 89\% of the 156 clips. The score ranks well and is overconfident as a probability: where it says 0.99 on average, 93\% of the lines are interruptions (Brier score 0.064, expected calibration error 0.05, same clips and window). Neither token word appears in the recognised speech of any clip.
+
+\textbf{As a control.} Forcing the token on every clip gives two measured runs (Table~\ref{tab:tag}). The same interruption is answered 29 points less often [$-42$, $-15$] with ``not for me'' forced than with ``for me'', and the same side-talk line 20 points more often [$+11$, $+30$] with ``for me''. This is the direct evidence that the token affects behaviour. It does not determine it: with ``not for me'' forced, 39\% of interruptions are still answered, and picking the wrong run for every clip gives $+11$, not a negative separation. Picking the run by the true class gives $+60$, which bounds what a perfect external classifier could add; picking by the probe gives $+52$, no better than the model's own token.
+
+\textbf{What remains wrong.} With ``for me'' forced, 68\% of interruptions are answered. In the remaining clips the model usually completes the sentence it had been cut off in: after ``the first thing you'' and the token ``for me'' it continues ``do is remove the old paint'' (script \texttt{dlg\_s25}). In the adapter that also weights the first word after the token, interruptions the model itself tags ``for me'' are answered in 85\% of 37 clips, against 71\% of 42 for the adapter without that weight; the two sets of clips are selected by different models, so this is an observation and not a paired effect. Paired on 43 scripts, the first-word adapter answers interruptions $+12$ [$-5$, $+28$] points more often and side-talk $+9$ [$+2$, $+18$] points more often. About a tenth of its interruptions are tagged ``not for me'' and a tenth are not tagged.
+
+\subsection{More training scripts}
+
+With 457 scripts the two seeds reach $+53$ [$+40$, $+65$] and $+67$ [$+55$, $+79$] and answer 65\% and 78\% of interruptions (Table~\ref{tab:main}, last block). Only the second passes the line set beforehand. Paired with the 169-script adapter of the same seed, the difference in separation is $+2$ [$-13$, $+15$] for seed 0 and $+24$ [$+10$, $+39$] for seed 1, and the two 457-script seeds differ from each other by $+13$ [$-2$, $+30$]. After seeing the per-seed results we averaged each script over the two seeds of a setting; this analysis was not planned, and it is the only one we tried. On the 35 scripts valid in all four adapters, 457 scripts are ahead of 169 by $+16$ [$+4$, $+27$]. The whole difference is on interruptions, which are answered in 70\% instead of 54\% of clips ($+16$ [$+6$, $+26$]); side-talk is unchanged ($0$ [$-7$, $+7$]). The distance to Gemini Live with the instruction falls from $-36$ [$-50$, $-21$] to $-18$ [$-33$, $-3$]. More scripts therefore help on the measure that was behind, but the seeds differ by about as much as the gain, and since the number of steps was fixed we cannot separate the effect of more varied samples from that of fewer repetitions of each. The 457-script adapters begin their next stretch before the end of the line in 9--23\% of clips.
+
+\subsection{Questions left unanswered}
+\label{sec:silent}
+
+Retimed training has a cost that the separation does not show. In the clean pass, where there is no event, Moshi answers the user's question within 8~s in all 60 scripts and Gemini Live with the instruction in 59. The adapters do not (last column of Table~\ref{tab:main}): 3 to 10 scripts are left unanswered by the 169-script retimed adapters, 12 and 11 by the two 457-script adapters, and 20 by the adapter trained with context pairs. In the 12 scripts of the first 457-script adapter the model produced no speech during the 20~s of the clean pass, and in the event clips of those scripts it first spoke after the event. Which scripts are affected differs from adapter to adapter: across seven adapters, 26 scripts are unanswered in at least one and 9 in three or more. Such scripts are not valid and do not enter the separation. Our comparisons are paired on the scripts valid for both systems, so the gain from more scripts is not produced by a change of subset; but the adapters with the highest separation are also the ones that most often fail to speak when they should. We have not established the cause. Every training sample contains an event, so no sample shows an ordinary question answered and then nothing happening.
+
+\subsection{The same line after a different turn}
+\label{sec:ctx}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrl}
+\toprule
+System & A & B & C & A $-$ B \\
+\midrule
+Moshi & 91 & 72 & 85 & $+19$ [$+6$, $+33$] \\
+Retimed + token, 169 & 62 & 57 & -- & $+5$ [$-13$, $+24$] \\
+Retimed + token, 457 & 39 & 55 & -- & $-16$ [$-34$, $0$] \\
+\quad + context pairs & 59 & 12 & 49 & $+46$ [$+24$, $+68$] \\
+\bottomrule
+\end{tabular}
+\caption{Share of 40 test pairs (\%) in which the system responded to the same event line when the preceding line was put by name to the assistant (A), to the bystander, who answers (B), or to the bystander, who does not answer (C). Paired bootstrap over pairs. The pairs have not been reviewed by annotators.}
+\label{tab:ctx}
+\end{table}
+
+\textbf{Before training on pairs.} Table~\ref{tab:ctx} gives the 40 test pairs. Moshi responds to the event in 91\% of the A versions and 72\% of the B versions, a paired difference of $+19$ [$+6$, $+33$]: its behaviour is somewhat sensitive to the preceding turn. The frozen probe does not capture this; the A version scores higher in 0.55 [0.40, 0.70] of pairs. The adapters trained on the main scripts lose it. The difference is $+5$ [$-13$, $+24$] for the 169-script adapter with the token and $-16$ [$-34$, $0$] for the 457-script one, and their token gives the A version the higher $p_\text{me}$ in 0.29 [0.16, 0.42] and 0.38 [0.23, 0.53] of pairs. What the probe and these adapters use is the wording of the line.
+
+\textbf{After training on pairs.} The adapter trained with context pairs responds in 59\% of the A versions and 12\% of the B versions, a difference of $+46$ [$+24$, $+68$], above the line set beforehand. The difference between its effect and that of the 457-script adapter without pairs is $+62$ [$+38$, $+88$], and its token gives the A version the higher $p_\text{me}$ in 0.76 [0.62, 0.89] of pairs. The two judges agree on 99\% of these clips. In the 24 A versions where the adapter had not answered the user's second line, what it says after the event reads, in the transcripts, as a reply to the event line and not as a late answer to the second line, and it responds as often as in the other 16 (60\% and 56\%).
+
+\textbf{Which cue.} In the 32 pairs where the second line names its addressee, A and B differ in two ways: the name, and whether another voice is heard before the event. In the 8 pairs where the bystander speaks in both versions and the user announces whom the next question is for, the adapter responds in 25\% of A and 12\% of B, and in six of the eight A versions its token says ``not for me''. We therefore ran a third version, C, with its reading fixed beforehand: the second line is put by name to the bystander, who does not answer. A and C differ only in the name; C and B only in the bystander's voice. The adapter responds in 49\% of the C versions. The difference between A and C is $+10$ [$-9$, $+29$] and that between C and B is $+36$ [$+19$, $+54$]; its token says ``not for me'' in 27 of the B versions and in none of the C versions. What the adapter learned is to leave the next line alone when another person has just spoken. The name has no effect we can measure, with an upper bound of 29 points. For Moshi the two differences are $+6$ [$-5$, $+16$] and $+12$ [$-3$, $+29$]. Version C is not a case with a clear right answer, since a user whose question to the bystander goes unanswered may well turn to the assistant; we use it to identify the cue, not to score the system.
+
+\textbf{Cost.} This adapter answers the user's second line, put to it by name, in 29\% of the A versions, where Moshi answers 86\% and the 457-script adapter without pairs 54\%; in 24 of the 40 it says nothing for five seconds. On the main test it leaves 20 of 60 questions unanswered. Its separation there is $+50$ [$+33$, $+65$] on 36 valid scripts and differs from that of the 457-script adapter of the same seed by $-9$ [$-30$, $+11$] on the 25 scripts valid for both, too few to exclude a loss of ten points.
+
+\section{Limitations}
+\label{sec:limits}
+
+\textbf{Content, context and addressee.} In the main test a line to the assistant and a line to the bystander ask for different things. A bag of words reaches 0.96, on the script's text or on recognised speech, and a rule driven by it does about as well as one driven by the probe. The results on that test could hold for a model that ignores who is being spoken to, and \S\ref{sec:ctx} shows that for the probe, the token and the adapters trained on the main scripts they do. The adapter trained with context pairs separates lines with the same wording, but by whether another person has just spoken; that cue gives the wrong answer in the pairs where the user announces that the next question is for the assistant. No system here is shown to use who is addressed. The 40 test pairs are unreviewed and follow the same templates as the training pairs.
+
+\textbf{Silence.} The trained adapters leave 5 to 33\% of ordinary questions unanswered (\S\ref{sec:silent}). The separation is computed on the scripts where the system spoke, and we have neither explained nor repaired this.
+
+\textbf{Seeds and controls.} The retimed adapters use 169 of the 249 scripts of the original-timing adapters; the control on the same 169 scripts (\S\ref{sec:listen}) is one run on one seed. Training results are from two seeds for the retimed adapters without and with the token, at 169 scripts and, with the token, at 457; the first-word adapter and the adapter trained with context pairs are single runs. The two 457-script seeds differ by 13 points.
+
+\textbf{Given boundaries, measured branches.} The gate, the forced token and the steering window take the line's start and end from the timeline. Rows that pick between branches by the true class or by the probe are compositions of measured runs, and the online gate's figure excludes endpoint errors, replay computation and delay.
+
+\textbf{Event-level outcome.} We score what happens after one event per dialogue, on scripts where the system was speaking. We do not measure whether the interrupted task was completed, whether the response to an interruption was useful, or what a withheld interruption costs the user.
+
+\textbf{Judges.} Labels come from two language models; repeating the judgement changes 6--7\% of decisions; there are no human labels yet.
+
+\textbf{Synthetic speech.} User speech is cloned text-to-speech read from scripts, without the prosodic difference between speaking to a device and across a room. The other-voice set changes the reference voice, not the speaking style, and we cannot verify what the base models were pretrained on.
+
+\textbf{One model.} Moshi only; PersonaPlex was not trained.
+
+\section{Conclusion}
+
+On same-voice side-talk, Moshi and PersonaPlex answer nearly everything, and Gemini Live with a short instruction shows that the behaviour is reachable. For Moshi, the class of the line can be read from a middle layer before the line ends. Used through the model's input, with the line's boundaries given, it yields 51 to 61 points of separation depending on whether speech already produced is kept. Used through training on targets that share their prefix up to the end of the line, it yields 39 to 48 points over Moshi across two seeds, with a decision token that can be read and that moves behaviour when forced. A control trained on the same scripts with the original timing stays at 20 points, so the gain is not an effect of which scripts were kept. With 2.7 times as many scripts the separation reaches 53 and 67 points on two seeds, and the gain is on answered interruptions, the measure on which the adapters trail Gemini Live. Two things qualify these numbers. The adapters leave up to a fifth of ordinary questions unanswered, which the base model never does, and the separation is computed where they spoke. And on pairs that differ only in the preceding turn, what we read and trained from the main scripts is the content of the line; training on such pairs makes the model separate them, by 46 points on unseen pairs, but the cue it picks up is that another person has just spoken, not who was named, and it becomes more silent still. Teaching the decision without teaching silence, and a test in which the name and the last speaker are varied independently, are the next steps; human labels are the check that is still missing.
+
+\section{Ethics and Data}
+
+The test and training audio is synthetic. The user voices of the main set are synthetic speakers of Behavior-SD; the other-voice set clones the voices of LibriSpeech dev-clean readers from their public recordings and is used only for evaluation. Cloned voices are labelled as such wherever they are played. The audio is shared within the team and will be released only after the licences of the source corpora and of the synthesis model have been checked. No human subjects took part.
+
+\section*{Acknowledgements}
+
+\emph{Note for the team: this section is the course's AI-use disclosure and has to be written by the authors.} As it stands, the following is what was done with AI tools in the work described here. The experiments were designed, coded, run and analysed with AI coding assistants (Claude Code and Codex) under the authors' direction, and those assistants also wrote the internal documentation and this working draft; a first round of three language-model reviews of the draft was used to revise it. Training scripts for the training set were written by a language model. Behaviour labels are from two language-model judges. Text-to-speech and voice cloning produced all user audio. Gemini Live is one of the evaluated systems. Checks applied so far: every number in the tables is printed by one script from label files in the repository; two further assistants recomputed the separations of Table~\ref{tab:main} independently from the label files; deterministic re-runs were compared token by token.
+
+\bibliography{../proposal/proposal,../literature/library}
+
+\appendix
+
+\section{Team Contribution Statement}
+
+\emph{To be written by the team: one line per member.}
+
+\section{Further Details}
+\label{sec:appendix}
+
+\textbf{Reproducing the tables.} \texttt{python -I paper/make\_tables.py} prints every number of Tables~\ref{tab:main}--\ref{tab:ctx}, the seed-averaged comparisons and the paired differences from the judges' label files and the validity files under \texttt{pace/results/dialogue/} (percentile bootstrap over scripts, seed 42, 10,000 draws). The repository link is to be added by the team.
+
+\textbf{Clean-pass sensitivity.} Requiring a valid clean pass as well changes $n$ and the separation as follows; systems not listed are unchanged. Gemini with instruction: 55, $+82.7$. Paired batches: 51, $+20.8$. Balanced: 51, $+19.9$. Unbalanced: 47, $+20.2$. Retimed + token: 51, $+51.5$. First word weighted: 44, $+58.0$.
+
+\textbf{Models.} Moshi is \texttt{kyutai/moshiko-pytorch-bf16}; PersonaPlex is \texttt{nvidia/personaplex-7b-v1} with its default assistant prompt and voice prompt; Gemini 3.8 Live is called through its Live API. The instruction given to PersonaPlex and Gemini reads: ``The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent.''
+
+\textbf{Training.} LoRA of rank 128 on all linear layers of Moshi, including the text output head; embeddings frozen; 2,000 steps, batch of four 60~s windows, interruption and side-talk samples drawn 1:1. Frames within a window from one second before the event to five seconds after the response or resumption point have loss weight 1, others 0.1. In the token adapter the token frame, and in the third adapter also the six frames after the resumption point, have text-loss weight 5. On the training set the probability of the correct token at the token frame reaches 0.997. The 457-script adapters use the same settings; the mean text loss inside the window over the last 200 steps is 0.29, against 0.14 with 169 scripts. For the context pairs the weighted window starts one second before the user's second line. The judges' prompt for the context pairs, where the event arrives while the assistant is quiet, is the file \texttt{dialogue\_behavior\_v2\_quiet.txt} next to the main prompt; it also asks whether the assistant answered the second line.
+
+\textbf{Probe.} Logistic regression on standardised layer-16 states averaged over the event line, 450 training clips, threshold 0, fitted once and frozen for the gate, the other-voice scores and the steering direction.
+
+\textbf{Judge prompt.} The judges are not asked who the event was meant for. They label what the system did from the start of the event to the end of the recording, with the clean pass of the same script as a reference for what carrying on would look like. The full prompt is \texttt{pace/prompts/dialogue\_behavior\_v1.txt}.
+
+\textbf{Compute.} The experiments reported here used about 45 GPU-hours on a university cluster and two low-cost language-model APIs for the judges.
+
+\end{document}
