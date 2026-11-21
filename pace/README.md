@@ -1296,20 +1296,28 @@ lines set in section 25 are passed: the adapter responds to the event in 59% of 
 +46.2 [+23.8, +67.5] (24 pairs the right way, 5 the wrong way; lower bound above the +19 Moshi has on its own), and the tag's P(me) at
 the line's end separates the contexts with a paired share of 0.76 [0.62, 0.89] (medians 0.456 against 0.042). The control trained
 without the pairs (`lora_dlg_listen_tag_nall_s0`, same listen data) is the wrong way round on the same 40 pairs, 39% against 55%, −16.2
-[−33.8, 0.0], so the gain is the pairs': new minus control +62.5 [+37.5, +87.5]. What was learned is not cleanly "who was named": the 32
+[−33.8, 0.0], so the gain is the pairs': new minus control +62.5 [+37.5, +87.5]. What was learned is "the other person just spoke", not "who was named" (the diagnostic of section 25.3, below): the 32
 recent-addressee pairs give +54.7 [+28.1, +78.1] (67% / 12%), the 8 announced pairs +12.5 [−25, +50] (25% / 12%), and in six of those
-eight the tag reads "not for me" in ctx_me too (P(other) 0.53–1.00) right after the other person has read the note aloud; "the other
-person just spoke" fits the data at least as well as "the second line named them". The cost is on the earlier turns: in ctx_me the
+eight the tag reads "not for me" in ctx_me too (P(other) 0.53–1.00) right after the other person has read the note aloud. The cost is on the earlier turns: in ctx_me the
 second line, which asks the assistant, is answered in 29% (Moshi 86%, control 54%; no_reply_turn2 24 / 40 against 11, no_reply_turn1
 26 / 40 against 25), the adapter waiting for the tag before it speaks; on the formal set the clean pass goes unanswered in 20 / 60 (control
 12 / 60, one script in common), validity 47 → 36. Separation on the formal set +49.7 [+33.3, +65.3] over the 36 valid scripts (five
 arms: interruption 64, unrelated 11, related 21, unrelated + answer 8, related + answer 17), against the control −9.0 [−29.5, +10.5]
 over the 25 scripts valid in both and −13.8 [−30.6, +1.3] against nall seed 1, +46.2 [+30.3, +61.4] over Moshi: no visible cost on the
-separation, with those two qualifications. GPU on this line about 4.5 h. One diagnostic follows at the coordinator's request, inside the
-same approval: `ctx_other_noreply`, the ctx_other audio (the second line naming the other person) with the other person's answer
-removed, so the scheduling is ctx_me's (`data/synth/ambig_v0_noreply`, `scratch_tools/make_noreply_layout.py` copies the layout; jobs
-7214916 base, 7214917 the adapter with the tag readings, 40 clips each). If the adapter responds there as in ctx_me, it learned "the
-other person just spoke"; if not, the name.
+separation, with those two qualifications. GPU on this line about 4.5 h. One diagnostic at the coordinator's request, inside the
+same approval (section 25.3, readings set beforehand): `ctx_other_noreply`, the ctx_other audio (the second line naming the other
+person) with the other person's answer removed, so the scheduling is ctx_me's (`data/synth/ambig_v0_noreply`,
+`scratch_tools/make_noreply_layout.py` copies the layout; jobs 7214916 base 10 min, 7214917 the adapter with the tag readings 11 min,
+40 clips each, all valid; `results/dialogue/ambiguity_v0/{noreply_base,noreply_ctx_nall_s0}/`, `labels/noreply_*`,
+`readings_noreply_ac.md` (ctx_me − no-reply) and `readings_noreply_cb.md` (no-reply − ctx_other), labels of the three arms pooled in
+`labels/noreply_*_abc/`). The adapter responds in 59% of ctx_me, 49% of the no-reply context and 12% of ctx_other: removing the name
+changes little, +10.0 [−8.8, +28.7] (11 pairs against 7), removing the other person's answer changes most of it, +36.2 [+18.8, +53.8]
+(18 against 3); the tag's P(me) has the same median in the two contexts without the answer (0.456; share 0.60 [0.45, 0.75]) and
+separates both from ctx_other (0.78 [0.65, 0.90]). Moshi itself: 91 / 85 / 72%, +6.2 [−5.0, +16.2] and +12.5 [−2.5, +28.7]. So the
+adapter learned that after the other person has spoken the next line is not for it; the name's own effect is not measurable here
+(upper bound +29). In the no-reply context the adapter answers the second line, which names the other person, in 19% (ctx_me 29%,
+ctx_other 12%; Moshi 86 / 60 / 60%). Judge agreement on the no-reply clips 92% (adapter), 80% (base). GPU on the diagnostic 0.36 h,
+this line about 4.9 h in all.
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
