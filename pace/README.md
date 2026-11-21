@@ -1276,7 +1276,11 @@ rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 1
 `train_dlg_v1` (original targets) whose (pair, arm, reply cell) keys are exactly the listen set's (checked), and `lora_dlg_orig169`
 (job 7205155) trains on them with lora_dlg_listen s0's settings (balanced 1:1, FW_OUT 0.1 with the original window, 2000 steps, lr
 2e-6, seed 0, no tag), its six-arm evaluation chained (7205156, `runs/moshi_dlg_v1_default_tag_lora_orig169`); reading set
-beforehand: a separation near +19 to +29 is the rearrangement's gain, near +50 the selection's. (b) The cascade baseline's input:
+beforehand: a separation near +19 to +29 is the rearrangement's gain, near +50 the selection's. Done (training 2 h 50 min on a node
+shared with three other jobs of this account, loss 1.52 → 0.91, `results/dialogue/train_v1/metrics_lora_dlg_orig169.jsonl`;
+evaluation 1 h 06 min, `runs/moshi_dlg_v1_default_tag_lora_orig169`, `results/dialogue/listen_v1/full/orig169/`, pack
+`moshi_dlg_v1_orig169_json.tar`): 51 / 60 scripts valid per arm, 50 in every arm, talking at the event 87%. Judged result follows.
+(b) The cascade baseline's input:
 `scripts/event_line_asr.py` (`slurm/event_line_asr.sbatch`, job 7205085, 55 s) transcribed the 180 + 60 event-line wavs the runner
 plays with the aligner's Whisper (base.en, same decode settings), whole and cut at 75% of their length →
 `results/dialogue/event_asr/event_lines_asr.csv`: 162 / 180 and 56 / 60 lines exact after normalisation (the misses are spellings
