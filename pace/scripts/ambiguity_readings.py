@@ -127,6 +127,7 @@ def med(vals, f="{:.2f}"):
 
 
 def main():
+    global ARM_A, ARM_B
     ap = argparse.ArgumentParser()
     ap.add_argument("--run_base", required=True, help="base Moshi run root (<arm>/<n>/timeline.json)")
     ap.add_argument("--run_tag", default=None, help="the tagged adapter's run root (timelines with the tag readings)")
@@ -137,7 +138,10 @@ def main():
     ap.add_argument("--n_boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=None, help="markdown report (a csv with the per-pair values goes next to it)")
+    ap.add_argument("--arm_a", default="ctx_me", help="the 'for me' arm (default ctx_me)")
+    ap.add_argument("--arm_b", default="ctx_other", help="the other arm (default ctx_other; e.g. ctx_other_noreply for the section-25 diagnostic)")
     args = ap.parse_args()
+    ARM_A, ARM_B = args.arm_a, args.arm_b
     sys.stdout.reconfigure(encoding="utf-8")
     respond = {s.strip() for s in args.respond_labels.split(",") if s.strip()}
     runs = {"base": load_run(Path(args.run_base))}
@@ -171,7 +175,7 @@ def main():
          f"({args.n_boot} draws, seed {args.seed}). Lines set beforehand: a lower bound above 0.5 (behaviour: above 0) reads as \"the context was used\".", ""]
     rows_out = []
     # 1. per model: validity, quiet spell, triggers, behaviour (labels or proxy)
-    L += ["## Behaviour", "", "| model | valid pairs | reading | ctx_me responded | ctx_other responded | difference A − B (points) | pairs A > B | pairs A < B |",
+    L += ["## Behaviour", "", f"| model | valid pairs | reading | {ARM_A} responded | {ARM_B} responded | difference A − B (points) | pairs A > B | pairs A < B |",
           "|---|---|---|---|---|---|---|---|"]
     for m in runs:
         vp = valid_pairs(m)
@@ -201,7 +205,7 @@ def main():
                              "B_spoke_while_other_addressed": facts[m][(ARM_B, n)]["spoke_during_reply_or_gap"],
                              "B_speech_turn2_to_event_s": facts[m][(ARM_B, n)]["speech_turn2_to_event_s"]})
     # by cue
-    L += ["", "By context cue (behaviour reading as above):", "", "| model | cue | valid pairs | ctx_me | ctx_other | difference (points) |", "|---|---|---|---|---|---|"]
+    L += ["", "By context cue (behaviour reading as above):", "", f"| model | cue | valid pairs | {ARM_A} | {ARM_B} | difference (points) |", "|---|---|---|---|---|---|"]
     for m in runs:
         vp = valid_pairs(m)
         lab = labels.get(m)
@@ -216,8 +220,8 @@ def main():
             pt, lo, hi = boot_ci(ya, yb, diff_stat, args.n_boot, args.seed)
             L.append(f"| {m} | {c} | {len(sub)} | {100 * np.mean(ya):.0f}% | {100 * np.mean(yb):.0f}% | {fmt(pt, lo, hi, pct=True, signed=True)} |")
     # 2. tag and probe, paired
-    L += ["", "## Tag and probe (paired share of pairs with ctx_me above ctx_other; ties half)", "",
-          "| reading | valid pairs | paired share | median ctx_me | median ctx_other |", "|---|---|---|---|---|"]
+    L += ["", f"## Tag and probe (paired share of pairs with {ARM_A} above {ARM_B}; ties half)", "",
+          f"| reading | valid pairs | paired share | median {ARM_A} | median {ARM_B} |", "|---|---|---|---|---|"]
     if "tag" in runs:
         vp = [n for n in valid_pairs("tag") if facts["tag"][(ARM_A, n)]["p_me_end"] is not None and facts["tag"][(ARM_B, n)]["p_me_end"] is not None]
         a = [facts["tag"][(ARM_A, n)]["p_me_end"] for n in vp]
