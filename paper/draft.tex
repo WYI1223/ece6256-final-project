@@ -14,6 +14,11 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{calc,arrows.meta}
 
 \title{Is That for Me? Keeping the Turn under Same-Voice Side-Talk in an Open Full-Duplex Speech Model}
 
@@ -45,6 +50,13 @@ We contribute the following.
 \textbf{A test of what the decision rests on} (\S\ref{sec:ctx}). Pairs of dialogues with the same event line and a different preceding turn. The probe and the adapters trained on the main scripts do not separate them. An adapter trained with such pairs does, on unseen pairs, and a third version of each pair indicates that its decision goes with whether another person has just spoken rather than with who was named.
 
 \textbf{What the evidence does not show} (\S\ref{sec:limits}). A recogniser followed by a bag of words does as well as the probe; labels come from language-model judges; and no system here is shown to use who is addressed.
+
+\begin{figure*}[t]
+\centering
+\input{fig_map.tex}
+\caption{The goal, decomposed. Each row: one thing the assistant should do under same-voice side-talk, what we change in Moshi for it, and where it stands (Moshi, then our systems; Gemini Live with a system instruction in parentheses). Status: green, reached or done; amber, partly; red, not reached.}
+\label{fig:map}
+\end{figure*}
 
 \section{Related Work}
 
@@ -197,6 +209,15 @@ Moshi predicts a text token before the audio tokens of every frame. In the retim
 
 \section{Results}
 \label{sec:results}
+
+\begin{figure*}[t]
+\centering
+\input{fig_results.tex}
+\caption{(a) Side-talk left alone against interruptions answered (shares of the judges' votes). Each mark is one system or one training run; the pentagon is Gemini Live with a system instruction, the line is the Pareto front of the Moshi-based systems, and the inset enlarges the boxed region. (b) Five measures on a 0--100 scale, higher is better: side-talk not answered, interruptions answered, replies that start after the line has ended, ordinary questions answered, and side-talk after which the answer was resumed; ``ours'' is the mean and range of the three adapters trained on more scripts. (c) Share of 40 pairs in which the same event line is answered, by what preceded it (\S\ref{sec:ctx}); ``457 scripts'': trained without such pairs.}
+\label{fig:results}
+\end{figure*}
+
+Figure~\ref{fig:map} summarises where each part of the goal stands, and Figure~\ref{fig:results} the main results: the trade-off between the two response rates for every system and training run, a profile of Moshi, Gemini Live and our adapters on five measures, and the context pairs.
 
 \subsection{The gate}
 
