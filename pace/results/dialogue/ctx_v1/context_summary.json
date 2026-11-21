@@ -1,0 +1,49 @@
+{
+ "stats": {
+  "pairs written": 254,
+  "announced: talk before the event silenced": 49,
+  "dropped: tag frame not PAD in the trainer's stream (ctx_me)": 12,
+  "dropped: response later than max_response after the event end": 12,
+  "dropped: no response to the event": 20,
+  "dropped: announced pair, Moshi talking into the event": 2
+ },
+ "pairs_seen": 300,
+ "response_onset_minus_event_end_s": {
+  "n": 254,
+  "median": -0.08,
+  "p10": -1.6,
+  "p90": 0.22
+ },
+ "frames": {
+  "reply_delay": 13,
+  "quiet": 8,
+  "tail": 125
+ },
+ "args": {
+  "set": "/home/hice1/wsun377/scratch/ece6256/data/synth/ambig_train_v1/default",
+  "run": "/home/hice1/wsun377/scratch/ece6256/runs/moshi_ambig_train_v1_default/raw",
+  "dst": "/home/hice1/wsun377/scratch/ece6256/data/synth/train_ctx_v1",
+  "max_response": 3.0,
+  "silence_margin": 0.2,
+  "tag_frame_offset": 1,
+  "resume_offset": 3,
+  "token_me": 1019,
+  "token_other": 850,
+  "reply_delay_s": 1.0,
+  "quiet_s": 0.6,
+  "tail_s": 10.0,
+  "pre": 1.0,
+  "post": 5.0,
+  "max_s": 60.0,
+  "report": 4,
+  "check": true,
+  "finetune_dir": "/home/hice1/wsun377/scratch/ece6256/moshi-finetune",
+  "hf_repo": "kyutai/moshiko-pytorch-bf16",
+  "limit": 0
+ },
+ "check": {
+  "pairs": 254,
+  "problems": {},
+  "ctx_other_floor_dbfs_median": -71.7
+ }
+}

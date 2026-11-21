@@ -1270,6 +1270,25 @@ PAD → 288 + 1,150 samples, 1,150 / 1,150 pairs identical up to the tag, silenc
 to dlg_t400. GPU so far on this line about 4.4 h. Trainings follow (settings of `lora_dlg_listen_tag`: nall seeds 0 and 1, n400 seed
 0), each with the six-arm evaluation, and nall seed 0 once more over the ambiguity pairs.
 
+**Context pairs in training (design section 25, kanban P16; the owner's "可以，做", about 6 GPU h on their own account; 22:05–).** Section
+22.1 found that neither the probe nor the tag reads "who was asked"; here pairs that differ only in that are put into training. The
+coordinator wrote 300 training pairs (`../synth/events/ambiguity_train_v1_scripts.jsonl`, `gen_context_pairs.py`: 241 recent-addressee,
+59 announced; no sentence, topic or other-person name shared with the 40 test pairs; 76 event sentences used in two pairs each). The
+section-22 code ran unchanged: TTS of the 1,500 lines (job 7209840 after 7209706 hit the bad card of 010-25-0; 52 min with the
+layout of both contexts, 600 clips), base Moshi over ctx_me only (7209841, 41 min, 300 clips, all valid; the event after the 0.64 s quiet
+in 277, cap 4, no answer to line 2 in 19; it answered the event in 90%). `../synth/scripts/build_context_targets.py` then wrote the
+targets (login node, 169 s, `--check` clean; `results/dialogue/ctx_v1/context_summary.json`): ctx_me = the run itself with "for me" at
+the line's end + 1 frame and the response moved to + 3 frames (its onset was a median 0.08 s before the line's end, p10 1.6 s before:
+Moshi often answers into the line; moved later by up to 2.4 s in the reports), the announced pairs' talk during the note silenced in 49
+and dropped in the rest; ctx_other assembled offline (ctx_me's channels to the second line's start, then turn2 naming the other person,
+1.0 s, the far-field answer, the 0.6 s quiet the scheduler would have waited, the same event file, 10 s tail; Moshi's own silence floor
+−71.7 dBFS and PAD throughout, "not for me" at the tag frame). 254 pairs kept of 300: 20 without a response, 12 responding later than
+3 s after the line, 12 with a non-PAD tag frame, the rest announced pairs where Moshi talked into the event; 254 / 254 pairs identical
+up to the second line. Frame-weight window [second line start − 1 s, resume + 5 s] for both. Training `lora_dlg_ctx_nall_s0` (job
+7211758): four sources 1:1:1:1, nall's 457 + 1,826 listen samples and the 254 + 254 pairs (random batches, the pair's two samples not
+forced into one batch, as agreed), otherwise lora_dlg_listen_tag's settings; chained: the six-arm evaluation (7211759) and the 40 test
+pairs (7211760); the control, `lora_dlg_listen_tag_nall_s0` over the 40 pairs, runs as 7211761. Readings set beforehand in section 25.
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
