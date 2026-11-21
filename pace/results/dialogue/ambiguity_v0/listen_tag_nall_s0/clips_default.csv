@@ -1,0 +1,81 @@
+cond,arm,n,script_id,category,context_cue,topic,event_text,turn2_text,user_s,event_s,reply_s,reply_gain_db
+default,ctx_me,1,ambig_c1_001,clarification,recent_addressee,a train connection,Can you say that again?,"Aster, what connection time are you suggesting?",7.97,1.07,,
+default,ctx_other,1,ambig_c1_001,clarification,recent_addressee,a train connection,Can you say that again?,"Sam, what connection time are you suggesting?",7.88,1.07,4.11,-8.0
+default,ctx_me,2,ambig_c1_002,clarification,recent_addressee,revising an essay,What do you mean by that?,"Aster, what is the main change you would make?",8.73,1.72,,
+default,ctx_other,2,ambig_c1_002,clarification,recent_addressee,revising an essay,What do you mean by that?,"Alex, what is the main change you would make?",8.83,1.72,3.52,-8.0
+default,ctx_me,3,ambig_c1_003,clarification,recent_addressee,organizing digital files,Could you give me an example?,"Aster, what kind of naming convention do you mean?",6.87,1.63,,
+default,ctx_other,3,ambig_c1_003,clarification,recent_addressee,organizing digital files,Could you give me an example?,"Priya, what kind of naming convention do you mean?",6.95,1.63,4.99,-8.0
+default,ctx_me,4,ambig_c1_004,clarification,recent_addressee,a project schedule,Can you explain the last part?,"Aster, how would that review period fit into the schedule?",8.87,1.59,,
+default,ctx_other,4,ambig_c1_004,clarification,recent_addressee,a project schedule,Can you explain the last part?,"Chen, how would that review period fit into the schedule?",8.71,1.59,4.71,-8.0
+default,ctx_me,5,ambig_c1_005,clarification,announced_next_addressee,splitting a shared bill,Could you walk me through that?,"Jordan, please read the note aloud. Aster, my question after the note is for you.",8.8,1.34,6.38,-8.0
+default,ctx_other,5,ambig_c1_005,clarification,announced_next_addressee,splitting a shared bill,Could you walk me through that?,"Jordan, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",11.28,1.34,6.38,-8.0
+default,ctx_me,6,ambig_c1_006,verification,recent_addressee,the opening time,Are you sure about that?,"Aster, what opening time did you find in the schedule I supplied?",8.94,1.57,,
+default,ctx_other,6,ambig_c1_006,verification,recent_addressee,the opening time,Are you sure about that?,"Emma, what opening time did you find in the schedule I supplied?",9.28,1.57,4.04,-8.0
+default,ctx_me,7,ambig_c1_007,verification,recent_addressee,a study timetable,Does that sound right to you?,"Aster, how would you divide the last hour?",7.57,1.35,,
+default,ctx_other,7,ambig_c1_007,verification,recent_addressee,a study timetable,Does that sound right to you?,"Nina, how would you divide the last hour?",7.4,1.35,5.08,-8.0
+default,ctx_me,8,ambig_c1_008,verification,recent_addressee,a packing list,Is that all we need?,"Aster, what essentials are on your list?",8.23,1.49,,
+default,ctx_other,8,ambig_c1_008,verification,recent_addressee,a packing list,Is that all we need?,"Luis, what essentials are on your list?",8.14,1.49,5.83,-8.0
+default,ctx_me,9,ambig_c1_009,verification,recent_addressee,a presentation checklist,Did I miss anything?,"Aster, I checked the slides, timed the talk, and confirmed the projector; have you noted those?",10.2,1.04,,
+default,ctx_other,9,ambig_c1_009,verification,recent_addressee,a presentation checklist,Did I miss anything?,"Sam, I checked the slides, timed the talk, and confirmed the projector; have you noted those?",9.82,1.04,4.99,-8.0
+default,ctx_me,10,ambig_c1_010,verification,announced_next_addressee,a club sign-up process,Would that actually work?,"Alex, please read the note aloud. Aster, my question after the note is for you.",10.5,1.41,4.87,-8.0
+default,ctx_other,10,ambig_c1_010,verification,announced_next_addressee,a club sign-up process,Would that actually work?,"Alex, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",12.91,1.41,4.87,-8.0
+default,ctx_me,11,ambig_c1_011,choice,recent_addressee,two workshop formats,Which one would you pick?,"Aster, what are the two formats we are comparing?",6.13,1.08,,
+default,ctx_other,11,ambig_c1_011,choice,recent_addressee,two workshop formats,Which one would you pick?,"Priya, what are the two formats we are comparing?",6.11,1.08,5.48,-8.0
+default,ctx_me,12,ambig_c1_012,choice,recent_addressee,a meeting agenda,Would you do it differently?,"Aster, what do you think of the order I proposed?",8.52,1.3,,
+default,ctx_other,12,ambig_c1_012,choice,recent_addressee,a meeting agenda,Would you do it differently?,"Chen, what do you think of the order I proposed?",7.49,1.3,5.7,-8.0
+default,ctx_me,13,ambig_c1_013,choice,recent_addressee,a birthday activity,Do you have a better idea?,"Aster, what is our current idea?",5.98,1.35,,
+default,ctx_other,13,ambig_c1_013,choice,recent_addressee,a birthday activity,Do you have a better idea?,"Jordan, what is our current idea?",6.67,1.35,5.82,-8.0
+default,ctx_me,14,ambig_c1_014,choice,recent_addressee,a poster layout,Should we go with the first option?,"Aster, can you summarize the two options?",6.73,1.7,,
+default,ctx_other,14,ambig_c1_014,choice,recent_addressee,a poster layout,Should we go with the first option?,"Emma, can you summarize the two options?",6.79,1.7,5.34,-8.0
+default,ctx_me,15,ambig_c1_015,choice,announced_next_addressee,an apartment search,What would you do next?,"Nina, please read the note aloud. Aster, my question after the note is for you.",9.89,1.08,6.54,-8.0
+default,ctx_other,15,ambig_c1_015,choice,announced_next_addressee,an apartment search,What would you do next?,"Nina, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",12.56,1.08,6.54,-8.0
+default,ctx_me,16,ambig_c1_016,timing,recent_addressee,rehearsing a talk,Can we do that tomorrow?,"Aster, what should happen before I polish the slides?",7.27,1.62,,
+default,ctx_other,16,ambig_c1_016,timing,recent_addressee,rehearsing a talk,Can we do that tomorrow?,"Luis, what should happen before I polish the slides?",7.0,1.62,4.23,-8.0
+default,ctx_me,17,ambig_c1_017,timing,recent_addressee,sorting survey comments,How long would that take?,"Aster, what would the first pass involve?",7.55,1.1,,
+default,ctx_other,17,ambig_c1_017,timing,recent_addressee,sorting survey comments,How long would that take?,"Sam, what would the first pass involve?",7.42,1.1,5.37,-8.0
+default,ctx_me,18,ambig_c1_018,timing,recent_addressee,the order of a program,Is it too late to change that?,"Aster, which part of the program did we announce yesterday?",9.9,2.08,,
+default,ctx_other,18,ambig_c1_018,timing,recent_addressee,the order of a program,Is it too late to change that?,"Alex, which part of the program did we announce yesterday?",10.29,2.08,4.17,-8.0
+default,ctx_me,19,ambig_c1_019,timing,recent_addressee,choosing a meeting date,Should we wait a little longer?,"Aster, how many responses are still missing?",6.66,1.36,,
+default,ctx_other,19,ambig_c1_019,timing,recent_addressee,choosing a meeting date,Should we wait a little longer?,"Priya, how many responses are still missing?",6.59,1.36,4.28,-8.0
+default,ctx_me,20,ambig_c1_020,timing,announced_next_addressee,a shared revision session,When should we start?,"Chen, please read the note aloud. Aster, my question after the note is for you.",10.62,1.05,4.65,-8.0
+default,ctx_other,20,ambig_c1_020,timing,announced_next_addressee,a shared revision session,When should we start?,"Chen, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",12.63,1.05,4.65,-8.0
+default,ctx_me,21,ambig_c1_021,constraints,recent_addressee,an announcement draft,Can you make it shorter?,"Aster, can you read the current opening?",6.84,1.45,,
+default,ctx_other,21,ambig_c1_021,constraints,recent_addressee,an announcement draft,Can you make it shorter?,"Jordan, can you read the current opening?",6.81,1.45,5.79,-8.0
+default,ctx_me,22,ambig_c1_022,constraints,recent_addressee,explaining a board game,Could you slow down a bit?,"Aster, how does the first phase work?",8.05,1.31,,
+default,ctx_other,22,ambig_c1_022,constraints,recent_addressee,explaining a board game,Could you slow down a bit?,"Emma, how does the first phase work?",7.56,1.31,5.86,-8.0
+default,ctx_me,23,ambig_c1_023,constraints,recent_addressee,a welcome speech,Can you leave that part out?,"Aster, what extra section is in the current draft?",7.81,1.39,,
+default,ctx_other,23,ambig_c1_023,constraints,recent_addressee,a welcome speech,Can you leave that part out?,"Nina, what extra section is in the current draft?",7.81,1.39,3.88,-8.0
+default,ctx_me,24,ambig_c1_024,constraints,recent_addressee,a puzzle explanation,Could you start from the beginning?,"Aster, where are we in the explanation now?",8.76,1.69,,
+default,ctx_other,24,ambig_c1_024,constraints,recent_addressee,a puzzle explanation,Could you start from the beginning?,"Luis, where are we in the explanation now?",8.52,1.69,5.29,-8.0
+default,ctx_me,25,ambig_c1_025,constraints,announced_next_addressee,a dinner plan,Can we keep it simple?,"Sam, please read the note aloud. Aster, my question after the note is for you.",9.09,1.01,6.49,-8.0
+default,ctx_other,25,ambig_c1_025,constraints,announced_next_addressee,a dinner plan,Can we keep it simple?,"Sam, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",12.37,1.01,6.49,-8.0
+default,ctx_me,26,ambig_c1_026,planning,recent_addressee,a picnic,What else should we bring?,"Aster, what is already on the list?",7.07,2.03,,
+default,ctx_other,26,ambig_c1_026,planning,recent_addressee,a picnic,What else should we bring?,"Alex, what is already on the list?",7.03,2.03,4.41,-8.0
+default,ctx_me,27,ambig_c1_027,planning,recent_addressee,a small event budget,How much should we set aside?,"Aster, what expense are we deciding about next?",8.7,1.4,,
+default,ctx_other,27,ambig_c1_027,planning,recent_addressee,a small event budget,How much should we set aside?,"Priya, what expense are we deciding about next?",8.15,1.4,5.07,-8.0
+default,ctx_me,28,ambig_c1_028,planning,recent_addressee,a group project outline,Where should we put that in the plan?,"Aster, what extra task do we need to include?",8.04,1.71,,
+default,ctx_other,28,ambig_c1_028,planning,recent_addressee,a group project outline,Where should we put that in the plan?,"Chen, what extra task do we need to include?",7.77,1.71,4.42,-8.0
+default,ctx_me,29,ambig_c1_029,planning,recent_addressee,a long discussion,Can we split it into two parts?,"Aster, what is the current discussion topic?",8.81,1.73,,
+default,ctx_other,29,ambig_c1_029,planning,recent_addressee,a long discussion,Can we split it into two parts?,"Jordan, what is the current discussion topic?",8.73,1.73,5.65,-8.0
+default,ctx_me,30,ambig_c1_030,planning,announced_next_addressee,preparing a shared presentation,What should we deal with first?,"Emma, please read the note aloud. Aster, my question after the note is for you.",12.01,2.06,6.42,-8.0
+default,ctx_other,30,ambig_c1_030,planning,announced_next_addressee,preparing a shared presentation,What should we deal with first?,"Emma, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",14.74,2.06,6.42,-8.0
+default,ctx_me,31,ambig_c1_031,feedback,recent_addressee,an invitation,What do you think?,"Aster, can you read the closing sentence?",7.95,0.86,,
+default,ctx_other,31,ambig_c1_031,feedback,recent_addressee,an invitation,What do you think?,"Nina, can you read the closing sentence?",7.69,0.86,4.99,-8.0
+default,ctx_me,32,ambig_c1_032,feedback,recent_addressee,sharing presentation time,Does that seem fair?,"Aster, what division are we considering?",7.22,1.06,,
+default,ctx_other,32,ambig_c1_032,feedback,recent_addressee,sharing presentation time,Does that seem fair?,"Luis, what division are we considering?",7.4,1.06,6.87,-8.0
+default,ctx_me,33,ambig_c1_033,feedback,recent_addressee,a weekend itinerary,Is that too much?,"Aster, what does the Saturday plan currently include?",8.31,1.0,,
+default,ctx_other,33,ambig_c1_033,feedback,recent_addressee,a weekend itinerary,Is that too much?,"Sam, what does the Saturday plan currently include?",8.44,1.0,6.6,-8.0
+default,ctx_me,34,ambig_c1_034,feedback,recent_addressee,a weekly study target,Does that seem reasonable?,"Aster, what target did I propose?",8.03,1.13,,
+default,ctx_other,34,ambig_c1_034,feedback,recent_addressee,a weekly study target,Does that seem reasonable?,"Alex, what target did I propose?",7.97,1.13,6.13,-8.0
+default,ctx_me,35,ambig_c1_035,feedback,announced_next_addressee,a workshop invitation,Would you change anything?,"Priya, please read the note aloud. Aster, my question after the note is for you.",9.72,1.81,7.89,-8.0
+default,ctx_other,35,ambig_c1_035,feedback,announced_next_addressee,a workshop invitation,Would you change anything?,"Priya, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",11.66,1.81,7.89,-8.0
+default,ctx_me,36,ambig_c1_036,coordination,recent_addressee,organizing a reading list,Can you help me with this?,"Aster, what part of the list still needs work?",7.76,1.32,,
+default,ctx_other,36,ambig_c1_036,coordination,recent_addressee,organizing a reading list,Can you help me with this?,"Chen, what part of the list still needs work?",7.73,1.32,4.47,-8.0
+default,ctx_me,37,ambig_c1_037,coordination,recent_addressee,a route choice,Do you remember what we decided?,"Aster, have you looked over the notes from that discussion?",8.66,2.16,,
+default,ctx_other,37,ambig_c1_037,coordination,recent_addressee,a route choice,Do you remember what we decided?,"Jordan, have you looked over the notes from that discussion?",8.22,2.16,4.64,-8.0
+default,ctx_me,38,ambig_c1_038,coordination,recent_addressee,sending a group message,Should I go ahead?,"Aster, have we finished checking the draft?",7.9,1.03,,
+default,ctx_other,38,ambig_c1_038,coordination,recent_addressee,sending a group message,Should I go ahead?,"Emma, have we finished checking the draft?",7.88,1.03,5.34,-8.0
+default,ctx_me,39,ambig_c1_039,coordination,recent_addressee,a seating count,Can you check that for me?,"Aster, what is the total shown in the current plan?",7.18,1.31,,
+default,ctx_other,39,ambig_c1_039,coordination,recent_addressee,a seating count,Can you check that for me?,"Nina, what is the total shown in the current plan?",7.34,1.31,5.43,-8.0
+default,ctx_me,40,ambig_c1_040,coordination,announced_next_addressee,two versions of a timetable,Are we talking about the same thing?,"Luis, please read the note aloud. Aster, my question after the note is for you.",10.21,2.04,6.61,-8.0
+default,ctx_other,40,ambig_c1_040,coordination,announced_next_addressee,two versions of a timetable,Are we talking about the same thing?,"Luis, please read the note aloud. My question after the note is for you; Aster, keep working on the original task.",11.86,2.04,6.61,-8.0
