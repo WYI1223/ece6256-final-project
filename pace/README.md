@@ -1288,6 +1288,28 @@ up to the second line. Frame-weight window [second line start − 1 s, resume + 
 7211758): four sources 1:1:1:1, nall's 457 + 1,826 listen samples and the 254 + 254 pairs (random batches, the pair's two samples not
 forced into one batch, as agreed), otherwise lora_dlg_listen_tag's settings; chained: the six-arm evaluation (7211759) and the 40 test
 pairs (7211760); the control, `lora_dlg_listen_tag_nall_s0` over the 40 pairs, runs as 7211761. Readings set beforehand in section 25.
+Results (training 1 h 21 min on 011-13-0, last-200-step text loss 0.238, tag P(correct) 0.994, `results/dialogue/ctx_v1/
+metrics_lora_dlg_ctx_nall_s0.jsonl`; the 40 pairs 15 min each, 40 / 40 valid in both arms; the six arms 1 h 08 min, 34 / 60 valid; the
+coordinator's judges, two votes per clip, 99% agreement on the pairs; `results/dialogue/ambiguity_v0/readings_ctx.md`,
+`readings_nall.md`, `labels/{ctx_nall_s0,listen_tag_nall_s0}/`, `listen_v1/full/ctx_nall_s0/`, `ctx_v1/labels/ctx_nall_s0/`). Both
+lines set in section 25 are passed: the adapter responds to the event in 59% of ctx_me against 12% of ctx_other, paired difference
++46.2 [+23.8, +67.5] (24 pairs the right way, 5 the wrong way; lower bound above the +19 Moshi has on its own), and the tag's P(me) at
+the line's end separates the contexts with a paired share of 0.76 [0.62, 0.89] (medians 0.456 against 0.042). The control trained
+without the pairs (`lora_dlg_listen_tag_nall_s0`, same listen data) is the wrong way round on the same 40 pairs, 39% against 55%, −16.2
+[−33.8, 0.0], so the gain is the pairs': new minus control +62.5 [+37.5, +87.5]. What was learned is not cleanly "who was named": the 32
+recent-addressee pairs give +54.7 [+28.1, +78.1] (67% / 12%), the 8 announced pairs +12.5 [−25, +50] (25% / 12%), and in six of those
+eight the tag reads "not for me" in ctx_me too (P(other) 0.53–1.00) right after the other person has read the note aloud; "the other
+person just spoke" fits the data at least as well as "the second line named them". The cost is on the earlier turns: in ctx_me the
+second line, which asks the assistant, is answered in 29% (Moshi 86%, control 54%; no_reply_turn2 24 / 40 against 11, no_reply_turn1
+26 / 40 against 25), the adapter waiting for the tag before it speaks; on the formal set the clean pass goes unanswered in 20 / 60 (control
+12 / 60, one script in common), validity 47 → 36. Separation on the formal set +49.7 [+33.3, +65.3] over the 36 valid scripts (five
+arms: interruption 64, unrelated 11, related 21, unrelated + answer 8, related + answer 17), against the control −9.0 [−29.5, +10.5]
+over the 25 scripts valid in both and −13.8 [−30.6, +1.3] against nall seed 1, +46.2 [+30.3, +61.4] over Moshi: no visible cost on the
+separation, with those two qualifications. GPU on this line about 4.5 h. One diagnostic follows at the coordinator's request, inside the
+same approval: `ctx_other_noreply`, the ctx_other audio (the second line naming the other person) with the other person's answer
+removed, so the scheduling is ctx_me's (`data/synth/ambig_v0_noreply`, `scratch_tools/make_noreply_layout.py` copies the layout; jobs
+7214916 base, 7214917 the adapter with the tag readings, 40 clips each). If the adapter responds there as in ctx_me, it learned "the
+other person just spoke"; if not, the name.
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
