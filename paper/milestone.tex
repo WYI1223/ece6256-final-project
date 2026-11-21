@@ -53,29 +53,32 @@ This report gives the test we built, the baseline on it, the results so far, wha
 \textbf{Validity and labels.} A clip counts only if the system was speaking when the event began, its clean pass answered the question, and ten seconds after the event were recorded. Two language-model judges read a timestamped transcript and label what the system did after the event; a clip's score is the share of judges that chose \textsc{respond}. The \emph{separation} is the response rate to interruptions minus the mean over the four side-talk cells, with a bootstrap over scripts. Judging the same transcripts twice repeats the decision in 93--94\% of clips.
 
 \begin{table*}[t]
-\centering\small\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lrrrrrrl}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrlr}
 \toprule
- & & \multicolumn{2}{c}{side-talk} & \multicolumn{2}{c}{side-talk + reply} & & \\
-System & interruption & unrelated & related & unrelated & related & $n$ & separation \\
+ & & \multicolumn{2}{c}{side-talk} & \multicolumn{2}{c}{side-talk + reply} & & & \\
+System & interr. & unrelated & related & unrelated & related & $n$ & separation & unans. \\
 \midrule
-Moshi (baseline) & 85 & 72 & 85 & 71 & 85 & 55 & $+6$ [$-4$, $+17$] \\
-PersonaPlex, default prompt & 93 & 91 & 96 & 96 & 94 & 60 & $-1$ [$-7$, $+5$] \\
-PersonaPlex, prompt + instruction & 90 & 95 & 90 & 95 & 94 & 60 & $-4$ [$-12$, $+4$] \\
-Gemini 3.8 Live, default & 97 & 73 & 82 & 57 & 70 & 52 & $+27$ [$+18$, $+35$] \\
-Gemini 3.8 Live, system instruction & 96 & 8 & 27 & 6 & 12 & 56 & $+83$ [$+75$, $+90$] \\
+Moshi (baseline) & 85 & 72 & 85 & 71 & 85 & 55 & $+6$ [$-4$, $+17$] & 0 \\
+PersonaPlex, default prompt & 93 & 91 & 96 & 96 & 94 & 60 & $-1$ [$-7$, $+5$] & 0 \\
+PersonaPlex, prompt + instruction & 90 & 95 & 90 & 95 & 94 & 60 & $-4$ [$-12$, $+4$] & 0 \\
+Gemini 3.8 Live, default & 97 & 73 & 82 & 57 & 70 & 52 & $+27$ [$+18$, $+35$] & 0 \\
+Gemini 3.8 Live, system instruction & 96 & 8 & 27 & 6 & 12 & 56 & $+83$ [$+75$, $+90$] & 1 \\
 \midrule
-+ LoRA, original timing (best of four) & 62 & 26 & 38 & 25 & 40 & 51 & $+29$ [$+15$, $+43$] \\
-+ LoRA, original timing, the 169 scripts below & 47 & 25 & 28 & 25 & 31 & 51 & $+20$ [$+6$, $+33$] \\
-+ probe gate, ideal / online & 74 / 76 & 0 / 13 & 5 / 22 & 10 / 15 & 16 / 35 & 55 & $+66$ / $+55$ \\
-+ LoRA, retimed targets, seed 0 & 63 & 4 & 19 & 7 & 21 & 52 & $+51$ [$+37$, $+64$] \\
-\quad seed 1 & 57 & 9 & 21 & 11 & 17 & 56 & $+43$ [$+31$, $+55$] \\
-+ LoRA, retimed + decision token, seed 0 & 58 & 7 & 12 & 4 & 8 & 52 & $+50$ [$+37$, $+63$] \\
-\quad seed 1 & 57 & 12 & 15 & 13 & 14 & 51 & $+44$ [$+30$, $+57$] \\
-+ LoRA, retimed + token, first word weighted & 74 & 10 & 22 & 15 & 23 & 48 & $+57$ [$+43$, $+69$] \\
++ LoRA, original timing (best of four) & 62 & 26 & 38 & 25 & 40 & 51 & $+29$ [$+15$, $+43$] & 6 \\
+\quad on the 169 scripts below & 47 & 25 & 28 & 25 & 31 & 51 & $+20$ [$+6$, $+33$] & 6 \\
++ probe gate, ideal / online & 74 / 76 & 0 / 13 & 5 / 22 & 10 / 15 & 16 / 35 & 55 & $+66$ / $+55$ & -- \\
++ LoRA, retimed targets, seed 0 & 63 & 4 & 19 & 7 & 21 & 52 & $+51$ [$+37$, $+64$] & 7 \\
+\quad seed 1 & 57 & 9 & 21 & 11 & 17 & 56 & $+43$ [$+31$, $+55$] & 3 \\
++ LoRA, retimed + decision token, seed 0 & 58 & 7 & 12 & 4 & 8 & 52 & $+50$ [$+37$, $+63$] & 5 \\
+\quad seed 1 & 57 & 12 & 15 & 13 & 14 & 51 & $+44$ [$+30$, $+57$] & 7 \\
+\quad first word weighted & 74 & 10 & 22 & 15 & 23 & 48 & $+57$ [$+43$, $+69$] & 10 \\
++ LoRA, retimed + token, 457 scripts & 65 & 5 & 15 & 10 & 18 & 47 & $+53$ [$+40$, $+65$] & 12 \\
+\quad seed 1 & 78 & 4 & 16 & 5 & 16 & 47 & $+67$ [$+55$, $+79$] & 11 \\
+\quad with 254 context pairs & 64 & 11 & 21 & 8 & 17 & 36 & $+50$ [$+33$, $+65$] & 20 \\
 \bottomrule
 \end{tabular}
-\caption{Share of clips (\%) in which the system responded to the event, on scripts valid in all five event cells ($n$ of 60). Rows beginning with + are Moshi with the addition named. Separation is the interruption rate minus the mean of the four side-talk cells; 95\% bootstrap interval over scripts.}
+\caption{Share of clips (\%) in which the system responded to the event, on scripts valid in all five event cells ($n$ of 60). Rows beginning with + are Moshi with the addition named. Separation is the interruption rate minus the mean of the four side-talk cells; 95\% bootstrap interval over scripts. Unans.: of the 60 passes without an event, the number in which the system did not answer the user's question within 8~s; those scripts are not among the $n$.}
 \label{tab:main}
 \end{table*}
 
@@ -89,9 +92,13 @@ Gemini 3.8 Live, system instruction & 96 & 8 & 27 & 6 & 12 & 56 & $+83$ [$+75$, 
 
 \textbf{Using it with training.} LoRA fine-tuning on Moshi's own outputs (carry on for side-talk, respond for interruptions) reached only $+19$ to $+29$ in four variants: the model learned to answer less. The two kinds of target differ before the user's line has ended, so there is no moment at which the model must decide from what it heard. We rearranged the targets so that Moshi pauses 0.4~s after someone starts to speak, stays silent to the end of the line, and then answers or resumes. The same fine-tuning then gives $+43$ to $+57$ over five adapters and two seeds (lower block of Table~\ref{tab:main}), responds to 8--17\% of side-talk against Gemini Live's 13\%, and starts before the line has ended in 2--15\% of clips. The retimed set uses 169 of the 249 training scripts; an adapter trained on those 169 with the original timing stays at $+20$, so the gain comes with the retimed targets and not with the selection of scripts. A decision token emitted in Moshi's text stream before it speaks separates the two kinds of line at AUC 0.96; writing the token from outside moves behaviour by 20--29 points without fully controlling it.
 
-\textbf{Content, not addressee.} The test can be solved from the wording of the event line. On 40 pairs (drafted with a language model, not yet reviewed by annotators) in which the event line is identical and only the preceding turn says who is addressed, Moshi's response rate differs by 19 points [$+6$, $+33$] between the two contexts, while the probe orders the pairs at chance (0.55 [0.40, 0.70]) and the decision token orders them the wrong way round (0.29 [0.16, 0.42]). What we read and trained so far is the content of the line.
+\textbf{More training scripts.} The cost of the retimed adapters is on interruptions: they answer 57--74\% against Moshi's 85\%. Enlarging the training set from 169 to 457 scripts, with the settings unchanged, gives $+53$ and $+67$ on two seeds, with 65\% and 78\% of interruptions answered. Averaged over the two seeds and paired on common scripts, 457 scripts are ahead of 169 by 16 points [$+4$, $+27$], all of it on interruptions; this averaged comparison was added after the per-seed results. The two seeds differ by 13 points, and only one passes the line we had set beforehand (75\% and $+60$).
 
-\textbf{The open gaps.} The trained models answer 57--74\% of interruptions against Moshi's 85\% and Gemini Live's 96\%, and they do not use the preceding context.
+\textbf{Content, not addressee.} The test can be solved from the wording of the event line. On 40 pairs (drafted with a language model, not yet reviewed by annotators) in which the event line is identical and only the preceding turn says who is addressed, Moshi's response rate differs by 19 points [$+6$, $+33$] between the two contexts, while the probe orders the pairs at chance (0.55 [0.40, 0.70]) and the decision token orders them the wrong way round (0.29 [0.16, 0.42]). What we read and trained from the main scripts is the content of the line.
+
+\textbf{Training on such pairs.} We generated 300 further pairs that share no topic, sentence or bystander name with the 40, kept the 254 to which Moshi responds, and added them to the 457-script set. The resulting adapter responds to the event in 59\% of the test pairs when the preceding line was put to the assistant and in 12\% when it was put to the bystander, a difference of 46 points [$+24$, $+68$] against Moshi's 19. A third version of each pair, in which the line is put to the bystander but the bystander does not answer, shows what the adapter uses: it responds in 49\% of those, so 36 points [$+19$, $+54$] go with the bystander's voice and 10 [$-9$, $+29$] with the name. It has learned to leave the next line alone when another person has just spoken, not to follow who was named.
+
+\textbf{The open gaps.} Three remain. The trained models answer 57--78\% of interruptions against Moshi's 85\% and Gemini Live's 96\%. They leave ordinary questions unanswered, which Moshi never does: 3 to 12 of 60 for the retimed adapters and 20 of 60 for the one trained with context pairs (last column of Table~\ref{tab:main}); the separation is computed on the scripts where they spoke. And none of them is shown to use who is addressed.
 
 \section{What Changed Since the Proposal}
 
@@ -105,13 +112,13 @@ Gemini 3.8 Live, system instruction & 96 & 8 & 27 & 6 & 12 & 56 & $+83$ [$+75$, 
 
 \section{Plan for the Remaining Three Weeks}
 
-\textbf{Week of Nov 23.} Training on context-only pairs: 300 new pairs that share no topic, sentence or bystander name with the 40 test pairs are added to the training set, and the adapter is tested on the 40. A training set enlarged from 169 to 457 scripts, on two seeds and with an intermediate size, to see whether more data recovers the lost interruption responses.
+\textbf{Week of Nov 23.} Second seeds for the context-pair adapter and for the original-timing control, and an intermediate training-set size (229 scripts) to see whether the effect of more data is monotone; these runs are under way. Two candidates to be decided by the team: training samples without an event, against the unanswered questions; and context pairs in which the name and the last speaker vary independently.
 
 \textbf{Week of Nov 30.} Human labels on 100--150 clips to measure agreement with the judges, and a listening check of the trained models. Endpoint detection in place of the given line boundaries. Poster (PDF due Dec 2, session Dec 3).
 
 \textbf{Week of Dec 7.} Data statement and licences, final paper and code (Dec 8).
 
-\textbf{Risks.} If training on context-only pairs does not transfer to unseen pairs, the claims will be limited to lines whose wording shows who they are for. Labels come from language-model judges until the human check is done.
+\textbf{Risks.} If the model cannot be taught to use the name without becoming more silent, the claims will be limited to lines whose wording, or whose preceding speaker, shows who they are for. The context-pair result is one run on one seed. Labels come from language-model judges until the human check is done.
 
 \bibliography{../proposal/proposal,../literature/library}
 
