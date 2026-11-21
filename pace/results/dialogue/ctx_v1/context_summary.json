@@ -45,5 +45,14 @@
   "pairs": 254,
   "problems": {},
   "ctx_other_floor_dbfs_median": -71.7
+ },
+ "response_onset_vs_event_end": {
+  "note": "ctx_me pairs kept: where Moshi's response (its first word after the event began) started relative to the event line's end",
+  "n": 254,
+  "counts": {
+   "before_end_more_than_0.5s": 77,
+   "before_end_within_0.5s": 106,
+   "at_or_after_end": 71
+  }
  }
 }

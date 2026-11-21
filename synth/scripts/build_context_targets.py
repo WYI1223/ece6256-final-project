@@ -273,7 +273,10 @@ def main():
         v = np.asarray(v)
         return {"n": int(len(v)), "median": round(float(np.median(v)), 2), "p10": round(float(np.percentile(v, 10)), 2), "p90": round(float(np.percentile(v, 90)), 2)} if len(v) else {"n": 0}
 
+    split = {"before_end_more_than_0.5s": sum(1 for v in onsets if v < -0.5), "before_end_within_0.5s": sum(1 for v in onsets if -0.5 <= v < 0),
+             "at_or_after_end": sum(1 for v in onsets if v >= 0)}
     summary = {"stats": dict(stats), "pairs_seen": len(ns), "response_onset_minus_event_end_s": q(onsets),
+               "response_onset_vs_event_end": {"note": "kept pairs: where the response began relative to the event line's end", "n": len(onsets), "counts": split},
                "frames": {"reply_delay": n_delay, "quiet": n_quiet, "tail": n_tail}, "args": vars(args)}
     print("stats:", dict(stats)); print("response onset - event end (s):", q(onsets))
     print("\n".join(reports))
