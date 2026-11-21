@@ -1,0 +1,28 @@
+{
+ "design": "design/dialogue_test.md section 26.1",
+ "list": "C:/Users/W_YI/AppData/Local/Temp/claude/5f8e2fcf2ca90276/9c330a3d-99cf-41da-8544-4c0f2891c89d/scratchpad/v2_nall_int.jsonl",
+ "samples": 457,
+ "per_set": {
+  "v1": 169,
+  "v2": 288
+ },
+ "skipped": {},
+ "trimmed_at_duration": 0,
+ "padded_with_zeros_to_hold_the_window": 91,
+ "duration_s": {
+  "median": 32.08,
+  "min": 20.72,
+  "max": 54.0
+ },
+ "question_end_s_median": 23.92,
+ "answer_latency_s": {
+  "median": 0.08,
+  "p90": 1.52
+ },
+ "window": {
+  "pre_s": 1.0,
+  "post_s": 5.0,
+  "note": "[question end - pre, answer onset + post]; frames outside weigh FW_OUT"
+ },
+ "hours": 4.11
+}

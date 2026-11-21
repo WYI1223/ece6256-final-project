@@ -1,0 +1,15 @@
+{
+ "design": "design/dialogue_test.md section 26.2, context C",
+ "from": "data/synth/train_ctx_v1",
+ "pairs_in": 254,
+ "stats": {
+  "written": 254
+ },
+ "wait_frames": 63,
+ "wait_s": 5.04,
+ "tail_s": 10.0,
+ "duration_s_median": 31.8,
+ "hours": 2.27,
+ "floor_dbfs_median": -71.7,
+ "rule": "C = B up to the end of line 2; then 5.04 s of silence on the user channel (reply_novoice_s 5.0: the first frame with elapsed >= 5.0 s), B's event audio, 10 s tail; Moshi = B's floor tiled; tag 'other' at event end + 1 frame; window [line 2 start - 1 s, event end + 3 frames + 5 s]"
+}
