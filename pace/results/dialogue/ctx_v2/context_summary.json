@@ -1,0 +1,61 @@
+{
+ "stats": {
+  "announced: talk before the event silenced": 166,
+  "pairs written": 169,
+  "dropped: no response to the event": 21,
+  "dropped: announced pair, Moshi talking into the event": 5,
+  "dropped: tag frame not PAD in the trainer's stream (ctx_me)": 1,
+  "dropped: response later than max_response after the event end": 4
+ },
+ "pairs_seen": 200,
+ "response_onset_minus_event_end_s": {
+  "n": 169,
+  "median": -0.08,
+  "p10": -1.36,
+  "p90": 0.0
+ },
+ "response_onset_vs_event_end": {
+  "note": "kept pairs: where the response began relative to the event line's end",
+  "n": 169,
+  "counts": {
+   "before_end_more_than_0.5s": 34,
+   "before_end_within_0.5s": 94,
+   "at_or_after_end": 41
+  }
+ },
+ "frames": {
+  "reply_delay": 13,
+  "quiet": 8,
+  "tail": 125
+ },
+ "args": {
+  "set": "data/synth/ambig_train_v2/default",
+  "run": "runs/moshi_ambig_train_v2_default/raw",
+  "dst": "data/synth/train_ctx_v2",
+  "max_response": 3.0,
+  "silence_margin": 0.2,
+  "tag_frame_offset": 1,
+  "resume_offset": 3,
+  "token_me": 1019,
+  "token_other": 850,
+  "reply_delay_s": 1.0,
+  "quiet_s": 0.6,
+  "tail_s": 10.0,
+  "pre": 1.0,
+  "post": 5.0,
+  "max_s": 60.0,
+  "report": 5,
+  "check": true,
+  "finetune_dir": "/home/hice1/wsun377/scratch/ece6256/moshi-finetune",
+  "hf_repo": "kyutai/moshiko-pytorch-bf16",
+  "limit": 0
+ },
+ "check": {
+  "pairs": 169,
+  "problems": {
+   "Moshi channels differ before the second line": 1
+  },
+  "ctx_other_floor_dbfs_median": -72.0
+ },
+ "check_note": "--check reported one pair (c070, announced) whose Moshi channels differ before the second line: 22 samples of frame 199 at floor level (|x| <= 0.0006), the half crossfade (48 samples) of the silencing splice that starts exactly at the second line's first frame (200); kept, the other 168 pairs identical to the sample"
+}
