@@ -83,6 +83,7 @@ SYSTEMS = [
     ("LoRA retimed + token, 457 scripts, seed 1", "train_v2/labels/nall_s1", "train_v2/nall_s1/clip_checks.csv"),
     ("LoRA retimed + token + context pairs, 457 scripts", "ctx_v1/labels/ctx_nall_s0", "listen_v1/full/ctx_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token + no-event samples, 457 scripts", "train_v2/labels/nall_clean_s0", "listen_v1/full/listen_tag_nall_clean_s0/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s0", "listen_v1/full/sft2_nall_s0/clip_checks.csv"),
 ]
 
 
@@ -132,6 +133,7 @@ def main():
              ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + context pairs, 457 scripts"), ("LoRA retimed + token, 457 scripts, seed 1", "LoRA retimed + token + context pairs, 457 scripts"),
              ("Moshi", "LoRA retimed + token + context pairs, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + context pairs, 457 scripts"),
              ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + no-event samples, 457 scripts"), ("LoRA retimed + token, 229 scripts", "LoRA retimed + token + no-event samples, 457 scripts"), ("Moshi", "LoRA retimed + token + no-event samples, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + no-event samples, 457 scripts"),
+             ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
     for a, b in pairs:
