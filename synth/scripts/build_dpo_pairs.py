@@ -105,7 +105,7 @@ def main():
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
-    D = Path(args.dst)
+    D = Path(args.dst).resolve()      # the lists carry absolute paths (the trainer runs from its own directory)
     (D / "data_stereo").mkdir(parents=True, exist_ok=True)
     rows_int = [json.loads(l) for l in Path(args.list_int).read_text(encoding="utf-8").splitlines() if l.strip()]
     rows_st = [json.loads(l) for l in Path(args.list_st).read_text(encoding="utf-8").splitlines() if l.strip()]
