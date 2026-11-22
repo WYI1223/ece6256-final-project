@@ -1333,6 +1333,43 @@ adapter learned that after the other person has spoken the next line is not for 
 ctx_other 12%; Moshi 86 / 60 / 60%). Judge agreement on the no-reply clips 92% (adapter), 80% (base). GPU on the diagnostic 0.36 h,
 this line about 4.9 h in all.
 
+**No-event samples in training (design section 26.1; the owner's "你可以加，有GPU额度就可以用", 11/21 afternoon).** The trained
+adapters leave 4–20 of the 60 clean passes unanswered (Moshi 0); every training sample so far has an event. `../synth/scripts/
+build_clean_targets.py` writes one no-event sample per script of the rearranged set: the user channel is base Moshi's clean pass as
+played (digital silence from one frame after the question's end, checked 457 / 457), the Moshi channel its own output unchanged, no
+tag, window [question end − 1 s, answer onset + 5 s] (answer latency median 0.08 s); 91 passes that ended before the window's end
+got zeros appended on both channels (the side-talk samples' convention; ids in `results/dialogue/clean_v1/clean_summary.json`). The
+clean passes had been cleared from ICE, so the 457 directories were taken from the local archives, the set built here (4.1 h of audio)
+and uploaded (1.4 GB, md5 checked); the v2 listen set (5.1 GB) was restored the same way. Training `lora_dlg_listen_tag_nall_clean`
+seed 0 (job 7229736, 1 h 23 min): nall's 457 + 1,826 listen samples and the 457 no-event samples, three sources 1:1:1, otherwise
+lora_dlg_listen_tag's settings (the sbatch now accepts tag-less sources whose json has "clean" and no event); last 200 steps text
+loss 0.310, tag P(correct) 0.932 (control 0.291 / 0.994: the event samples are drawn two thirds as often). Six arms (7229737, 1 h
+06 min; 45 / 60 valid, 48 of 60 clean passes answered) and the 40 pairs (7229738, 17 min, 40 / 40 valid); `results/dialogue/
+clean_v1/`, `listen_v1/full/listen_tag_nall_clean_s0/`, `ambiguity_v0/listen_tag_nall_clean_s0/`, labels in `train_v2/labels/
+nall_clean_s0/` and `ambiguity_v0/labels/listen_tag_nall_clean_s0/`. Readings against the lines set beforehand: the clean pass goes
+unanswered in 8 / 60 (control 12; 5 of the 8 are the control's, 3 new): "partial" (≤ 4 would have been "fixed", ≥ 10 "no use"), so
+the 26.2 training does not take the no-event source. Separation +56.0 [+41.7, +69.5] (interruption 71%, side-talk cells 14–17%, 48
+scripts), against the control −1.2 [−17.9, +15.8] over the 42 scripts valid in both (interruption +1.2 [−15.5, +17.9], side-talk +2.4
+[−6.0, +10.7]): no visible cost; against Gemini with the instruction −23.9 [−39.9, −8.7]. On the 40 pairs: ctx_me 49% / ctx_other
+55%, −6.2 [−22.5, +10.0]; the second line is answered in 72% / 38% (control 54 / 35), no_reply_turn2 2 / 40 (control 11),
+no_reply_after_turn1 18 / 40 (control 25). Also noted (section 26.3): more talk before the event line's end (18–26%, control 9–19%).
+GPU about 2.9 h.
+
+**Pairs that separate the name from the other person's speech (design section 26.2; same approval).** Data: 200 more announced
+pairs from `gen_context_pairs.py` with `--exclude` (the first training set's topics, sentences and names excluded too) and 24 other
+names (`--names alt`): 0 shared sentences, topics or names with the test pairs and the first set (checked afterwards), 152 event
+sentences; TTS and layout (job 7229480, 44 min on 010-25-0), base Moshi over ctx_me (7229481, 39 min, 200 / 200 valid), targets
+`data/synth/train_ctx_v2` (login node): 169 pairs kept (21 without a response, 5 announced pairs talking into the event, 4 late, 1
+non-PAD tag frame), 166 silenced; one pair (c070) differs from its partner by 22 floor-level samples at the second line's first frame
+(the silencing splice's half crossfade), kept (`results/dialogue/ctx_v2/context_summary.json`). Context C, "the other person named
+and silent" (`../synth/scripts/build_noreply_targets.py`): 254 samples from the first set's context-B samples, both channels B's to
+the end of line 2, then 63 frames (5.04 s, the test scheduler's no_reply trigger) of silence, B's event audio, 10 s tail, Moshi at
+B's floor, tag "not for me" at the event's end + 1; checks clean (`results/dialogue/ctx_v1/noreply_summary.json`, with the limitation
+that C differs from A also in whether Moshi answered line 2 and in the gap). Training `lora_dlg_ctx2_nall` seed 0 (job 7232060):
+four sources 1:1:1:1, nall's interruptions and side-talk, "for me" = ctx_me of both sets (423), "not for me" = ctx_other of both +
+context C (677), lora_dlg_ctx_nall's settings; chained: six arms (7232061), the 40 pairs (7232062), the 40 no-reply clips
+(7232063). Readings set beforehand in section 26.2.
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
