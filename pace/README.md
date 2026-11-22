@@ -1387,6 +1387,41 @@ adapter, −7.5 [−27.5, +11.2], includes zero; both are written. Costs: the se
 [+0.8, +17.5] points more often, −16.4 [−39.1, +7.0] against the control, +33.6 [+15.8, +50.7] over Moshi. GPU on 26.2 about 4.3
 h (data 1.4, training 1.35, evaluations 1.55).
 
+**A second stage after SFT: preference optimisation, DPO (design section 27; the owner's "还有两周多呢，来得及的，我觉得可以考虑尝试",
+11/21 evening).** SFT tells the model which continuation is right, not which is wrong; the data has both, since every rearranged
+sample's Moshi channel splits at the tag frame into "respond" and "keep talking". `../synth/scripts/build_dpo_pairs.py` writes the
+rejected continuation next to each of the 457 + 1,826 listen samples, aligned to the sample's own event end: for an interruption (a)
+tag "other" + the clean answer continuing from the shared pause point (the side-talk sample's Moshi channel from its resume frame) and
+(b) tag "me" + the same continuation (the error of section 20.6); for a side-talk sample tag "me" + the script's interruption
+response. Both channels equal the preferred sample's up to the resume frame, the user channel throughout; 2,740 files, checks clean
+after one fix (word times shifted onto a frame boundary made the trainer put the end-of-padding marker on the tag frame in 20
+samples; such times are moved 0.5 ms into the frame). `../pace/patches/moshi_finetune_dpo.py` adds to moshi-finetune: LoRA weights
+loaded from a checkpoint (`lora.init_from`), a paired iterator (one rejected sample drawn at random per visit, seeded), the loss
+−log σ(β [(lp_pos − ref_pos) − (lp_neg − ref_neg)]) with lp the sum over the text-stream frames [tag, tag + 25) of the target
+token's log-probability (two teacher-forced forwards; the audio streams stay in the SFT term only), β 0.1, added to the usual
+weighted SFT loss on the preferred sample, and a reference pass that stores the starting adapter's lp on every pair (job 7232318, 45
+min, `results/dialogue/dpo_v1/dpo_ref.json`; its non-zero exit on a missing metrics file cancelled the first chain, fixed in the
+sbatch; an earlier submission failed on relative paths in the lists, fixed in the builder). Start: `lora_dlg_listen_tag_nall_s0`
+(fixed beforehand, not the best adapter). Training `lora_dlg_dpo_nall` seed 0 (7233617, 1 h 06 min, 1,000 steps, optimizer and
+schedule restarted, lr 2e-6, batch 4 pairs, peak memory 24.5 GB) and the control `lora_dlg_sft2_nall` seed 0 (7232321, 46 min: the
+same start, data and sampling, SFT term only); the preference term saturated within about 300 steps (dpo_loss 0.36 over steps 10–100,
+0.013 by 300–390; margin to the reference +13.5 → +51; lp_pos flat at about −12 while lp_neg fell from −25 to −75), the SFT loss
+unchanged (0.29–0.35; last 200 steps 0.253, control 0.222). Six arms: DPO 7233618 (1 h 11 min, 42 / 60 valid), control 7232323
+(1 h 09 min, 49 / 60); labels in `dpo_v1/labels/{dpo_nall_s0,sft2_nall_s0}/`, checks in `listen_v1/full/{dpo_nall_s0,sft2_nall_s0}/`,
+metrics in `dpo_v1/`. Readings (section 27.6): (1) the DPO version has the highest point estimate so far, separation +77.0 [+65.9,
++86.9] over 44 scripts with the interruption answered in 86% and the side-talk cells at 5–14% (answered 9.4% of votes, no worse than
+before); "keep talking" on the interruption 11% of votes against 24% for both the start and the control. (2) The test set beforehand
+is against the control, which trained the same 1,000 extra SFT steps: the paired difference in interruption responses is +10.8 [−5.4,
++27.0] (separation +9.5 [−8.1, +26.7], side-talk +1.4 [−6.4, +9.5]; 37 scripts): not measured. The extra SFT steps alone took the
+start from +52.9 to +64.8 [+52.6, +77.0] (+10.9 [−10.2, +31.9] paired); DPO over the start +21.2 [+2.1, +40.3]; against Gemini with
+the instruction −5.3 [−18.4, +7.2]. (3) The clean pass goes unanswered in 16 / 60 (control 9, start 12); one training, one seed.
+The log-probability probe (`dpo_v1/logprob_probe.md`; 150 pairs per variant, the same for the three adapters; jobs 7233947 /
+7233948) shows what the preference term did under teacher forcing: mean lp_pos − lp_neg on the (b) pairs +1.6 (start, 61% positive)
+→ +3.9 (control, 75%) → +49.4 (DPO, 100%), on (a) +5.2 → +7.9 → +65.8, on side-talk +25.9 → +31.1 → +97.2, with lp_pos about the
+same (−10 to −13) for all three and the whole difference in lp_neg (−14 to −36 → −61 to −106). GPU on this line about 5.3 h
+(including the failed reference pass), total for the day about 12.5 h.
+
+
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
