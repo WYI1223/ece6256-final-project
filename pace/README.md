@@ -1374,8 +1374,8 @@ Results (section 26.4; training 1 h 21 min on 010-25-0, last 200 steps text loss
 011-28-0 and a layout that had been archived and deleted the same day, rebuilt in seconds; 40 / 40 valid in all three; the judges'
 labels in `ctx_v1/labels/ctx2_nall_s0/`, `ambiguity_v0/labels/{ctx2_nall_s0,noreply_ctx2_nall_s0}/`, readings `ambiguity_v0/
 readings_ctx2_nall_s0{,_ac,_cb}.md`). On the 40 pairs the adapter responds in 51% of ctx_me, 32% of the no-reply context and 12%
-of ctx_other: the name's own effect, ctx_me minus no-reply, is +18.8 [+1.2, +37.5] (12 pairs against 4; +5 for the first context
-adapter, section 25.4), just clear of zero, so "learned to use the name" by the line set beforehand; the other person's speech,
+of ctx_other: the name's own effect, ctx_me minus no-reply, is +18.8 [+1.2, +37.5] (12 pairs against 4; +10.0 [−8.8, +28.7] for the first
+context adapter, section 25.4), just clear of zero, so "learned to use the name" by the line set beforehand; the other person's speech,
 no-reply minus ctx_other, +20.0 [+3.8, +37.5] (+36.2 before). The 32 recent-addressee pairs carry it (61 / 31 / 12%, +29.7 [+12.5,
 +46.9]); the 8 announced pairs did not learn it (12 / 38 / 12%, −25.0 [−62.5, +25.0]; the tag reads "for me" in 1 of 8), although
 the 200 new pairs were all of that kind. ctx_me minus ctx_other +38.8 [+17.5, +58.8]: its lower bound sits under the +19 the line
