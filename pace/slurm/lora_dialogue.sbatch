@@ -160,7 +160,7 @@ echo "== moshi-finetune @ $(git rev-parse --short HEAD) $(git status --short fin
 START=$(date +%s)
 torchrun --nproc-per-node 1 --master_port $((20000 + RANDOM % 20000)) -m train "$CFG"
 echo "== train wall time: $(( $(date +%s) - START )) s"
-tail -2 "$RUN/metrics.train.jsonl" | cut -c1-300
+[ -f "$RUN/metrics.train.jsonl" ] && tail -2 "$RUN/metrics.train.jsonl" | cut -c1-300 || echo "== no metrics file (the DPO reference pass writes only dpo_ref.json)"
 du -sh "$RUN"
 nvidia-smi --query-gpu=memory.used --format=csv,noheader
 echo LORA_DONE
