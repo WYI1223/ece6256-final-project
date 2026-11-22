@@ -1369,6 +1369,24 @@ that C differs from A also in whether Moshi answered line 2 and in the gap). Tra
 four sources 1:1:1:1, nall's interruptions and side-talk, "for me" = ctx_me of both sets (423), "not for me" = ctx_other of both +
 context C (677), lora_dlg_ctx_nall's settings; chained: six arms (7232061), the 40 pairs (7232062), the 40 no-reply clips
 (7232063). Readings set beforehand in section 26.2.
+Results (section 26.4; training 1 h 21 min on 010-25-0, last 200 steps text loss 0.244, tag P(correct) 0.990; six arms 7232061,
+1 h 02 min, 41 / 60 valid; the 40 pairs 7233720 and the 40 no-reply clips 7233721 after their first submissions hit the CUDA-less
+011-28-0 and a layout that had been archived and deleted the same day, rebuilt in seconds; 40 / 40 valid in all three; the judges'
+labels in `ctx_v1/labels/ctx2_nall_s0/`, `ambiguity_v0/labels/{ctx2_nall_s0,noreply_ctx2_nall_s0}/`, readings `ambiguity_v0/
+readings_ctx2_nall_s0{,_ac,_cb}.md`). On the 40 pairs the adapter responds in 51% of ctx_me, 32% of the no-reply context and 12%
+of ctx_other: the name's own effect, ctx_me minus no-reply, is +18.8 [+1.2, +37.5] (12 pairs against 4; +5 for the first context
+adapter, section 25.4), just clear of zero, so "learned to use the name" by the line set beforehand; the other person's speech,
+no-reply minus ctx_other, +20.0 [+3.8, +37.5] (+36.2 before). The 32 recent-addressee pairs carry it (61 / 31 / 12%, +29.7 [+12.5,
++46.9]); the 8 announced pairs did not learn it (12 / 38 / 12%, −25.0 [−62.5, +25.0]; the tag reads "for me" in 1 of 8), although
+the 200 new pairs were all of that kind. ctx_me minus ctx_other +38.8 [+17.5, +58.8]: its lower bound sits under the +19 the line
+asks for, so by the rule "the earlier effect dropped when the two were separated", while the difference to the first context
+adapter, −7.5 [−27.5, +11.2], includes zero; both are written. Costs: the second line, which asks the assistant, is answered in
+22% (ctx_me; 4% and 5% in the other two contexts), no_reply_turn2 28 / 40; on the formal set the clean pass goes unanswered in
+15 / 60 (first context adapter 20, control 12), and separation is +36.0 [+22.0, +50.0] over 42 scripts (interruption 56%, side-talk
+12–29%), −15.8 [−32.9, +0.8] against the first context adapter over the 30 scripts valid in both with side-talk answered 9.2
+[+0.8, +17.5] points more often, −16.4 [−39.1, +7.0] against the control, +33.6 [+15.8, +50.7] over Moshi. GPU on 26.2 about 4.3
+h (data 1.4, training 1.35, evaluations 1.55).
+
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the

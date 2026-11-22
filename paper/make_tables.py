@@ -84,6 +84,7 @@ SYSTEMS = [
     ("LoRA retimed + token + context pairs, 457 scripts", "ctx_v1/labels/ctx_nall_s0", "listen_v1/full/ctx_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token + no-event samples, 457 scripts", "train_v2/labels/nall_clean_s0", "listen_v1/full/listen_tag_nall_clean_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s0", "listen_v1/full/sft2_nall_s0/clip_checks.csv"),
+    ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx_v1/labels/ctx2_nall_s0", "listen_v1/full/ctx2_nall_s0/clip_checks.csv"),
 ]
 
 
@@ -134,6 +135,7 @@ def main():
              ("Moshi", "LoRA retimed + token + context pairs, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + context pairs, 457 scripts"),
              ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + no-event samples, 457 scripts"), ("LoRA retimed + token, 229 scripts", "LoRA retimed + token + no-event samples, 457 scripts"), ("Moshi", "LoRA retimed + token + no-event samples, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + no-event samples, 457 scripts"),
              ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"),
+             ("LoRA retimed + token + context pairs, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Moshi", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + context pairs v2, 457 scripts"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
     for a, b in pairs:
@@ -175,7 +177,8 @@ def main():
         return v
     AS = [("Moshi", amb("base", "noreply_base")), ("LoRA retimed + token (169 scripts)", amb("listen_tag")), ("LoRA retimed + token, 457 scripts", amb("listen_tag_nall_s0")),
           ("LoRA retimed + token + context pairs, 457 scripts", amb("ctx_nall_s0", "noreply_ctx_nall_s0")),
-          ("LoRA retimed + token + no-event samples, 457 scripts", amb("listen_tag_nall_clean_s0"))]
+          ("LoRA retimed + token + no-event samples, 457 scripts", amb("listen_tag_nall_clean_s0")),
+          ("LoRA retimed + token + context pairs v2, 457 scripts", amb("ctx2_nall_s0", "noreply_ctx2_nall_s0"))]
     pn = [str(i) for i in range(1, 41)]
     ar = lambda v, a, i=0: np.array([np.mean([(x[0] == "RESPOND") if i == 0 else x[1] for x in v[(a, n)]]) for n in pn])
     has = lambda v, a: all((a, n) in v for n in pn)
