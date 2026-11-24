@@ -120,11 +120,13 @@ patch(root / "train.py", [
      "                _tt = codes[:, : model.audio_offset]\n"
      "                _tmask_pg = _pm[:, None, :] & output.text_mask\n"
      "                _lpt = torch.log_softmax(output.text_logits.float(), dim=-1).gather(-1, torch.where(output.text_mask, _tt, torch.zeros_like(_tt))[..., None]).squeeze(-1)\n"
+     "                _lpt = torch.where(_tmask_pg, _lpt, torch.zeros_like(_lpt))  # masked positions can be nan (-inf logits); nan * 0 is nan\n"
      "                _ntok = torch.clamp(_tmask_pg.sum(), min=1).to(_lpt.dtype)\n"
      "                _pg_text = -(_adv[:, None, None] * _lpt * _tmask_pg.to(_lpt.dtype)).sum() / _ntok\n"
      "                _at = codes[:, model.audio_offset : model.audio_offset + model.dep_q]\n"
      "                _amask_pg = _pm[:, None, :] & output.mask\n"
      "                _lpa = torch.log_softmax(output.logits.float(), dim=-1).gather(-1, torch.where(output.mask, _at, torch.zeros_like(_at))[..., None]).squeeze(-1)\n"
+     "                _lpa = torch.where(_amask_pg, _lpa, torch.zeros_like(_lpa))\n"
      "                _natok = torch.clamp(_amask_pg.sum(), min=1).to(_lpa.dtype)\n"
      "                _pg_audio = -(_adv[:, None, None] * _lpa * _amask_pg.to(_lpa.dtype)).sum() / _natok\n"
      "                _pg_loss = _pg_w * (_pg_text + _pg_aw * _pg_audio)\n"
@@ -142,5 +144,16 @@ patch(root / "train.py", [
      "                                    \"pg_kl\": _kl.item(), \"pg_adv_abs\": _adv.abs().mean().item(), \"pg_tokens\": float(_tmask_pg.sum().item()), \"pg_samples\": float((_adv != 0).sum().item())})\n"
      "            if _dpo_on:  # ECE 6256 DPO stage\n",
      "ECE 6256 PG\n                _adv = batch.pg_adv"),
+])
+# 4. fix-up for installs patched before the nan guard (the smoke 7293003 lost its loss to nan * 0 on masked audio positions)
+patch(root / "train.py", [
+    ("                _ntok = torch.clamp(_tmask_pg.sum(), min=1).to(_lpt.dtype)\n",
+     "                _lpt = torch.where(_tmask_pg, _lpt, torch.zeros_like(_lpt))  # masked positions can be nan (-inf logits); nan * 0 is nan\n"
+     "                _ntok = torch.clamp(_tmask_pg.sum(), min=1).to(_lpt.dtype)\n",
+     "torch.where(_tmask_pg, _lpt"),
+    ("                _natok = torch.clamp(_amask_pg.sum(), min=1).to(_lpa.dtype)\n",
+     "                _lpa = torch.where(_amask_pg, _lpa, torch.zeros_like(_lpa))\n"
+     "                _natok = torch.clamp(_amask_pg.sum(), min=1).to(_lpa.dtype)\n",
+     "torch.where(_amask_pg, _lpa"),
 ])
 print("done")
