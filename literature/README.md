@@ -96,8 +96,8 @@
 | `nguyen2022dgslm` | Nguyen et al., *Generative Spoken Dialogue Language Modeling*, arXiv:2203.16502 | 2000 小时 Fisher 双声道，无文本双塔 | ✓ |
 | `chen2025minmo` | MinMo, arXiv:2501.06282 | Full Duplex Predictor：单层 Transformer + softmax，约 1800 万参数，输入是 LLM 隐状态 | ✓ |
 | `wang2024freezeomni` | Freeze-Omni, arXiv:2411.00774 | LLM 末层后加分类层，按 chunk 预测三种状态 | P |
-| `yu2025salmonn` | SALMONN-omni, arXiv:2505.17060 | 模型自己决定听说切换 | ✓ |
-| `rafailov2023dpo` | Rafailov et al., *Direct Preference Optimization*, NeurIPS 2023, arXiv:2305.18290 | 用成对的偏好直接训练策略，不另训奖励模型；27 节二阶段用的损失 | 未读：协调会话 11/23 凭记忆加的条目，引用前请组员核对出处和公式 |
+| `yu2025salmonn` | SALMONN-omni, arXiv:2505.17060（只有 v1，页面没写会议） | 无编解码器的单一全双工语音 LLM，文字输出接流式合成器。按固定时长的时间块交错处理环境流和自己的输出；“显式思考”：LLM 在自己的输出序列里生成 `<think>`（听的时候每块一个，说完等切换时也是）和 `<shift>`（标记听→说、说→听两种切换），这些词元回填为输入（§3.3），显式比隐式好（§5.1）。打断数据：与当前对话相关的问题（应停）、无关问题（干扰项）、7 种附和词，含多说话人打断（§4.2）；测试的负例是第三人说的 50 个无关问题和 50 段静音（§4.3）。**第三阶段对打断和附和任务做 DPO**，同时保留部分 SFT 数据（§3.4）；SFT 后太容易被打断，DPO 前 10 步变得几乎不被打断，40 步后总 F1 0.86→0.90（表 6，batch 256；附录 D 表 9–11）。自称第一个把 RL 用于全双工语音 LLM（§2.2）。**没写偏好对怎么构造**（全文无 chosen / rejected） | ✓✓（11/23 读 arXiv HTML §2.2、3.3、3.4、4.2、4.3、5.1、5.3.2、附录 A、D） |
+| `rafailov2023dpo` | Rafailov et al., *Direct Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023 (vol. 36, pp. 53728–53741), arXiv:2305.18290 | 用成对偏好直接训练策略，不另训奖励模型。损失是正文式 (7)：−E log σ(β log πθ(y_w\|x)/π_ref(y_w\|x) − β log πθ(y_l\|x)/π_ref(y_l\|x))；有 SFT 模型时 π_ref = π^SFT（§4）；默认 β = 0.1，TL;DR 摘要用 0.5（附录 B）。原文不含 SFT 项。注意作者顺序：会议版是 Manning 在 Ermon 前，arXiv 版相反，bib 按会议版 | ✓✓（11/23 读 arXiv HTML v3 §4、附录 B，NeurIPS 论文集页面和官方 BibTeX） |
 
 **话轮预测与人类计时**
 
@@ -116,12 +116,25 @@
 
 | key | 文献 | 要点 | 核对 |
 |---|---|---|---|
-| `ohashi2026alignment` | Ohashi et al., arXiv:2606.11167, EMNLP 2026 | GRPO，每个行为轴一个奖励（停顿、话轮、backchannel、打断）加 LLM 质量奖励；Moshi 和 PersonaPlex。四个行为里没有 side-talk。在 Fisher 上做 RL 降低了 PersonaPlex 的 Safety 分 | P |
+| `ohashi2026alignment` | Ohashi, Zeghidour, Défossez, Kharitonov, *Multi-Faceted Interactivity Alignment in Full-Duplex Speech Models*, arXiv:2606.11167, EMNLP 2026 Main（arXiv comments） | GRPO，每个行为轴一个奖励（停顿、话轮、backchannel、用户打断）加 LLM 质量奖励；训练片段从人类对话语料里截；Moshi 和 PersonaPlex。四个行为里没有 side-talk。在 Fisher 上做 RL 降低了 PersonaPlex 的 Safety 分。§2.2 把 SALMONN-omni（DPO）和 ORISE（REINFORCE）列为优化对话动态的先例 | P；11/23 读了摘要和 §2.2 |
 | `kim2026duplexgen` | Kim et al., *DuplexGen*, EMNLP 2026, arXiv:2607.26178 | 课上说的那篇。用 slot 级人类偏好标注校准 LLM 的话轮预测，再合成场景自适应对话；只用 Switchboard 的预测器和人类偏好对不上 | ✓✓ |
-| `li2026duplexpo` | Li et al., *Decoupling Conversational Dynamics…*（DuplexPO）, arXiv:2607.07148 | 把"何时说"和"说什么"分开给奖励。正文：加 Fisher / Seamless 对话做 SFT 会让所有动态指标退步 | ✓ |
-| `hsiao2026aspirin` | Hsiao et al., *ASPIRin*, arXiv:2604.10065 | 把词表投影成说 / 不说的二元动作再做 GRPO | ✓ |
-| `arora2026rlaif` | Arora et al., arXiv:2601.19063 | 多奖励 DPO；单奖励只改善自己那个指标 | ✓ |
+| `li2026duplexpo` | Li et al., *Decoupling Conversational Dynamics in Full-Duplex Spoken Models through Reinforcement Learning*（DuplexPO）, arXiv:2607.07148（页面没写会议） | 把“何时说”和“说什么”分开。从 Fisher / Seamless 人类对话里，在每个智能体说话段前后截“动态关键窗口”（前留 L、后留 B）；**窗口之前的历史 teacher forcing，只在窗口内采样续写**（§3.2–3.3），用按事件分解的规则奖励 FCDR（起始时机、backchannel、被打断时让出、参与度正则，§3.4）打分，GRPO 优化，KL 约束（§3.5）。模型：Nemotron-VoiceChat 配方、Qwen2.5-7B 骨干，12.5 Hz（附录 B）。附录 J：同一窗口内最高/最低奖励的续写组成 DPO 对，GRPO 在多数指标上更好。正文：加 Fisher / Seamless 对话做 SFT 会让所有动态指标退步 | ✓✓（11/23 读 arXiv HTML §2.2、3.1–3.5、4.1–4.2、附录 B、J） |
+| `hsiao2026aspirin` | Hsiao et al., *ASPIRin*, arXiv:2604.10065 | 把词表投影成说 / 不说的二元状态再做 GRPO，规则奖励平衡打断用户和响应延迟；直接在原始词元上做 RL 会让语义崩、重复，投影后重复 n-gram 降一半以上 | ✓（11/23 读摘要） |
+| `arora2026rlaif` | Arora et al., *Optimizing Conversational Quality in Spoken Dialogue Systems with RLAIF*, arXiv:2601.19063（页面没写会议） | 多奖励 DPO（语义、音质 / 可懂度、情绪一致），偏好对来自 Switchboard 语境下采样的 10 个候选（§6.1）；对 blockwise 双工模型 SCoT 把逐块对数概率加总进 DPO（§4.2，式 4），双工上 ROUGE-L 19.8→23.1（§7.4）。优化的是回答内容质量，不是话轮时机；单奖励只改善自己那个指标 | ✓✓（11/23 读 arXiv HTML §4.1–4.2、6.1、6.3、7.4） |
 | `arora2025talkingturns` | Arora et al., *Talking Turns*, ICLR 2025, arXiv:2503.01174 | 系统接话时机不对、打断太急、很少 backchannel | ✓ |
+| `wu2025aligning` | Wu, Mazaré, Zeghidour, Défossez, *Aligning Spoken Dialogue Models from User Interactions*, ICML 2025（PMLR 267:67476–67498）, arXiv:2506.21463 | **在 Moshi 上做离线偏好优化**。数据：部署 Moshi 收集的真实对话，LLM 评审标出问题回复，构造 15 万+ 偏好对；语境截到问题回复之前的用户最后一句，胜/负是同一语境下的不同续写（§4.2）。时机类问题里，负例是模型打断用户或**长时间沉默不答**，正例是推迟到用户说完、或按时给出回答（§4.2）。只用**文本流**的概率算 DPO，文本 + 音频一起算训练不稳（§4.1，式 3–4）；用长度归一的 DPO-LN，β = 0.3（附录 A、B）。表 2：只用“该答不答”对（Type-C）QA 涨但语速失控（replay length 20.8→88.5），加上“打断用户”对（Type-B）能压住；最终混合下采样了不答对。用户语音按原时间戳用 TTS 重合成（隐私） | ✓✓（11/23 读 arXiv HTML 摘要、§4.1–4.2、5.1–5.3、6.1.1–6.1.3、7、附录 A–B；PMLR 目录页） |
+
+**偏好优化里加监督项、在线蒸馏、DAgger（11/23 协调会话要的出处）**
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `pang2024irpo` | Pang et al., *Iterative Reasoning Preference Optimization*, NeurIPS 2024（vol. 37, pp. 116617–116637）, arXiv:2404.19733 | DPO + NLL：L = L_DPO + α·L_NLL(胜者)，NLL 按回复长度归一，参考模型取上一轮模型（§2 式 1）；摘要称 NLL 项“crucial” | ✓✓（11/23 读 arXiv HTML §1–2；NeurIPS 官方 BibTeX） |
+| `liu2024sftregularizer` | Liu et al., *Provably Mitigating Overoptimization in RLHF: Your SFT Loss is Implicitly an Adversarial Regularizer*, NeurIPS 2024（vol. 37, pp. 138663–138697）, arXiv:2405.16436 | 理论上推出“偏好优化损失 + 监督模仿损失”的目标（RPO），说明 SFT 项是缓解过优化的正则 | ✓（11/23 读摘要和引言；NeurIPS 官方 BibTeX） |
+| `agarwal2024gkd` | Agarwal et al., *On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes*（GKD）, ICLR 2024（arXiv comments）, arXiv:2306.13649 | 学生在自己生成的序列上接受老师的逐词反馈，缓解训练与推理分布不一致；可换散度，可和 RLHF 结合 | ✓（11/23 读摘要） |
+| `gu2024minillm` | Gu et al., *MiniLLM: On-Policy Distillation of Large Language Models*, ICLR 2024（arXiv comments）, arXiv:2306.08543 | 反向 KL + 在线策略优化的蒸馏 | ✓（11/23 读摘要） |
+| `ross2011dagger` | Ross, Gordon & Bagnell, *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning*, AISTATS 2011, PMLR 15:627–635, arXiv:1011.0686 | 模仿学习里后续观测取决于自己先前的动作；迭代地在自己诱导的状态分布上收集专家标注、训练平稳确定策略 | ✓（11/23 读 PMLR 页面和 arXiv 摘要；“DAgger”这个名字在正文里，PDF 没打开） |
+
+只看到引用、没读原文的：ORISE（Chen et al. 2025，在线 REINFORCE 处理打断和附和，Ohashi §2.2 和 DuplexPO §2.2 都引了）、Align-SLM（Lin et al.，ACL 2025，arXiv:2411.01834，无文本口语 LM 的 RLAIF/DPO）、SpeechAlign、ParaS2S、WavAlign。
 
 另有：SteerDuplex（NeurIPS 2026 workshop，✓，报告了 reward hacking）、SteerablePlex（arXiv:2610.12201，✓）、Dual-Axis Generative Reward Model（arXiv:2604.14920，✓）、ORISE（?，没找到原始页面）。
 
