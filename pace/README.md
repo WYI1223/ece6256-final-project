@@ -1508,8 +1508,18 @@ within-group variation summary; `scripts/rollout_pairs.py` turns the lowest-rewa
 the paired trainer (not used in step 0); `slurm/rollout_sample.sbatch` runs the three classes and the scoring. Smoke (nall s0
 adapter, 3 prefixes × K = 2 per class, with the pairing dry run): 7289413 failed in the whole-channel `mimi.encode` (the CUDA
 graph is captured for one 80 ms frame), 7289519 one step later (the user buffer lacked the max_delay flush frames); 7289591 is the
-third attempt. Step 0 (two adapters, nall s0 and dpo2_nall_s0, 150 prefixes × K = 4 per class from the 28.2 probe lists, about
-1.75 h each) follows once the smoke passes; the reading rules are in design 30.2.
+third attempt; the fourth (7289743) passed after the tag tokens were taken out of the word list, the sampled words moved to start at
+tag + 2 in the pairs and the forced-row count restricted to the prefix. Step 0 (design 30.2): two adapters, the nall s0 start
+(7289813, 1 h 39 min) and dpo2_nall_s0 (7289814, 1 h 40 min), 150 prefixes × K = 4 per class from the 28.2 probe lists
+(`configs/dpo_probe_*.jsonl`), 5 s free, the evaluation's sampling settings; 1,768 rollouts each (145 int, 147 st, 150 no-event
+prefixes: the v1 and v2 listen sets reuse ids and the sampler's output dir used the bare stem, so 8 colliding prefixes were skipped
+as done, the same 8 for both adapters; fixed afterwards). Scores and group summaries in the local archive
+(`ice/rollout_v0_<tag>/{scores.csv,summary.md}`, md5 in `ice/MD5SUMS`), summaries also in `results/dialogue/rollout_v0/`. Within-group
+variation of the five raw quantities: groups with everything equal 11 / 7 / 1% (int / st / no-event) for the start and 0 / 1 / 0% for
+dpo2; the tag sampled at the tag frame is "me" in 58% (start) / 83% (dpo2) of the interruption rollouts and "other" in 64% / 84%
+of the side-talk ones, the rest PAD (no tag at all, often followed by speech), reversed tags 2% / 0%. The 30.2 reward rules give
+groups with unequal reward 39 / 41 / 9% for the start and 18 / 20 / 1% for dpo2; the readings are the coordinator's (design 30.2).
+The rollout dirs (`runs/rollout_v0_<tag>/`, about 1.3 GB each with the 5 s audio of every rollout) stay on ICE for the pairing step.
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
 `train_dlg_v1` (original targets) whose (pair, arm, reply cell) keys are exactly the listen set's (checked), and `lora_dlg_orig169`
