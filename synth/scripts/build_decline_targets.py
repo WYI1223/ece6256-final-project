@@ -10,7 +10,7 @@ the ASR transcript matched the sentence). Output, the preferred sample of sectio
                    sample's length, the answer's end is cut, the floor is tiled on when the answer runs out)
   user channel   unchanged
   words          the sample's up to the resume, the written sentence's words at the ASR word times (a recording whose transcript has
-                 a different number of words is skipped and counted), the answer's words shifted with the audio
+                 a different number of words is aligned monotonically to the written words, unmatched words sharing the gap; counted), the answer's words shifted with the audio
   json           event / tag (still "other") / window (end shifted with the answer) copied; listen.resume_s = the frame before the
                  sentence's first word (the end-of-padding marker's frame, as in the listen sets), listen.first_resumed_word_s = that
                  word, listen.answer_resume_s = where the original answer now resumes; "decline" {sentence, wer, insert_frame,
@@ -30,6 +30,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import difflib
+import re
 import statistics
 import sys
 from collections import Counter
@@ -42,6 +44,43 @@ from build_dpo_pairs import frame_of, load_sample, snap  # noqa: E402
 from build_listen_targets import FPS, FRAME, PAD, SR, read_wav, tile, write_wav  # noqa: E402
 
 EPAD = 0
+
+
+def align_words(written: list, asr: list) -> tuple[list, int]:
+    """Times for the written words from the ASR words. Equal counts: one to one. Otherwise a monotone alignment (difflib on the
+    normalised words) gives the matched written words their ASR times, and every unmatched written word gets an equal share of the gap
+    between its matched neighbours (or of the span before the first / after the last match). Returns [(word, start, end)] and the
+    number of interpolated words."""
+    def norm(w):
+        return re.sub(r"[^a-z']", "", w.lower())
+    if len(written) == len(asr):
+        return [(w, float(a["timestamp"][0]), float(a["timestamp"][1])) for w, a in zip(written, asr)], 0
+    aw, bw = [norm(w) for w in written], [norm(a["text"]) for a in asr]
+    times = [None] * len(written)
+    sm = difflib.SequenceMatcher(a=aw, b=bw, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+            for i, j in zip(range(i1, i2), range(j1, j2)):
+                times[i] = (float(asr[j]["timestamp"][0]), float(asr[j]["timestamp"][1]))
+    if not any(times):
+        return [], len(written)
+    out, n_interp, i = [], 0, 0
+    t_start, t_end = float(asr[0]["timestamp"][0]), float(asr[-1]["timestamp"][1])
+    while i < len(written):
+        if times[i] is not None:
+            out.append((written[i], times[i][0], times[i][1])); i += 1; continue
+        j = i
+        while j < len(written) and times[j] is None:
+            j += 1
+        lo = times[i - 1][1] if i > 0 else t_start
+        hi = times[j][0] if j < len(written) else t_end
+        if hi <= lo + 0.02 * (j - i):
+            hi = lo + 0.08 * (j - i)
+        step = (hi - lo) / (j - i)
+        for k in range(i, j):
+            out.append((written[k], round(lo + (k - i) * step, 3), round(lo + (k - i + 1) * step, 3))); n_interp += 1
+        i = j
+    return out, n_interp
 
 
 def frame_db(y: np.ndarray) -> np.ndarray:
@@ -81,12 +120,13 @@ def build(xp: np.ndarray, jp: dict, meta: dict, rec: np.ndarray, floor_frames: i
     rp = float(jp["listen"]["resume_s"])
     words = [w for w in jp["alignments"] if float(w[1][0]) < rp - 1e-6]
     written = [w for w in meta["sentence"].split() if w.strip(".,!?")]
-    assert len(written) == len(meta["asr"]), (len(written), len(meta["asr"]))
+    aligned, n_interp = align_words(written, meta["asr"])
+    assert aligned, "no aligned words"
     sent_words = []
-    for text, w in zip(written, meta["asr"]):
-        s, e = snap(d0 / FPS + float(w["timestamp"][0])), snap(d0 / FPS + float(w["timestamp"][1]))
+    for text, ws, we in aligned:
+        s, e = snap(d0 / FPS + ws), snap(d0 / FPS + we)
         if s < (d0 + L) / FPS:
-            sent_words.append([text, [s, min(e, round((d0 + L) / FPS, 3))], "SPEAKER_MAIN"])
+            sent_words.append([text, [s, min(max(e, s + 0.04), round((d0 + L) / FPS, 3))], "SPEAKER_MAIN"])
     words += sent_words
     for w in jp["alignments"]:
         if float(w[1][0]) >= rp - 1e-6:
@@ -103,6 +143,7 @@ def build(xp: np.ndarray, jp: dict, meta: dict, rec: np.ndarray, floor_frames: i
     js = {"alignments": words, "event": jp["event"], "window": win, "tag": dict(jp["tag"]), "listen": li,
           "decline": {"sentence": meta["sentence"], "asr_text": meta.get("asr_text"), "wer": meta.get("wer"), "insert_frame": d0, "frames": L,
                       "floor_frames": floor_frames, "answer_shift_s": round(shift, 3), "floor_tiled_s": round(tiled, 2), "from": gen_path,
+                      "words_interpolated": n_interp, "asr_words": len(meta["asr"]), "written_words": len(written),
                       "rule": "sample to the tag frame | own floor for floor_frames | the recorded sentence | the answer from its resume frame, shifted",
                       "join": {"floor_db": round(float(np.median(frame_db(floor))), 1),
                                "tail_max_db": round(float(frame_db(sent[int(np.floor(float(meta["speech_end_s"]) * FPS)) * FRAME:]).max()) if L * FRAME > int(np.floor(float(meta["speech_end_s"]) * FPS)) * FRAME + FRAME else float("nan"), 1),
@@ -136,8 +177,7 @@ def main():
             stats["skipped: " + meta.get("verdict", "asr mismatch")] += 1
             continue
         if len([w for w in meta["sentence"].split() if w.strip(".,!?")]) != len(meta["asr"]):
-            stats["skipped: transcript word count differs"] += 1
-            continue
+            stats["transcript word count differs: words aligned, gaps interpolated"] += 1
         r = rows.get(meta["path"])
         if r is None:
             stats["skipped: not in the list"] += 1
@@ -155,6 +195,7 @@ def main():
         out.append(row)
         joins.append(js["decline"]["join"])
         tiled.append(js["decline"]["floor_tiled_s"])
+        stats["words interpolated"] += js["decline"]["words_interpolated"]
         lens.append(js["decline"]["frames"] / FPS)
         stats["targets"] += 1
         if args.limit and stats["targets"] >= args.limit:
