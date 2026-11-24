@@ -105,6 +105,9 @@ def main():
     rows = {}
     for k in KINDS:
         rs = [json.loads(l) for l in (C / f"train_{k}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+        for r in rs:                                       # the noreply list of build_context_targets carries paths relative to $W: make them absolute
+            if not Path(r["path"]).is_absolute():
+                r["path"] = str((C.parents[2] / r["path"]).resolve())
         rows[k] = {r["pair_id"]: r for r in rs if not args.cue or r.get("context_cue") == args.cue}
     pairs = sorted(set(rows["ctx_me"]) & set(rows["ctx_other"]) & set(rows["ctx_other_noreply"]))
     if args.limit:
