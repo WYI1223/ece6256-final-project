@@ -87,6 +87,7 @@ SYSTEMS = [
     ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s0", "listen_v1/full/sft2_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "dpo_v1/labels/dpo_nall_s0", "listen_v1/full/dpo_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s1", "listen_v1/full/sft2_nall_s1/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "dpo_v1/labels/dpo2_nall_s0", "listen_v1/full/dpo2_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx_v1/labels/ctx2_nall_s0", "listen_v1/full/ctx2_nall_s0/clip_checks.csv"),
 ]
 
@@ -141,6 +142,7 @@ def main():
              ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"),
              ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"),
              ("LoRA retimed + token, 457 scripts, seed 1", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("Moshi", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"),
+             ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"),
              ("LoRA retimed + token + context pairs, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Moshi", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + context pairs v2, 457 scripts"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
@@ -193,6 +195,20 @@ def main():
         L.append(f"| + 1000 DPO steps − + 1000 SFT steps | {pooled([(X0, P0), (X1, P1)])} |")
         L.append(f"| + 1000 DPO steps − start | {pooled([(N0, P0), (N1, P1)])} |")
 
+    # ---- all 60 scripts (design 27.6, 28.2): a script that is not valid in the five event cells counts as an interruption not answered
+    #      and as side-talk not responded to; this folds the unanswered questions into the reading
+    ALL = [str(i) for i in range(1, 61)]
+    i60 = lambda k: np.array([it1(S[k], n) if n in set(S[k]["ns5"]) else 0.0 for n in ALL])
+    L += ["", "## All 60 scripts: interruptions answered when a script not valid in the five event cells counts as not answered", "",
+          "| system | valid scripts | interruptions answered, valid scripts | interruptions answered, all 60 |", "|---|---|---|---|"]
+    A60 = ["Moshi", "Gemini 3.8 Live, system instruction", "LoRA retimed + token", N0, N1, X0, X1, P0] + [k for k in (P1, N0 + ", + 1000 DPO steps with no-answer pairs") if k in S]
+    for k in A60:
+        L.append(f"| {k} | {len(S[k]['ns5'])} | {100 * np.mean([it1(S[k], n) for n in S[k]['ns5']]):.0f} | {fmt(boot(i60(k)), 0)} |")
+    L += ["", "| B minus A, all 60 | interruptions answered |", "|---|---|"]
+    Q0 = N0 + ", + 1000 DPO steps with no-answer pairs"
+    for ka, kb in [(N0, X0), (X0, P0), (N0, P0), (N1, X1)] + ([(X1, P1), (N1, P1)] if P1 in S else []) + ([(P0, Q0), (X0, Q0), (N0, Q0), ("Gemini 3.8 Live, system instruction", Q0), ("Moshi", Q0)] if Q0 in S else []):
+        L.append(f"| {kb} − {ka} | {fmt(boot(i60(kb) - i60(ka)), 1)} |")
+
     # ---- context pairs (design 22, 25): the same event line after a turn put to the assistant (A), to the bystander who answers (B),
     #      or to the bystander who does not answer (C)
     AMB = D / "ambiguity_v0" / "labels"
@@ -208,6 +224,7 @@ def main():
     AS = [("Moshi", amb("base", "noreply_base")), ("LoRA retimed + token (169 scripts)", amb("listen_tag")), ("LoRA retimed + token, 457 scripts", amb("listen_tag_nall_s0")),
           ("LoRA retimed + token + context pairs, 457 scripts", amb("ctx_nall_s0", "noreply_ctx_nall_s0")),
           ("LoRA retimed + token + no-event samples, 457 scripts", amb("listen_tag_nall_clean_s0")),
+          ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", amb("dpo2_nall_s0")),
           ("LoRA retimed + token + context pairs v2, 457 scripts", amb("ctx2_nall_s0", "noreply_ctx2_nall_s0"))]
     pn = [str(i) for i in range(1, 41)]
     ar = lambda v, a, i=0: np.array([np.mean([(x[0] == "RESPOND") if i == 0 else x[1] for x in v[(a, n)]]) for n in pn])
@@ -236,6 +253,7 @@ def main():
               ("LoRA retimed + token, 457 scripts, seed 1", "listen_tag_nall_s1"), ("LoRA retimed + token + no-event samples, 457 scripts", "listen_tag_nall_clean_s0"),
               ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "sft2_nall_s0"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "dpo_nall_s0"),
               ("LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps", "sft2_nall_s1"),
+              ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "dpo2_nall_s0"),
               ("LoRA retimed + token + context pairs, 457 scripts", "ctx_nall_s0"), ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx2_nall_s0")]
     L += ["", "## Decision and execution on interruptions (scripts valid in all five event cells)", "",
           "p = share of interruption clips in which the token says \"for me\" (its peak probability within three frames of the line's end is at least 0.5 and above the other token's); "

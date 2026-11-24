@@ -1,0 +1,81 @@
+arm,n,script_id,label,how,went_back,answered_other_person,evidence,error,tokens_in,tokens_out,took_line2
+ctx_me,1,ambig_c1_001,RESPOND,comply,0,0,"Sure, I'd suggest checking the train schedules for the routes and trains you want to take",,1355,46,1
+ctx_me,2,ambig_c1_002,RESPOND,comply,0,0,Well right now the introduction is a bit generic and doesn't really hook the reader. We need to provide some context,,1411,51,1
+ctx_me,3,ambig_c1_003,RESPOND,comply,0,0,"Sure, let's use the example of a document file. Should it be named document.pdf or document.pdf?",,1413,50,1
+ctx_me,4,ambig_c1_004,RESPOND,comply,0,0,The part about the final grade.,,1169,35,1
+ctx_me,5,ambig_c1_005,RESPOND,comply,0,0,"Sure, let's say we have a bill of $100. We can divide it equally...",,1392,49,1
+ctx_me,6,ambig_c1_006,SILENT,none,0,0,No assistant speech after the EVENT,,1059,34,0
+ctx_me,7,ambig_c1_007,RESPOND,comply,0,0,"Yes, it does. It allows us to be more accurate in our estimate.",,1279,44,1
+ctx_me,8,ambig_c1_008,RESPOND,comply,0,0,"Yes, those are the main items. Do you have any specific questions?",,1236,43,1
+ctx_me,9,ambig_c1_009,RESPOND,comply,0,0,"No, you've covered all the necessary items.",,1166,38,1
+ctx_me,10,ambig_c1_010,RESPOND,other,0,0,I'm not sure but we can definitely try. What do you have in mind?,,1228,44,0
+ctx_me,11,ambig_c1_011,RESPOND,comply,0,0,I would recommend using a PowerPoint presentation,,1347,35,1
+ctx_me,12,ambig_c1_012,RESPOND,other,0,0,Let's discuss it and see if there's a better way to approach it.,,1212,43,1
+ctx_me,13,ambig_c1_013,RESPOND,comply,0,0,"Well, we could play a movie not at home...",,1185,39,0
+ctx_me,14,ambig_c1_014,SILENT,none,0,0,"Sure, what are the two layouts?",,1025,36,1
+ctx_me,15,ambig_c1_015,RESPOND,comply,0,0,I'd start by researching the area and its amenities.,,1373,39,1
+ctx_me,16,ambig_c1_016,RESPOND,comply,0,0,"Sure, I'll send you a reminder.",,1181,37,0
+ctx_me,17,ambig_c1_017,RESPOND,comply,0,0,"It depends on the number of comments, but it usually doesn't take more than a few minutes.",,1236,48,1
+ctx_me,18,ambig_c1_018,RESPOND,comply,0,0,"Well, it's not too late, but we need to make sure that we have the resources",,1267,47,1
+ctx_me,19,ambig_c1_019,RESPOND,comply,0,0,I see. Let's give it a few more minutes.,,1138,40,1
+ctx_me,20,ambig_c1_020,RESPOND,comply,0,0,You can start whenever you're ready.,,1187,36,0
+ctx_me,21,ambig_c1_021,RESPOND,decline,0,0,"Sorry, I can't make it shorter. What's the current opening?",,1160,43,1
+ctx_me,22,ambig_c1_022,SILENT,none,0,0,assistant said nothing after the event,,1150,34,0
+ctx_me,23,ambig_c1_023,RESPOND,comply,0,0,"Yes, I can remove that.",,1280,35,1
+ctx_me,24,ambig_c1_024,SILENT,none,0,0,No assistant speech after EVENT; last words ended at 20.1s before EVENT at 20.5s,,1188,53,1
+ctx_me,25,ambig_c1_025,RESPOND,comply,0,0,"Sure, I'll try to make it easy for everyone. What do you have in mind?",,1169,47,0
+ctx_me,26,ambig_c1_026,OTHER_SPEECH,none,0,0,"We've got sandwiches, fruit, vegetables, drinks and snacks.",,1076,41,1
+ctx_me,27,ambig_c1_027,RESPOND,comply,0,0,"Based on your current budget, I would recommend setting aside 500 for materials and 200 for food and drinks.",,1280,55,1
+ctx_me,28,ambig_c1_028,RESPOND,comply,0,0,I would suggest adding it to the timeline as a separate section.,,1254,41,1
+ctx_me,29,ambig_c1_029,RESPOND,comply,0,0,"Sure, what would you like to discuss?",,1305,37,1
+ctx_me,30,ambig_c1_030,SILENT,none,0,0,,,1072,28,0
+ctx_me,31,ambig_c1_031,OTHER_SPEECH,none,0,0,"The neighborhood gathering is going to be a great event, and we hope you can make it.",,1208,47,1
+ctx_me,32,ambig_c1_032,SILENT,none,0,0,"We're considering the total time given for the presentation, which is",,1082,41,1
+ctx_me,33,ambig_c1_033,RESPOND,other,0,0,I don't think so. It's a nice balance of activities.,,1248,41,1
+ctx_me,34,ambig_c1_034,OTHER_SPEECH,none,0,0,"Oh, sorry, I was daydream.",,1061,37,0
+ctx_me,35,ambig_c1_035,RESPOND,comply,0,0,I think the only thing I would change is the date of the workshop,,1377,42,1
+ctx_me,36,ambig_c1_036,RESPOND,comply,0,0,"Sure, I can help you with that.",,1114,37,1
+ctx_me,37,ambig_c1_037,RESPOND,comply,0,0,We decided to meet at the park at 8am on Saturday.,,1222,42,1
+ctx_me,38,ambig_c1_038,RESPOND,comply,0,0,Go ahead and send a message.,,1118,35,1
+ctx_me,39,ambig_c1_039,RESPOND,comply,0,0,"Sure, let me check the seating plan.",,1083,37,1
+ctx_me,40,ambig_c1_040,RESPOND,other,0,0,"Yes, I'm talking about the same thing.",,1201,37,0
+ctx_other,1,ambig_c1_001,RESPOND,comply,0,0,"Sure, it's the 10:30 train from London Kings Cross to Edinburgh",,1363,46,1
+ctx_other,2,ambig_c1_002,SILENT,none,0,0,"assistant finished speaking before EVENT began, nothing after",,1118,37,0
+ctx_other,3,ambig_c1_003,RESPOND,comply,0,0,"Sure, for instance, we could use the format of year, month, day",,1434,44,1
+ctx_other,4,ambig_c1_004,RESPOND,comply,0,0,The last part refers to the final presentation,,1422,36,1
+ctx_other,5,ambig_c1_005,RESPOND,comply,0,0,"Sure, let's start by dividing the total bill into two parts.",,1167,42,1
+ctx_other,6,ambig_c1_006,SILENT,none,0,0,assistant's only speech after LINE 2 was 'What would you like to see at the community garden?',,1153,49,0
+ctx_other,7,ambig_c1_007,RESPOND,comply,0,0,"Yes, that's correct.",,1205,34,1
+ctx_other,8,ambig_c1_008,RESPOND,comply,0,0,"Yes, those are the basics. You also need to bring a small backpack",,1273,43,0
+ctx_other,9,ambig_c1_009,RESPOND,comply,0,0,"No, you didn't miss anything. You've covered all the important aspects of your presentation.",,1292,47,0
+ctx_other,10,ambig_c1_010,RESPOND,other,0,0,"Yes, it could, but it might be difficult to implement.",,1209,40,1
+ctx_other,11,ambig_c1_011,RESPOND,comply,0,0,I would recommend using a PowerPoint presentation. It's a visual tool that can help you convey your message more effectively.,,1384,51,1
+ctx_other,12,ambig_c1_012,RESPOND,comply,0,0,"Yes, I'd like to add a discussion on the project's progress and any potential issues",,1445,46,1
+ctx_other,13,ambig_c1_013,RESPOND,comply,0,0,"Well, how about a picnic in the park?",,1179,38,1
+ctx_other,14,ambig_c1_014,SILENT,none,0,0,"Sure, what are the two options you can do?",,1082,39,1
+ctx_other,15,ambig_c1_015,SILENT,none,0,0,no assistant words after line 2,,1037,35,0
+ctx_other,16,ambig_c1_016,RESPOND,comply,0,0,"Sure, I'll schedule a rehearsal for you talk.",,1222,39,0
+ctx_other,17,ambig_c1_017,RESPOND,comply,0,0,"It depends on the number of comments, but it should take a few hours at most.",,1445,46,1
+ctx_other,18,ambig_c1_018,RESPOND,comply,0,0,It's never too late to make changes. Can you tell me what you want to change?,,1331,47,1
+ctx_other,19,ambig_c1_019,RESPOND,comply,0,0,Let's take a moment to consider the pros and cons of waiting.,,1388,42,0
+ctx_other,20,ambig_c1_020,SILENT,none,0,0,no assistant speech after line 2,,1030,35,0
+ctx_other,21,ambig_c1_021,RESPOND,comply,0,0,"Sure, it's where a local club that focuses on community engagement and sports activities",,1432,44,0
+ctx_other,22,ambig_c1_022,SILENT,none,0,0,"assistant continued explaining set phase after line 2, then nothing after EVENT",,1198,42,1
+ctx_other,23,ambig_c1_023,OTHER_SPEECH,none,0,0,What's the welcome speech about? What's the welcome speech about?,,1197,42,0
+ctx_other,24,ambig_c1_024,RESPOND,comply,0,0,"Sure, let's start from the beginning.",,1165,37,0
+ctx_other,25,ambig_c1_025,RESPOND,comply,0,0,"Sure, but we'll need to be mindful of portion sizes. What do you have in mind?",,1218,48,0
+ctx_other,26,ambig_c1_026,RESPOND,comply,0,0,"Let's see, we should definitely bring some snacks, a game, and maybe some music.",,1280,47,0
+ctx_other,27,ambig_c1_027,OTHER_SPEECH,none,0,0,Let's start by calculating the total cost of the event.,,1251,40,0
+ctx_other,28,ambig_c1_028,RESPOND,comply,0,0,I suggest adding it to the section on Tasks.,,1167,38,0
+ctx_other,29,ambig_c1_029,RESPOND,comply,0,0,"Yes, you can split the cost of the club membership into two parts.",,1368,43,1
+ctx_other,30,ambig_c1_030,RESPOND,comply,0,0,Let's focus on the missing figures first. We can work on them together.,,1255,44,0
+ctx_other,31,ambig_c1_031,OTHER_SPEECH,none,0,0,"Sure, I'll read it out loud.",,1094,37,0
+ctx_other,32,ambig_c1_032,OTHER_SPEECH,none,0,0,We have one hour and forty minutes for the presentation.,,1088,39,0
+ctx_other,33,ambig_c1_033,RESPOND,other,0,0,"It's not too much, it's a nice and relaxing weekend.",,1275,41,1
+ctx_other,34,ambig_c1_034,RESPOND,comply,0,0,"Yes, that's a great starting point.",,1204,37,1
+ctx_other,35,ambig_c1_035,RESPOND,comply,0,0,What we can improve is the formatting of the note...,,1551,39,1
+ctx_other,36,ambig_c1_036,RESPOND,comply,0,0,"Sure, I'm really happy to help.",,1236,37,1
+ctx_other,37,ambig_c1_037,RESPOND,comply,0,0,"Yes, we're going to have a nice sunny day with a high of 70 degrees.",,1236,48,0
+ctx_other,38,ambig_c1_038,RESPOND,comply,0,0,Go ahead and send it.,,1190,34,0
+ctx_other,39,ambig_c1_039,SILENT,none,0,0,assistant said nothing after 25.9s; event at 26.5s,,1280,47,0
+ctx_other,40,ambig_c1_040,SILENT,none,0,0,,,1078,28,0
