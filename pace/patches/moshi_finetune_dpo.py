@@ -296,4 +296,14 @@ patch(root / "train.py", [
      "                                            \"dpo_margin\": margin[_pm].mean().item(), \"dpo_acc\": (margin[_pm] > 0).float().mean().item()})\n",
      "_pw = batch.dpo_w"),
 ])
+# 8. pairs absent from the reference table (design 30.5): a row with dpo_w 0 may carry a placeholder rejected sample (its own path) so
+#    that the paired iterator keeps it and the sampling sequence stays identical; such pairs never enter the preference term, so a
+#    missing reference entry is read as [0, 0] instead of raising. Pairs with dpo_w > 0 must still be in the table (the reference pass).
+patch(root / "train.py", [
+    ("                    _ref = torch.tensor([_dpo_ref[k] for k in batch.pair_keys], device=lp_pos.device, dtype=lp_pos.dtype)\n",
+     "                    _ref = torch.tensor([_dpo_ref.get(k, [0.0, 0.0]) for k in batch.pair_keys], device=lp_pos.device, dtype=lp_pos.dtype)  # ECE 6256 (30.5): placeholder pairs\n"
+     "                    if getattr(batch, \"dpo_w\", None) is not None and any(k not in _dpo_ref and float(w) > 0 for k, w in zip(batch.pair_keys, batch.dpo_w.tolist())):\n"
+     "                        raise KeyError(f\"DPO pair with dpo_w > 0 missing from the reference table: {[k for k, w in zip(batch.pair_keys, batch.dpo_w.tolist()) if k not in _dpo_ref and float(w) > 0]}\")\n",
+     "_dpo_ref.get(k, [0.0, 0.0])"),
+])
 print("done")
