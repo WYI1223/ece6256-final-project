@@ -1802,3 +1802,12 @@ party's first name as a whole word, or the head word of the relation:
   round already answered and is not scheduled. For the milestone this is the main experiment's first result: negative, with
   the memory check locating the failure. Candidates after the milestone: the SFT mix above, PersonaPlex on the same clips,
   the `clean_only` probe dump.
+
+### Local archive reorganised (2026-11-23, disk session, owner's OK)
+
+The archive paths quoted above (`F:/Learn/ece6256finalproject/ice/2026-11-1x/*.tar`, the json packs in `ice/` and `MD5SUMS`) are
+historical. Everything the paper uses is now extracted under `F:/Learn/ece6256finalproject/tree/` at its ICE path (`tree/runs/<name>`,
+`tree/data/synth/<name>`, `tree/data/probe_*`; 84 directories, per-file md5 lists in `tree/_md5/`); the training-set intermediates stay
+as tars in `ice/2026-11-18b … 2026-11-21/`; the v0 line, FDB v1.5 / G0, the prefix line, the pilot, I1, design-13 runs, mid-run
+checkpoints, smokes and the json-only packs were deleted (list `tree/DELETED_2026-11-23.txt`). Layout and restore commands:
+`F:/Learn/ece6256finalproject/README.md`, "Current layout". Scripts whose examples name the archive read from `tree/runs` from now on.

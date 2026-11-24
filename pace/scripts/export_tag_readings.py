@@ -2,7 +2,7 @@
 """Per-clip readings of the decision token, copied out of the runs' timeline.json files into one csv in the repository, so that
 paper/make_tables.py can compute the decision-times-execution decomposition without the raw runs.
 
-  python -I pace/scripts/export_tag_readings.py --runs_root F:/Learn/ece6256finalproject/runs_dialogue_listen \
+  python -I pace/scripts/export_tag_readings.py --runs_root F:/Learn/ece6256finalproject/tree/runs \
       --out pace/results/dialogue/tag_readings.csv
 
 One row per event clip of every run named moshi_dlg_v1_default_tag_lora_<adapter> under --runs_root: the adapter, the arm, the
