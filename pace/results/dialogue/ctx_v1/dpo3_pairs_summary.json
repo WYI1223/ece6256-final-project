@@ -1,0 +1,20 @@
+{
+ "design": "design/dialogue_test.md section 31",
+ "ctx_dir": "/home/hice1/wsun377/scratch/ece6256/data/synth/train_ctx_v1",
+ "cue": "recent_addressee",
+ "noreply_pairs": 1,
+ "stats": {
+  "pairs": 206,
+  "ctx_me rows with cue": 206,
+  "ctx_other rows with cue": 206,
+  "ctx_other_noreply rows with cue": 206,
+  "rejected written": 618
+ },
+ "dpo_frames": 25,
+ "probe_rows": 150,
+ "floor_tiled_s": {
+  "share_nonzero": 0.0,
+  "median_nonzero": 0
+ },
+ "rule": "rejected = preferred up to its resume frame (tag frame + 2), then the other context's Moshi channel from that sample's resume frame: ctx_me gets tag other + \u4e59's quiet; ctx_other and ctx_other_noreply get tag me + \u7532's response; user channel and length unchanged"
+}
