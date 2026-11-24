@@ -1519,7 +1519,7 @@ variation of the five raw quantities: groups with everything equal 11 / 7 / 1% (
 dpo2; the tag sampled at the tag frame is "me" in 58% (start) / 83% (dpo2) of the interruption rollouts and "other" in 64% / 84%
 of the side-talk ones, the rest PAD (no tag at all, often followed by speech), reversed tags 2% / 0%. The 30.2 reward rules give
 groups with unequal reward 39 / 41 / 9% for the start and 18 / 20 / 1% for dpo2; the readings are the coordinator's (design 30.2).
-The rollout dirs (`runs/rollout_v0_<tag>/`, about 1.3 GB each with the 5 s audio of every rollout) stay on ICE for the pairing step.
+The rollout dirs (`runs/rollout_v0_<tag>/`, about 0.4 GB each with the 5 s audio of every rollout) stay on ICE for the pairing step.
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
 `train_dlg_v1` (original targets) whose (pair, arm, reply cell) keys are exactly the listen set's (checked), and `lora_dlg_orig169`
