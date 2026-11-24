@@ -11,7 +11,8 @@ continuations of --free_s seconds are sampled freely from the same state, with t
               trainer sees), audio = mimi.encode of the sample's Moshi channel
   K rollouts  StreamSnapshot (LMGen + Mimi streaming state and the RNG) taken at the cut, restored before every rollout, which is then
               re-seeded (--seed * 100 + k); the sampling settings are the evaluation's (moshiko defaults: temp .8 / .7, top-k 250 / 25)
-  outputs     <out>/<id>/k<j>.npz  text_tokens [N] (content frames cut .. cut + N), tag_p [N + lead, 2] P(me), P(other) before sampling
+  outputs     <out>/<id>/k<j>.npz  text_tokens [N] (content frames cut .. cut + N), text_logp [N, 2] log-prob of the sampled text token at
+              temperature 1 and at the text sampling temperature (no top-k; for the policy-gradient branch), tag_p [N + lead, 2] P(me), P(other) before sampling
               from --tag_lead frames before the cut, pcm float16 [N * 1920] Moshi's decoded free audio
               <out>/<id>/k<j>.json  words [[word, [start_s, end_s]], ...] decoded from the sampled pieces (a piece starting with the
               word marker opens a word; times from the content frames), plus cut / tag / event / class / seed / timing
@@ -39,6 +40,32 @@ from run_moshi_offline import StreamSnapshot, TagReader, TokenForcer, seed_all  
 from build_listen_targets import FPS, FRAME, PAD, SR, read_wav  # noqa: E402
 
 WORD_MARK = "▁"
+
+
+class LogitKeeper:
+    """Wraps the text-logits hook: keeps, per step, the log-softmax of the text logits at temperature 1 and at the sampling
+    temperature, and gives the log-probability of the token LMGen returns for that step (text is returned max_delay steps after it was
+    sampled). Stored with every rollout (text_logp [N, 2]) for the policy-gradient branch (design 30.3 / 30.5); the top-k truncation of
+    the sampler is not applied, so the second column is the untruncated softmax at the sampling temperature."""
+
+    def __init__(self, inner, max_delay: int, temp: float):
+        self.inner, self.max_delay, self.temp = inner, max_delay, temp
+        self.frame = -1
+        self.store: dict = {}
+
+    def begin(self):
+        self.store = {}
+
+    def hook(self, text_logits: torch.Tensor) -> None:
+        self.inner(text_logits)
+        l = text_logits[0, 0, 0].float()
+        self.store[self.frame] = (torch.log_softmax(l, -1), torch.log_softmax(l / self.temp, -1))
+
+    def logp(self, frame_returned: int, tok: int):
+        v = self.store.pop(frame_returned - self.max_delay, None)
+        if v is None:
+            return (float("nan"), float("nan"))
+        return (float(v[0][tok]), float(v[1][tok]))
 
 
 def cut_frame(js: dict, cls: str) -> int:
@@ -117,7 +144,9 @@ def main():
     forcer = TokenForcer(lm)
     tag_ids = [int(v) for v in args.tag_ids.split(",")]
     reader = TagReader(tag_ids)
-    lm_gen = LMGen(lm, on_text_hook=forcer.text_hook, on_audio_hook=forcer.audio_hook, on_text_logits_hook=reader.hook, **ckpt.lm_gen_config)
+    temp_text = float(ckpt.lm_gen_config.get("temp_text", 0.7))
+    keeper = LogitKeeper(reader.hook, max(int(d) for d in lm.delays), temp_text)
+    lm_gen = LMGen(lm, on_text_hook=forcer.text_hook, on_audio_hook=forcer.audio_hook, on_text_logits_hook=keeper.hook, **ckpt.lm_gen_config)
     frame = int(mimi.sample_rate / mimi.frame_rate)
     assert frame == FRAME and mimi.sample_rate == SR, (frame, mimi.sample_rate)
     max_delay, dep_q = forcer.max_delay, lm.dep_q
@@ -182,6 +211,7 @@ def main():
                     skip -= 1
                 forcer.frame = i
                 reader.frame = i
+                keeper.frame = i
                 outs = []
                 for c in range(codes.shape[-1]):
                     tk = lm_gen.step(codes[:, :, c:c + 1])
@@ -200,24 +230,26 @@ def main():
                     forcer.n_forced = n_forced_prefix
                 seed_all(args.seed * 100 + k)
                 reader.begin()
-                toks, pcm = [], []
+                keeper.begin()
+                toks, pcm, lps = [], [], []
                 for i in range(cut, total + max_delay):           # free steps; the last max_delay flush the delayed streams
                     for t_id, y in feed(i):
                         content = i - max_delay
                         if content >= cut:
                             toks.append(t_id)
                             pcm.append(y)
-                toks, pcm = toks[:free_n], pcm[:free_n]
+                            lps.append(keeper.logp(i, t_id))
+                toks, pcm, lps = toks[:free_n], pcm[:free_n], lps[:free_n]
                 tag_p = np.asarray(reader.arrays().get("tag_p", np.zeros((0, 2))), np.float32)   # per step of this rollout = content frames cut ..
                 words = pieces_to_words(toks, cut, tok, tag_ids)
-                np.savez_compressed(d / f"k{k}.npz", text_tokens=np.asarray(toks, np.int32), tag_p=tag_p,
+                np.savez_compressed(d / f"k{k}.npz", text_tokens=np.asarray(toks, np.int32), tag_p=tag_p, text_logp=np.asarray(lps, np.float32).reshape(-1, 2),
                                     pcm=np.concatenate(pcm).astype(np.float16) if pcm else np.zeros(0, np.float16))
                 meta = {"id": sid, "cls": args.cls, "k": k, "seed": args.seed * 100 + k, "path": str(p), "cut_frame": cut, "free_frames": len(toks),
                         "tag_frame": int(js["tag"]["frame"]) if js.get("tag") else None, "tag_token": int(js["tag"]["token"]) if js.get("tag") else None,
                         "event": js.get("event"), "question_end_s": (js.get("clean") or {}).get("question_end_s"),
                         "answer_onset_s": (js.get("clean") or {}).get("answer_onset_s"), "listen": js.get("listen"),
                         "words": words, "text": " ".join(w[0] for w in words), "forced_steps": n_forced_prefix, "forced_missing": missing_prefix,
-                        "n_frames_sample": n_frames, "snapshot_mb": info["mb"], "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
+                        "n_frames_sample": n_frames, "snapshot_mb": info["mb"], "text_logp": {"cols": ["temp1", f"temp{temp_text}"], "top_k_text": ckpt.lm_gen_config.get("top_k_text")}, "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
                 (d / f"k{k}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
                 log.write(json.dumps(meta, ensure_ascii=False) + "\n")
             log.flush()
