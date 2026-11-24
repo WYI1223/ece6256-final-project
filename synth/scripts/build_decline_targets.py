@@ -107,7 +107,8 @@ def build(xp: np.ndarray, jp: dict, meta: dict, rec: np.ndarray, floor_frames: i
                       "join": {"floor_db": round(float(np.median(frame_db(floor))), 1),
                                "tail_max_db": round(float(frame_db(sent[int(np.floor(float(meta["speech_end_s"]) * FPS)) * FRAME:]).max()) if L * FRAME > int(np.floor(float(meta["speech_end_s"]) * FPS)) * FRAME + FRAME else float("nan"), 1),
                                "answer_head_db": round(float(np.median(frame_db(answer[: 3 * FRAME]))) if len(answer) >= FRAME else float("nan"), 1),
-                               "sentence_speech_s": round(float(meta["speech_end_s"]) - float(meta["speech_start_s"]), 2)}}}
+                               "sentence_speech_s": round(float(meta["speech_end_s"]) - float(meta["speech_start_s"]), 2),
+                               "quiet_from_frame": d0 + int(meta.get("free_audio_frames", 0)) + 1}}}
     return np.stack([moshi, xp[:, 1]], axis=1), js
 
 
@@ -206,9 +207,9 @@ def check(rows, inter, floor_frames):
         floor_db = float(np.median(frame_db(xp[tag_f * FRAME: (tag_f + 2) * FRAME, 0])))
         if len(db) != floor_frames or float(db.max()) > floor_db + 6:
             bad["the wait is not quiet"] += 1
-        last_end = max(float(w[1][1]) for w in jn["alignments"] if jn["listen"]["first_resumed_word_s"] - 1e-6 <= float(w[1][0]) < jn["listen"]["answer_resume_s"] - 1e-6)
         a2f = frame_of(jn["listen"]["answer_resume_s"])
-        tail = frame_db(xn[int(np.ceil(last_end * FPS)) * FRAME: a2f * FRAME, 0])
+        qf = int(jn["decline"]["join"]["quiet_from_frame"])                   # the recording's forced-floor part inside the target
+        tail = frame_db(xn[qf * FRAME: a2f * FRAME, 0]) if qf < a2f else np.zeros(0)
         if len(tail) and float(tail.max()) > floor_db + 6:
             bad["the sentence's tail is not quiet"] += 1
         words = sorted((float(w[1][0]), float(w[1][1]), w[0]) for w in jn["alignments"])

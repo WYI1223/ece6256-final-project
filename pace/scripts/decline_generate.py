@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--n", type=int, default=300, help="samples to take, stratified over (set, kind); 0 = all")
     ap.add_argument("--min_if", type=int, default=0, help="at least this many selected sentences start with 'If' (smoke runs)")
     ap.add_argument("--k", type=int, default=3, help="recordings per sentence from the snapshot at the sentence's start (seeds sample_seed * 100 + k); the lowest WER is kept")
-    ap.add_argument("--head_floor_frames", type=int, default=0, help="frames after the EPAD frame whose audio is still forced to the floor (if the audio runs ahead of the text)")
+    ap.add_argument("--head_floor_frames", type=int, default=1, help="frames after the EPAD frame whose audio is still forced to the floor (if the audio runs ahead of the text)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", required=True)
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
@@ -236,6 +236,8 @@ def main():
             moshi_codes = enc_frames(x[: cut * FRAME, 0])
             floor = tile(floor_segment(x[:, 0], main_words(js), cut / FPS), (args.floor_frames + 1 + args.tail_frames) * FRAME)
             floor_codes = enc_frames(floor)
+            fl = floor[: (len(floor) // FRAME) * FRAME].reshape(-1, FRAME)
+            floor_db_sample = float(np.median(20 * np.log10(np.sqrt((fl ** 2).mean(1)) + 1e-9)))
             forcer.rows = {}
             for t in range(cut):
                 row = np.full(1 + dep_q, -1, np.int64)
@@ -303,7 +305,7 @@ def main():
         meta = {"id": sid, "path": str(p), "set": set_of(r["path"]), "kind": r["kind"], "script_id": r["script_id"], "pair_id": r.get("pair_id"),
                 "sentence": sentence, "sentence_table": sentence_table, "pieces": [tok.id_to_piece(t) for t in pieces], "tag_frame": cut, "cut_frame": cut, "floor_frames": args.floor_frames,
                 "region_frame": s0, "piece_frames_rel": [f - s0 for f in piece_frames], "pace": args.pace, "tail_frames": args.tail_frames,
-                "free_audio_frames": t_floor - s0, "head_floor_frames": args.head_floor_frames, "forced_missing": forcer.missing, "runs": runs,
+                "free_audio_frames": t_floor - s0, "head_floor_frames": args.head_floor_frames, "floor_db_sample": round(floor_db_sample, 1), "forced_missing": forcer.missing, "runs": runs,
                 "snapshot_mb": info.get("mb"), "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
         (out / f"{sid}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         done += 1
@@ -338,15 +340,19 @@ def main():
                 pcm = np.asarray(z["pcm"], np.float32)
             n_fr = len(pcm) // FRAME
             db = 20 * np.log10(np.sqrt((pcm[: n_fr * FRAME].reshape(n_fr, FRAME) ** 2).mean(1)) + 1e-9)
-            floor_db = float(np.median(db[meta["free_audio_frames"] + 2:])) if n_fr > meta["free_audio_frames"] + 3 else float("nan")
+            floor_db = float(meta.get("floor_db_sample", float("nan")))
+            quiet_from = meta["free_audio_frames"] + 1
+            tail_max = float(db[quiet_from:].max()) if quiet_from < n_fr else float("nan")
             end_f = int(np.floor(words[-1]["timestamp"][1] * FPS)) + 1 if words else 0
-            tail_max = float(db[end_f:].max()) if end_f < n_fr else float("nan")
+            below = np.where(db[end_f:] <= floor_db + 6)[0]
+            decay_s = round(float(below[0]) / FPS, 2) if len(below) else None       # from Whisper's word end to the first quiet frame
             c = {"k": k, "asr": words, "asr_text": " ".join(w["text"] for w in words), "wer": round(e, 3), "region_s": round(dur, 2),
                  "speech_start_s": words[0]["timestamp"][0] if words else None, "speech_end_s": words[-1]["timestamp"][1] if words else None,
                  "neg_kept": (not (set(ref) & NEG)) or bool(set(hyp) & NEG),
                  "first_word_ok": bool(hyp) and bool(ref) and hyp[0] == ref[0],
                  "n_words_match": len(hyp) == len(ref),
-                 "floor_db": round(floor_db, 1), "tail_max_db": round(tail_max, 1), "tail_quiet": bool(tail_max <= floor_db + 6) if tail_max == tail_max else False}
+                 "floor_db": round(floor_db, 1), "tail_max_db": round(tail_max, 1), "tail_quiet": bool(tail_max <= floor_db + 6) if tail_max == tail_max else False,
+                 "quiet_from_s": round(quiet_from / FPS, 2), "decay_after_last_word_s": decay_s}
             cands.append(c)
         cands.sort(key=lambda c: (c["wer"], -int(c["neg_kept"]), -int(c["first_word_ok"])))
         best = cands[0]

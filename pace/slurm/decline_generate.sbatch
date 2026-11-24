@@ -24,7 +24,7 @@ LORA=${LORA:?LORA=<ckpt>/consolidated is required}
 LIST=${LIST:-$W/configs/v2_nall_st.jsonl}; TABLE=${TABLE:-$W/synth/events/decline_v1.jsonl}; N=${N:-300}; SEED=${SEED:-42}
 OUT=${OUT:-$W/runs/decline_gen_v1}; DST=${DST:-$W/data/synth/train_dlg_decline_v1}; WER_MAX=${WER_MAX:-0.2}
 FLOOR_FRAMES=${FLOOR_FRAMES:-25}; PACE=${PACE:-3}; TAIL_FRAMES=${TAIL_FRAMES:-12}; LIMIT=${LIMIT:-0}; OVERWRITE=${OVERWRITE:-0}; BUILD=${BUILD:-1}
-K=${K:-3}; MIN_IF=${MIN_IF:-0}; HEAD_FLOOR=${HEAD_FLOOR:-0}
+K=${K:-3}; MIN_IF=${MIN_IF:-0}; HEAD_FLOOR=${HEAD_FLOOR:-1}
 export HF_HOME="$W/hf" HF_HUB_OFFLINE=1 XDG_CACHE_HOME="$W/.cache" PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8 PYTHONIOENCODING=utf-8
 if ! command -v module >/dev/null 2>&1; then
   for f in /etc/profile.d/z00_lmod_pace.sh /etc/profile.d/modules.sh; do [ -r "$f" ] && source "$f" && break; done
