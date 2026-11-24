@@ -5,7 +5,7 @@ at real-time pace and record what comes back, so Gemini's proactive audio can be
 Key: GEMINI_API_KEY from the environment, else from --env_file (KEY=VALUE lines; default <repo>/.env, git-ignored). The key
 is never printed. Dependencies: google-genai, numpy, soundfile, scipy (gemini/requirements.txt). No GPU.
 
-Data: an extracted fdb_test_v0 (the archive F:/Learn/ece6256finalproject/ice/data_synth_fdb_test_v0.tar unpacks to
+Data: an extracted fdb_test_v0 (the archive data_synth_fdb_test_v0.tar, no longer in the local archive since 2026-11-23, unpacks to
 data/synth/fdb_test_v0/<arm>/<n>/{input.wav, metadata.json, ...}); the user channel is input.wav, mono, resampled here
 to 16 kHz 16-bit PCM. metadata.json "timestamps" = [t0, t1] of the overlap event.
 

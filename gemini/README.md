@@ -20,11 +20,11 @@ free tier's data used to improve Google's products, which is acceptable because 
 the repo root `.env` as `GEMINI_API_KEY=...` (git-ignored) or in the environment. Never paste it in chat, in a README or in a
 commit. The script reads it, never prints it, and strips it from error texts before they reach a log or a CSV.
 
-Data: the test set archive `F:/Learn/ece6256finalproject/ice/data_synth_fdb_test_v0.tar` (1.4 GB; from the repo owner),
+Data: the test set archive `data_synth_fdb_test_v0.tar` (1.4 GB; the v0 line was deleted from the local archive on 2026-11-23 and the tar is only on request from the repo owner, rebuilt from ICE if needed),
 extracted into a folder of its own:
 
 ```bash
-mkdir -p ~/fdb && tar --force-local -C ~/fdb -xf F:/Learn/ece6256finalproject/ice/data_synth_fdb_test_v0.tar   # Git Bash
+mkdir -p ~/fdb && tar --force-local -C ~/fdb -xf <path to data_synth_fdb_test_v0.tar>   # Git Bash
 ```
 
 gives `~/fdb/data/synth/fdb_test_v0/<arm>/<n>/{input.wav, metadata.json, …}`, 126 clips per arm.
