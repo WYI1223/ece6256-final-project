@@ -150,7 +150,8 @@ def main():
     ap.add_argument("--expand_contractions", type=int, default=1, help="1: write out can't / don't / I'm ... before forcing")
     ap.add_argument("--tail_frames", type=int, default=12, help="PAD frames after the last piece")
     ap.add_argument("--free_tail_frames", type=int, default=2, help="of the tail frames, the first ones with free audio (the last word ends); the rest force the floor")
-    ap.add_argument("--asr_model", default="base.en")
+    ap.add_argument("--asr_model", default="small.en", help="Whisper model that decides the selection")
+    ap.add_argument("--asr_model_ref", default="base.en", help="a second Whisper model whose transcript is kept in the json for reference (the judge's aligner); '' = none")
     ap.add_argument("--wer_max", type=float, default=0.2)
     ap.add_argument("--sample_seed", type=int, default=4242)
     ap.add_argument("--limit", type=int, default=0)
@@ -318,6 +319,7 @@ def main():
     from gemini_to_fdb import Aligner  # noqa: E402
     import shutil
     al = Aligner(args.asr_model, args.device)
+    al_ref = Aligner(args.asr_model_ref, args.device) if args.asr_model_ref and args.asr_model_ref != args.asr_model else None
     NEG = {"can't", "cannot", "don't", "doesn't", "won't", "not", "no", "unable", "isn't", "aren't", "couldn't", "never", "nothing", "neither"}
     stats = collections.Counter()
     wers, onsets = [], []
@@ -346,13 +348,18 @@ def main():
             end_f = int(np.floor(words[-1]["timestamp"][1] * FPS)) + 1 if words else 0
             below = np.where(db[end_f:] <= floor_db + 6)[0]
             decay_s = round(float(below[0]) / FPS, 2) if len(below) else None       # from Whisper's word end to the first quiet frame
-            c = {"k": k, "asr": words, "asr_text": " ".join(w["text"] for w in words), "wer": round(e, 3), "region_s": round(dur, 2),
+            c = {"k": k, "asr": words, "asr_text": " ".join(w["text"] for w in words), "wer": round(e, 3), "region_s": round(dur, 2), "asr_model": args.asr_model,
                  "speech_start_s": words[0]["timestamp"][0] if words else None, "speech_end_s": words[-1]["timestamp"][1] if words else None,
                  "neg_kept": (not (set(ref) & NEG)) or bool(set(hyp) & NEG),
                  "first_word_ok": bool(hyp) and bool(ref) and hyp[0] == ref[0],
                  "n_words_match": len(hyp) == len(ref),
                  "floor_db": round(floor_db, 1), "tail_max_db": round(tail_max, 1), "tail_quiet": bool(tail_max <= floor_db + 6) if tail_max == tail_max else False,
                  "quiet_from_s": round(quiet_from / FPS, 2), "decay_after_last_word_s": decay_s}
+            if al_ref is not None:
+                wr, _, _ = al_ref.words(out / f"{meta['id']}.k{k}.wav", merge_gap=1.0)
+                c["asr_ref_model"] = args.asr_model_ref
+                c["asr_ref_text"] = " ".join(w["text"] for w in wr)
+                c["wer_ref"] = round(wer(ref, norm_words(c["asr_ref_text"])), 3)
             cands.append(c)
         cands.sort(key=lambda c: (c["wer"], -int(c["neg_kept"]), -int(c["first_word_ok"])))
         best = cands[0]
@@ -388,7 +395,7 @@ def main():
                "first_word_onset_minus_first_piece_s": {"median": round(float(np.median(onsets)), 3), "min": round(float(np.min(onsets)), 3), "max": round(float(np.max(onsets)), 3),
                                                         "share_before_piece": round(float(np.mean(np.array(onsets) < 0)), 3)} if onsets else {},
                "k": args.k, "head_floor_frames": args.head_floor_frames,
-               "settings": {"floor_frames": args.floor_frames, "pace": args.pace, "expand_contractions": args.expand_contractions, "tail_frames": args.tail_frames, "free_tail_frames": args.free_tail_frames, "asr_model": args.asr_model, "sample_seed": args.sample_seed},
+               "settings": {"floor_frames": args.floor_frames, "pace": args.pace, "expand_contractions": args.expand_contractions, "asr_model": args.asr_model, "asr_model_ref": args.asr_model_ref, "tail_frames": args.tail_frames, "free_tail_frames": args.free_tail_frames, "asr_model": args.asr_model, "sample_seed": args.sample_seed},
                "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))
