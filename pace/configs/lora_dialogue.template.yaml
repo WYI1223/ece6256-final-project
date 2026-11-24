@@ -28,6 +28,12 @@ data:
   # DPO stage (pace/patches/moshi_finetune_dpo.py, design section 27.2): rows carry "neg"; loss = dpo_sft_weight * SFT(preferred) +
   # dpo_weight * DPO over text frames [tag, tag + dpo_frames); dpo_ref = reference log-prob json (empty with dpo_weight > 0: the
   # reference pass, written to the run dir, no training) (lora_dialogue.sbatch: DPO, DPO_BETA, DPO_FRAMES, DPO_W, SFT_W, DPO_REF)
+  # policy gradient on the model's own rollouts (pace/patches/moshi_finetune_pg.py, design 30.3 / 30.5; lora_dialogue.sbatch: PG, PG_W, PG_AUDIO_W, PG_KL, PG_FRAMES)
+  pg: __PG__
+  pg_weight: __PG_W__
+  pg_audio_weight: __PG_AUDIO_W__
+  pg_kl_beta: __PG_KL__
+  pg_frames: __PG_FRAMES__
   dpo: __DPO__
   dpo_beta: __DPO_BETA__
   dpo_frames: __DPO_FRAMES__

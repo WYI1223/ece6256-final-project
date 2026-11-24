@@ -17,6 +17,8 @@
 #   resume-frame text weight (design/roadmap.md A; pace/patches/moshi_finetune_resume_weights.py): RES_W = text-loss weight of the first
 #   RES_K (6) frames from each sample's listen.resume_s (the rearranged set only), e.g. NAME=lora_dlg_listen_tag_w1 TAG=1 TAG_IDS=1019,850
 #   TAG_W=5 RES_W=5 RES_K=6 FW_OUT=0.1 TRAIN="<train_dlg_v1_listen lists>" sbatch ...; the log reads resume_prob_int / resume_prob_st.
+#   policy gradient (design 30.3 / 30.5; pace/patches/moshi_finetune_pg.py): PG=1 with a source of rollout samples (pace/scripts/rollout_pg_samples.py; json "pg")
+#   beside the scripted sources (the SFT anchor); PG_W (1.0), PG_AUDIO_W (1.0), PG_KL (0.0: beta of the k3 KL to the stored sampling log-probs), PG_FRAMES (25).
 #   DPO stage (design section 27.2; pace/patches/moshi_finetune_dpo.py): INIT_LORA=<stage-1 lora.safetensors> DPO=1 with the lists of
 #   synth/scripts/build_dpo_pairs.py (rows carry "neg"); DPO_BETA (0.1), DPO_FRAMES (25), DPO_W (1.0; 0 = the SFT-only control on the
 #   same sampling, no second forward), SFT_W (1.0), DPO_REF=<dpo_ref.json> (empty with DPO_W > 0: the reference pass alone, the job
@@ -54,6 +56,8 @@ TAG=${TAG:-0}; TAG_W=${TAG_W:-1.0}; TAG_IDS=${TAG_IDS:-}
 RES_W=${RES_W:-1.0}; RES_K=${RES_K:-6}
 DPO=${DPO:-0}; DPO_BETA=${DPO_BETA:-0.1}; DPO_FRAMES=${DPO_FRAMES:-25}; DPO_W=${DPO_W:-1.0}; SFT_W=${SFT_W:-1.0}; DPO_REF=${DPO_REF:-}; INIT_LORA=${INIT_LORA:-}
 DPO_BOOL=false; [ "$DPO" = "1" ] && DPO_BOOL=true
+PG=${PG:-0}; PG_W=${PG_W:-1.0}; PG_AUDIO_W=${PG_AUDIO_W:-1.0}; PG_KL=${PG_KL:-0.0}; PG_FRAMES=${PG_FRAMES:-25}
+PG_BOOL=false; [ "$PG" = "1" ] && PG_BOOL=true
 INIT_LORA_Y=null; [ -n "$INIT_LORA" ] && { [ -f "$INIT_LORA" ] || { echo "INIT_LORA=$INIT_LORA is not a file" >&2; exit 2; }; INIT_LORA_Y="'$INIT_LORA'"; }
 TAG_BOOL=false; [ "$TAG" = "1" ] && TAG_BOOL=true
 DO_EVAL=false; [ -n "$EVAL" ] && DO_EVAL=true
@@ -88,6 +92,10 @@ fi
 if ! grep -q "_dpo_ref.get(k, \[0.0, 0.0\])" "$W/moshi-finetune/train.py"; then   # the patch is idempotent: this marker is its newest edit (30.5)
   echo "== applying pace/patches/moshi_finetune_dpo.py to $W/moshi-finetune"
   python "$W/pace/patches/moshi_finetune_dpo.py" "$W/moshi-finetune"
+fi
+if ! grep -q "pg_kl_beta: float" "$W/moshi-finetune/finetune/data/args.py"; then   # the PG patch (design 30.3 / 30.5) on top of the DPO patch; idempotent
+  echo "== applying pace/patches/moshi_finetune_pg.py to $W/moshi-finetune"
+  python "$W/pace/patches/moshi_finetune_pg.py" "$W/moshi-finetune"
 fi
 RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
 CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
@@ -146,7 +154,7 @@ print(f"== tag frames in the alignment json: {m} of {n} samples ({c} no-event sa
 sys.exit(0 if m + c == n and (m or c) else 3)  # a source of no-event samples alone (28.2 reference pass) is fine
 PY
 fi
-sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g; s#__RES_W__#$RES_W#g; s#__RES_K__#$RES_K#g; s#__DPO__#$DPO_BOOL#g; s#__DPO_BETA__#$DPO_BETA#g; s#__DPO_FRAMES__#$DPO_FRAMES#g; s#__DPO_W__#$DPO_W#g; s#__SFT_W__#$SFT_W#g; s#__DPO_REF__#$DPO_REF#g; s#__INIT_LORA__#$INIT_LORA_Y#g" \
+sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g; s#__RES_W__#$RES_W#g; s#__RES_K__#$RES_K#g; s#__PG__#$PG_BOOL#g; s#__PG_W__#$PG_W#g; s#__PG_AUDIO_W__#$PG_AUDIO_W#g; s#__PG_KL__#$PG_KL#g; s#__PG_FRAMES__#$PG_FRAMES#g; s#__DPO__#$DPO_BOOL#g; s#__DPO_BETA__#$DPO_BETA#g; s#__DPO_FRAMES__#$DPO_FRAMES#g; s#__DPO_W__#$DPO_W#g; s#__SFT_W__#$SFT_W#g; s#__DPO_REF__#$DPO_REF#g; s#__INIT_LORA__#$INIT_LORA_Y#g" \
     "$W/pace/configs/lora_dialogue.template.yaml" > "$CFG"
 echo "== config: $CFG"; cat "$CFG"
 
