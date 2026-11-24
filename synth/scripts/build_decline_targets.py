@@ -15,7 +15,9 @@ the ASR transcript matched the sentence). Output, the preferred sample of sectio
                  word, listen.answer_resume_s = where the original answer now resumes; "decline" {sentence, wer, insert_frame,
                  frames, answer_shift_s, floor_tiled_s, from}
 Output: <dst>/data_stereo/<set>_<id>_decline.{wav,json}; list <dst>/train_decline_st.jsonl (the sample rows of --list with the new
-path and kind kept); <dst>/decline_summary.json. --check: same length, user channel identical, Moshi identical before the tag frame,
+path and kind kept; with --neg_original each row's "neg" is the original listen target, the continuation that answers at once, so the
+paired trainer's 25-frame window sees quiet (preferred) against the answer's first words (rejected): the preference term teaches the
+wait, the SFT term the sentence); <dst>/decline_summary.json. --check: same length, user channel identical, Moshi identical before the tag frame,
 the wait quiet (frame level within 6 dB of the sample's floor), no word between the tag frame and the sentence, words before the
 resume unchanged, alignments inside the file, and with --finetune_dir the trainer's stream has PAD at the tag frame, PAD through the
 wait and the end-of-padding marker at listen.resume_s.
@@ -98,7 +100,11 @@ def build(xp: np.ndarray, jp: dict, meta: dict, rec: np.ndarray, floor_frames: i
     js = {"alignments": words, "event": jp["event"], "window": win, "tag": dict(jp["tag"]), "listen": li,
           "decline": {"sentence": meta["sentence"], "asr_text": meta.get("asr_text"), "wer": meta.get("wer"), "insert_frame": d0, "frames": L,
                       "floor_frames": floor_frames, "answer_shift_s": round(shift, 3), "floor_tiled_s": round(tiled, 2), "from": gen_path,
-                      "rule": "sample to the tag frame | own floor for floor_frames | the recorded sentence | the answer from its resume frame, shifted"}}
+                      "rule": "sample to the tag frame | own floor for floor_frames | the recorded sentence | the answer from its resume frame, shifted",
+                      "join": {"floor_db": round(float(np.median(frame_db(floor))), 1),
+                               "tail_max_db": round(float(frame_db(sent[int(np.floor(float(meta["speech_end_s"]) * FPS)) * FRAME:]).max()) if L * FRAME > int(np.floor(float(meta["speech_end_s"]) * FPS)) * FRAME + FRAME else float("nan"), 1),
+                               "answer_head_db": round(float(np.median(frame_db(answer[: 3 * FRAME]))) if len(answer) >= FRAME else float("nan"), 1),
+                               "sentence_speech_s": round(float(meta["speech_end_s"]) - float(meta["speech_start_s"]), 2)}}}
     return np.stack([moshi, xp[:, 1]], axis=1), js
 
 
@@ -109,6 +115,7 @@ def main():
     ap.add_argument("--dst", required=True)
     ap.add_argument("--floor_frames", type=int, default=25)
     ap.add_argument("--tail_s", type=float, default=0.3)
+    ap.add_argument("--neg_original", type=int, default=1, help="1: the original listen target is the row's rejected sample (design 32.1 (a))")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--finetune_dir", default=None)
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
@@ -119,7 +126,7 @@ def main():
     rows = {r["path"]: r for r in (json.loads(l) for l in Path(args.list).read_text(encoding="utf-8").splitlines() if l.strip())}
     metas = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(G.glob("*.json")) if p.name != "summary.json"]
     stats = Counter({"recordings": len(metas)})
-    out, tiled, lens = [], [], []
+    out, tiled, lens, joins = [], [], [], []
     for meta in metas:
         if not meta.get("ok"):
             stats["skipped: asr mismatch"] += 1
@@ -135,7 +142,11 @@ def main():
         cid = f"{meta['id']}_decline"
         write_wav(D / "data_stereo" / f"{cid}.wav", x)
         (D / "data_stereo" / f"{cid}.json").write_text(json.dumps(js, ensure_ascii=False), encoding="utf-8")
-        out.append(dict(r, path=str(D / "data_stereo" / f"{cid}.wav"), source_path=meta["path"], decline=meta["sentence"]))
+        row = dict(r, path=str(D / "data_stereo" / f"{cid}.wav"), source_path=meta["path"], decline=meta["sentence"])
+        if args.neg_original:
+            row["neg"] = [meta["path"]]
+        out.append(row)
+        joins.append(js["decline"]["join"])
         tiled.append(js["decline"]["floor_tiled_s"])
         lens.append(js["decline"]["frames"] / FPS)
         stats["targets"] += 1
@@ -149,7 +160,12 @@ def main():
                "sentence_s": {"median": round(statistics.median(lens), 2), "max": round(max(lens), 2)} if lens else {},
                "floor_tiled_s": {"share_nonzero": round(sum(1 for t in tiled if t > 0) / max(1, len(tiled)), 3),
                                  "median_nonzero": round(statistics.median([t for t in tiled if t > 0]), 2) if any(t > 0 for t in tiled) else 0},
-               "kinds": dict(Counter(r["kind"] for r in out)), "sets": dict(Counter(Path(r["source_path"]).parent.parent.name for r in out))}
+               "kinds": dict(Counter(r["kind"] for r in out)), "sets": dict(Counter(Path(r["source_path"]).parent.parent.name for r in out)),
+               "neg_original": args.neg_original,
+               "join": {"n": len(joins), "tail_above_floor_10db": sum(1 for j in joins if j["tail_max_db"] > j["floor_db"] + 10),
+                        "tail_max_db_minus_floor_median": round(statistics.median(j["tail_max_db"] - j["floor_db"] for j in joins), 1) if joins else None,
+                        "answer_head_db_median": round(statistics.median(j["answer_head_db"] for j in joins), 1) if joins else None,
+                        "note": "tail = the recording's frames after the last ASR word (should be near the floor: the sentence ended before the answer resumes); answer_head = the first 3 frames of the resumed answer"}}
     (D / "decline_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))
     if args.check:
