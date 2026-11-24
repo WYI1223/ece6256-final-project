@@ -1470,6 +1470,46 @@ interruptions answered (−5.0 [−15.8, +5.8] against Gemini with the instructi
 the one worsening is Moshi opening before the interrupting sentence ends in 22% of interruption clips. dpo2 adds no-event SFT
 and the no-answer preference term at once, so the two cannot be separated; one seed. The dpo_nall_s1 judge was pending when this
 was written.
+
+**DPO, third round: the dpo2 recipe from the second start and a three-source SFT control (design section 29; the owner's "两次都补",
+11/24).** Two gaps left by section 28: dpo2 had one seed, and it changed two things at once (no-event SFT samples and the
+no-answer preference term). (a) `lora_dlg_dpo2_nall` seed 1 repeats 28.2 from the nall s1 adapter: reference pass of that start on
+the 457 no-answer pairs (7286949, 9 min, after padding the list to 460 rows so the loader's last batch of 4 is full;
+`dpo_v1/dpo_ref_noans_s1.json`, `ref_noans_s1_summary.md`: mean lp_pos − lp_neg −8.2, median −7.9, positive in 4.6%, the same as
+the s0 start's −8.2 / 5%), merged with 28.1's s1 table into `configs/dpo_ref_nall_s1_all.json` (3,197 pairs); training 7287059
+(62 min, int : st : no-answer 1 : 1 : 1, 1,000 steps; dpo_acc 1.00, margin +67, lp_neg −83, SFT loss 0.295, tag accuracy 0.974);
+six arms 7287060 (57 min), the 40 pairs 7287061 (15 min), probe 7287062 (6 min). (b) `lora_dlg_sft3_nall` seed 0 is the
+SFT-only control of dpo2_nall_s0: the same three sources, seed and paired iterator (so the same sequence of preferred samples),
+preference weight 0 (`DPO=1 DPO_W=0`, the log line "DPO data without the preference term"); training 7286950 (52 min, SFT loss
+0.241, tag accuracy 0.971), six arms 7286951 (65 min), the 40 pairs 7286952 (16 min), probe 7286953 (7 min). Everything on
+atl1-1-03-011-23-0, about 4.6 h H100 (5.5 quoted). Submission and follow-up were scripted (`logs/submit_29.sh` on ICE, a local
+watcher); files: metrics `dpo_v1/metrics_lora_dlg_{dpo2_nall_s1,sft3_nall_s0}.jsonl`, checks `listen_v1/full/{dpo2_nall_s1,sft3_nall_s0}/`
+and `ambiguity_v0/{dpo2_nall_s1,sft3_nall_s0}/` with proxy readings, probe tables `dpo_v1/logprob_probe_29.md` (28.2's rows plus
+the two new adapters), over-speech `dpo_v1/overspeech_29.md` (seven adapters), json packs in the local archive (`ice/MD5SUMS`).
+
+Before any judge: dpo2 from the s1 start has 57 / 60 scripts valid in every arm, the interruption answered in 97% (58 / 60) and
+0 / 60 unanswered clean questions, so the no-answer repair repeats from the second start; on the 40 pairs it speaks in 80 / 68%
+(proxy +12 [−3, +28]; the s0 version +7.5). The three-class probe matches the s0 adapter class by class (no answer +84.4,
+side-talk +95.1, int (a) +61.5, int (b) +45.5, all ≥ 98% positive). The sft3 control has 48 / 60 valid, interruption 88% with 6
+no-answers, 6 / 60 unanswered clean questions, 60 / 70% on the 40 pairs (proxy −10 [−28, +8]); its probe stays where the sft2
+controls were (side-talk +30.5, int (a) +6.7, (b) +2.6) and on the no-answer pairs it is still negative (−5.0, 13% positive):
+adding the 457 no-event samples to the SFT alone does not turn the silence-versus-answer margin that the dpo2 preference term
+turns (+78.7 / +84.4). Over-speech is flat across all seven adapters (interruption arm 3.1–3.5 s median, side-talk 1.8–2.7 s).
+Judged readings are the coordinator's (design 29.x). Limits: one training per arm; the two starts differ by about 10 points on the
+pairs' proxy with everything else equal.
+
+**Self-sampled rejected continuations, step 0 (design section 30; GPU submissions no longer wait for a per-job go-ahead since the
+owner's "GPU任务提交不必等我批准，有需要就直接提交", 11/24).** Scripts (committed 0955def, 9b42ad5, 4018756):
+`scripts/rollout_sample.py` forces Moshi's two streams to the training target up to a cut (the tag frame for int / st samples, the
+question's end for no-event samples; TokenForcer and StreamSnapshot of `../pilot_R/scripts/run_moshi_offline.py`, the text stream
+built by the trainer's own Interleaver, the audio codes by Mimi frame by frame) and samples K free continuations of 5 s from the
+snapshot with the evaluation's sampling settings; `scripts/rollout_score.py` writes the raw quantities per rollout and a per-class
+within-group variation summary; `scripts/rollout_pairs.py` turns the lowest-reward rollout of a group into a rejected sample for
+the paired trainer (not used in step 0); `slurm/rollout_sample.sbatch` runs the three classes and the scoring. Smoke (nall s0
+adapter, 3 prefixes × K = 2 per class, with the pairing dry run): 7289413 failed in the whole-channel `mimi.encode` (the CUDA
+graph is captured for one 80 ms frame), 7289519 one step later (the user buffer lacked the max_delay flush frames); 7289591 is the
+third attempt. Step 0 (two adapters, nall s0 and dpo2_nall_s0, 150 prefixes × K = 4 per class from the 28.2 probe lists, about
+1.75 h each) follows once the smoke passes; the reading rules are in design 30.2.
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
 `train_dlg_v1` (original targets) whose (pair, arm, reply cell) keys are exactly the listen set's (checked), and `lora_dlg_orig169`
