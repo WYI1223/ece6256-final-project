@@ -1424,6 +1424,52 @@ same (−10 to −13) for all three and the whole difference in lp_neg (−14 to
 
 
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
+
+**DPO, second round: a second seed and a no-answer pair class (design section 28; the owner's "可以，继续吧", 11/23 evening).**
+Two questions were left by section 27: whether the DPO result repeats from another start, and whether the unanswered clean
+questions (16 / 60 after DPO, 9 for the control, 12 for the start) can be trained away. Both starting adapters were restored
+from the 11/21 archive (`lora_dlg_listen_tag_nall_s1` 7209476, `_s0` 7209023; md5 checked). 28.1 repeats section 27.2 from the
+s1 start, nothing else changed: reference pass over the 2,740 pairs (7269241 ran out of its hour on the slow node
+atl1-1-03-010-25-0 at 2,400 pairs, so the chain behind it was cancelled; 7270819 on atl1-1-03-011-23-0, 26 min; the table
+`dpo_v1/dpo_ref_s1.json` matches the s0 one, mean lp_pos − lp_neg +5.4 / +1.7 / +26.9 on the (a) / (b) / side-talk variants
+against +5.2 / +1.6 / +25.9), training `lora_dlg_dpo_nall` seed 1 (7270820, 1 h 06 min; the preference term saturates as before,
+dpo_acc 1.00 and margin +58 over the last 200 steps, lp_neg −83, SFT loss 0.257) and the control `lora_dlg_sft2_nall` seed 1
+(7269243, 52 min; SFT loss 0.228), six arms for each (7270821, 7269245; 1 h 05 min each). 28.2 adds a third pair class from the
+457 no-event samples of section 26.1, `../synth/scripts/build_noanswer_pairs.py` → `data/synth/train_dlg_dpo2_v1` (1.3 GB):
+preferred = the original answer, rejected = the same clip with Moshi silent from the question's end (text all PAD, the clip's own
+quietest second before the cut tiled to the end, median −74 dBFS), the window starting where the two text streams first differ
+as the trainer's interleaver sees them (the end-of-padding marker before the first answer word; written into the preferred
+json as `dpo.tag_frame`, the patch falls back to it when a sample has no tag); checks clean on all 457. Reference pass of the s0
+start on these pairs (7269505 died at once on the GPU-less node 011-28-0; 7269547 failed the sbatch's own check, which demanded a
+tagged sample in every source, relaxed; 7270027, 8 min, covered 456 pairs because the loader drops a last partial batch of 4,
+which made the first training 7270262 fail on the missing pair and cancelled its dependants; 7270769 repeated that pair; merged
+with 27.2's table into `configs/dpo_ref_nall_s0_all.json`, 3,197 pairs, copy in `dpo_v1/`): the start prefers silence on these
+pairs, mean lp_pos − lp_neg −8.3, positive in 4%. Training `lora_dlg_dpo2_nall` seed 0 (7271756, 1 h 04 min, int : st : no-answer
+1 : 1 : 1, so 457 / 1,826 / 457 preferred samples, 1,000 steps from the nall s0 adapter, everything else as 27.2; dpo_acc 0.99,
+margin +64, SFT loss 0.281, tag accuracy 0.966), six arms 7271757 (1 h 04 min), the 40 pairs 7271758 (18 min), log-probability
+probes of the new adapter on the int / st / no-answer lists and of 27.2's adapter on the no-answer list (7271759, 7270266, 5 min
+each; `dpo_v1/logprob_probe_28.md`). All jobs on atl1-1-03-011-23-0 after the two bad nodes; about 8.6 h H100 in all, 1.5 h of it
+the timed-out and failed jobs. Files: metrics `dpo_v1/metrics_lora_dlg_{dpo_nall_s1,sft2_nall_s1,dpo2_nall_s0}.jsonl`, checks
+`listen_v1/full/{dpo_nall_s1,sft2_nall_s1,dpo2_nall_s0}/` and `ambiguity_v0/dpo2_nall_s0/`, judge labels under
+`dpo_v1/labels/` and `ambiguity_v0/labels/` (the coordinator's), json packs in the local archive (`ice/MD5SUMS`).
+
+What the checks say before any judge: the control from the s1 start has 49 / 60 scripts valid in every arm and 10 unanswered
+clean questions, the s1 DPO version 39 / 60 valid with 19 unanswered (and 19 of 60 interruption clips with no answer within
+8 s): the no-answer problem of section 27.6 repeats from the second start, worse. The dpo2 version has 58 / 60 valid and 0 / 60
+unanswered. The three-class probe shows why: on the no-answer pairs the start scores −8.2 (5% positive) and 27.2's DPO adapter
+−5.6 (17%), so the earlier preference term never touched that class, while dpo2 reaches +78.7 (100%); on the other three classes
+dpo2 is a little below 27.5's DPO adapter (+90.9 / +61.8 / +43.8 against +97.2 / +65.8 / +49.4, all ≥ 98% positive), with
+lp_pos unchanged at −9 to −12 for every adapter. Over-speech (`dpo_v1/overspeech_28.md`, `scripts/overspeech_summary.py`, valid
+clips): Moshi's speech in the 10 s after the event is 3.1–3.5 s (median) in the interruption arm and 1.8–2.7 s pooled over the
+four side-talk cells for all five adapters (27.5 control and DPO, 28.1 control and DPO, dpo2), 15–18 and 10–15 words; the clean
+answer 18–23 words, 4.8–5.6 s: no adapter talks more after the event than the others by half. Judged readings (the coordinator's,
+`design/dialogue_test.md` 28.3–28.4): the s1 control reaches +75.0 [+62.8, +86.2] with the interruption answered in 83%, so the
+27.6 DPO result (+77, 86%) is matched by SFT steps alone from this start; dpo2 +79.4 [+70.8, +87.3] over 59 scripts, interruption
+86%, side-talk 2–14%, +14.3 [+2.6, +26.6] over the 27.5 control and +6.7 [−5.8, +19.2] over 27.6's DPO, 85% of all 60
+interruptions answered (−5.0 [−15.8, +5.8] against Gemini with the instruction); on the 40 pairs 78 / 70%, +7.5 [−7.5, +22.5];
+the one worsening is Moshi opening before the interrupting sentence ends in 22% of interruption clips. dpo2 adds no-event SFT
+and the no-answer preference term at once, so the two cannot be separated; one seed. The dpo_nall_s1 judge was pending when this
+was written.
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
 `train_dlg_v1` (original targets) whose (pair, arm, reply cell) keys are exactly the listen set's (checked), and `lora_dlg_orig169`
