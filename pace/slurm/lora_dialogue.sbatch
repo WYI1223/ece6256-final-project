@@ -143,7 +143,7 @@ for src in sys.argv[1].split(","):
             m += "tag" in js
             c += "tag" not in js and "clean" in js and js.get("event") is None
 print(f"== tag frames in the alignment json: {m} of {n} samples ({c} no-event samples without a tag)", file=sys.stderr)
-sys.exit(0 if m + c == n and m else 3)
+sys.exit(0 if m + c == n and (m or c) else 3)  # a source of no-event samples alone (28.2 reference pass) is fine
 PY
 fi
 sed "s#__TRAIN__#$TRAIN#g; s#__EVAL__#$EVAL#g; s#__RUN__#$RUN#g; s#__STEPS__#$STEPS#g; s#__BATCH__#$BATCH#g; s#__DUR__#$DUR#g; s#__LR__#$LR#g; s#__SEED__#$SEED#g; s#__CKPT_FREQ__#$CKPT_FREQ#g; s#__DO_EVAL__#$DO_EVAL#g; s#__PAIRS__#$PAIRS#g; s#__FW_OUT__#$FW_OUT#g; s#__FW_PRE__#$FW_PRE#g; s#__FW_POST__#$FW_POST#g; s#__TAG__#$TAG_BOOL#g; s#__TAG_W__#$TAG_W#g; s#__TAG_IDS__#$TAG_IDS#g; s#__RES_W__#$RES_W#g; s#__RES_K__#$RES_K#g; s#__DPO__#$DPO_BOOL#g; s#__DPO_BETA__#$DPO_BETA#g; s#__DPO_FRAMES__#$DPO_FRAMES#g; s#__DPO_W__#$DPO_W#g; s#__SFT_W__#$SFT_W#g; s#__DPO_REF__#$DPO_REF#g; s#__INIT_LORA__#$INIT_LORA_Y#g" \
