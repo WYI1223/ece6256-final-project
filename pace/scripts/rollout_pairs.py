@@ -77,7 +77,16 @@ def build_neg(xp: np.ndarray, jp: dict, meta: dict, npz: Path, tag_ids: list, fr
     moshi = np.concatenate([head, free, tile(floor, rest) if rest > 0 else np.zeros(0, np.float32)])
     assert len(moshi) == T, (len(moshi), T)
     kept = [w for w in jp["alignments"] if float(w[1][0]) < cut / FPS - 1e-6]
-    gen = [[w[0], [snap(float(w[1][0])), snap(float(w[1][1]))], "SPEAKER_MAIN"] for w in meta["words"] if float(w[1][1]) <= T / SR + 1e-6]
+    gen = [[w[0], [float(w[1][0]), float(w[1][1])], "SPEAKER_MAIN"] for w in meta["words"] if float(w[1][1]) <= T / SR + 1e-6]
+    words_shift = 0.0
+    if cls in ("int", "st") and gen:
+        # the trainer's layout: tag at the tag frame, end-of-padding marker one frame later, the first word from tag + 2 (the preferred
+        # samples' resume frame); a sampled word starting earlier would put the marker on the tag frame, so the sampled words move
+        # together to start there (at most two frames, 0.16 s, against the rollout audio)
+        first_ok = (int(jp["tag"]["frame"]) + 2) / FPS
+        words_shift = max(0.0, first_ok - min(w[1][0] for w in gen))
+        gen = [[w[0], [s + words_shift, min(e + words_shift, T / SR)], sp] for w in gen for s, e, sp in [(w[1][0], w[1][1], w[2])]]
+    gen = [[w[0], [snap(w[1][0]), snap(w[1][1])], w[2]] for w in gen if w[1][0] < T / SR - 1e-6]
     js = {"alignments": kept + gen, "event": jp.get("event"), "window": jp.get("window")}
     tag_f = None
     if cls in ("int", "st"):
@@ -96,7 +105,7 @@ def build_neg(xp: np.ndarray, jp: dict, meta: dict, npz: Path, tag_ids: list, fr
     js["dpo"] = {"tag_frame": tag_f, "frames": frames, "variant": "roll", "cls": cls, "k": int(meta["k"]), "seed": meta.get("seed"),
                  "cut_frame": cut, "reward_worst": rw, "reward_best": rb, "rule": rule, "continuation_from": str(npz),
                  "sampled_tag_token": (toks[tag_f - cut] if cls in ("int", "st") and 0 <= tag_f - cut < len(toks) else None),
-                 "free_s": round(len(free) / SR, 2), "floor_tiled_s": round(max(0, rest) / SR, 2), "role": "rejected"}
+                 "free_s": round(len(free) / SR, 2), "floor_tiled_s": round(max(0, rest) / SR, 2), "words_shift_s": round(words_shift, 3), "role": "rejected"}
     return np.stack([moshi, xp[:, 1]], axis=1), js
 
 

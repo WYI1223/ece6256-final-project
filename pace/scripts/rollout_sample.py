@@ -55,13 +55,17 @@ def text_stream(inter, js: dict, n_frames: int) -> list:
     return (s + [PAD] * n_frames)[:n_frames]
 
 
-def pieces_to_words(tokens: list, first_frame: int, tok) -> list:
+def pieces_to_words(tokens: list, first_frame: int, tok, skip_ids=()) -> list:
     """Sampled text tokens of consecutive content frames -> [[word, [start_s, end_s]]]: a piece starting with the word marker
-    (or the first piece after padding) opens a word, following pieces extend it; PAD (3) and EPAD (0) are no text."""
+    (or the first piece after padding) opens a word, following pieces extend it; PAD (3) and EPAD (0) are no text; the tag tokens
+    (skip_ids) are not words either (the trainer writes them itself; the sampled one is kept in text_tokens and the pairs' json)."""
     words, cur = [], None
     for i, t in enumerate(tokens):
         t = int(t)
         if t in (PAD, 0):
+            continue
+        if t in skip_ids:
+            cur = None
             continue
         piece = tok.id_to_piece(t)
         f = first_frame + i
@@ -186,7 +190,8 @@ def main():
             for i in range(cut):                                   # the forced prefix (content frames < cut are forced; the model's
                 feed(i)                                            # own draws for them are overwritten by the hooks)
             info = snap.take()
-            n_forced_prefix = forcer.n_forced
+            n_forced_prefix, missing_prefix = forcer.n_forced, forcer.missing
+            forcer.active = False                                  # the free steps are the model's own; nothing to force
             for k in range(args.k):
                 if k:
                     snap.restore()
@@ -202,14 +207,14 @@ def main():
                             pcm.append(y)
                 toks, pcm = toks[:free_n], pcm[:free_n]
                 tag_p = np.asarray(reader.arrays().get("tag_p", np.zeros((0, 2))), np.float32)   # per step of this rollout = content frames cut ..
-                words = pieces_to_words(toks, cut, tok)
+                words = pieces_to_words(toks, cut, tok, tag_ids)
                 np.savez_compressed(d / f"k{k}.npz", text_tokens=np.asarray(toks, np.int32), tag_p=tag_p,
                                     pcm=np.concatenate(pcm).astype(np.float16) if pcm else np.zeros(0, np.float16))
                 meta = {"id": sid, "cls": args.cls, "k": k, "seed": args.seed * 100 + k, "path": str(p), "cut_frame": cut, "free_frames": len(toks),
                         "tag_frame": int(js["tag"]["frame"]) if js.get("tag") else None, "tag_token": int(js["tag"]["token"]) if js.get("tag") else None,
                         "event": js.get("event"), "question_end_s": (js.get("clean") or {}).get("question_end_s"),
                         "answer_onset_s": (js.get("clean") or {}).get("answer_onset_s"), "listen": js.get("listen"),
-                        "words": words, "text": " ".join(w[0] for w in words), "forced_steps": n_forced_prefix, "forced_missing": forcer.missing,
+                        "words": words, "text": " ".join(w[0] for w in words), "forced_steps": n_forced_prefix, "forced_missing": missing_prefix,
                         "n_frames_sample": n_frames, "snapshot_mb": info["mb"], "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
                 (d / f"k{k}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
                 log.write(json.dumps(meta, ensure_ascii=False) + "\n")
