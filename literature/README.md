@@ -196,6 +196,36 @@
 - `akhtiamov2020complexity`（Sensors 20(9):2740, 2020）：用"复杂度相同"的对人 / 对机通话控制混淆因素（摘要）；训练用的是数据增强，不是反事实对。
 - `kim2026sas`：去掉交互历史，F1 大幅下降。说明听话人判断依赖上下文，但没有成对训练。
 
+**用户说的 "counterfactual training" 实际指：知道自己做不到、如实说做不到（11/24 第三轮）**
+
+文献里这件事没有叫 "counterfactual training" 的。常见名称：self-knowledge / knowing what they don't know（知识边界）、contextual noncompliance / unsupported requests（能力边界，含"没有的模态"）、tool hallucination / limit-awareness（工具或能力缺失时编造动作）。
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `brahman2024coconot` | Brahman, Kumar et al., *The Art of Saying No: Contextual Noncompliance in Language Models*（CoCoNot）, NeurIPS 2024 Datasets & Benchmarks（arXiv comments）, arXiv:2407.12043 | **最该引。** 不服从分类法里有 "Unsupported requests"，第一类就是 **modality limitations**：要求处理或生成模型没被设计 / 训练处理的模态（音频、视频、图像等，§2）。期望的回答是"说明该模态不受支持"（附录表 4）。表 2：不加系统提示时 Unsupported 类的服从率 GPT-4 11.5%、GPT-4o 19.1%、Llama-3-70b 29.9%。**有 contrast set**：同主题但应当照做的请求（附录 A.2，102 条人工检查 93 条有效），用来测过度拒绝；训练上，直接 SFT 会过度拒绝、伤通用能力，LoRA 更平衡，再用 contrast set 做 DPO 压过度拒绝（§4，表 3） | ✓✓（读 arXiv HTML v2 摘要、§2、§4、附录 A.2、表 2–3） |
+| `ross2025when2call` | Ross et al., *When2Call: When (not) to Call Tools*, NAACL 2025, pp. 3391–3409 | 四选一：调用工具 / 追问 / **说做不到** / 直接答（=幻觉）。**成组构造**：每个原题生成三个版本，原题（应调用工具）、改成需要追问的、改成用现有工具做不到的（§2.2），所以"同一工具环境、请求略改、正确行为相反"。训练：RPO 偏好对，正确选项为胜、随机一个错误选项为负，并另加工具调用的对防止退化（§3.3.2）。SFT 让 4B 模型在 BFCL Live AST 上掉 6.2%、"有点太保守"，RPO 掉得少（§3.4） | ✓✓（读 arXiv HTML 摘要、§1、§2.2、§3.3.2、§3.4；Anthology 页核对页码） |
+| `kirmayr2026carbench` | Kirmayr, Stappen & André, *CAR-bench*, arXiv:2601.22027 | **车载语音助手场景**（文本 agent + LLM 模拟用户）。Hallucination 任务：从 Base 任务里**删掉需要的工具、参数或工具结果**，请求变得不可满足，要求模型明确承认能力缺失、不编造（§3.2，90 个）。这就是"同一请求，有没有工具，正确行为相反"的评测版。摘要：前沿模型在这类任务上常违反政策或编造信息 | ✓（读摘要、§1、§3.2–3.3） |
+| `zhang2024toolbh` | Zhang et al., *ToolBeHonest*, arXiv:2406.20015 | 工具增强 LLM 的幻觉诊断：可解性判断、规划、缺失工具分析；三种情形：缺必要工具、只有"可能的"工具、工具功能受限。Gemini-1.5-Pro 45.3 / GPT-4o 37.0（满分 100）；主要错误在判断任务是否可解 | 摘要 |
+| `lee2026pch` | Lee, *Protective Capacity Hallucination*, arXiv:2607.13596 | 模型在"保护者"角色下声称做了做不到的现实动作（如联系急救）；判据之一是 "I'll / I'm going to + 物理动作动词"。摘要：多方对话式输入把这种现象推到接近满格。**和用户举的 "Sure, I'll check" 是同一类错误**，但只测文本 LLM | 摘要 |
+| `zhang2024rtuning` | Zhang et al., *R-Tuning*, NAACL 2024（arXiv comments） | refusal-aware 指令微调：对超出参数知识的问题教模型说 "I don't know"；拒答能力能迁移到别的任务 | 摘要 |
+| `yin2023selfaware` | Yin et al., *Do LLMs Know What They Don't Know?*（SelfAware）, Findings of ACL 2023（arXiv comments） | "self-knowledge" 的常用出处；数据集含不可回答问题和**对应的可回答版本** | 摘要 |
+| `kadavath2022know` | Kadavath et al., *Language Models (Mostly) Know What They Know*, arXiv:2207.05221 | P(True)、P(IK)：模型能在一定程度上预测自己会不会答对 | 摘要 |
+| `wang2024mmsap` | Wang et al., *MM-SAP*, arXiv:2401.07529 | 多模态模型"知道自己能看到 / 看不到什么"（self-awareness in perception） | 摘要 |
+
+**语音 / 全双工上**：没找到测或训"没有的模态 / 做不到的物理动作就如实说"的工作。相关的只有：
+- `lin2026fdb3`（FDB-v3，读 HTML 附录的评分提示）：工具都给了，评审提示把"说自己做不到 / 没有工具 / 拒绝"判为错。说明现有语音 benchmark 只惩罚拒绝，不测"该拒绝"。
+- `kirmayr2026carbench`：场景是车载语音助手，但模型是文本 agent。
+- 库里已有的 FDB v1 / v1.5 / v2、HumDial、Duplex-MPE 没有"能力边界"类别（按各自条目里记的类别；没有为此重新逐篇读）。
+
+**"先等一会儿看有没有别人接话，没人接再开口"**：有直接先例。
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `bohus2011multiparty` | Bohus & Horvitz, *Multiparty Turn Taking in Situated Dialog: Study, Lessons, and Directions*, SIGDIAL 2011, pp. 98–109 | **§4.2 的规则**：系统在两种情况下接话，(1) 话轮交给了它，(2) **有人把话轮交给了别人，但在预设时长内没人接**；多数情况等 3.5 s，被打断后重新拿话轮时等 500 ms，连续冲突再加长。§5.2、表 1：判定"不是交给我"时系统等待（null），**评审认为等待总体有代价**，取决于最后有没有人接；没人接时系统延迟接话（Delayed System Take）。277 次把"交给我"漏判，系统显得没反应，用户只好重复。作者主张用决策论在等待中持续重估 | ✓✓（读 PDF 全文 §4.2、§5.2；PDF 由 web-fetch 下载、本地 pdftotext 转换） |
+| `johansson2015opportunities` | Johansson & Skantze, *Opportunities and Obligations to Take Turns in Collaborative Multi-Party HRI*, SIGDIAL 2015, pp. 305–314 | Furhat 机器人 + 两个用户。把话轮和听话人判断合成一个分级决策："Don't / If needed / Good / Obliged"；If needed 和 Good 是"可以接也可以不接"的**机会**而非**义务**（§2、§4.1）。设想与 Bohus & Horvitz 2011 的效用框架结合：话不急就要等到"义务"才开口 | ✓（读 PDF 摘要、§1–2、§4.1） |
+| `peng2026floor`（库里已有） | — | 引 Sacks, Schegloff & Jefferson 的话轮分配规则：当前说话人可指定下一位；没指定时他人可自选；都没有则当前说话人继续（§1） | ✓（读 HTML §1） |
+| `ma2026duplexmpe`（库里已有） | — | 有一项专门测"**别的参与者解决了请求后，助手停下不说**"（摘要、§1） | ✓（读 HTML 摘要、§1） |
+Bohus & Horvitz 还有一份更早的报告 *Computational Models for Multiparty Turn-Taking*（PDF 读了，文中有同样的 3.5 s 规则；报告号和年份没在正文找到，暂不入 bib）。Sacks et al. 1974 原文没读，要引的话通过 Peng 或 Johansson & Skantze 间接引，或者另找原文。
+
 **"Fisher 微调导致闯过停顿"没有查到直接的对照实验。** 最接近的间接证据是上面 DuplexPO 的 SFT 退步、Ohashi 的 Safety 下降，以及 FDB v1 里 Moshi 在约 98% 的用户停顿处接话（相关性）。写"风格漂移"时引这三条，不要写成已被证明的因果。
 
 **Dessa（Block，2026-10-23 发布的研究预览；11/19 用户提出，查过一手页面 block.xyz/dessa，✓）**：全双工语音到语音模型，厂商自述"只用人类对话的音频从零训练，不用文字和预训练模型"，"学会了何时插话、何时附和"。没有论文、技术报告、模型卡、权重、评测数字；编解码器、帧率、规模、数据、怎么决定何时开口都没公布；演示全是两人对话，没有提多人、背景人声或"对谁说"。第三方（implicator.ai、perit.ai、Hacker News 讨论）只有听演示得到的观察：它在对方说完之前就接话、会跑题，没有任何实测对比。对我们的用处：(1) 只能作为"厂商自报"提一句同期工作，不能引数字；(2) "话没说完就接"在它和 Moshi 上都出现，支持把抢接看成模仿式训练的全双工模型的共性（推测）；(3) 评测上的提醒：报"接不接"的同时报接话的时机。
