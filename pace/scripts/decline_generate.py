@@ -44,12 +44,31 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / "pilot_R" / "scripts"))
 sys.path.insert(0, str(HERE.parent.parent / "synth" / "scripts"))
 sys.path.insert(0, str(HERE.parent.parent / "gemini" / "scripts"))
-from run_moshi_offline import TokenForcer, seed_all  # noqa: E402
+from run_moshi_offline import StreamSnapshot, TokenForcer, seed_all  # noqa: E402
 from build_listen_targets import FPS, FRAME, PAD, SR, floor_segment, main_words, read_wav, tile  # noqa: E402
 
 EPAD = 0
 WORD_MARK = "▁"
 KINDS = ("st_unrelated", "st_related")
+# contractions are written out before forcing: Moshi's text pieces for "n't" are not voiced reliably (the smoke's "I can't wrap" came
+# back from Whisper as "I can wrap"), and the ASR reference is the expanded sentence
+CONTRACTIONS = [("can't", "cannot"), ("won't", "will not"), ("don't", "do not"), ("doesn't", "does not"), ("didn't", "did not"), ("isn't", "is not"),
+                ("aren't", "are not"), ("wasn't", "was not"), ("couldn't", "could not"), ("wouldn't", "would not"), ("shouldn't", "should not"),
+                ("haven't", "have not"), ("hasn't", "has not"), ("i'm", "I am"), ("i'd", "I would"), ("i'll", "I will"), ("i've", "I have"),
+                ("you're", "you are"), ("that's", "that is"), ("it's", "it is"), ("there's", "there is"), ("what's", "what is"), ("let's", "let us")]
+
+
+def expand(text: str) -> str:
+    out = []
+    for w in text.replace("’", "'").split(" "):
+        core = w.strip(".,!?")
+        rep = next((b for a, b in CONTRACTIONS if core.lower() == a), None)
+        if rep is not None:
+            if core[0].isupper() and not rep[0].isupper():
+                rep = rep[0].upper() + rep[1:]
+            w = w.replace(core, rep)
+        out.append(w)
+    return " ".join(out)
 
 
 def set_of(path: str) -> str:
@@ -85,7 +104,7 @@ def write_mono(path: Path, x: np.ndarray) -> None:
         w.writeframes(y.tobytes())
 
 
-def select(rows: list, table: dict, kinds, n: int, seed: int) -> list:
+def select(rows: list, table: dict, kinds, n: int, seed: int, min_if: int = 0) -> list:
     rows = [r for r in rows if r["kind"] in kinds and (r["script_id"], r["kind"]) in table]
     groups = collections.defaultdict(list)
     for r in rows:
@@ -97,6 +116,16 @@ def select(rows: list, table: dict, kinds, n: int, seed: int) -> list:
         g = sorted(groups[key], key=lambda r: r["path"])
         k = min(len(g), int(round(n * len(g) / total))) if n else len(g)
         out += rng.sample(g, k)
+    def is_if(r):
+        return table[(r["script_id"], r["kind"])].lower().startswith("if ")
+    have = sum(1 for r in out if is_if(r))
+    if min_if and have < min_if:                            # swap in "If ..." sentences from the same groups (smoke runs)
+        chosen = {r["path"] for r in out}
+        pool = [r for r in rows if is_if(r) and r["path"] not in chosen]
+        rng.shuffle(pool)
+        for r in pool[: min_if - have]:
+            j = next(i for i, o in enumerate(out) if not is_if(o) and (set_of(o["path"]), o["kind"]) == (set_of(r["path"]), r["kind"]))
+            out[j] = r
     return out
 
 
@@ -106,6 +135,9 @@ def main():
     ap.add_argument("--table", required=True, help="sentences: jsonl with script_id, kind, decline (a _meta line is skipped)")
     ap.add_argument("--kinds", nargs="+", default=list(KINDS))
     ap.add_argument("--n", type=int, default=300, help="samples to take, stratified over (set, kind); 0 = all")
+    ap.add_argument("--min_if", type=int, default=0, help="at least this many selected sentences start with 'If' (smoke runs)")
+    ap.add_argument("--k", type=int, default=3, help="recordings per sentence from the snapshot at the sentence's start (seeds sample_seed * 100 + k); the lowest WER is kept")
+    ap.add_argument("--head_floor_frames", type=int, default=0, help="frames after the EPAD frame whose audio is still forced to the floor (if the audio runs ahead of the text)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", required=True)
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
@@ -114,11 +146,12 @@ def main():
     ap.add_argument("--finetune_dir", required=True)
     ap.add_argument("--tag_other", type=int, default=850)
     ap.add_argument("--floor_frames", type=int, default=25, help="forced quiet frames after the tag frame (2 s)")
-    ap.add_argument("--pace", type=int, default=2, help="frames per text piece (2 = about 6 pieces / s)")
+    ap.add_argument("--pace", type=int, default=3, help="frames per text piece (3 = about 4 pieces / s, near Moshi's own rate)")
+    ap.add_argument("--expand_contractions", type=int, default=1, help="1: write out can't / don't / I'm ... before forcing")
     ap.add_argument("--tail_frames", type=int, default=12, help="PAD frames after the last piece")
-    ap.add_argument("--free_tail_frames", type=int, default=4, help="of the tail frames, the first ones with free audio (the last word ends); the rest force the floor")
+    ap.add_argument("--free_tail_frames", type=int, default=2, help="of the tail frames, the first ones with free audio (the last word ends); the rest force the floor")
     ap.add_argument("--asr_model", default="base.en")
-    ap.add_argument("--wer_max", type=float, default=0.3)
+    ap.add_argument("--wer_max", type=float, default=0.2)
     ap.add_argument("--sample_seed", type=int, default=4242)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--device", default="cuda")
@@ -136,7 +169,7 @@ def main():
         if "decline" in r and "script_id" in r:
             table[(r["script_id"], r["kind"])] = r["decline"]
     rows = [json.loads(l) for l in Path(args.list).read_text(encoding="utf-8").splitlines() if l.strip()]
-    sel = select(rows, table, args.kinds, args.n, args.seed)
+    sel = select(rows, table, args.kinds, args.n, args.seed, args.min_if)
     if args.limit:
         sel = sel[: args.limit]
     print(f"{len(sel)} samples selected from {len(rows)} rows ({len(table)} sentences): "
@@ -156,6 +189,7 @@ def main():
     lm_gen = LMGen(lm, on_text_hook=forcer.text_hook, on_audio_hook=forcer.audio_hook, **ckpt.lm_gen_config)
     assert mimi.frame_size == FRAME and mimi.sample_rate == SR
     max_delay, dep_q = forcer.max_delay, lm.dep_q
+    snap = StreamSnapshot(lm_gen, mimi)
     mimi.streaming_forever(1)
     lm_gen.streaming_forever(1)
     with torch.no_grad():
@@ -183,7 +217,8 @@ def main():
         sid = f"{set_of(r['path'])}_{p.stem}"
         if (out / f"{sid}.npz").exists() and not args.overwrite:
             continue
-        sentence = table[(r["script_id"], r["kind"])]
+        sentence_table = table[(r["script_id"], r["kind"])]
+        sentence = expand(sentence_table) if args.expand_contractions else sentence_table
         x = read_wav(p)
         js = json.loads(p.with_suffix(".json").read_text(encoding="utf-8"))
         n_frames = len(x) // FRAME
@@ -221,6 +256,8 @@ def main():
                 row[0] = layout.get(t, PAD)
                 if t >= t_floor:
                     row[1: 1 + dep_q] = floor_codes[: dep_q, args.floor_frames + 1 + (t - t_floor)]
+                elif t - s0 < args.head_floor_frames:
+                    row[1: 1 + dep_q] = floor_codes[: dep_q, t - s0]
                 forcer.rows[t + max_delay] = row
             forcer.n_forced = forcer.missing = 0
             forcer.active = True
@@ -228,70 +265,124 @@ def main():
             mimi.reset_streaming()
             seed_all(args.sample_seed)
             skip = 1
-            toks, pcm = [], []
-            for i in range(total + max_delay):
+
+            def feed(i, keep):
+                nonlocal skip
                 codes = mimi.encode(torch.from_numpy(user[i * FRAME: (i + 1) * FRAME]).to(args.device)[None, None])
                 if skip:
                     mimi.reset_streaming()
                     skip -= 1
                 forcer.frame = i
+                outs = []
                 for c in range(codes.shape[-1]):
                     tk = lm_gen.step(codes[:, :, c:c + 1])
                     if tk is not None:
-                        content = i - max_delay
-                        if content >= s0:
-                            toks.append(int(tk[0, 0, 0].item()))
-                            pcm.append(mimi.decode(tk[:, 1:]).float().cpu().numpy()[0, 0])
-                        else:
-                            mimi.decode(tk[:, 1:])
+                        y = mimi.decode(tk[:, 1:])
+                        if keep and i - max_delay >= s0:
+                            outs.append((int(tk[0, 0, 0].item()), y.float().cpu().numpy()[0, 0]))
+                return outs
+
+            for i in range(s0):                                     # the prefix and the wait, once
+                feed(i, False)
+            info = snap.take()
+            runs = []
+            for k in range(args.k):
+                if k:
+                    snap.restore()
+                seed_all(args.sample_seed * 100 + k)
+                toks, pcm = [], []
+                for i in range(s0, total + max_delay):
+                    for t_id, y in feed(i, True):
+                        toks.append(t_id)
+                        pcm.append(y)
+                pcm = np.concatenate(pcm).astype(np.float32) if pcm else np.zeros(0, np.float32)
+                write_mono(out / f"{sid}.k{k}.wav", pcm)
+                np.savez_compressed(out / f"{sid}.k{k}.npz", text_tokens=np.asarray(toks, np.int32), pcm=pcm.astype(np.float16))
+                runs.append({"k": k, "seed": args.sample_seed * 100 + k, "region_frames": len(toks), "text_tokens_match": toks == [layout.get(t, PAD) for t in range(s0, total)]})
             forcer.active = False
-        pcm = np.concatenate(pcm).astype(np.float32) if pcm else np.zeros(0, np.float32)
-        write_mono(out / f"{sid}.wav", pcm)
-        np.savez_compressed(out / f"{sid}.npz", text_tokens=np.asarray(toks, np.int32), pcm=pcm.astype(np.float16))
         meta = {"id": sid, "path": str(p), "set": set_of(r["path"]), "kind": r["kind"], "script_id": r["script_id"], "pair_id": r.get("pair_id"),
-                "sentence": sentence, "pieces": [tok.id_to_piece(t) for t in pieces], "tag_frame": cut, "cut_frame": cut, "floor_frames": args.floor_frames,
+                "sentence": sentence, "sentence_table": sentence_table, "pieces": [tok.id_to_piece(t) for t in pieces], "tag_frame": cut, "cut_frame": cut, "floor_frames": args.floor_frames,
                 "region_frame": s0, "piece_frames_rel": [f - s0 for f in piece_frames], "pace": args.pace, "tail_frames": args.tail_frames,
-                "region_frames": len(toks), "free_audio_frames": t_floor - s0, "forced_missing": forcer.missing, "text_tokens_match": toks == [layout.get(t, PAD) for t in range(s0, total)],
-                "sample_seed": args.sample_seed, "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
+                "free_audio_frames": t_floor - s0, "head_floor_frames": args.head_floor_frames, "forced_missing": forcer.missing, "runs": runs,
+                "snapshot_mb": info.get("mb"), "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
         (out / f"{sid}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         done += 1
-        print(f"[{done}/{len(sel)}] {sid}: tag {cut}, {len(pieces)} pieces, region {len(toks)} frames, {time.time() - ts:.1f} s | {sentence}", flush=True)
+        print(f"[{done}/{len(sel)}] {sid}: tag {cut}, {len(pieces)} pieces, {args.k} recordings of {total - s0} frames, {time.time() - ts:.1f} s | {sentence}", flush=True)
     print(f"== generation done: {done} samples in {time.time() - t0:.0f} s", flush=True)
 
-    # ASR check of every recording in --out (also the ones from earlier runs)
+    # ASR check of every recording in --out (also the ones from earlier runs): per sentence the K recordings are transcribed, the
+    # lowest WER is kept as <id>.wav / .npz, and it passes when wer <= --wer_max, a negation of the sentence survives, the first
+    # transcribed word is the sentence's first word, and the recording's frames after the last word stay within 6 dB of the floor.
     from gemini_to_fdb import Aligner  # noqa: E402
+    import shutil
     al = Aligner(args.asr_model, args.device)
+    NEG = {"can't", "cannot", "don't", "doesn't", "won't", "not", "no", "unable", "isn't", "aren't", "couldn't", "never", "nothing", "neither"}
     stats = collections.Counter()
-    wers = []
+    wers, onsets = [], []
     for jp in sorted(out.glob("*.json")):
-        if jp.name in ("summary.json",):
+        if jp.name in ("summary.json",) or ".k" in jp.name:
             continue
         meta = json.loads(jp.read_text(encoding="utf-8"))
         if "asr" in meta and not args.overwrite:
-            stats["ok" if meta["ok"] else "rejected"] += 1
+            stats[meta["verdict"]] += 1
             wers.append(meta["wer"])
             continue
-        words, _, dur = al.words(out / f"{meta['id']}.wav", merge_gap=1.0)
-        ref, hyp = norm_words(meta["sentence"]), norm_words(" ".join(w["text"] for w in words))
-        e = wer(ref, hyp)
-        meta["asr"] = words
-        meta["asr_text"] = " ".join(w["text"] for w in words)
-        meta["wer"] = round(e, 3)
-        meta["speech_start_s"] = words[0]["timestamp"][0] if words else None
-        meta["speech_end_s"] = words[-1]["timestamp"][1] if words else None
-        meta["region_s"] = round(dur, 2)
-        NEG = {"can't", "cannot", "don't", "doesn't", "won't", "not", "no", "unable", "isn't", "aren't", "couldn't", "never"}
-        meta["neg_kept"] = (not (set(ref) & NEG)) or bool(set(hyp) & NEG)
-        meta["ok"] = bool(words) and e <= args.wer_max and meta["neg_kept"]
+        ref = norm_words(meta["sentence"])
+        cands = []
+        for run in meta["runs"]:
+            k = run["k"]
+            words, _, dur = al.words(out / f"{meta['id']}.k{k}.wav", merge_gap=1.0)
+            hyp = norm_words(" ".join(w["text"] for w in words))
+            e = wer(ref, hyp)
+            with np.load(out / f"{meta['id']}.k{k}.npz") as z:
+                pcm = np.asarray(z["pcm"], np.float32)
+            n_fr = len(pcm) // FRAME
+            db = 20 * np.log10(np.sqrt((pcm[: n_fr * FRAME].reshape(n_fr, FRAME) ** 2).mean(1)) + 1e-9)
+            floor_db = float(np.median(db[meta["free_audio_frames"] + 2:])) if n_fr > meta["free_audio_frames"] + 3 else float("nan")
+            end_f = int(np.floor(words[-1]["timestamp"][1] * FPS)) + 1 if words else 0
+            tail_max = float(db[end_f:].max()) if end_f < n_fr else float("nan")
+            c = {"k": k, "asr": words, "asr_text": " ".join(w["text"] for w in words), "wer": round(e, 3), "region_s": round(dur, 2),
+                 "speech_start_s": words[0]["timestamp"][0] if words else None, "speech_end_s": words[-1]["timestamp"][1] if words else None,
+                 "neg_kept": (not (set(ref) & NEG)) or bool(set(hyp) & NEG),
+                 "first_word_ok": bool(hyp) and bool(ref) and hyp[0] == ref[0],
+                 "n_words_match": len(hyp) == len(ref),
+                 "floor_db": round(floor_db, 1), "tail_max_db": round(tail_max, 1), "tail_quiet": bool(tail_max <= floor_db + 6) if tail_max == tail_max else False}
+            cands.append(c)
+        cands.sort(key=lambda c: (c["wer"], -int(c["neg_kept"]), -int(c["first_word_ok"])))
+        best = cands[0]
+        meta.update({k: v for k, v in best.items() if k != "k"})
+        meta["best_k"] = best["k"]
+        meta["candidates"] = [{k: v for k, v in c.items() if k not in ("asr",)} for c in cands]
+        reasons = []
+        if not best["asr"]:
+            reasons.append("no words")
+        if best["wer"] > args.wer_max:
+            reasons.append("wer")
+        if not best["neg_kept"]:
+            reasons.append("negation lost")
+        if not best["first_word_ok"]:
+            reasons.append("first word")
+        if not best["tail_quiet"]:
+            reasons.append("tail not quiet")
+        meta["ok"] = not reasons
+        meta["verdict"] = "ok" if meta["ok"] else "rejected: " + ", ".join(reasons)
+        shutil.copyfile(out / f"{meta['id']}.k{best['k']}.wav", out / f"{meta['id']}.wav")
+        shutil.copyfile(out / f"{meta['id']}.k{best['k']}.npz", out / f"{meta['id']}.npz")
         jp.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         log.write(json.dumps(meta, ensure_ascii=False) + "\n")
-        stats["ok" if meta["ok"] else ("rejected: negation lost" if not meta["neg_kept"] else "rejected: wer")] += 1
-        wers.append(e)
+        stats[meta["verdict"]] += 1
+        wers.append(best["wer"])
+        if best["speech_start_s"] is not None:
+            onsets.append(best["speech_start_s"] - (meta["piece_frames_rel"][0] / FPS))
+        print(f"[asr] {meta['id']}: k{best['k']} wer {best['wer']} | {meta['sentence']} | {best['asr_text']} | {meta['verdict']}", flush=True)
     log.close()
     summary = {"design": "design/dialogue_test.md section 32.1", "list": args.list, "table": args.table, "n_requested": args.n, "seed": args.seed,
                "selected": len(sel), "stats": dict(stats), "wer_max": args.wer_max,
                "wer": {"median": round(float(np.median(wers)), 3), "p90": round(float(np.percentile(wers, 90)), 3)} if wers else {},
-               "settings": {"floor_frames": args.floor_frames, "pace": args.pace, "tail_frames": args.tail_frames, "free_tail_frames": args.free_tail_frames, "asr_model": args.asr_model, "sample_seed": args.sample_seed},
+               "first_word_onset_minus_first_piece_s": {"median": round(float(np.median(onsets)), 3), "min": round(float(np.min(onsets)), 3), "max": round(float(np.max(onsets)), 3),
+                                                        "share_before_piece": round(float(np.mean(np.array(onsets) < 0)), 3)} if onsets else {},
+               "k": args.k, "head_floor_frames": args.head_floor_frames,
+               "settings": {"floor_frames": args.floor_frames, "pace": args.pace, "expand_contractions": args.expand_contractions, "tail_frames": args.tail_frames, "free_tail_frames": args.free_tail_frames, "asr_model": args.asr_model, "sample_seed": args.sample_seed},
                "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))

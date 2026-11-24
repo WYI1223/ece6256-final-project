@@ -9,7 +9,8 @@ the ASR transcript matched the sentence). Output, the preferred sample of sectio
                    --tail_s after its last ASR word | the sample's own answer from its resume frame on (shifted; the file keeps the
                    sample's length, the answer's end is cut, the floor is tiled on when the answer runs out)
   user channel   unchanged
-  words          the sample's up to the resume, the sentence's words at the ASR times, the answer's words shifted with the audio
+  words          the sample's up to the resume, the written sentence's words at the ASR word times (a recording whose transcript has
+                 a different number of words is skipped and counted), the answer's words shifted with the audio
   json           event / tag (still "other") / window (end shifted with the answer) copied; listen.resume_s = the frame before the
                  sentence's first word (the end-of-padding marker's frame, as in the listen sets), listen.first_resumed_word_s = that
                  word, listen.answer_resume_s = where the original answer now resumes; "decline" {sentence, wer, insert_frame,
@@ -79,11 +80,13 @@ def build(xp: np.ndarray, jp: dict, meta: dict, rec: np.ndarray, floor_frames: i
     shift = (r2 - res_p) / FPS
     rp = float(jp["listen"]["resume_s"])
     words = [w for w in jp["alignments"] if float(w[1][0]) < rp - 1e-6]
+    written = [w for w in meta["sentence"].split() if w.strip(".,!?")]
+    assert len(written) == len(meta["asr"]), (len(written), len(meta["asr"]))
     sent_words = []
-    for w in meta["asr"]:
+    for text, w in zip(written, meta["asr"]):
         s, e = snap(d0 / FPS + float(w["timestamp"][0])), snap(d0 / FPS + float(w["timestamp"][1]))
         if s < (d0 + L) / FPS:
-            sent_words.append([w["text"], [s, min(e, round((d0 + L) / FPS, 3))], "SPEAKER_MAIN"])
+            sent_words.append([text, [s, min(e, round((d0 + L) / FPS, 3))], "SPEAKER_MAIN"])
     words += sent_words
     for w in jp["alignments"]:
         if float(w[1][0]) >= rp - 1e-6:
@@ -129,7 +132,10 @@ def main():
     out, tiled, lens, joins = [], [], [], []
     for meta in metas:
         if not meta.get("ok"):
-            stats["skipped: asr mismatch"] += 1
+            stats["skipped: " + meta.get("verdict", "asr mismatch")] += 1
+            continue
+        if len([w for w in meta["sentence"].split() if w.strip(".,!?")]) != len(meta["asr"]):
+            stats["skipped: transcript word count differs"] += 1
             continue
         r = rows.get(meta["path"])
         if r is None:
@@ -200,6 +206,11 @@ def check(rows, inter, floor_frames):
         floor_db = float(np.median(frame_db(xp[tag_f * FRAME: (tag_f + 2) * FRAME, 0])))
         if len(db) != floor_frames or float(db.max()) > floor_db + 6:
             bad["the wait is not quiet"] += 1
+        last_end = max(float(w[1][1]) for w in jn["alignments"] if jn["listen"]["first_resumed_word_s"] - 1e-6 <= float(w[1][0]) < jn["listen"]["answer_resume_s"] - 1e-6)
+        a2f = frame_of(jn["listen"]["answer_resume_s"])
+        tail = frame_db(xn[int(np.ceil(last_end * FPS)) * FRAME: a2f * FRAME, 0])
+        if len(tail) and float(tail.max()) > floor_db + 6:
+            bad["the sentence's tail is not quiet"] += 1
         words = sorted((float(w[1][0]), float(w[1][1]), w[0]) for w in jn["alignments"])
         first_new = jn["listen"]["first_resumed_word_s"]
         if any(tag_f / FPS - 1e-6 <= s < first_new - 1e-6 for s, _, _ in words):
