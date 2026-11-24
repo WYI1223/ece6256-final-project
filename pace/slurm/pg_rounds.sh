@@ -5,7 +5,9 @@
 #   cd $W/logs && nohup bash $W/pace/slurm/pg_rounds.sh > pg_rounds_<tag>.log 2>&1 &
 # env: TAG (run name, default pg_v1), START (<ckpt>/consolidated of round 0, default the nall s0 adapter), ROUNDS (8), N (64 prefixes per
 #      class per round), K (4), STEPS (40 training steps per round), LR (2e-6), ADV (std | mean), PG_W (1.0), PG_AUDIO_W (1.0), PG_KL (0.0),
-#      ANCHOR_W (1: weight of each scripted source against each rollout source), NODE (atl1-1-03-011-23-0), SEED (4242), DRY (1 = print only)
+#      ANCHOR_W (1: weight of each scripted source against each rollout source), NODE (atl1-1-03-011-23-0), SEED (4242), DRY (1 = print only),
+#      PAR (1: the three classes sample in three parallel jobs, scored here afterwards; 0: one job), KEEP_WAV (0: delete a round's sample wavs once
+#      the next round's adapter exists; the json, scores and rollouts stay)
 # Every round r writes runs/<TAG>/r<r>/{rollouts,samples} and the adapter runs/lora_dlg_<TAG>_r<r>_s0_<job>; a round with no group
 # signal in any class stops the loop. Reading rules: design 30.5 (the coordinator's).
 set -u
@@ -13,6 +15,7 @@ W=${W:-$HOME/scratch/ece6256}; cd $W/logs || exit 1
 TAG=${TAG:-pg_v1}; START=${START:-$W/runs/lora_dlg_listen_tag_nall_s0_7209023/checkpoints/checkpoint_002000/consolidated}
 ROUNDS=${ROUNDS:-8}; N=${N:-64}; K=${K:-4}; STEPS=${STEPS:-40}; LR=${LR:-2e-6}; ADV=${ADV:-std}
 PG_W=${PG_W:-1.0}; PG_AUDIO_W=${PG_AUDIO_W:-1.0}; PG_KL=${PG_KL:-0.0}; ANCHOR_W=${ANCHOR_W:-1}; NODE=${NODE:-atl1-1-03-011-23-0}; SEED=${SEED:-4242}; DRY=${DRY:-0}
+PAR=${PAR:-1}; KEEP_WAV=${KEEP_WAV:-0}
 D=$W/data/synth; R0=$W/runs/$TAG; mkdir -p $R0
 LISTS_INT=$W/configs/v2_nall_int.jsonl; LISTS_ST=$W/configs/v2_nall_st.jsonl; LISTS_NOANS=$D/train_dlg_dpo2_v1/train_dpo_noans.jsonl
 ANCHOR="$LISTS_INT:$ANCHOR_W,$LISTS_ST:$ANCHOR_W,$D/train_dlg_clean_v1/train_clean.jsonl:$ANCHOR_W"
@@ -37,9 +40,19 @@ open(sys.argv[5], 'w').write(''.join(json.dumps(x) + '\n' for x in sel))" $L $N 
   [ -f "$ADAPTER/lora.safetensors" ] || { log "no adapter at $ADAPTER; stopping"; exit 1; }
   log "round $r: sampling with $ADAPTER"
   [ "$DRY" = 1 ] && { log "DRY: would sbatch rollout_sample.sbatch"; continue; }
-  JS=$(LORA=$ADAPTER TAG=${TAG}_r$r CLASSES="int st noans" LISTS_DIR=$RD/lists LIMIT=0 K=$K OUT=$RD/rollouts SCORE=1 SEED=$((SEED + 1000 * r)) \
-    sbatch --parsable --wait -p coe-gpu -w $NODE -t 01:30:00 $W/pace/slurm/rollout_sample.sbatch) || { log "sampling job failed ($JS)"; exit 2; }
-  echo "$(date +%F) $JS pg_rounds $TAG round $r: sampling $N x K=$K per class with $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt
+  if [ "$PAR" = 1 ]; then
+    PIDS=""; JIDS=""
+    for c in int st noans; do
+      ( J=$(LORA=$ADAPTER TAG=${TAG}_r${r}_$c CLASSES=$c LISTS_DIR=$RD/lists LIMIT=0 K=$K OUT=$RD/rollouts SCORE=0 SEED=$((SEED + 1000 * r))           sbatch --parsable --wait -p coe-gpu -w $NODE -t 01:00:00 $W/pace/slurm/rollout_sample.sbatch); echo "$J" > $RD/sample_$c.job; echo "$(date +%F) $J pg_rounds $TAG round $r: sampling $c, $N x K=$K with $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt ) &
+      PIDS="$PIDS $!"
+    done
+    wait $PIDS
+    for c in int st noans; do [ -d $RD/rollouts/$c ] || { log "no rollouts for $c (job $(cat $RD/sample_$c.job 2>/dev/null)); stopping"; exit 2; }; done
+    python -I $W/pace/scripts/rollout_score.py --roots $RD/rollouts/int $RD/rollouts/st $RD/rollouts/noans --out $RD/rollouts/scores.csv --summary $RD/rollouts/summary.md --window 25 > $RD/score.log 2>&1 || { log "scoring failed"; exit 2; }
+  else
+    JS=$(LORA=$ADAPTER TAG=${TAG}_r$r CLASSES="int st noans" LISTS_DIR=$RD/lists LIMIT=0 K=$K OUT=$RD/rollouts SCORE=1 SEED=$((SEED + 1000 * r))       sbatch --parsable --wait -p coe-gpu -w $NODE -t 01:30:00 $W/pace/slurm/rollout_sample.sbatch) || { log "sampling job failed ($JS)"; exit 2; }
+    echo "$(date +%F) $JS pg_rounds $TAG round $r: sampling $N x K=$K per class with $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt
+  fi
   [ -s $RD/rollouts/scores.csv ] || { log "no scores after sampling job $JS; stopping"; exit 2; }
   # 3. advantage-weighted samples
   TRAIN="$ANCHOR"; USED=0
@@ -63,6 +76,7 @@ for k in ("loss", "pg_loss", "pg_text_lp", "pg_audio_lp", "pg_kl", "pg_adv_abs",
     v = [r[k] for r in rows if k in r and r[k] == r[k]]
     if v: print(f"   {k}: first {v[0]:.4f} last {v[-1]:.4f} mean {statistics.mean(v):.4f}")
 PY
+  if [ "$KEEP_WAV" = 0 ] && [ $r -gt 0 ]; then rm -f $R0/r$((r - 1))/samples/data_stereo/*.wav; log "round $((r - 1)) sample wavs removed (json kept)"; fi
   ADAPTER=$NEW
   log "round $r done: adapter $ADAPTER"
 done
