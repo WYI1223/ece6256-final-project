@@ -138,7 +138,9 @@ def main():
     done = 0
     for r in rows:
         p = Path(r["path"])
-        sid = p.stem
+        # the v1 and v2 listen sets reuse ids (p279_int in both): prefix the set, as the pair builders do. Step 0 (11/24) ran before this
+        # line and kept one of each colliding pair (5 int, 3 st prefixes of 150 were skipped as 'done'); its outputs keep the bare stem.
+        sid = p.parent.parent.name.replace("train_dlg_", "").replace("_listen", "") + "_" + p.stem if "_listen" in p.parent.parent.name else p.stem
         d = out / sid
         if (d / f"k{args.k - 1}.npz").exists() and not args.overwrite:
             continue
