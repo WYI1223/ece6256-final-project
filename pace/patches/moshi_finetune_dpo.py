@@ -258,4 +258,42 @@ patch(root / "train.py", [
      "            mb_loss.backward()\n",
      "ECE 6256 DPO stage\n                mb_loss = _sft_w * mb_loss"),
 ])
+# 7. per-pair weight of the preference term (design section 29.7): a jsonl row may carry "dpo_w" (default 1.0); the DPO loss of
+#    the batch is mean(dpo_w_i * -logsigmoid(beta * margin_i)), so rows with dpo_w 0 go through the same sampling and SFT term and
+#    contribute nothing to the preference term (dpo2n: the int / st pairs at 0, the no-answer pairs at 1). Metrics count pairs with
+#    dpo_w > 0 only; a batch whose weights are all 0 skips the second forward.
+patch(root / "finetune" / "data" / "interleaver.py", [
+    ("    dpo_tag_frame: torch.Tensor | None = None  # ECE 6256 DPO: [B]\n",
+     "    dpo_tag_frame: torch.Tensor | None = None  # ECE 6256 DPO: [B]\n    dpo_w: torch.Tensor | None = None  # ECE 6256 DPO: [B] per-pair weight of the preference term (29.7)\n",
+     "dpo_w: torch.Tensor"),
+    ("                   \"dpo_tag_frame\": torch.tensor([b.dpo_tag_frame for b in batch])}\n",
+     "                   \"dpo_tag_frame\": torch.tensor([b.dpo_tag_frame for b in batch]),\n                   \"dpo_w\": torch.tensor([float(getattr(b, \"dpo_w\", 1.0)) for b in batch])}\n",
+     "\"dpo_w\": torch.tensor"),
+])
+patch(root / "finetune" / "data" / "dataset.py", [
+    ("        pos.pair_key = r[\"path\"] + \"|\" + neg_path\n",
+     "        pos.pair_key = r[\"path\"] + \"|\" + neg_path\n        pos.dpo_w = float(r.get(\"dpo_w\", 1.0))  # ECE 6256 (29.7): per-pair weight of the preference term\n",
+     "pos.dpo_w"),
+    ("    main_logger_info(f\"dpo pairs: {[len(r) for r in lists]} preferred samples per source on rank {rank}, {sum(len(x['neg']) for r in lists for x in r)} rejected\")\n",
+     "    main_logger_info(f\"dpo pairs: {[len(r) for r in lists]} preferred samples per source on rank {rank}, {sum(len(x['neg']) for r in lists for x in r)} rejected\")\n"
+     "    main_logger_info(f\"dpo_w per source (mean weight of the preference term, rows' dpo_w, default 1): {[round(sum(float(x.get('dpo_w', 1.0)) for x in r) / max(1, len(r)), 3) for r in lists]}\")\n",
+     "dpo_w per source"),
+])
+patch(root / "train.py", [
+    ("                if _dpo_w > 0 and getattr(batch, \"neg_codes\", None) is not None:\n",
+     "                if _dpo_w > 0 and getattr(batch, \"neg_codes\", None) is not None and (getattr(batch, \"dpo_w\", None) is None or float(batch.dpo_w.max()) > 0):\n",
+     "dpo_w.max()"),
+    ("                    dpo_loss = -_F.logsigmoid(_dpo_beta * margin).mean()\n"
+     "                    mb_loss = mb_loss + _dpo_w * dpo_loss\n"
+     "                    win_metrics.update({\"dpo_loss\": dpo_loss.item(), \"dpo_logp_pos\": lp_pos.mean().item(), \"dpo_logp_neg\": lp_neg.mean().item(),\n"
+     "                                        \"dpo_margin\": margin.mean().item(), \"dpo_acc\": (margin > 0).float().mean().item()})\n",
+     "                    _pw = batch.dpo_w.to(device=margin.device, dtype=margin.dtype) if getattr(batch, \"dpo_w\", None) is not None else torch.ones_like(margin)  # ECE 6256 (29.7)\n"
+     "                    dpo_loss = (-_F.logsigmoid(_dpo_beta * margin) * _pw).mean()\n"
+     "                    mb_loss = mb_loss + _dpo_w * dpo_loss\n"
+     "                    _pm = _pw > 0\n"
+     "                    if bool(_pm.any()):\n"
+     "                        win_metrics.update({\"dpo_loss\": dpo_loss.item(), \"dpo_logp_pos\": lp_pos[_pm].mean().item(), \"dpo_logp_neg\": lp_neg[_pm].mean().item(),\n"
+     "                                            \"dpo_margin\": margin[_pm].mean().item(), \"dpo_acc\": (margin[_pm] > 0).float().mean().item()})\n",
+     "_pw = batch.dpo_w"),
+])
 print("done")

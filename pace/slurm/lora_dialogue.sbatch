@@ -85,7 +85,7 @@ if ! grep -q "resume_weight: float" "$W/moshi-finetune/finetune/data/args.py"; t
   python "$W/pace/patches/moshi_finetune_resume_weights.py" "$W/moshi-finetune"
 fi
 # the DPO patch keeps the stock behaviour at dpo false (and lora.init_from null), applied once and stays (the config keys need it)
-if ! grep -q "dpo_beta: float" "$W/moshi-finetune/finetune/data/args.py"; then
+if ! grep -q "dpo_w: torch.Tensor" "$W/moshi-finetune/finetune/data/interleaver.py"; then   # the patch is idempotent: this marker is its newest edit (29.7)
   echo "== applying pace/patches/moshi_finetune_dpo.py to $W/moshi-finetune"
   python "$W/pace/patches/moshi_finetune_dpo.py" "$W/moshi-finetune"
 fi
