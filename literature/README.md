@@ -59,7 +59,7 @@
 | `mallidi2018ddud` | Mallidi et al., *Device-directed Utterance Detection*, Interspeech 2018, arXiv:1808.02504 | 声学 + 词汇 + 解码器特征融合，EER 5.2% | 标准 DDSD 基线：模型之外的独立分类器 | ✓ |
 | `wagner2024multimodal` | Wagner et al., *A Multimodal Approach to Device-Directed Speech Detection with LLMs*, arXiv:2403.14438 | 无触发词；多模态相对纯文本 EER 降 39%，相对纯音频降 61% | 只靠文本或只靠音频都不够 | ✓ |
 | `cohn2021alexa` | Cohn & Zellou, *Prosodic Differences in Human- and Alexa-Directed Speech…*, Frontiers in Communication 6, 2021 | 对 Alexa 说话更慢、基频更高、变化更大 | 语调差异真实存在，但依赖"对方是机器"的预设；模型越像人这条线索越弱（这句是我们的推断） | ✓ |
-| `kim2026sas` | Kim et al., *Selective Attention System (SAS)*, arXiv:2604.08412 | 把"是否对设备说"做成基于交互历史的序列决策；去掉历史 F1 从 0.86 掉到 0.57 | 历史上下文对听话人判断很重要 | ✓ |
+| `kim2026sas` | Kim et al., *Selective Attention System (SAS)*, arXiv:2604.08412 | 把"是否对设备说"做成基于交互历史的序列决策；音视频配置去掉交互历史，F1 从 0.95 掉到 0.57±0.03（纯音频配置 F1 0.86；11/24 按摘要更正，原先写成 0.86→0.57） | 历史上下文对听话人判断很重要 | ✓ |
 | `fukuda2026meetings` | Fukuda et al., *Evaluating LLMs' Abilities for Addressee, Turn-change, and Next Speaker Prediction in Meetings*, Interspeech 2026, arXiv:2606.17542 | AMI 上比较监督模型、文本 LLM、多模态 LLM 和人；多模态 LLM 的听话人检测仍低于人 | 听话人检测对 LLM 仍未解决 | ✓✓ |
 | `jovanovic2006addressee` | Jovanovic, op den Akker & Nijholt, *Addressee Identification in Face-to-Face Meetings*, EACL 2006 | 四人会议；话语 + 上下文 + 视线合起来最好 | 视线是主要贡献者，而语音模型没有 | ✓ |
 | `inoue2025addressee` | Inoue et al., *An LLM Benchmark for Addressee Recognition in Multi-modal Multi-party Dialogue*, IWSDS 2025, arXiv:2501.16643 | 三方对话；约 20% 的话轮有显式听话人 | LLM 听话人识别 benchmark | ✓ |
@@ -165,6 +165,36 @@
 - `tyagi2026steerduplex`：RL 窗口里有 "noise" 和 "speech-mirror" 两类场景（§3.2），但正文没定义，看不出是否包含旁人说话。只在 FDB-v1.5 上评测（§6.2，表 11）：background speech 60% → 59%，"speech directed elsewhere" 后恢复 42% → 48%。
 - `hsiao2026aspirin`：只在引言里把 background speech、addressee detection 列为全双工要面对的问题，方法和奖励不涉及。
 - `li2026duplexpo`、`jung2026hiplex`、`wu2026charduplex`、`hu2026windowlikelihood`：没有相关内容。DuplexPO 只在 SFT 数据里混了非语音噪声（Freesound / MUSAN）。
+
+**"Counterfactual training"在文献里指什么（11/24，用户提的方向；协调会话要的出处）**
+
+文献里没有一个统一定义的 "counterfactual training"。下面按用法分组。"读原文"指我在 arXiv HTML 上读了相应章节；"摘要"指只读了 abs / 出版社页面。
+
+| 用法 | key | 文献 | 实际做什么 | 核对 |
+|---|---|---|---|---|
+| (a) 反事实增强 / 最小改动对 | `kaushik2020cad` | Kaushik, Hovy & Lipton, ICLR 2020（arXiv comments）, arXiv:1909.12434 | 人工把每条文本改成反事实标签：改动尽量小，保持通顺。只用原始数据或只用改写数据训练的分类器都依赖伪特征，两者合起来训练则不敏感 | 摘要 |
+| (a) | `teney2020counterfactual` | Teney, Abbasnedjad & van den Hengel, ECCV 2020（ECVA 页面） | 用现有数据里"几乎相同、标签不同"的成对样本加一个辅助目标，**让决策函数的梯度方向和这对样本之间的输入差一致**（gradient supervision）；分布外测试集上更好。最贴近"同一句、标签相反的成对样本"的训练式用法 | 摘要（ECVA 页面 + arXiv abs） |
+| (a) 只评测不训练 | `gardner2020contrast` | Gardner et al., *Contrast Sets*, Findings of EMNLP 2020, pp. 1307–1323 | 测试集上做小而有意义、通常翻转标签的改动，测局部决策边界；模型分数最多掉 25% | 摘要（ACL Anthology） |
+| (a) 视觉问答 | `chen2020css` | Chen et al., *Counterfactual Samples Synthesizing*（CSS）, CVPR 2020, arXiv:2003.06576 | 遮住关键物体或关键词并改标签，生成反事实训练样本，原样本和生成样本一起训。原文称之为 "training scheme" | 摘要 |
+| (b) 标题就叫 Counterfactual Training | `altmeyer2026counterfactualtraining` | Altmeyer et al., SaTML 2026（arXiv comments 写已接收）, arXiv:2601.16205 | **和我们的问题无关**：可解释性 / 算法追索。训练时用梯度下降在线生成反事实解释，让学到的表示和"可信、可执行"的反事实一致（§3.1，定义 3.1）；对象是分类器，顺带提高对抗鲁棒性 | 读原文（§3.1） |
+| (c) 因果推断：推断时减掉捷径分支 | `niu2021cfvqa` | Niu et al., *Counterfactual VQA*, CVPR 2021, arXiv:2006.04315 | 把语言偏置看作"问题→答案"的直接效应，从总效应里减掉；用的是推断框架，不靠数据增强 | 摘要 |
+| (c) 全双工上的同类做法（推断时、无训练） | `nishi2026spurious` | Nishi, *Causal Analysis and Mitigation of Spurious Onsets in Full-Duplex Speech LLMs*, arXiv:2609.13445 | Moshi / PersonaPlex 每个拟开口的帧都和一个"把刚到的用户音频换成静音"的反事实续写比较下一词分布，差异小于阈值就压掉开口（图 1）。不重新训练 | 读原文（摘要、图 1） |
+
+**反事实对直接当偏好对（DPO 类）**
+
+| key | 文献 | 做法 | 核对 |
+|---|---|---|---|
+| `wang2026gplan` | Wang et al., *GPlan*, RecSys '26, pp. 1119–1127, arXiv:2605.28888 | **和我们最像。** 两个只差时空变量的上下文 x / x′ 各配一个合适的计划，**双向成对**：x 下 x 的计划为胜、x′ 的计划为负，x′ 下反过来（§4.2.1）。原文说对称是关键，因为负例"只是对当前上下文不对"。§4.2.2 明说**普通 DPO 会把 π(y⁻\|x) 一直压低，可 y⁻ 在自己的上下文里是有效的**，会损伤 SFT 学到的能力；于是加 anchor（式 9，π(y⁺) 不许低于参考）、margin 上下界（式 10–11）、两者平均漂移居中（式 12）。表 4：同一批反事实对，普通 DPO 让 Acc@1 从 62.6 降到 62.1，SC-DPO 62.7 | ✓✓（读原文 §4.2.1–4.2.2、表 4） |
+| `sun2026scope` | Sun et al., *SCOPE*, arXiv:2608.06377 | 每道题四种匹配条件（干净 / 误导 / 正确上下文 / 无关上下文），DPO 对在四种条件间均衡；只用"误导"对的 DPO 会让模型干脆忽略所有上下文，看着鲁棒、其实没用（摘要，贡献 2） | ✓（读摘要和引言贡献列表） |
+| `bi2025contextdpo` | Bi et al., *Context-DPO*, Findings of ACL 2025, pp. 10280–10300 | 给一个反事实上下文：忠实于上下文的回答为胜，坚持事实知识的回答为负。**同一上下文下的两条回答，不是交换上下文** | ✓（读摘要、引言） |
+| `butcher2024counterfactualdpo` | Butcher, arXiv:2401.09566 | 用带风格指令的提示（treatment）和对照提示（control）生成两条回答，treatment 的为胜，**训练时假装两条都由 control 提示生成**（图 1）。即"换掉条件、保留回答"，用来去掉对指令的依赖 | ✓（读摘要、图 1 说明） |
+
+**用在听话人判断 / 全双工"旁人说话"上的**：没找到用反事实对**训练**的工作。最接近的几篇：
+- `li2026speakerturn`（SpeakerTurn，arXiv:2610.39828）：以目标说话人的注册录音为条件，因此"同一段干预，换了目标说话人参考就要做相反的决定"（§II-B）；但只用这种**换参考的对**做了 10 对评测（全对），训练是普通交叉熵。只读了摘要、§II、§IV。
+- `ma2026duplexmpe`：同一请求做显式 / 隐式点名两种版本，成对评测。
+- `peng2026floor`：同一主题下只换触发句的匹配刺激，其中 Rhetorical 一类是"问句形式但不是对模型说的"。只评测。
+- `akhtiamov2020complexity`（Sensors 20(9):2740, 2020）：用"复杂度相同"的对人 / 对机通话控制混淆因素（摘要）；训练用的是数据增强，不是反事实对。
+- `kim2026sas`：去掉交互历史，F1 大幅下降。说明听话人判断依赖上下文，但没有成对训练。
 
 **"Fisher 微调导致闯过停顿"没有查到直接的对照实验。** 最接近的间接证据是上面 DuplexPO 的 SFT 退步、Ohashi 的 Safety 下降，以及 FDB v1 里 Moshi 在约 98% 的用户停顿处接话（相关性）。写"风格漂移"时引这三条，不要写成已被证明的因果。
 
