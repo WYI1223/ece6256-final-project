@@ -86,6 +86,7 @@ SYSTEMS = [
     ("LoRA retimed + token + no-event samples, 457 scripts", "train_v2/labels/nall_clean_s0", "listen_v1/full/listen_tag_nall_clean_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s0", "listen_v1/full/sft2_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "dpo_v1/labels/dpo_nall_s0", "listen_v1/full/dpo_nall_s0/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s1", "listen_v1/full/sft2_nall_s1/clip_checks.csv"),
     ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx_v1/labels/ctx2_nall_s0", "listen_v1/full/ctx2_nall_s0/clip_checks.csv"),
 ]
 
@@ -139,6 +140,7 @@ def main():
              ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + no-event samples, 457 scripts"), ("LoRA retimed + token, 229 scripts", "LoRA retimed + token + no-event samples, 457 scripts"), ("Moshi", "LoRA retimed + token + no-event samples, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + no-event samples, 457 scripts"),
              ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 SFT steps"),
              ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"),
+             ("LoRA retimed + token, 457 scripts, seed 1", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("Moshi", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"),
              ("LoRA retimed + token + context pairs, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Moshi", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + context pairs v2, 457 scripts"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
@@ -166,6 +168,30 @@ def main():
     for lb, B in [("457 scripts, two seeds", T457), ("169 scripts, two seeds", T169)]:
         ns = sorted(set.intersection(*(set(S[k]["ns5"]) for k in B)), key=int)
         L.append(f"| {lb}, on their {len(ns)} common scripts | {len(ns)} | {fmt(boot(avg(B, ns, sp1)), 1)} | {100 * avg(B, ns, it1).mean():.0f} | {100 * avg(B, ns, st1).mean():.0f} | | |")
+
+    # ---- second stage, pooled over the two starts (design 28.1: per script, the B - A difference in each start where the script is valid
+    #      for both adapters, averaged over the starts available for that script; bootstrap over scripts)
+    N0, N1 = "LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, seed 1"
+    X0, X1 = N0 + ", + 1000 SFT steps", N1 + ", + 1000 SFT steps"
+    P0, P1 = N0 + ", + 1000 DPO steps", N1 + ", + 1000 DPO steps"
+
+    def pooled(prs):
+        per = defaultdict(list)
+        for ka, kb in prs:
+            for n in set(S[ka]["ns5"]) & set(S[kb]["ns5"]):
+                per[n].append([sp1(S[kb], n) - sp1(S[ka], n), it1(S[kb], n) - it1(S[ka], n), st1(S[kb], n) - st1(S[ka], n)])
+        ns = sorted(per, key=int)
+        arr = np.array([np.mean(per[n], axis=0) for n in ns])
+        both = sum(len(per[n]) == len(prs) for n in ns)
+        return f"{len(ns)} ({both}) | {fmt(boot(arr[:, 0]), 1)} | {fmt(boot(arr[:, 1]), 1)} | {fmt(boot(arr[:, 2]), 1)}"
+    L += ["", "## Second stage, pooled over the two starts (457 scripts, seeds 0 and 1)", "",
+          "Per script: the difference in each start where the script is valid for both adapters, averaged over the starts available; bootstrap over scripts. "
+          "n = scripts with at least one start (in brackets: with both).", "",
+          "| B minus A | n (both starts) | separation | int response | side-talk response |", "|---|---|---|---|---|"]
+    L.append(f"| + 1000 SFT steps − start | {pooled([(N0, X0), (N1, X1)])} |")
+    if P1 in S:
+        L.append(f"| + 1000 DPO steps − + 1000 SFT steps | {pooled([(X0, P0), (X1, P1)])} |")
+        L.append(f"| + 1000 DPO steps − start | {pooled([(N0, P0), (N1, P1)])} |")
 
     # ---- context pairs (design 22, 25): the same event line after a turn put to the assistant (A), to the bystander who answers (B),
     #      or to the bystander who does not answer (C)
@@ -209,6 +235,7 @@ def main():
               ("LoRA retimed + token, 229 scripts", "listen_tag_n400_s0"), ("LoRA retimed + token, 457 scripts", "listen_tag_nall_s0"),
               ("LoRA retimed + token, 457 scripts, seed 1", "listen_tag_nall_s1"), ("LoRA retimed + token + no-event samples, 457 scripts", "listen_tag_nall_clean_s0"),
               ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "sft2_nall_s0"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "dpo_nall_s0"),
+              ("LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps", "sft2_nall_s1"),
               ("LoRA retimed + token + context pairs, 457 scripts", "ctx_nall_s0"), ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx2_nall_s0")]
     L += ["", "## Decision and execution on interruptions (scripts valid in all five event cells)", "",
           "p = share of interruption clips in which the token says \"for me\" (its peak probability within three frames of the line's end is at least 0.5 and above the other token's); "
