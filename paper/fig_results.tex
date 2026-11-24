@@ -6,29 +6,31 @@
 
 \begin{tikzpicture}[font=\vfN]
 \begin{axis}[name=A,axis lines=left,width=4.6cm,height=3.55cm,scale only axis,axis line style={-,vAxis,line width=0.5pt},tick style={vAxis,line width=0.5pt},tick label style={font=\vfS,text=vMute},label style={font=\vfN,text=vInk},xlabel shift=-2pt,ylabel shift=-3pt,grid=major,major grid style={vGrid,line width=0.3pt},clip=false,xmin=0,xmax=100,ymin=30,ymax=102,xtick={0,25,50,75,100},ytick={40,60,80,100},xlabel={side-talk left alone (\%)},ylabel={interruptions answered (\%)}]
-\draw[vInk,line width=0.7pt,line join=round] (axis cs:21.8,84.5) -- (axis cs:21.8,77.7) -- (axis cs:89.6,77.7) -- (axis cs:89.6,74.0) -- (axis cs:92.0,74.0) -- (axis cs:92.0,57.7) -- (axis cs:92.5,57.7) -- (axis cs:92.5,30);
-\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(62.5,56.6) (68.3,50.9) (84.7,36.7) (67.6,61.8) (72.5,47.1)};
+\draw[vInk,line width=0.7pt,line join=round] (axis cs:0,86.4) -- (axis cs:90.6,86.4) -- (axis cs:90.6,86.4) -- (axis cs:90.6,74.0) -- (axis cs:92.0,74.0) -- (axis cs:92.0,70.4) -- (axis cs:94.4,70.4) -- (axis cs:94.4,30);
+\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(62.5,56.6) (68.3,50.9) (84.7,36.7) (67.6,61.8) (72.5,47.1) (64.6,59.4)};
 \addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(87.3,63.5) (85.5,57.1) (92.5,57.7) (86.8,56.9) (82.6,74.0)};
-\addplot[only marks,mark=triangle*,mark size=2.5pt,vBlue,draw=white,line width=0.3pt] coordinates {(86.3,76.4) (88.0,64.9) (89.6,77.7) (85.8,63.9)};
+\addplot[only marks,mark=triangle*,mark size=2.5pt,vBlue,draw=white,line width=0.3pt] coordinates {(86.3,76.4) (88.0,64.9) (89.6,77.7) (85.8,63.9) (80.1,56.0) (85.2,70.8)};
+\addplot[only marks,mark=star,mark size=3.2pt,vBlue,line width=0.9pt] coordinates {(94.4,70.4) (90.6,86.4)};
 \addplot[only marks,mark=diamond*,mark size=2.3pt,vAqua,draw=white,line width=0.3pt] coordinates {(92.0,74.0) (79.0,76.0)};
 \addplot[only marks,mark=*,mark size=2pt,vMute] coordinates {(21.8,84.5) (5.8,93.3) (29.6,97.1)};
 \addplot[only marks,mark=pentagon*,mark size=3pt,vInk] coordinates {(86.6,96.4)};
 \node[anchor=north,inner sep=1pt,text=vInk,align=right,font=\vfS] at ([xshift=0pt,yshift=-3pt]axis cs:21.8,84.5) {Moshi};
 \node[anchor=west,inner sep=1pt,text=vInk,align=right,font=\vfS] at ([xshift=4pt,yshift=0pt]axis cs:5.8,93.3) {PersonaPlex};
 \node[anchor=west,inner sep=1pt,text=vInk,align=right,font=\vfS] at ([xshift=4pt,yshift=0pt]axis cs:29.6,97.1) {Gemini Live};
-\node[anchor=north east,inner sep=1pt,text=vInk,align=right,font=\vfS] at ([xshift=-3pt,yshift=-2pt]axis cs:86.6,96.4) {Gemini Live\\+ instruction};
-\node[anchor=south,inner sep=1.5pt,text=vInk,font=\vfS] at (axis cs:56,77.7) {Pareto front (Moshi-based)};
-\draw[vMute,line width=0.4pt] (axis cs:79,53) rectangle (axis cs:95,81);
+\node[anchor=east,inner sep=1pt,text=vInk,align=right,font=\vfS] at ([xshift=-5pt,yshift=0pt]axis cs:86.6,96.4) {+ instruction};
+\node[anchor=north,inner sep=2pt,text=vInk,font=\vfS] at (axis cs:52,86.4) {Pareto front (Moshi-based)};
+\draw[vMute,line width=0.4pt] (axis cs:78,53) rectangle (axis cs:96,90);
 \end{axis}
-\begin{axis}[name=Z,at={(A.south west)},anchor=south west,xshift=0.38cm,yshift=0.32cm,axis lines=left,width=2.05cm,height=1.75cm,scale only axis,axis line style={-,vAxis,line width=0.5pt},tick style={vAxis,line width=0.5pt},tick label style={font=\vfS,text=vMute},label style={font=\vfN,text=vInk},xlabel shift=-2pt,ylabel shift=-3pt,grid=major,major grid style={vGrid,line width=0.3pt},clip=false,clip=true,xmin=79,xmax=95,ymin=53,ymax=81,xtick={80,90},ytick={60,70,80},axis background/.style={fill=white},axis lines=box,axis line style={-,vMute,line width=0.4pt},tick label style={font=\vfS,text=vMute,inner sep=1pt}]
-\draw[vInk,line width=0.7pt,line join=round] (axis cs:79,77.7) -- (axis cs:89.6,77.7) -- (axis cs:89.6,77.7) -- (axis cs:89.6,74.0) -- (axis cs:92.0,74.0) -- (axis cs:92.0,57.7) -- (axis cs:92.5,57.7) -- (axis cs:92.5,53);
-\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(62.5,56.6) (68.3,50.9) (84.7,36.7) (67.6,61.8) (72.5,47.1)};
+\begin{axis}[name=Z,at={(A.south west)},anchor=south west,xshift=0.38cm,yshift=0.32cm,axis lines=left,width=2.05cm,height=1.75cm,scale only axis,axis line style={-,vAxis,line width=0.5pt},tick style={vAxis,line width=0.5pt},tick label style={font=\vfS,text=vMute},label style={font=\vfN,text=vInk},xlabel shift=-2pt,ylabel shift=-3pt,grid=major,major grid style={vGrid,line width=0.3pt},clip=false,clip=true,xmin=78,xmax=96,ymin=53,ymax=90,xtick={80,90},ytick={60,70,80},axis background/.style={fill=white},axis lines=box,axis line style={-,vMute,line width=0.4pt},tick label style={font=\vfS,text=vMute,inner sep=1pt}]
+\draw[vInk,line width=0.7pt,line join=round] (axis cs:78,86.4) -- (axis cs:90.6,86.4) -- (axis cs:90.6,86.4) -- (axis cs:90.6,74.0) -- (axis cs:92.0,74.0) -- (axis cs:92.0,70.4) -- (axis cs:94.4,70.4) -- (axis cs:94.4,53);
+\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(62.5,56.6) (68.3,50.9) (84.7,36.7) (67.6,61.8) (72.5,47.1) (64.6,59.4)};
 \addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(87.3,63.5) (85.5,57.1) (92.5,57.7) (86.8,56.9) (82.6,74.0)};
-\addplot[only marks,mark=triangle*,mark size=2.5pt,vBlue,draw=white,line width=0.3pt] coordinates {(86.3,76.4) (88.0,64.9) (89.6,77.7) (85.8,63.9)};
+\addplot[only marks,mark=triangle*,mark size=2.5pt,vBlue,draw=white,line width=0.3pt] coordinates {(86.3,76.4) (88.0,64.9) (89.6,77.7) (85.8,63.9) (80.1,56.0) (85.2,70.8)};
+\addplot[only marks,mark=star,mark size=3.2pt,vBlue,line width=0.9pt] coordinates {(94.4,70.4) (90.6,86.4)};
 \addplot[only marks,mark=diamond*,mark size=2.3pt,vAqua,draw=white,line width=0.3pt] coordinates {(92.0,74.0) (79.0,76.0)};
 \end{axis}
 \node[anchor=south west,font=\vfB,text=vInk,inner sep=0pt] at ($(A.north west)+(-0.75cm,7pt)$) {(a) Trade-off, with the Pareto front};
-\node[anchor=north west,inner sep=0pt,font=\vfS,text=vInk,align=left] at ($(A.south west)+(-0.75cm,-0.88cm)$) {LoRA on Moshi: \tikz\fill[vOrange] (0,0) rectangle (3.4pt,3.4pt);\,original timing \;\tikz\fill[vBlue] (0,0) circle (1.8pt);\,retimed, 169 scripts\\[1pt] \tikz\fill[vBlue] (0,0) -- (4.2pt,0) -- (2.1pt,3.8pt) -- cycle;\,retimed, more scripts \;\tikz\fill[vAqua] (1.9pt,0) -- (3.8pt,2.3pt) -- (1.9pt,4.6pt) -- (0,2.3pt) -- cycle;\,probe gate, no training};
+\node[anchor=north west,inner sep=0pt,font=\vfS,text=vInk,align=left] at ($(A.south west)+(-0.75cm,-0.88cm)$) {LoRA on Moshi: \tikz\fill[vOrange] (0,0) rectangle (3.4pt,3.4pt);\,original timing \;\tikz\fill[vBlue] (0,0) circle (1.8pt);\,retimed, 169 scripts\\[1pt] \tikz\fill[vBlue] (0,0) -- (4.2pt,0) -- (2.1pt,3.8pt) -- cycle;\,retimed, more data \;\textcolor{vBlue}{$\ast$}\,second stage \;\tikz\fill[vAqua] (1.9pt,0) -- (3.8pt,2.3pt) -- (1.9pt,4.6pt) -- (0,2.3pt) -- cycle;\,probe gate};
 \begin{scope}[shift={($(A.east)+(2.62cm,-0.2cm)$)}]
 \draw[vGrid,line width=0.3pt] (90:0.375) -- (18:0.375) -- (-54:0.375) -- (-126:0.375) -- (-198:0.375) -- cycle;
 \draw[vGrid,line width=0.3pt] (90:0.750) -- (18:0.750) -- (-54:0.750) -- (-126:0.750) -- (-198:0.750) -- cycle;
@@ -42,7 +44,7 @@
 \node[font=\vfS,text=vMute,anchor=north west,inner sep=0.8pt] at (90:0.750) {50};
 \fill[vMute,fill opacity=0.14] (90:0.327) -- (18:1.268) -- (-54:0.288) -- (-126:1.500) -- (-198:0.273) -- cycle; \draw[vMute,line width=0.8pt,line join=round] (90:0.327) -- (18:1.268) -- (-54:0.288) -- (-126:1.500) -- (-198:0.273) -- cycle;
 \fill[vBlue,fill opacity=0.30,even odd rule] (90:1.344) -- (18:1.165) -- (-54:1.308) -- (-126:1.400) -- (-198:1.125) -- cycle (90:1.295) -- (18:0.973) -- (-54:1.238) -- (-126:1.200) -- (-198:1.121) -- cycle;
-\draw[vBlue,line width=1.1pt,line join=round] (90:1.320) -- (18:1.095) -- (-54:1.281) -- (-126:1.275) -- (-198:1.124) -- cycle;
+\draw[vBlue,line width=1.1pt,line join=round] (90:1.359) -- (18:1.295) -- (-54:1.372) -- (-126:1.100) -- (-198:1.197) -- cycle;
 \draw[vInk,line width=0.8pt,dash pattern=on 2.5pt off 1.5pt,line join=round] (90:1.299) -- (18:1.446) -- (-54:1.500) -- (-126:1.475) -- (-198:1.252) -- cycle;
 \node[anchor=south,align=center,font=\vfS,text=vInk,inner sep=1.5pt] at (90:1.54) {ignores\\side-talk};
 \node[anchor=west,align=center,font=\vfS,text=vInk,inner sep=1.5pt] at (18:1.54) {answers\\interruptions};
@@ -51,31 +53,38 @@
 \node[anchor=east,align=center,font=\vfS,text=vInk,inner sep=1.5pt] at (-198:1.54) {resumes after\\side-talk};
 \end{scope}
 \node[anchor=south west,font=\vfB,text=vInk,inner sep=0pt] at ($(A.north east)+(0.55cm,7pt)$) {(b) Profile on five measures};
-\node[anchor=north west,inner sep=0pt,font=\vfS,text=vInk,align=left] at ($(A.south east)+(0.5cm,-0.88cm)$) {\tikz[baseline=-0.5ex]\draw[vMute,line width=0.8pt] (0,0) -- (8pt,0);\,Moshi \;\tikz[baseline=-0.5ex]\draw[vInk,line width=0.8pt,dash pattern=on 2.5pt off 1.5pt] (0,0) -- (8pt,0);\,Gemini Live + instruction\\[1pt] \tikz[baseline=-0.5ex]\draw[vBlue,line width=1.1pt] (0,0) -- (8pt,0);\,ours: mean and range of 3 runs};
-\begin{axis}[name=C,at={($(A.east)+(6.35cm,0)$)},anchor=west,axis lines=left,width=2.3cm,height=3.55cm,scale only axis,axis line style={-,vAxis,line width=0.5pt},tick style={vAxis,line width=0.5pt},tick label style={font=\vfS,text=vMute},label style={font=\vfN,text=vInk},xlabel shift=-2pt,ylabel shift=-3pt,grid=major,major grid style={vGrid,line width=0.3pt},clip=false,xmin=0,xmax=100,ymin=0.35,ymax=3.75,xtick={0,50,100},ytick={1,2,3},yticklabels={{+ context\\pairs},{457\\scripts},Moshi},ytick style={draw=none},y tick label style={font=\vfS,text=vInk,align=right},ymajorgrids=false,xlabel={event line answered (\%)},y axis line style={draw=none}]
-\node[anchor=south,font=\vfS\bfseries,text=vBlue!85!black,inner sep=1pt] at (axis cs:112.0,3.42) {A};
-\node[anchor=south,font=\vfS\bfseries,text=vOrange!85!black,inner sep=1pt] at (axis cs:125.5,3.42) {B};
-\node[anchor=south,font=\vfS\bfseries,text=vAqua!85!black,inner sep=1pt] at (axis cs:139.0,3.42) {C};
-\draw[vAxis,line width=1.4pt,line cap=round] (axis cs:72,3) -- (axis cs:91,3);
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:112.0,3) {91};
-\addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(91,3)};
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:125.5,3) {72};
-\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(72,3)};
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:139.0,3) {85};
-\addplot[only marks,mark=diamond*,mark size=2.3pt,vAqua,draw=white,line width=0.3pt] coordinates {(85,3)};
-\draw[vAxis,line width=1.4pt,line cap=round] (axis cs:39,2) -- (axis cs:55,2);
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:112.0,2) {39};
-\addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(39,2)};
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:125.5,2) {55};
-\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(55,2)};
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:139.0,2) {--};
-\draw[vAxis,line width=1.4pt,line cap=round] (axis cs:12,1) -- (axis cs:59,1);
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:112.0,1) {59};
-\addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(59,1)};
+\node[anchor=north west,inner sep=0pt,font=\vfS,text=vInk,align=left] at ($(A.south east)+(0.5cm,-0.88cm)$) {\tikz[baseline=-0.5ex]\draw[vMute,line width=0.8pt] (0,0) -- (8pt,0);\,Moshi \;\tikz[baseline=-0.5ex]\draw[vInk,line width=0.8pt,dash pattern=on 2.5pt off 1.5pt] (0,0) -- (8pt,0);\,Gemini Live + instruction\\[1pt] \tikz[baseline=-0.5ex]\draw[vBlue,line width=1.1pt] (0,0) -- (8pt,0);\,ours, with the preference stage\\[1pt] \phantom{\rule{8pt}{1pt}}\,(band: first stage, 3 runs)};
+\begin{axis}[name=C,at={($(A.east)+(6.35cm,0)$)},anchor=west,axis lines=left,width=2.3cm,height=3.55cm,scale only axis,axis line style={-,vAxis,line width=0.5pt},tick style={vAxis,line width=0.5pt},tick label style={font=\vfS,text=vMute},label style={font=\vfN,text=vInk},xlabel shift=-2pt,ylabel shift=-3pt,grid=major,major grid style={vGrid,line width=0.3pt},clip=false,xmin=0,xmax=100,ymin=0.35,ymax=4.75,xtick={0,50,100},ytick={1,2,3,4},yticklabels={{+ pairs, cues\\separated},{+ context\\pairs},{457\\scripts},Moshi},ytick style={draw=none},y tick label style={font=\vfS,text=vInk,align=right},ymajorgrids=false,xlabel={event line answered (\%)},y axis line style={draw=none}]
+\node[anchor=south,font=\vfS\bfseries,text=vBlue!85!black,inner sep=1pt] at (axis cs:112.0,4.42) {A};
+\node[anchor=south,font=\vfS\bfseries,text=vOrange!85!black,inner sep=1pt] at (axis cs:125.5,4.42) {B};
+\node[anchor=south,font=\vfS\bfseries,text=vAqua!85!black,inner sep=1pt] at (axis cs:139.0,4.42) {C};
+\draw[vAxis,line width=1.4pt,line cap=round] (axis cs:72,4) -- (axis cs:91,4);
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:112.0,4) {91};
+\addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(91,4)};
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:125.5,4) {72};
+\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(72,4)};
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:139.0,4) {85};
+\addplot[only marks,mark=diamond*,mark size=2.3pt,vAqua,draw=white,line width=0.3pt] coordinates {(85,4)};
+\draw[vAxis,line width=1.4pt,line cap=round] (axis cs:39,3) -- (axis cs:55,3);
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:112.0,3) {39};
+\addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(39,3)};
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:125.5,3) {55};
+\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(55,3)};
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:139.0,3) {--};
+\draw[vAxis,line width=1.4pt,line cap=round] (axis cs:12,2) -- (axis cs:59,2);
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:112.0,2) {59};
+\addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(59,2)};
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:125.5,2) {12};
+\addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(12,2)};
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:139.0,2) {49};
+\addplot[only marks,mark=diamond*,mark size=2.3pt,vAqua,draw=white,line width=0.3pt] coordinates {(49,2)};
+\draw[vAxis,line width=1.4pt,line cap=round] (axis cs:12,1) -- (axis cs:51,1);
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:112.0,1) {51};
+\addplot[only marks,mark=*,mark size=1.8pt,vBlue,draw=white,line width=0.3pt] coordinates {(51,1)};
 \node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:125.5,1) {12};
 \addplot[only marks,mark=square*,mark size=1.6pt,vOrange,draw=white,line width=0.3pt] coordinates {(12,1)};
-\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:139.0,1) {49};
-\addplot[only marks,mark=diamond*,mark size=2.3pt,vAqua,draw=white,line width=0.3pt] coordinates {(49,1)};
+\node[font=\vfS,text=vInk,inner sep=1pt] at (axis cs:139.0,1) {32};
+\addplot[only marks,mark=diamond*,mark size=2.3pt,vAqua,draw=white,line width=0.3pt] coordinates {(32,1)};
 \end{axis}
 \node[anchor=south west,font=\vfB,text=vInk,inner sep=0pt] at ($(C.north west)+(-1.25cm,7pt)$) {(c) Same line, different context};
 \node[anchor=north west,inner sep=0pt,font=\vfS,text=vInk,align=left] at ($(C.south west)+(-1.25cm,-0.88cm)$) {preceding line put to: A the assistant;\\[1pt] B the bystander, who answers; C who does not};

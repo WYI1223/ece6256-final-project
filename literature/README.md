@@ -97,6 +97,7 @@
 | `chen2025minmo` | MinMo, arXiv:2501.06282 | Full Duplex Predictor：单层 Transformer + softmax，约 1800 万参数，输入是 LLM 隐状态 | ✓ |
 | `wang2024freezeomni` | Freeze-Omni, arXiv:2411.00774 | LLM 末层后加分类层，按 chunk 预测三种状态 | P |
 | `yu2025salmonn` | SALMONN-omni, arXiv:2505.17060 | 模型自己决定听说切换 | ✓ |
+| `rafailov2023dpo` | Rafailov et al., *Direct Preference Optimization*, NeurIPS 2023, arXiv:2305.18290 | 用成对的偏好直接训练策略，不另训奖励模型；27 节二阶段用的损失 | 未读：协调会话 11/23 凭记忆加的条目，引用前请组员核对出处和公式 |
 
 **话轮预测与人类计时**
 

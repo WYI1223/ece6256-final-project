@@ -150,6 +150,24 @@ A = the preceding turn was put to the assistant; B = to the bystander, who answe
 
 Difference of the A − B effect: context pairs − Moshi: +27.5 [+5.0, +48.8]; context pairs − LoRA retimed + token (169 scripts): +41.2 [+8.8, +71.2]; context pairs − LoRA retimed + token, 457 scripts: +62.5 [+37.5, +87.5]; context pairs − LoRA retimed + token + no-event samples, 457 scripts: +52.5 [+25.0, +80.0]; context pairs − LoRA retimed + token + context pairs v2, 457 scripts: +7.5 [-11.2, +27.5].
 
+## Decision and execution on interruptions (scripts valid in all five event cells)
+
+p = share of interruption clips in which the token says "for me" (its peak probability within three frames of the line's end is at least 0.5 and above the other token's); e = share of those answered; e0 = share of the remaining interruption clips answered. Interruptions answered = p e + (1 - p) e0 exactly. The last columns give the same reading on side-talk: how often the token says "for me", and how often such clips are answered.
+
+| system | p | e | e0 | p e | interruptions answered | side-talk: token "for me" | side-talk answered when "for me" |
+|---|---|---|---|---|---|---|---|
+| LoRA retimed + token | 0.83 | 0.69 | 0.06 | 57 | 58 | 10% (20) | 12% |
+| LoRA retimed + token, seed 1 | 0.65 | 0.68 | 0.36 | 44 | 57 | 10% (20) | 25% |
+| LoRA retimed + token, first word weighted | 0.83 | 0.79 | 0.50 | 66 | 74 | 16% (31) | 34% |
+| LoRA retimed + token, 229 scripts | 0.83 | 0.80 | 0.61 | 66 | 76 | 8% (16) | 38% |
+| LoRA retimed + token, 457 scripts | 0.81 | 0.75 | 0.22 | 61 | 65 | 11% (20) | 30% |
+| LoRA retimed + token, 457 scripts, seed 1 | 0.87 | 0.83 | 0.42 | 72 | 78 | 11% (20) | 25% |
+| LoRA retimed + token + no-event samples, 457 scripts | 0.69 | 0.82 | 0.47 | 56 | 71 | 3% (6) | 67% |
+| LoRA retimed + token, 457 scripts, + 1000 SFT steps | 0.92 | 0.77 | 0.00 | 70 | 70 | 4% (8) | 0% |
+| LoRA retimed + token, 457 scripts, + 1000 DPO steps | 0.93 | 0.88 | 0.67 | 82 | 86 | 3% (6) | 67% |
+| LoRA retimed + token + context pairs, 457 scripts | 0.78 | 0.64 | 0.62 | 50 | 64 | 23% (33) | 20% |
+| LoRA retimed + token + context pairs v2, 457 scripts | 0.81 | 0.54 | 0.62 | 44 | 56 | 25% (42) | 30% |
+
 ## Table 2, ideal version of branch B (A = heard, B = withheld)
 
 Both branches were run and judged; a rule picks a branch per clip. The always-A row is the same judging pass as the B rows.

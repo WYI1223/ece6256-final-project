@@ -1,0 +1,32 @@
+{
+ "design": "design/dialogue_test.md section 28.2",
+ "list": "/home/hice1/wsun377/scratch/ece6256/data/synth/train_dlg_clean_v1/train_clean.jsonl",
+ "stats": {
+  "pairs": 457
+ },
+ "dpo_frames": 25,
+ "measured_minus_formula_frame": {
+  "-2": 3,
+  "-1": 288,
+  "0": 29,
+  "1": 37,
+  "2": 28,
+  "3": 21,
+  "4": 14,
+  "5": 11,
+  "6": 10,
+  "7": 8,
+  "8": 4,
+  "9": 4
+ },
+ "floor_dbfs": {
+  "median": -73.7,
+  "max": -66.6
+ },
+ "silence_before_first_answer_word_s": {
+  "median": 0.16,
+  "p90": 1.44
+ },
+ "preferred_json_updated_in_place": true,
+ "rule": "rejected = preferred up to the cut (frame of the question's end, or one frame before the first answer word if earlier), then Moshi's own quietest second before the cut tiled to the end, no words from the cut on; user channel unchanged; length unchanged; preference window from the first frame where the text streams differ (the end-of-padding marker before the first answer word)"
+}

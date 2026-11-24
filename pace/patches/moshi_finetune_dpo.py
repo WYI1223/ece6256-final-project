@@ -102,6 +102,10 @@ patch(root / "finetune" / "data" / "interleaver.py", [
      "            return Sample(codes, data.get(\"text_conditions\", None), frame_weights, text_frame_weights=text_fw, cls=cls, resume_frame=res_f,\n"
      "                          dpo_tag_frame=int(tg[\"frame\"]) if tg.get(\"frame\") is not None else -1)  # ECE 6256 DPO\n",
      "dpo_tag_frame=int(tg[\"frame\"])"),
+    # design section 28.2: the no-event pairs have no tag; their window start sits in "dpo" {"tag_frame"} of the json
+    ("                          dpo_tag_frame=int(tg[\"frame\"]) if tg.get(\"frame\") is not None else -1)  # ECE 6256 DPO\n",
+     "                          dpo_tag_frame=int(tg[\"frame\"]) if tg.get(\"frame\") is not None else int((data.get(\"dpo\") or {}).get(\"tag_frame\", -1)))  # ECE 6256 DPO (28.2: no-event pairs)\n",
+     "(data.get(\"dpo\") or {}).get(\"tag_frame\""),
 ])
 
 # 4. the DPO iterator

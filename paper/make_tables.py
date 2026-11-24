@@ -200,6 +200,34 @@ def main():
     NEW = "LoRA retimed + token + context pairs, 457 scripts"
     L += ["", "Difference of the A − B effect: " + "; ".join(f"context pairs − {k}: {fmt(boot(AD[NEW] - AD[k]), 1)}" for k in AD if k != NEW) + "."]
 
+    # ---- decision and execution (design 27.6; the token readings are exported by pace/scripts/export_tag_readings.py)
+    TR = defaultdict(dict)
+    for r in csv.DictReader(open(D / "tag_readings.csv", encoding="utf-8")):
+        me, ot = float(r["max_p_me"] or 0), float(r["max_p_other"] or 0)
+        TR[r["adapter"]][(r["arm"], r["n"])] = int(me >= 0.5 and me >= ot)   # the token says "for me"
+    TAGGED = [("LoRA retimed + token", "listen_tag"), ("LoRA retimed + token, seed 1", "listen_tag_s1"), ("LoRA retimed + token, first word weighted", "listen_tag_w1"),
+              ("LoRA retimed + token, 229 scripts", "listen_tag_n400_s0"), ("LoRA retimed + token, 457 scripts", "listen_tag_nall_s0"),
+              ("LoRA retimed + token, 457 scripts, seed 1", "listen_tag_nall_s1"), ("LoRA retimed + token + no-event samples, 457 scripts", "listen_tag_nall_clean_s0"),
+              ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "sft2_nall_s0"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "dpo_nall_s0"),
+              ("LoRA retimed + token + context pairs, 457 scripts", "ctx_nall_s0"), ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx2_nall_s0")]
+    L += ["", "## Decision and execution on interruptions (scripts valid in all five event cells)", "",
+          "p = share of interruption clips in which the token says \"for me\" (its peak probability within three frames of the line's end is at least 0.5 and above the other token's); "
+          "e = share of those answered; e0 = share of the remaining interruption clips answered. Interruptions answered = p e + (1 - p) e0 exactly. "
+          "The last columns give the same reading on side-talk: how often the token says \"for me\", and how often such clips are answered.", "",
+          "| system | p | e | e0 | p e | interruptions answered | side-talk: token \"for me\" | side-talk answered when \"for me\" |", "|---|---|---|---|---|---|---|---|"]
+    for name, ad in TAGGED:
+        sy, t = S[name], TR[ad]
+        ns = sy["ns5"]
+        me = [n for n in ns if t[("int", n)]]
+        no = [n for n in ns if not t[("int", n)]]
+        pp = len(me) / len(ns)
+        e = np.mean([sy["score"]("int", n) for n in me]) if me else float("nan")
+        e0 = np.mean([sy["score"]("int", n) for n in no]) if no else float("nan")
+        stme = [(x, n) for x in ST for n in ns if t[(x, n)]]
+        est = np.mean([sy["score"](x, n) for x, n in stme]) if stme else float("nan")
+        obs = np.mean([sy["score"]("int", n) for n in ns])
+        L.append(f"| {name} | {pp:.2f} | {e:.2f} | {e0:.2f} | {100 * pp * e:.0f} | {100 * obs:.0f} | {100 * len(stme) / (4 * len(ns)):.0f}% ({len(stme)}) | {100 * est:.0f}% |")
+
     # ---- gate (Table 2) and written tag (Table 3): branch composition
     BASE = {"int": "int", "st_unrelated": "st_unrelated", "st_related": "st_related", "st_unrelated+r_far": "st_unrelated", "st_related+r_far": "st_related"}
     probe = {(r["arm"], r["n"]): float(r["score"]) for r in csv.DictReader(open(D / "probe_v1/probe_scores_test_refit.csv", encoding="utf-8"))}

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Derive milestone.tex (4 pages) from draft.tex: the introduction, the background and the test description are taken
-from the draft; the rest is written here.  python -I paper/make_milestone.py"""
+from the draft; the rest is written here.  python -I paper/make_milestone.py
+
+FROZEN (2026-11-23): the milestone was submitted on 2026-11-21. This script was written against draft v4 (commit f7412d6);
+draft.tex has since been restructured (v5) and no longer contains the markers this script cuts at, so it will not run
+against the current draft. milestone.tex and milestone.pdf in the repository are the last output."""
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
