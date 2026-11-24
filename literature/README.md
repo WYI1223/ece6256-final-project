@@ -211,6 +211,31 @@
 
 FDB 各版本：v1 `lin2025fdb`（arXiv:2503.04721，ASRU 2025），v1.5 `lin2025fdb15`（arXiv:2507.23159，在 `proposal.bib`），v2 `lin2025fdb2`（arXiv:2510.07838，ACL 2026），v3 `lin2026fdb3`（arXiv:2604.04847）。四条都是 ✓。
 
+## 9b. 稿子 v5 的引用按原文核对（11/23）
+
+稿子 `paper/draft.tex` v5 引用的 35 个键里，P 或没有核对等级的 17 个逐句对照原文（arXiv HTML 正文、ACL Anthology、官方页面）。“稿子的说法”指 v5 里引这个键的句子。
+
+| key | 稿子的说法 | 原文怎么说（读了哪里） | 结论 |
+|---|---|---|---|
+| `lin2025fdb15` | 开源全双工模型会把对别人说的话当成自己的话轮；有 talking-to-others 条件 | 表 2 talking_other：Respond 为 Freeze-Omni 0.58、Moshi 0.20（Unknown 0.59）、GPT-4o 0.91、Gemini 0.00、Sonic 0.10；§2.2.3 这类语句做了远场处理（−8 dB、4 kHz 以上 −5 dB、两次反射），100 条；§3 Freeze-Omni 被描述为带分类头的级联系统。ICASSP 2026（arXiv comments） | 条件存在 ✓；“开源模型会这样”对 Freeze-Omni 成立，对 Moshi 弱（多数是 Unknown），最严重的是商用的 GPT-4o。建议写具体数字 |
+| `wang2026humdial` | 同上；有 talking-to-others 条件 | §3.1 Rejection 下有 “Speech Directed at Others”（用户暂时对别人说话，模型应忽略）；表 2 只给 Rejection 四个子场景合并的分数：Moshi 22.8、Freeze-Omni 50.2、Gemini-2.5 36.5（读 §3–5） | 条件存在 ✓；分数是合并的，不能单独说明“对别人说”这一项 |
+| `xiong2026msibench` | 开源全双工模型会这样 | 摘要和 §5：模型“often respond when no one has addressed them”；premature response rate 开源配置全部 ≥ 66.1%（Qwen2-Audio 5.7% 是因为几乎不说话）。但被测的开源模型是 Qwen3-Omni、Gemma 4、MiMo-Audio、Qwen2.5-Omni 等，不是全双工模型；premature 探针是“还没被问就回答” | ✗ “full-duplex” 不准：应写成“语音助手 / 开放权重的音频模型” |
+| `lu2026survey` | 综述把“不是对系统说的话”列为空白单元 | §5.5 的单元是 Third-Party / Noise (T3, I7, R5)，定义为需要说话人条件 VAD 或说话人区分；附录覆盖表：只有 FireRedChat 用 pVAD 声称覆盖（读 §5、§6 表 4、附录表 1） | ✗ 不准：它的单元按“别的说话人 / 噪声”定义，不包括用户自己转头对别人说。可以反过来用：综述把这类输入归为说话人区分问题，正好说明同声情形没有被单列 |
+| `ding2019pvad` | 个性化 VAD 按“谁在说”门控 | 摘要：以目标说话人嵌入或说话人验证分数为条件，逐帧输出非语音 / 目标说话人 / 非目标说话人；会议是 Speaker Odyssey 2020（arXiv comments） | ✓；bib 可补会议 |
+| `chen2025fireredchat` | 同上 | 摘要：控制器集成流式 pVAD，压掉噪声和非主说话人的误打断，只让主说话人打断 | ✓ |
+| `zhong2026iraf` | 同上（“或说话人验证模型”） | 摘要和 §1：用目标说话人嵌入和用户音频嵌入逐帧预测一个可靠度门控，缩放用户表示 | 基本 ✓；它不是说话人验证模型，是“以目标说话人嵌入为条件的门控” |
+| `defossez2024moshi` | 每 80 ms 一帧，预测文本词元和自己通道的音频词元，同时接收用户音频 | Mimi 12.5 Hz、帧长 80 ms；Inner Monologue 预测时间对齐的文本词元作为音频词元的前缀；自己和用户分成并行流（摘要、§3） | ✓（“开放微调代码”出自 moshi-finetune 仓库，不是论文） |
+| `roy2026personaplex` | 在同一架构上加文本提示和声音提示 | §3.1：沿用 Moshi 架构（用户音频、智能体文本、智能体音频三路输入），Hybrid System Prompt = 文本角色描述 + 语音样本 | ✓ |
+| `wang2024freezeomni` | 显式的对话状态预测器 | §1：用“chunk-wise state prediction”判断用户是否打断 | ✓ |
+| `chen2025minmo` | 同上 | 本库 ✓（Full Duplex Predictor） | 未重读 |
+| `ohashi2026alignment` | 为交互行为做过微调 | 摘要：对停顿、话轮、附和、用户打断四个轴做 RL（GRPO） | ✓ |
+| `tang2026instructfd` | 以 system prompt 给出的话轮指令很难遵循 | 表 3 IAS：最好 Gemini 64.4%，PersonaPlex 47.0%，Moshi 21.1%；附录 A.8：Moshi 的指令通过 `text_prompt` 参数传入，Gemini 通过 LiveConnectConfig 的 system instructions | ✓ |
+| `peng2026floor` | 开口时只对表层触发起反应 | 摘要：五个模型家族里，被点名和沉默远比错误事实、危险更能触发开口；接话后纠正错误事实的比例 .14–.15，警告危险 .04–.07 | ✓（“surface triggers”是我们的概括，原文说 being addressed and silence） |
+| `google2026gemini38live` | 我们要靠近的参照系统 | 官方模型页存在（ai.google.dev 跳转到 aistudio.google.com/docs/models/gemini-3.8-live，标题一致）；页面正文是脚本渲染，没抓到内容 | 只核对了存在 |
+| `lee2025behaviorsd` | 声音取自 Behavior-SD 的合成说话人 | ACL Anthology：NAACL 2025 Long, pp. 9574–9593；数据由 LLM 合成、语音合成得到；“52 个 TTS 声音”是我们自己的统计 | ✓（书目和摘要） |
+| `panayotov2015librispeech` | dev-clean 朗读者 | 未重读（标准数据集） | — |
+| `resemble2025chatterbox` | 用 Chatterbox 克隆声音合成 | README 11/17 读过（§DuplexGen 后的 Chatterbox 段） | ✓ |
+
 ## 10. 待核对与没查到
 
 - `siegert2021admitting`：出版社页面 403，只有 Crossref 书目，摘要内容来自搜索摘要。引用前读全文。
