@@ -1,0 +1,70 @@
+#!/bin/bash
+# Design 30.3 / 30.5, the policy-gradient branch: R rounds of { sample K rollouts per prefix with the current adapter -> score -> group
+# advantages -> a few training steps of advantage-weighted likelihood with the scripted sources as the SFT anchor -> new adapter }.
+# Runs on the ICE login node under nohup (the GPU work is sbatch --wait jobs; scoring and sample building are CPU steps here):
+#   cd $W/logs && nohup bash $W/pace/slurm/pg_rounds.sh > pg_rounds_<tag>.log 2>&1 &
+# env: TAG (run name, default pg_v1), START (<ckpt>/consolidated of round 0, default the nall s0 adapter), ROUNDS (8), N (64 prefixes per
+#      class per round), K (4), STEPS (40 training steps per round), LR (2e-6), ADV (std | mean), PG_W (1.0), PG_AUDIO_W (1.0), PG_KL (0.0),
+#      ANCHOR_W (1: weight of each scripted source against each rollout source), NODE (atl1-1-03-011-23-0), SEED (4242), DRY (1 = print only)
+# Every round r writes runs/<TAG>/r<r>/{rollouts,samples} and the adapter runs/lora_dlg_<TAG>_r<r>_s0_<job>; a round with no group
+# signal in any class stops the loop. Reading rules: design 30.5 (the coordinator's).
+set -u
+W=${W:-$HOME/scratch/ece6256}; cd $W/logs || exit 1
+TAG=${TAG:-pg_v1}; START=${START:-$W/runs/lora_dlg_listen_tag_nall_s0_7209023/checkpoints/checkpoint_002000/consolidated}
+ROUNDS=${ROUNDS:-8}; N=${N:-64}; K=${K:-4}; STEPS=${STEPS:-40}; LR=${LR:-2e-6}; ADV=${ADV:-std}
+PG_W=${PG_W:-1.0}; PG_AUDIO_W=${PG_AUDIO_W:-1.0}; PG_KL=${PG_KL:-0.0}; ANCHOR_W=${ANCHOR_W:-1}; NODE=${NODE:-atl1-1-03-011-23-0}; SEED=${SEED:-4242}; DRY=${DRY:-0}
+D=$W/data/synth; R0=$W/runs/$TAG; mkdir -p $R0
+LISTS_INT=$W/configs/v2_nall_int.jsonl; LISTS_ST=$W/configs/v2_nall_st.jsonl; LISTS_NOANS=$D/train_dlg_dpo2_v1/train_dpo_noans.jsonl
+ANCHOR="$LISTS_INT:$ANCHOR_W,$LISTS_ST:$ANCHOR_W,$D/train_dlg_clean_v1/train_clean.jsonl:$ANCHOR_W"
+COMMON="PAIRS=false FW_OUT=0.1 TAG=1 TAG_IDS=1019,850 TAG_W=5"
+rule() { case $1 in int) echo "(tag_label == 'me') + (words_window > 0)";; st) echo "(tag_label == 'other') + (new_stretch_status == 'new')";; noans) echo "(words_window > 0)";; esac; }
+log() { echo "$(date +%F_%T) [$TAG] $*"; }
+source $W/envs/moshi-ft/bin/activate; export HF_HOME=$W/hf HF_HUB_OFFLINE=1 XDG_CACHE_HOME=$W/.cache PYTHONIOENCODING=utf-8
+ADAPTER=$START
+log "start: adapter $ADAPTER, $ROUNDS rounds, $N prefixes x K=$K per class, $STEPS steps, lr $LR, adv $ADV, PG_W $PG_W audio $PG_AUDIO_W KL $PG_KL, anchor weight $ANCHOR_W"
+for r in $(seq 0 $((ROUNDS - 1))); do
+  RD=$R0/r$r; mkdir -p $RD/lists $RD/rollouts
+  # 1. prefixes of this round (a fresh draw per round and class)
+  for c in int st noans; do
+    case $c in int) L=$LISTS_INT;; st) L=$LISTS_ST;; noans) L=$LISTS_NOANS;; esac
+    python3 -c "
+import json, random, sys
+rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+rng = random.Random(int(sys.argv[3]) + int(sys.argv[4])); sel = rng.sample(rows, min(int(sys.argv[2]), len(rows)))
+open(sys.argv[5], 'w').write(''.join(json.dumps(x) + '\n' for x in sel))" $L $N $SEED $r $RD/lists/dpo_probe_$c.jsonl
+  done
+  # 2. sampling (one job, three classes)
+  [ -f "$ADAPTER/lora.safetensors" ] || { log "no adapter at $ADAPTER; stopping"; exit 1; }
+  log "round $r: sampling with $ADAPTER"
+  [ "$DRY" = 1 ] && { log "DRY: would sbatch rollout_sample.sbatch"; continue; }
+  JS=$(LORA=$ADAPTER TAG=${TAG}_r$r CLASSES="int st noans" LISTS_DIR=$RD/lists LIMIT=0 K=$K OUT=$RD/rollouts SCORE=1 SEED=$((SEED + 1000 * r)) \
+    sbatch --parsable --wait -p coe-gpu -w $NODE -t 01:30:00 $W/pace/slurm/rollout_sample.sbatch) || { log "sampling job failed ($JS)"; exit 2; }
+  echo "$(date +%F) $JS pg_rounds $TAG round $r: sampling $N x K=$K per class with $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt
+  [ -s $RD/rollouts/scores.csv ] || { log "no scores after sampling job $JS; stopping"; exit 2; }
+  # 3. advantage-weighted samples
+  TRAIN="$ANCHOR"; USED=0
+  for c in int st noans; do
+    python -I $W/pace/scripts/rollout_pg_samples.py --scores $RD/rollouts/scores.csv --roots $RD/rollouts/$c --cls $c --reward "$(rule $c)" --dst $RD/samples --adv $ADV > $RD/samples_$c.log 2>&1 || { log "pg samples $c failed"; exit 3; }
+    n=$(wc -l < $RD/samples/train_pg_$c.jsonl); log "round $r $c: $n weighted samples; $(python3 -c "import json;s=json.load(open('$RD/samples/pg_${c}_summary.json'));print(s['stats'], s['reward_distribution'])")"
+    [ "$n" -gt 0 ] && { TRAIN="$RD/samples/train_pg_$c.jsonl:1,$TRAIN"; USED=$((USED + n)); }
+  done
+  [ "$USED" -gt 0 ] || { log "round $r: no group signal in any class; stopping"; exit 0; }
+  # 4. a few training steps from the current adapter
+  NAME=lora_dlg_${TAG}_r$r
+  JT=$(env $COMMON PG=1 PG_W=$PG_W PG_AUDIO_W=$PG_AUDIO_W PG_KL=$PG_KL SEED=0 NAME=$NAME INIT_LORA=$ADAPTER/lora.safetensors TRAIN=$TRAIN STEPS=$STEPS CKPT_FREQ=$STEPS LR=$LR \
+    sbatch --parsable --wait -p coe-gpu -w $NODE -c 8 -t 00:45:00 $W/pace/slurm/lora_dialogue.sbatch) || { log "training job failed ($JT)"; exit 4; }
+  echo "$(date +%F) $JT pg_rounds $TAG round $r: $STEPS PG steps on $USED weighted samples + anchor from $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt
+  NEW=$(ls -d $W/runs/${NAME}_s0_$JT/checkpoints/checkpoint_*/consolidated 2>/dev/null | tail -1)
+  [ -f "$NEW/lora.safetensors" ] || { log "no adapter written by $JT; stopping"; exit 4; }
+  python3 - $W/runs/${NAME}_s0_$JT/metrics.train.jsonl <<'PY'
+import json, sys, statistics
+rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+for k in ("loss", "pg_loss", "pg_text_lp", "pg_audio_lp", "pg_kl", "pg_adv_abs", "pg_samples", "tag_p_correct"):
+    v = [r[k] for r in rows if k in r and r[k] == r[k]]
+    if v: print(f"   {k}: first {v[0]:.4f} last {v[-1]:.4f} mean {statistics.mean(v):.4f}")
+PY
+  ADAPTER=$NEW
+  log "round $r done: adapter $ADAPTER"
+done
+log "all rounds done; final adapter $ADAPTER (evaluate with moshi_dialogue.sbatch LORA=$ADAPTER)"
+echo "$ADAPTER" > $R0/final_adapter.txt
