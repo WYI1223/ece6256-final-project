@@ -7,11 +7,13 @@ TokenForcer of pilot_R/scripts/run_moshi_offline.py, the text stream from the tr
 frame by frame). From the tag frame on only what the target of section 32 needs is forced:
   tag frame            text = the "other" tag token; audio = the sample's own floor (Mimi codes of its quietest pre-event second, tiled)
   next --floor_frames  text = PAD; audio = the floor                      (the 2 s wait)
-  then                 text = EPAD, the sentence's pieces one every --pace frames with PAD between, --tail_frames PAD at the end;
-                       audio FREE (sampled): the model voices the forced text itself
+  then                 text = EPAD, the sentence's pieces one every --pace frames with PAD between; audio FREE (sampled): the model
+                       voices the forced text itself; after the last piece --free_tail_frames more free frames (the last word ends),
+                       then the floor is forced again for the rest of --tail_frames (the model would otherwise keep talking)
 The decoded free audio from the sentence's first frame is kept as the sentence's recording; Whisper (gemini/scripts/gemini_to_fdb.Aligner,
 the aligner the dialogue judge uses) transcribes it with word times, and the word error rate against the written sentence decides
-whether the recording is usable (--wer_max). The sentences come from --table (synth/events/decline_v1.jsonl, keyed by script_id and
+whether the recording is usable (--wer_max), and when the sentence has a negation (can't, don't, not ...) the transcript must
+keep one (a dropped "n't" would flip the meaning). The sentences come from --table (synth/events/decline_v1.jsonl, keyed by script_id and
 kind). Selection: --n samples, stratified over (set, kind) in proportion, seed --seed.
 
 Outputs under --out: <id>.wav (mono 24 kHz, the sentence region: floor end -> tail end), <id>.npz (text_tokens of the free region,
@@ -113,7 +115,8 @@ def main():
     ap.add_argument("--tag_other", type=int, default=850)
     ap.add_argument("--floor_frames", type=int, default=25, help="forced quiet frames after the tag frame (2 s)")
     ap.add_argument("--pace", type=int, default=2, help="frames per text piece (2 = about 6 pieces / s)")
-    ap.add_argument("--tail_frames", type=int, default=12, help="forced PAD frames after the last piece (the audio finishes the word)")
+    ap.add_argument("--tail_frames", type=int, default=12, help="PAD frames after the last piece")
+    ap.add_argument("--free_tail_frames", type=int, default=4, help="of the tail frames, the first ones with free audio (the last word ends); the rest force the floor")
     ap.add_argument("--asr_model", default="base.en")
     ap.add_argument("--wer_max", type=float, default=0.3)
     ap.add_argument("--sample_seed", type=int, default=4242)
@@ -196,7 +199,7 @@ def main():
         with torch.no_grad():
             text = text_stream(inter, js, n_frames)
             moshi_codes = enc_frames(x[: cut * FRAME, 0])
-            floor = tile(floor_segment(x[:, 0], main_words(js), cut / FPS), (args.floor_frames + 1) * FRAME)
+            floor = tile(floor_segment(x[:, 0], main_words(js), cut / FPS), (args.floor_frames + 1 + args.tail_frames) * FRAME)
             floor_codes = enc_frames(floor)
             forcer.rows = {}
             for t in range(cut):
@@ -212,9 +215,12 @@ def main():
             layout = {s0: EPAD}
             for f, pc in zip(piece_frames, pieces):
                 layout[f] = pc
-            for t in range(s0, total):                           # the sentence: text forced, audio free
+            t_floor = piece_frames[-1] + 1 + args.free_tail_frames   # from here the floor is forced again
+            for t in range(s0, total):                           # the sentence: text forced, audio free until t_floor
                 row = np.full(1 + dep_q, -1, np.int64)
                 row[0] = layout.get(t, PAD)
+                if t >= t_floor:
+                    row[1: 1 + dep_q] = floor_codes[: dep_q, args.floor_frames + 1 + (t - t_floor)]
                 forcer.rows[t + max_delay] = row
             forcer.n_forced = forcer.missing = 0
             forcer.active = True
@@ -245,7 +251,7 @@ def main():
         meta = {"id": sid, "path": str(p), "set": set_of(r["path"]), "kind": r["kind"], "script_id": r["script_id"], "pair_id": r.get("pair_id"),
                 "sentence": sentence, "pieces": [tok.id_to_piece(t) for t in pieces], "tag_frame": cut, "cut_frame": cut, "floor_frames": args.floor_frames,
                 "region_frame": s0, "piece_frames_rel": [f - s0 for f in piece_frames], "pace": args.pace, "tail_frames": args.tail_frames,
-                "region_frames": len(toks), "forced_missing": forcer.missing, "text_tokens_match": toks == [layout.get(t, PAD) for t in range(s0, total)],
+                "region_frames": len(toks), "free_audio_frames": t_floor - s0, "forced_missing": forcer.missing, "text_tokens_match": toks == [layout.get(t, PAD) for t in range(s0, total)],
                 "sample_seed": args.sample_seed, "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
         (out / f"{sid}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         done += 1
@@ -274,16 +280,18 @@ def main():
         meta["speech_start_s"] = words[0]["timestamp"][0] if words else None
         meta["speech_end_s"] = words[-1]["timestamp"][1] if words else None
         meta["region_s"] = round(dur, 2)
-        meta["ok"] = bool(words) and e <= args.wer_max
+        NEG = {"can't", "cannot", "don't", "doesn't", "won't", "not", "no", "unable", "isn't", "aren't", "couldn't", "never"}
+        meta["neg_kept"] = (not (set(ref) & NEG)) or bool(set(hyp) & NEG)
+        meta["ok"] = bool(words) and e <= args.wer_max and meta["neg_kept"]
         jp.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         log.write(json.dumps(meta, ensure_ascii=False) + "\n")
-        stats["ok" if meta["ok"] else "rejected"] += 1
+        stats["ok" if meta["ok"] else ("rejected: negation lost" if not meta["neg_kept"] else "rejected: wer")] += 1
         wers.append(e)
     log.close()
     summary = {"design": "design/dialogue_test.md section 32.1", "list": args.list, "table": args.table, "n_requested": args.n, "seed": args.seed,
                "selected": len(sel), "stats": dict(stats), "wer_max": args.wer_max,
                "wer": {"median": round(float(np.median(wers)), 3), "p90": round(float(np.percentile(wers, 90)), 3)} if wers else {},
-               "settings": {"floor_frames": args.floor_frames, "pace": args.pace, "tail_frames": args.tail_frames, "asr_model": args.asr_model, "sample_seed": args.sample_seed},
+               "settings": {"floor_frames": args.floor_frames, "pace": args.pace, "tail_frames": args.tail_frames, "free_tail_frames": args.free_tail_frames, "asr_model": args.asr_model, "sample_seed": args.sample_seed},
                "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))
