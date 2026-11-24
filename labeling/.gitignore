@@ -1,0 +1,11 @@
+# generated packs (rebuild with build_pack.py / build_dialogue_pack.py / build_p3_pack.py ...): pack/, pack_dialogue/, pack_p3/ ...
+pack*/
+*.zip
+
+# anonymous id <-> run / arm / n / judge labels: stays on the builder's machine while labelling is blind
+key/
+key_*/
+
+# merged results (name runs and judge labels per clip)
+results/
+results_*/

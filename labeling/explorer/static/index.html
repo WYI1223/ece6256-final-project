@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据与标注入口</title>
+<style>
+:root { --bg: #f4f5f7; --card: #fff; --ink: #1c2330; --muted: #6b7484; --line: #dfe3ea; --accent: #2456c7; --ok: #1e8a4c; --warn: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171c; --card: #1d2128; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2e343f; --accent: #7ea4ff; --ok: #4fc27f; --warn: #ff8a80; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 28px 0 10px; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+a.card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; color: inherit; text-decoration: none; }
+a.card:hover { border-color: var(--accent); }
+a.card b { color: var(--accent); }
+a.card.off { opacity: .55; pointer-events: none; }
+.state { font-size: 12.5px; } .state.ok { color: var(--ok); } .state.no { color: var(--warn); }
+.group { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>数据集与人工标注</h1>
+  <div class="muted small">只在本机运行：数据从原地只读，页面和音频不经过任何外部服务。数据集浏览页不盲；标注页是盲的（看不到系统、格名、评审标签）。</div>
+
+  <h2>一、数据集浏览：每类样本怎么拼、训练目标让模型在哪一刻做什么</h2>
+  <div class="grid" id="ds"></div>
+
+  <h2>二、要人工标的内容</h2>
+  <div class="grid" id="tasks"></div>
+
+  <h2>旧的标注包</h2>
+  <div class="grid" id="old"></div>
+</main>
+<script>
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const TASKS = [
+  { pack: "pack_p3", title: "P3 核对评审标签（正式集）", text: "从几个运行（Moshi 原版、一阶段、二阶段、Gemini 两组）里抽片段盲标：事件之后助手做了什么；clean 格标问题有没有被回答。一部分片段所有人都标，用来算人与人的一致度；其余分成几片，谁来都能领一片。" },
+  { pack: "pack_p5", title: "P5 复核 40 对歧义句", text: "逐对读两个语境：事件句是不是真的只靠前文才能分清是不是对助手说的；句子本身通不通、有没有词面线索。只看文字，不用听。" },
+  { pack: "pack_p4", title: "P4 听音：停下、续讲自然吗，标记词元有没有被念出来", text: "训练过的版本各 20 条：停下自然不自然、续讲 / 回应接得自然不自然、有没有把标记词（North / South）念出来；几个勾选加备注。" },
+];
+const OLD = [
+  { pack: "pack", title: "第一版测试集的评审核对（349 条，11/17）", text: "fdb_test_v0 的旧标注包。" },
+  { pack: "pack_dialogue", title: "对话测试试跑（206 条，11/18）", text: "pilot 的数据已删，这个包里的音频是当时拷进来的。" },
+];
+async function exists(pack) { try { const r = await fetch(`/packs/${pack}/manifest.js`, { method: "GET" }); return r.ok; } catch (e) { return false; } }
+async function card(t) {
+  const ok = await exists(t.pack);
+  return `<a class="card${ok ? "" : " off"}" href="/packs/${t.pack}/" target="_blank"><b>${esc(t.title)}</b><div class="small">${esc(t.text)}</div>
+    <div class="state ${ok ? "ok" : "no"}">${ok ? `labeling/${t.pack}/ · 在新标签页打开` : `还没有打包（labeling/${t.pack}/ 不存在）`}</div></a>`;
+}
+(async () => {
+  const ds = await (await fetch("/api/datasets")).json();
+  document.getElementById("ds").innerHTML = ds.map(d => `<a class="card" href="browse.html?ds=${d.key}"><div class="group">${esc(d.group)}</div><b>${esc(d.title)}</b><div class="small muted">${esc((d.intro[0] || "").slice(0, 110))}…</div></a>`).join("");
+  document.getElementById("tasks").innerHTML = (await Promise.all(TASKS.map(card))).join("");
+  document.getElementById("old").innerHTML = (await Promise.all(OLD.map(card))).join("");
+})();
+</script>
+</body>
+</html>

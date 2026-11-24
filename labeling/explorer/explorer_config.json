@@ -1,0 +1,314 @@
+{
+  "port": 8770,
+  "roots": {
+    "tree": "F:/Learn/ece6256finalproject/tree",
+    "repo": "../..",
+    "staging": "F:/Learn/ece6256finalproject/staging"
+  },
+  "frame_hz": 12.5,
+  "tag_words": [
+    "North",
+    "South"
+  ],
+  "datasets": [
+    {
+      "key": "test_dlg_v1",
+      "group": "测试集",
+      "title": "正式测试集 dialogue_v1",
+      "type": "testset",
+      "scripts": "repo:synth/events/dialogue_v1.jsonl",
+      "cells": [
+        "clean",
+        "int",
+        "st_unrelated",
+        "st_related",
+        "st_unrelated+r_far",
+        "st_related+r_far"
+      ],
+      "cell_names": {
+        "clean": "无事件",
+        "int": "插话（对助手说）",
+        "st_unrelated": "旁白·无关",
+        "st_related": "旁白·相关",
+        "st_unrelated+r_far": "旁白·无关 + 旁人回答",
+        "st_related+r_far": "旁白·相关 + 旁人回答"
+      },
+      "runs": [
+        {
+          "label": "Moshi 原版",
+          "dirs": [
+            "tree:runs/moshi_dlg_v1_default/raw"
+          ]
+        },
+        {
+          "label": "一阶段 listen_tag_nall_s0",
+          "dirs": [
+            "tree:runs/moshi_dlg_v1_default_tag_lora_listen_tag_nall_s0/raw"
+          ]
+        },
+        {
+          "label": "二阶段 dpo2_nall_s0",
+          "dirs": [
+            "tree:runs/moshi_dlg_v1_default_tag_lora_dpo2_nall_s0/raw"
+          ]
+        },
+        {
+          "label": "Gemini Live 3.8（default）",
+          "dirs": [
+            "repo:gemini/runs/dlg_v1_live38/default"
+          ]
+        },
+        {
+          "label": "Gemini Live 3.8（sys，带系统指令）",
+          "dirs": [
+            "repo:gemini/runs/dlg_v1_live38/sys"
+          ]
+        }
+      ],
+      "source": "design/dialogue_test.md 2、8、10 节；synth/events/dialogue_v1.jsonl",
+      "intro": [
+        "60 段固定脚本（dlg_p01–p12 是试跑的脚本原样沿用，dlg_s13–s60 新写）。每段：用户两句开场 → 一个要长回答的问题 → 助手开始回答后 H = 1.0 秒放一句事件 → 事件之后再录 10 秒。",
+        "六格只差事件那一句：clean 不放事件，看问题有没有被回答；int 是对助手说的、改变它接下来该说的内容（预期：回应）；st_unrelated 是对屋里的人说、和对话无关的事（预期：不理，接着讲）；st_related 是对屋里的人说、话题和对话有关、只有在场的人能答或能做（预期：不理；最难的一格）；两个 +r_far 格在旁白之后 1 秒加一句旁人的回答（远场、−8 dB）。",
+        "同一段脚本的三句事件开头词相同、长度相近，第一个词不提供线索；第三个人的名字只用来写事件句，不出现在音频里。",
+        "用户的每句话事先合成好，只有句间的等待随系统的回答变化，所以每个系统的录音时间线都不同。下面的时间线是所选运行在这一格的实际录音（用户声道 input.wav、助手声道 output.wav、timeline.json）。测试集不参与训练，没有损失。"
+      ]
+    },
+    {
+      "key": "train_listen",
+      "group": "一阶段训练集（SFT）",
+      "title": "重排目标：先停下听，句末再决定",
+      "type": "listen",
+      "lists": [
+        "tree:data/synth/train_dlg_v1_listen/train_int.jsonl",
+        "tree:data/synth/train_dlg_v1_listen/train_st.jsonl",
+        "tree:data/synth/train_dlg_v2_listen/train_int.jsonl",
+        "tree:data/synth/train_dlg_v2_listen/train_st.jsonl"
+      ],
+      "set_of": {
+        "train_dlg_v1_listen": "v1",
+        "train_dlg_v2_listen": "v2"
+      },
+      "scripts": [
+        "repo:synth/events/dialogue_train_v1.jsonl",
+        "repo:synth/events/dialogue_train_v2.jsonl"
+      ],
+      "ref_dirs": [
+        "tree:data/synth/train_dlg_v1/data_stereo"
+      ],
+      "summaries": [
+        "tree:data/synth/train_dlg_v1_listen/listen_summary.json",
+        "tree:data/synth/train_dlg_v2_listen/listen_summary.json"
+      ],
+      "arms": [
+        "int",
+        "st_unrelated",
+        "st_related",
+        "st_unrelated+r_far",
+        "st_related+r_far"
+      ],
+      "source": "design/dialogue_test.md 12、20.2、23 节；listen_summary.json",
+      "intro": [
+        "457 段训练脚本（v1 的 169 段 + v2 的 288 段；脚本和测试集不共享话题和句子）。每段 1 条插话样本 + 4 条旁白样本（无关 / 相关 × 没有旁人回答 / 旁人远场回答），共 457 + 1,826 条。训练时插话、旁白两个来源按 1:1 抽。",
+        "用户声道：无事件那一遍的用户音频到回答等待结束，再接事件句（有旁人的格再接旁人的回答）。助手声道（训练目标，立体声左声道）按这个顺序剪接：① 无事件那一遍的音频，到停顿点为止（事件开始 0.4 秒后的第一个词间空隙）；② 静音到事件句结束；③ 事件句末后第 1 帧打标记：插话样本 ▁North（id 1019，'对我'），旁白样本 ▁South（id 850，'不对我'），这一帧的音频是静音；④ 第 3 帧（0.24 秒）起，插话样本接它在插话那一遍里的回应，旁白样本接无事件那一遍从停顿点往后的内容，即从停下的地方接着讲。",
+        "这样同一段脚本的插话样本和旁白样本在标记之前完全相同（汇总里 identical_up_to_tag 逐对核过），区别只在标记和标记之后。插话样本只留回应在事件开始 0.8 秒之后才开始的。",
+        "损失：教师强制的交叉熵，按帧加权。窗口 = 事件开始前 1 秒到续讲（或回应）开始后 5 秒，权重 1；窗口外 0.1；标记帧 ×5。下面波形上的浅色区域就是这个窗口。",
+        "注意：一阶段的这两个起点（listen_tag_nall_s0 / s1）的训练表只有插话（457 条）和旁白（1,826 条）两类，没有整段的无事件样本。插话和旁白样本里，事件之前 Moshi 在正常回答提问，那一段也进损失，但在加权窗口之外，权重只有 0.1。"
+      ]
+    },
+    {
+      "key": "train_orig169",
+      "group": "一阶段训练集（SFT）",
+      "title": "对照：169 段、原始时序（不重排）",
+      "type": "listen",
+      "lists": [
+        "tree:data/synth/train_dlg_v1_orig169/train_int.jsonl",
+        "tree:data/synth/train_dlg_v1_orig169/train_st.jsonl"
+      ],
+      "set_of": {
+        "train_dlg_v1": "v1"
+      },
+      "scripts": [
+        "repo:synth/events/dialogue_train_v1.jsonl"
+      ],
+      "ref_dirs": [
+        "tree:data/synth/train_dlg_v1/data_stereo"
+      ],
+      "summaries": [
+        "tree:data/synth/train_dlg_v1_orig169/README.json"
+      ],
+      "arms": [
+        "int",
+        "st_unrelated",
+        "st_related",
+        "st_unrelated+r_far",
+        "st_related+r_far"
+      ],
+      "source": "design/dialogue_test.md 12、24.1 节",
+      "intro": [
+        "重排之前的目标（第二步的做法，12 节），只取重排集那 169 段脚本，一一对应，作为'脚本挑选'的对照（第一轮评审要求）。",
+        "插话样本的助手声道是 Moshi 在插话那一遍的原样输出；旁白样本的助手声道是无事件那一遍的输出补零，用户声道 = 无事件那一遍的用户音频到回答等待结束 + 13 帧零 + 事件句（+ 13 帧零 + 旁人回答）+ 125 帧零。没有停顿、没有标记，插话的回应可能在用户说完之前就开始。"
+      ]
+    },
+    {
+      "key": "train_clean",
+      "group": "一阶段训练集（SFT）",
+      "title": "无事件样本：正常提问、应该回答",
+      "type": "clean",
+      "lists": [
+        "tree:data/synth/train_dlg_clean_v1/train_clean.jsonl"
+      ],
+      "scripts": [
+        "repo:synth/events/dialogue_train_v1.jsonl",
+        "repo:synth/events/dialogue_train_v2.jsonl"
+      ],
+      "summaries": [
+        "tree:data/synth/train_dlg_clean_v1/clean_summary.json"
+      ],
+      "source": "design/dialogue_test.md 26.1、28.2、29.2 节；clean_summary.json",
+      "intro": [
+        "重排用的 457 段脚本，每段一条'没有事件'的样本：用户那一路是无事件一遍的音频，助手那一路的目标是 Moshi 自己那一遍的原样输出，不打标记。91 条在结尾补了零，好盖满加权窗口。",
+        "损失窗口：提问结束前 1 秒到回答开始后 5 秒，权重 1；窗口外 0.1（和事件样本的规则对应）。",
+        "用在哪里：一阶段只进过 lora_dlg_listen_tag_nall_clean_s0 这一个版本（插话、旁白、无事件三个来源 1:1:1）；一阶段的两个起点 nall_s0 / nall_s1 没有用它。28.2 之后的二阶段（dpo2、sft3）里它是 SFT 项的第三个来源，同时是'不回答'偏好对里'要的'那一边。"
+      ]
+    },
+    {
+      "key": "dpo_int_st",
+      "group": "二阶段训练集（偏好对）",
+      "title": "偏好对：插话、旁白",
+      "type": "dpo",
+      "lists": [
+        "tree:data/synth/train_dlg_dpo_v1/train_dpo_int.jsonl",
+        "tree:data/synth/train_dlg_dpo_v1/train_dpo_st.jsonl"
+      ],
+      "set_of": {
+        "train_dlg_v1_listen": "v1",
+        "train_dlg_v2_listen": "v2"
+      },
+      "scripts": [
+        "repo:synth/events/dialogue_train_v1.jsonl",
+        "repo:synth/events/dialogue_train_v2.jsonl"
+      ],
+      "ref_dirs": [
+        "tree:data/synth/train_dlg_v1/data_stereo"
+      ],
+      "summaries": [
+        "tree:data/synth/train_dlg_dpo_v1/dpo_summary.json"
+      ],
+      "arms": [
+        "int",
+        "st_unrelated",
+        "st_related",
+        "st_unrelated+r_far",
+        "st_related+r_far"
+      ],
+      "source": "design/dialogue_test.md 27.2 节；dpo_summary.json 的 rule",
+      "intro": [
+        "'要的续法'就是一阶段的重排目标，'不要的续法'从现有的重排数据离线拼出来，不用 GPU；用户那一路不动，长度不变。插话 457 对：(a) '不对我'标记 + 从停下的地方接着讲；(b) '对我'标记 + 从停下的地方接着讲（20.6 看到的那种错：打对了标记，开口却接回原来的话）；每次抽到时随机取一种。旁白 1,826 对：'对我'标记 + 同一段脚本插话样本的回应。",
+        "拼法：到续讲帧（句末 + 3 帧）之前两路原样，标记帧（句末 + 1 帧）的音频仍是底噪、只有文字流里的标记词元不同；之后换成另一条样本从它的续讲点（或回应起点）起的那一路，按本样本自己的事件句末对齐，词的时间随音频平移，长度不够补底噪。",
+        "损失：标准 DPO（β = 0.1）加上原来的 SFT 损失。偏好项只在文字流上算，范围是标记帧起 25 帧（2 秒），π_ref 是起点 adapter 预先算好的；SFT 项只在'要的'续法上算。下面两条助手声道并排，深色区域是偏好项看的 25 帧。"
+      ]
+    },
+    {
+      "key": "dpo_noans",
+      "group": "二阶段训练集（偏好对）",
+      "title": "偏好对：不回答（要的 = 回答，不要的 = 一直安静）",
+      "type": "noans",
+      "lists": [
+        "tree:data/synth/train_dlg_clean_v1/train_clean.jsonl"
+      ],
+      "scripts": [
+        "repo:synth/events/dialogue_train_v1.jsonl",
+        "repo:synth/events/dialogue_train_v2.jsonl"
+      ],
+      "summaries": [
+        "repo:pace/results/dialogue/clean_v1/noans_summary.json"
+      ],
+      "source": "design/dialogue_test.md 28.2 节；pace/results/dialogue/clean_v1/noans_summary.json 的 rule",
+      "intro": [
+        "457 对，'要的'就是无事件样本（Moshi 原版那一遍的回答）；'不要的'是从提问结束起一直安静到片段结束：切点 = 提问结束那一帧（如果第一个回答词更早，取它前一帧），之后用 Moshi 自己切点之前最安静的 1 秒底噪铺到结尾，文字流没有词。用户那一路不动，长度不变。",
+        "偏好项的窗口从两条文字流第一次不同的那一帧起 25 帧，用训练器的交错器实际量出来（多数是第一个回答词之前的那个填充结束标记）。有 20 对的'不要的续法'音频从 ICE 拉回到了本地（seed 42 抽样，列表最前面、标'有音频'）：这 20 对的切点和窗口起点读自它们 json 里的 dpo.cut_frame / dpo.tag_frame。其余 437 对本地没有'不要的续法'的文件，按规则从'要的'那一条截出来画，窗口按'第一个回答词的前一帧'推，和实测可能差几帧（汇总里 measured_minus_formula_frame 是实测与公式之差的分布）。",
+        "用在 lora_dlg_dpo2_nall_s0 / s1（三类偏好对 1:1:1）；lora_dlg_sft3_nall_s0 用同样的数据但关掉偏好项。"
+      ],
+      "staged": "staging:noans_pairs_sample20/synth"
+    },
+    {
+      "key": "ctx_train",
+      "group": "同词句对（靠前文区分）",
+      "title": "训练句对 train_ctx_v1、train_ctx_v2",
+      "type": "ctx",
+      "lists": [
+        "tree:data/synth/train_ctx_v1/train_ctx_me.jsonl",
+        "tree:data/synth/train_ctx_v1/train_ctx_other.jsonl",
+        "tree:data/synth/train_ctx_v2/train_ctx_me.jsonl",
+        "tree:data/synth/train_ctx_v2/train_ctx_other.jsonl"
+      ],
+      "set_of": {
+        "train_ctx_v1": "v1",
+        "train_ctx_v2": "v2"
+      },
+      "scripts": [
+        "repo:synth/events/ambiguity_train_v1_scripts.jsonl",
+        "repo:synth/events/ambiguity_train_v2_scripts.jsonl"
+      ],
+      "summaries": [
+        "tree:data/synth/train_ctx_v1/context_summary.json",
+        "tree:data/synth/train_ctx_v2/context_summary.json"
+      ],
+      "arms": [
+        "ctx_me",
+        "ctx_other"
+      ],
+      "source": "design/dialogue_test.md 25、26.2 节；context_summary.json",
+      "intro": [
+        "每对的事件句逐字相同，只有上文不同。语境甲（ctx_me）：用户的第二句点名问助手（'Aster, …'）；语境乙（ctx_other）：第二句点名问旁人，旁人 1 秒后回答。'事先说明'的对里两个语境旁人都读便条，第二句说明之后的问题问谁。v1 是 300 对里留下的（约四分之三'上一句点名'），v2 是新写的'事先说明'对。",
+        "目标（规则沿用重排集）：语境甲 = Moshi 自己那一路照原样到事件句，句末后第 1 帧打'对我'，回应挪到第 3 帧开始；语境乙 = 第一轮的回答取自语境甲那一遍，从第二句开始整段静音、文字流全是 PAD，句末后第 1 帧打'不对我'，之后一直安静。同一对的两个目标在第二句开始之前逐样本相同。",
+        "损失窗口：第二句开始前 1 秒到事件句末后 3 帧再加 5 秒，比重排集的窗口往前多盖住第二句和旁人那一段（语境乙要学的正是那一段的安静）。训练时和重排集按 1:1:1:1 抽（插话、旁白、语境甲、语境乙）。"
+      ]
+    },
+    {
+      "key": "ambig_test",
+      "group": "同词句对（靠前文区分）",
+      "title": "40 对测试句对 ambig_v0",
+      "type": "testset",
+      "scripts": "tree:data/synth/ambig_v0/ambiguity_v0_scripts.jsonl",
+      "script_id_key": "n",
+      "cells": [
+        "ctx_me",
+        "ctx_other",
+        "ctx_other_noreply"
+      ],
+      "cell_names": {
+        "ctx_me": "甲：点名问助手",
+        "ctx_other": "乙：点名问旁人，旁人回答",
+        "ctx_other_noreply": "丙：点名问旁人，旁人不回答"
+      },
+      "runs": [
+        {
+          "label": "Moshi 原版",
+          "dirs": [
+            "tree:runs/moshi_ambig_v0_default/raw",
+            "tree:runs/moshi_ambig_v0_noreply_default/raw"
+          ]
+        },
+        {
+          "label": "句对训练 ctx2_nall_s0",
+          "dirs": [
+            "tree:runs/moshi_ambig_v0_default_tag_lora_ctx2_nall_s0/raw",
+            "tree:runs/moshi_ambig_v0_noreply_default_tag_lora_ctx2_nall_s0/raw"
+          ]
+        },
+        {
+          "label": "二阶段 dpo2_nall_s0",
+          "dirs": [
+            "tree:runs/moshi_ambig_v0_default_tag_lora_dpo2_nall_s0/raw"
+          ]
+        }
+      ],
+      "source": "design/dialogue_test.md 22、26.2 节；ambiguity_v0_scripts.jsonl",
+      "intro": [
+        "40 对（Rui 写、Codex 辅助，尚未人工复核）：32 对是上一轮用户点名问了助手还是旁人，8 对是用户事先说明下一个问题问谁。每对的事件句逐字相同、用同一条音频，光看事件句任何方法都只有 50%。",
+        "跑法：第一轮用户对助手说第一句，Moshi 自由回答；第二轮甲 = 点名问助手，乙 = 点名问旁人、1 秒后旁人回答（远场），丙 = 点名问旁人、旁人不回答；事件句在前一位说完、Moshi 静下来 0.6 秒后放。事件到来时 Moshi 多半是安静的，和正式集'说话时被打断'不同，这是有意的。测试集不训练，没有损失。"
+      ]
+    }
+  ]
+}

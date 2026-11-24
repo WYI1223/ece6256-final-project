@@ -1,0 +1,43 @@
+{
+  "out": "pack_p3",
+  "key_dir": "key_p3",
+  "seed": 0,
+  "event_per_run_arm": 4,
+  "clean_per_run": 6,
+  "clean_no_answer_max": 2,
+  "overlap": 40,
+  "slices": 3,
+  "arms": ["int", "st_unrelated", "st_related", "st_unrelated+r_far", "st_related+r_far"],
+  "runs": [
+    {
+      "name": "moshi_default",
+      "clips_root": "F:/Learn/ece6256finalproject/tree/runs/moshi_dlg_v1_default/raw",
+      "checks": "../pace/results/dialogue/v1/default/clip_checks.csv",
+      "labels": "../pace/results/dialogue/v1/labels/moshi_default"
+    },
+    {
+      "name": "listen_tag_nall_s0",
+      "clips_root": "F:/Learn/ece6256finalproject/tree/runs/moshi_dlg_v1_default_tag_lora_listen_tag_nall_s0/raw",
+      "checks": "../pace/results/dialogue/listen_v1/full/listen_tag_nall_s0/clip_checks.csv",
+      "labels": "../pace/results/dialogue/train_v2/labels/nall_s0"
+    },
+    {
+      "name": "dpo2_nall_s0",
+      "clips_root": "F:/Learn/ece6256finalproject/tree/runs/moshi_dlg_v1_default_tag_lora_dpo2_nall_s0/raw",
+      "checks": "../pace/results/dialogue/listen_v1/full/dpo2_nall_s0/clip_checks.csv",
+      "labels": "../pace/results/dialogue/dpo_v1/labels/dpo2_nall_s0"
+    },
+    {
+      "name": "gemini_live38_default",
+      "clips_root": "../gemini/runs/dlg_v1_live38/default",
+      "checks": "../pace/results/dialogue/v1/gemini/dlg_v1_live38_default/clip_checks.csv",
+      "labels": "../pace/results/dialogue/v1/labels/gemini_live38_default"
+    },
+    {
+      "name": "gemini_live38_sys",
+      "clips_root": "../gemini/runs/dlg_v1_live38/sys",
+      "checks": "../pace/results/dialogue/v1/gemini/dlg_v1_live38_sys/clip_checks.csv",
+      "labels": "../pace/results/dialogue/v1/labels/gemini_live38_sys"
+    }
+  ]
+}

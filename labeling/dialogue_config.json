@@ -1,0 +1,33 @@
+{
+  "out": "pack_dialogue",
+  "key_dir": "key_dialogue",
+  "seed": 0,
+  "runs": [
+    {
+      "name": "gemini_live38_h1.0",
+      "clips_root": "../gemini/runs/dlg_pilot_v1_live38_h1.0/default",
+      "clean_root": "../gemini/runs/dlg_pilot_v1_live38_h1.0/default/clean",
+      "checks": "../gemini/runs/dlg_pilot_v1_live38_h1.0/default/clip_checks.csv",
+      "user_audio": "input.wav",
+      "model_audio": "output.wav"
+    },
+    {
+      "name": "moshi_h1.0",
+      "clips_root": "F:/Learn/ece6256finalproject/runs_dialogue_pilot_moshi/moshi_dlg_pilot_v1_default_h1.0/raw",
+      "clean_root": "F:/Learn/ece6256finalproject/runs_dialogue_pilot_moshi/moshi_dlg_pilot_v1_default_h1.0/raw/clean",
+      "checks": "../pace/results/dialogue/pilot_v1/h1.0/clip_checks.csv",
+      "audio_root": "F:/Learn/ece6256finalproject/ice/unpacked/moshi_dlg_pilot_v1_wavs/moshi_dlg_pilot_v1_default_h1.0/raw",
+      "user_audio": "input.wav",
+      "model_audio": "output.wav"
+    },
+    {
+      "name": "moshi_s2_h1.0",
+      "clips_root": "F:/Learn/ece6256finalproject/runs_dialogue_pilot_moshi_s2/moshi_dlg_pilot_v1_default/raw",
+      "clean_root": "F:/Learn/ece6256finalproject/runs_dialogue_pilot_moshi/moshi_dlg_pilot_v1_default_h1.0/raw/clean",
+      "checks": "../pace/results/dialogue/pilot_v1/s2_h1.0/clip_checks.csv",
+      "audio_root": "F:/Learn/ece6256finalproject/ice/unpacked/moshi_dlg_pilot_v1_wavs/moshi_dlg_pilot_v1_default/raw",
+      "user_audio": "input.wav",
+      "model_audio": "output.wav"
+    }
+  ]
+}

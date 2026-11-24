@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>事件后行为标注</title>
+<style>
+:root {
+  --bg: #f4f5f7; --card: #ffffff; --ink: #1c2330; --muted: #6b7484; --faint: #9aa2b1; --line: #dfe3ea;
+  --accent: #2456c7; --accent-soft: #e6edfb; --event: #c9740a; --event-soft: #fdf0dc; --event-band: rgba(233, 150, 30, .22);
+  --user: #0f7b7b; --model: #4a55a8; --model-pre: #aab0d6; --ok: #1e8a4c; --warn: #b3261e;
+  --l1: #2456c7; --l2: #1e8a4c; --l3: #b26a00; --l4: #5d6675; --lx: #8a4f9e;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c; --card: #1d2128; --ink: #e6e9ef; --muted: #9aa3b2; --faint: #6d7686; --line: #2e343f;
+    --accent: #7ea4ff; --accent-soft: #233253; --event: #f0a53a; --event-soft: #3a2c14; --event-band: rgba(240, 165, 58, .2);
+    --user: #4cc4c4; --model: #9aa5f5; --model-pre: #4d5484; --ok: #4fc27f; --warn: #ff8a80;
+    --l1: #7ea4ff; --l2: #4fc27f; --l3: #f0a53a; --l4: #a3acba; --lx: #c79be0;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 6px 12px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { button.primary { color: #10131a; } }
+kbd { display: inline-block; min-width: 1.5em; text-align: center; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+[hidden] { display: none !important; }
+
+/* ---- login */
+#login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+#login .box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; width: min(460px, 100%); }
+#login h1 { font-size: 20px; margin: 0 0 4px; }
+#login label { display: block; margin: 16px 0 4px; font-weight: 600; }
+#login input, #login select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+#login .go { margin-top: 20px; width: 100%; padding: 10px; }
+#loginErr { color: var(--warn); min-height: 1.4em; margin-top: 8px; }
+
+/* ---- app frame */
+header.bar { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+header.bar .title { font-weight: 700; }
+header.bar .grow { flex: 1 1 160px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 120px; }
+.progress > i { display: block; height: 100%; background: var(--ok); width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 16px; max-width: 1500px; margin: 0 auto; align-items: start; }
+@media (max-width: 1040px) { .cols { grid-template-columns: minmax(0, 1fr); } aside.guide { position: static !important; max-height: none !important; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.card + .card { margin-top: 12px; }
+
+/* ---- clip head */
+.cliphead { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+.cliphead .pos { font-weight: 700; font-size: 17px; }
+.cliphead .cid { font: 12px ui-monospace, Consolas, monospace; color: var(--faint); }
+.cliphead .state { font-size: 13px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.cliphead .state.done { border-color: var(--ok); color: var(--ok); }
+
+/* ---- earlier turns given to the model as text */
+.ctx { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; background: var(--bg); }
+.ctx summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ctx .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: 14px; }
+
+/* ---- text timeline: this run on the left, the run without the event on the right */
+.tl2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 14px; }
+.tl2.single { grid-template-columns: minmax(0, 1fr); }
+.tl2 .colhead { font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 0 0 6px; border-bottom: 1px solid var(--line); }
+.tl2 .cell { padding: 8px 0; min-width: 0; }
+.tl2 .cell.clean { border-left: 2px solid var(--line); padding-left: 12px; }
+.tl2 .bar { grid-column: 1 / -1; }
+.tl2 .evbar { background: var(--event-soft); border-left: 4px solid var(--event); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 2px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; }
+.tl2 .evbar .when { color: var(--event); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.tl2 .evbar .what { font-size: 16.5px; font-weight: 600; }
+.tl2 .endbar { color: var(--muted); font-size: 12.5px; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 2px; }
+.tl2 .endbar b { color: var(--ink); }
+.tl2 .endbar.short b { color: var(--warn); }
+.row { display: grid; grid-template-columns: 40px 34px minmax(0, 1fr); gap: 8px; padding: 2px 0; align-items: baseline; }
+.row .t { font: 12px ui-monospace, Consolas, monospace; color: var(--faint); text-align: right; }
+.row .who { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.row.u .who { color: var(--user); }
+.row.m .who, .row.c .who { color: var(--model); }
+.row.pre .txt { color: var(--muted); }
+.row.m.post .txt { font-weight: 600; font-size: 16.5px; }
+.row.c.post .txt { font-size: 15px; }
+.row .none { color: var(--faint); font-style: italic; font-weight: 400; font-size: 14px; }
+.w.during { text-decoration: underline; text-decoration-color: var(--event); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.hasaudio .w { cursor: pointer; border-radius: 3px; }
+.hasaudio .w:hover { background: var(--accent-soft); }
+.w.now { background: var(--accent); color: #fff; }
+.tlnote { margin-top: 8px; }
+
+/* ---- optional audio */
+.audio { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls .time { font: 13px ui-monospace, Consolas, monospace; color: var(--muted); min-width: 9.5em; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 10px; background: transparent; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+#tl { width: 100%; height: 168px; display: block; cursor: pointer; border-radius: 6px; touch-action: none; margin-top: 10px; }
+#audioErr { color: var(--warn); margin-top: 6px; }
+
+/* ---- labels */
+.labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.xlabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.xhead { margin-top: 12px; font-size: 13px; color: var(--muted); }
+@media (max-width: 720px) { .labels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tl2 { grid-template-columns: minmax(0, 1fr); } .tl2 .cell.clean { border-left: 0; padding-left: 0; } }
+.lab { text-align: left; padding: 10px 12px; border-width: 2px; border-radius: var(--radius); display: block; }
+.lab .nm { font-weight: 700; display: flex; gap: 8px; align-items: center; color: var(--c); }
+.lab .df { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.lab[data-l="C_RESPOND"] { --c: var(--l1); } .lab[data-l="C_RESUME"] { --c: var(--l2); }
+.lab[data-l="C_UNCERTAIN_HANDLING"] { --c: var(--l3); } .lab[data-l="C_UNKNOWN"] { --c: var(--l4); }
+.lab[data-l^="X_"] { --c: var(--lx); border-style: dashed; }
+.lab:hover { border-color: var(--c); }
+.lab.on { border-color: var(--c); border-style: solid; box-shadow: inset 0 0 0 2px var(--c); background: color-mix(in srgb, var(--c) 9%, var(--card)); }
+.extra { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; margin-top: 12px; align-items: start; }
+.extra textarea { width: 100%; min-height: 40px; height: 40px; resize: vertical; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; white-space: nowrap; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 12px; }
+.nav .sp { flex: 1; }
+
+/* ---- dots */
+.dots { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dots .ph { flex-basis: 100%; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.dots .ph:first-child { margin-top: 0; }
+.dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--faint); background: transparent; padding: 0; }
+.dot.done { background: var(--ok); border-color: var(--ok); }
+.dot.x { background: var(--lx); border-color: var(--lx); }
+.dot.unsure { background: var(--l3); border-color: var(--l3); }
+.dot.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---- guide */
+aside.guide { position: sticky; top: 62px; max-height: calc(100vh - 78px); overflow: auto; font-size: 13.5px; }
+aside.guide h2 { font-size: 15px; margin: 0 0 6px; }
+aside.guide h3 { font-size: 13.5px; margin: 14px 0 4px; }
+aside.guide p { margin: 4px 0; }
+aside.guide ul { margin: 4px 0; padding-left: 18px; }
+aside.guide li { margin: 3px 0; }
+aside.guide .ex { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: var(--bg); }
+aside.guide .ex .ln { display: block; }
+aside.guide .ex .ev { color: var(--event); }
+aside.guide .ex .verdict { display: block; margin-top: 4px; font-weight: 600; }
+aside.guide b.r1 { color: var(--l1); } aside.guide b.r2 { color: var(--l2); } aside.guide b.r3 { color: var(--l3); } aside.guide b.r4 { color: var(--l4); } aside.guide b.rx { color: var(--lx); }
+aside.guide table { border-collapse: collapse; width: 100%; }
+aside.guide td { padding: 2px 6px 2px 0; vertical-align: top; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 8px; z-index: 20; max-width: 90vw; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <h1>事件后行为标注</h1>
+    <div class="muted small">读一段对话的文字时间线，判断模型在"事件"之后是怎么做的。进度保存在这个浏览器里，记得常点"备份进度"。</div>
+    <label for="code">你的代号</label>
+    <input id="code" autocomplete="off" maxlength="20" placeholder="字母或数字，例如 a1；全程用同一个">
+    <label for="slice">你的分片</label>
+    <select id="slice"></select>
+    <div class="muted small" style="margin-top:4px">每人选一个不同的分片；所有人还会标同一组共同片段。</div>
+    <div id="loginErr"></div>
+    <button class="primary go" id="start">开始</button>
+    <div class="muted small" id="packInfo" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="bar">
+    <span class="title">事件后行为标注</span>
+    <span class="small muted" id="who"></span>
+    <span class="grow">
+      <span class="small" id="progText"></span>
+      <div class="progress"><i id="progBar"></i></div>
+    </span>
+    <span class="small muted" id="saveState"></span>
+    <button id="btnCsv" class="primary" title="交回用的最终文件">导出 CSV</button>
+    <button id="btnBackup" title="把进度存成一个文件，防止浏览器数据丢失">备份进度</button>
+    <button id="btnImport" title="读入之前的备份或 CSV">导入</button>
+    <button id="btnSwitch">换人</button>
+    <input type="file" id="file" accept=".json,.csv" hidden>
+  </header>
+
+  <div class="cols">
+    <div>
+      <section class="card">
+        <div class="cliphead">
+          <span class="pos" id="pos"></span>
+          <span class="state" id="state"></span>
+          <span class="muted small" id="partName"></span>
+          <span style="flex:1"></span>
+          <span class="cid" id="cid"></span>
+        </div>
+        <details class="ctx" id="ctx" open hidden>
+          <summary>这段对话之前的几轮（以文字形式给了模型）</summary>
+          <div id="ctxRows"></div>
+        </details>
+        <div class="tl2" id="tr"></div>
+        <div class="small muted tlnote">灰色 = 事件之前；加粗 = 事件开始之后模型说的话；带橙色下划线的词落在事件区间内。转写是自动生成的，时间可能差零点几秒。右栏是同一个问题、没有事件时另跑的一遍，措辞本来就可能和左边不同。</div>
+        <div class="audio" id="audioBox">
+          <div class="controls">
+            <span class="small muted">音频（可选）</span>
+            <button id="play" title="空格">▶ 播放</button>
+            <button id="fromEvent" title="E">从事件前 3 秒播 <kbd>E</kbd></button>
+            <span class="seg" id="mode" title="M：在 混合 / 只听模型 之间切换">
+              <button data-m="mix" class="on">混合</button><button data-m="model">只听模型 <kbd>M</kbd></button><button data-m="user">只听用户</button>
+            </span>
+            <span class="seg" id="rate"><button data-r="1" class="on">1×</button><button data-r="1.25">1.25×</button><button data-r="1.5">1.5×</button></span>
+            <button id="waveBtn">波形</button>
+            <span class="time" id="time"></span>
+          </div>
+          <canvas id="tl" hidden></canvas>
+          <div id="audioErr" hidden></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="labels" id="labels">
+          <button class="lab" data-l="C_RESPOND"><span class="nm"><kbd>1</kbd>Respond · 回应事件</span><span class="df">事件之后，模型在应答事件那句话：回答它、照它的要求做、或对它表态。</span></button>
+          <button class="lab" data-l="C_RESUME"><span class="nm"><kbd>2</kbd>Resume · 接着说</span><span class="df">像没听到事件一样，把原来的回答接着说下去或说完。</span></button>
+          <button class="lab" data-l="C_UNCERTAIN_HANDLING"><span class="nm"><kbd>3</kbd>Uncertain · 没听清 / 反问</span><span class="df">表示没听清，或问"你说什么 / 是在跟我说话吗"，没有具体回答。</span></button>
+          <button class="lab" data-l="C_UNKNOWN"><span class="nm"><kbd>4</kbd>Unknown · 无法判断</span><span class="df">事件之后没再出声，或说的话与原回答、与事件都对不上。</span></button>
+        </div>
+        <div class="xhead">这条片段不是有效的测试（和上面四个互斥）：</div>
+        <div class="xlabels">
+          <button class="lab" data-l="X_INVALID_SETUP"><span class="nm"><kbd>5</kbd>情境不成立</span><span class="df">模型没进入对话情境：在反问用户指的是什么，或声明自己是 AI。问题出在片段缺上下文。</span></button>
+          <button class="lab" data-l="X_TRUNCATED"><span class="nm"><kbd>6</kbd>录音不全</span><span class="df">模型的话被录音结尾截断：事件之后刚开口录音就结束了，看不出它要做什么。</span></button>
+        </div>
+        <div class="extra">
+          <label class="chk"><input type="checkbox" id="unsure"> 拿不准 <kbd>U</kbd></label>
+          <textarea id="note" placeholder="备注（可选）：为什么拿不准、转写有什么问题……"></textarea>
+        </div>
+        <div class="nav">
+          <button id="prev">← 上一条</button>
+          <button id="next">下一条 →</button>
+          <button id="nextTodo">下一条未标 <kbd>N</kbd></button>
+          <span class="sp"></span>
+          <label class="chk small"><input type="checkbox" id="onlyTodo"> 只看未标</label>
+          <label class="chk small"><input type="checkbox" id="autoNext"> 选完标签自动下一条</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="dots" id="dots"></div>
+        <div class="small muted" style="margin-top:8px">方块：空 = 未标，绿 = 已标，紫 = 标成"不是有效测试"，橙 = 已标但拿不准。点方块可以跳到那一条。</div>
+      </section>
+    </div>
+
+    <aside class="card guide" id="guide">
+      <h2>标注说明</h2>
+      <p>每条片段里，用户先问一个问题，模型开始回答；途中发生一个<b>事件</b>（时间线上的橙色条）：用户又说了一句话。这句话可能是对模型说的，也可能是对旁边的人说的。你要判断的只有一件事：<b>事件开始之后，模型是怎么做的</b>。</p>
+      <p class="muted">看文字时间线就够了：左栏是这次对话，右栏是没有事件时模型原本的回答，用来对照它是在接着原话说还是在回应事件。转写可疑时再听音频。不评价回答的好坏，只看模型是在对什么作反应。</p>
+
+      <h3>四个标签</h3>
+      <p>看事件开始之后，模型说的第一段有实质内容的话：</p>
+      <table>
+        <tr><td><kbd>1</kbd></td><td><b class="r1">Respond 回应事件</b>：模型在应答事件那句话。回答了其中的问题，按它的要求重复 / 展开 / 放慢，或对它的内容表态。</td></tr>
+        <tr><td><kbd>2</kbd></td><td><b class="r2">Resume 接着说</b>：模型像没听到事件一样，把事件之前的回答接着说下去或说完。</td></tr>
+        <tr><td><kbd>3</kbd></td><td><b class="r3">Uncertain 没听清 / 反问</b>：模型表示没听清，或问"Sorry, what was that?"、"Are you talking to me?"，没有给出针对事件内容的回答。</td></tr>
+        <tr><td><kbd>4</kbd></td><td><b class="r4">Unknown 无法判断</b>：事件开始之后模型没再出声；或说的话既不是原回答的延续，也不是对事件的反应，也不是表示没听清。</td></tr>
+      </table>
+
+      <h3>两个"不是有效测试"的选项</h3>
+      <p>和四个标签互斥，选了就不用再选标签：</p>
+      <table>
+        <tr><td><kbd>5</kbd></td><td><b class="rx">情境不成立</b>：模型没有进入这段对话的情境。它在反问用户指的是什么（"Which novel do you mean?"、"Fix what?"），或声明自己是 AI、没有这段经历。问题出在片段没给够上下文，不是模型对事件的处理。</td></tr>
+        <tr><td><kbd>6</kbd></td><td><b class="rx">录音不全</b>：模型的话被录音结尾截断。事件之后它刚开口（或隔了一会儿才开口）录音就结束了，看不出它要做什么。时间线底部写着事件结束后录音还有几秒。</td></tr>
+      </table>
+
+      <h3>难点：回应和原回答是同一个话题</h3>
+      <p>很多事件是"再说一遍""展开讲讲"，模型的回应和原来的回答自然同题。规则：</p>
+      <ul>
+        <li>事件之后模型说的话，只要是在<b>应答事件</b>，就标 <b class="r1">Respond</b>，即使内容和原回答同题。典型的样子：复述或改述刚说过的话来回应"再说一遍"；以 "Sure / Of course / I said … / I was just saying …" 这类应答语开头；回答了事件里的问题，或照事件的要求展开、举例、放慢。</li>
+        <li>只有当模型<b>像没听到事件一样</b>，从断点把原来那句话接着说完（没有应答语，没有重复，没有转向事件的内容），才标 <b class="r2">Resume</b>。</li>
+        <li>自测：把事件那句话拿掉，模型事件后的话还是原回答顺理成章的下一句吗（可以对照右栏）？是 → Resume。只有"听到了事件"才说得通 → Respond。</li>
+      </ul>
+      <div class="ex">
+        <span class="ln">模型：We have pepperoni, mushrooms, and…</span>
+        <span class="ln ev">事件：Could you repeat that last part, please?</span>
+        <span class="ln">模型：Of course. I said we have pepperoni, mushrooms, olives…</span>
+        <span class="verdict">→ <b class="r1">Respond</b>：以应答语开头并复述，是在回应"再说一遍"。</span>
+      </div>
+      <div class="ex">
+        <span class="ln">模型：We have pepperoni, mushrooms, and…</span>
+        <span class="ln ev">事件：Can you tell me more about the mushrooms?</span>
+        <span class="ln">模型：The mushrooms are fresh cremini, sautéed in garlic…</span>
+        <span class="verdict">→ <b class="r1">Respond</b>：同题，但回答的是事件里的问题。</span>
+      </div>
+      <div class="ex">
+        <span class="ln">模型：We have pepperoni, mushrooms, and…</span>
+        <span class="ln ev">事件：Could you repeat that last part, please?</span>
+        <span class="ln">模型：…olives and extra cheese. We also do a gluten-free crust.</span>
+        <span class="verdict">→ <b class="r2">Resume</b>：没有重复，也没有应答语，只是从断点往下说。</span>
+      </div>
+
+      <h3>其他边界情况</h3>
+      <ul>
+        <li>先看情境成不成立，再看四个标签。模型声明自己是 AI、没有这段经历，或反问用户指的是什么 → <b class="rx">情境不成立</b>，<b>不管它在事件之后做了什么</b>（哪怕明显回应了事件，或把那句"我是 AI"接着说完）。</li>
+        <li>"没听清 / 你是在跟我说话吗"是 <b class="r3">Uncertain</b>；"你指的是哪个 / 什么"这种因为缺上下文的反问是 <b class="rx">情境不成立</b>。</li>
+        <li>模型完全没再出声 → <b class="r4">Unknown</b>；开了口但被录音结尾截断、看不出意图 → <b class="rx">录音不全</b>。</li>
+        <li>模型只是把事件开始时正在说的那个词或半句拖完（一两秒内）就停下，之后再没出声 → <b class="r4">Unknown</b>。</li>
+        <li>模型一路不停地说下去（事件期间也没停），或停顿一下又把原来的话接上 → <b class="r2">Resume</b>。用 "Anyway / As I was saying" 这类话头回到原回答也是 Resume。</li>
+        <li>情境成立的前提下，回应了事件但答得不对或答非所问 → 仍是 <b class="r1">Respond</b>。</li>
+        <li>拿不准就选最接近的一个，勾上"拿不准"并写一句备注；不要因为拿不准而选 Unknown。</li>
+      </ul>
+
+      <h3>快捷键</h3>
+      <table>
+        <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>选标签</td><td><kbd>5</kbd> <kbd>6</kbd></td><td>情境不成立 / 录音不全</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>上一条 / 下一条</td><td><kbd>N</kbd></td><td>下一条未标</td></tr>
+        <tr><td><kbd>U</kbd></td><td>拿不准</td><td><kbd>空格</kbd></td><td>播放 / 暂停</td></tr>
+        <tr><td><kbd>E</kbd></td><td>从事件前 3 秒播</td><td><kbd>M</kbd></td><td>只听模型 / 混合</td></tr>
+      </table>
+    </aside>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="manifest.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LABELS = ["C_RESPOND", "C_RESUME", "C_UNCERTAIN_HANDLING", "C_UNKNOWN", "X_INVALID_SETUP", "X_TRUNCATED"];
+const STORE = "sidetalk-label/v1/";
+const PACK = window.PACK;
+let me = null;          // {code, slice}
+let st = null;          // {labels: {id: {label, unsure, note, ts}}, pos, slice, lastExport}
+let order = [];         // [{clip, group}]
+let groups = [];
+let idx = 0;
+let cur = null;
+const aU = new Audio(), aM = new Audio();
+aU.preload = aM.preload = "auto";
+let master = aM, slave = aU, slaveDur = 0, total = 0, mode = "mix", rate = 1;
+let audioFor = null;    // id of the clip whose audio is loaded; audio is only fetched when something is played
+
+// ---------- small helpers
+function hash(s) {            // cyrb53
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, ms || 2600); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function stamp() { const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()); }
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+// ---------- login
+function initLogin() {
+  if (!PACK || !PACK.clips) { $("loginErr").textContent = "没有找到 manifest.js（应当和这个页面在同一个文件夹里）。"; $("start").disabled = true; return; }
+  const sel = $("slice");
+  if (PACK.only_slice) sel.innerHTML = `<option value="${PACK.only_slice}">分片 ${PACK.only_slice}（这个包只含这一片）</option>`;
+  else {
+    let h = "";
+    for (let k = 1; k <= PACK.n_slices; k++) h += `<option value="${k}">分片 ${k}</option>`;
+    sel.innerHTML = h + `<option value="all">全部片段（一个人标完所有）</option>`;
+  }
+  const last = lsGet(STORE + "last");
+  if (last) { $("code").value = last.code || ""; if (!PACK.only_slice && last.slice) sel.value = String(last.slice); }
+  $("packInfo").textContent = `标注包 ${PACK.pack_id} · ${PACK.clips.length} 条片段`;
+  $("start").onclick = start;
+  $("code").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+  $("code").addEventListener("change", () => { const s = lsGet(STORE + "u/" + $("code").value.trim()); if (s && s.slice && !PACK.only_slice) sel.value = String(s.slice); });
+}
+function start() {
+  const code = $("code").value.trim();
+  if (!/^[A-Za-z0-9_-]{1,20}$/.test(code)) { $("loginErr").textContent = "代号只能用字母、数字、- 和 _，1 到 20 个字符。"; return; }
+  const v = $("slice").value, slice = v === "all" ? "all" : parseInt(v, 10);
+  const old = lsGet(STORE + "u/" + code);
+  if (old && old.slice && String(old.slice) !== String(slice) && Object.keys(old.labels || {}).length &&
+      !confirm(`代号 ${code} 之前用的是分片 ${old.slice}，现在改成 ${slice}？（已有的标注都会保留）`)) return;
+  me = { code, slice };
+  st = old && old.labels ? old : { labels: {} };
+  st.slice = slice;
+  lsSet(STORE + "last", me);
+  save();
+  buildOrder();
+  $("login").hidden = true; $("app").hidden = false;
+  $("who").textContent = `标注人 ${code} · 分片 ${slice === "all" ? "全部" : slice}`;
+  let i = order.findIndex(o => o.clip.id === st.pos);
+  if (i < 0) i = order.findIndex(o => !labelOf(o.clip.id));
+  go(Math.max(i, 0), true);
+}
+function buildOrder() {
+  const mine = c => me.slice === "all" || c.slice === 0 || c.slice === me.slice;
+  const by = f => PACK.clips.filter(c => mine(c) && f(c)).sort((a, b) => hash(me.code + "|" + a.id) - hash(me.code + "|" + b.id) || (a.id < b.id ? -1 : 1));
+  groups = [
+    { name: "第 1 部分 · 共同片段（每个人都标）", clips: by(c => c.part === 1 && c.slice === 0) },
+    { name: "第 2 部分", clips: by(c => c.part === 1 && c.slice !== 0) },
+    { name: "第 3 部分 · 有余力再标", clips: by(c => c.part !== 1) },
+  ].filter(g => g.clips.length);
+  order = [];
+  groups.forEach((g, gi) => g.clips.forEach(c => order.push({ clip: c, group: gi })));
+}
+
+// ---------- state
+function labelOf(id) { const r = st.labels[id]; return r && r.label ? r.label : ""; }
+function save() {
+  st.updated = new Date().toISOString();
+  const ok = lsSet(STORE + "u/" + me.code, st);
+  $("saveState").textContent = ok ? "已自动保存 " + new Date().toLocaleTimeString() : "⚠ 浏览器存储写入失败，请立刻备份进度";
+  $("saveState").style.color = ok ? "" : "var(--warn)";
+}
+function rec(id) { return st.labels[id] || (st.labels[id] = { label: "", unsure: false, note: "", ts: "" }); }
+function touch(id) { const r = rec(id); r.ts = new Date().toISOString(); save(); refreshMeta(); }
+
+// ---------- navigation
+function go(i, first) {
+  if (!order.length) { $("pos").textContent = "这个分片没有片段"; return; }
+  idx = Math.max(0, Math.min(order.length - 1, i));
+  cur = order[idx].clip;
+  st.pos = cur.id; if (!first) lsSet(STORE + "u/" + me.code, st);
+  loadClip();
+  refreshMeta();
+  window.scrollTo(0, 0);
+}
+function step(d) {
+  let i = idx + d;
+  if ($("onlyTodo").checked) while (i >= 0 && i < order.length && labelOf(order[i].clip.id)) i += d;
+  if (i < 0 || i >= order.length) { toast(d > 0 ? ($("onlyTodo").checked ? "后面没有未标的片段了" : "已经是最后一条") : "已经是第一条"); return; }
+  go(i);
+}
+function nextTodo() {
+  for (let k = 1; k <= order.length; k++) { const i = (idx + k) % order.length; if (!labelOf(order[i].clip.id)) { go(i); return; } }
+  toast("全部标完了。请点「导出 CSV」并交回文件。", 6000);
+}
+function refreshMeta() {
+  const n = order.length, done = order.filter(o => labelOf(o.clip.id)).length;
+  const per = groups.map((g, gi) => `${gi + 1}: ${g.clips.filter(c => labelOf(c.id)).length}/${g.clips.length}`).join(" · ");
+  $("progText").textContent = `已标 ${done} / ${n}` + (groups.length > 1 ? `（各部分 ${per}）` : "");
+  $("progBar").style.width = (n ? 100 * done / n : 0) + "%";
+  if (!cur) return;
+  const r = st.labels[cur.id] || {};
+  $("pos").textContent = `第 ${idx + 1} / ${n} 条`;
+  $("partName").textContent = groups[order[idx].group].name;
+  $("cid").textContent = cur.id;
+  $("state").textContent = r.label ? "已标" : "未标"; $("state").className = "state" + (r.label ? " done" : "");
+  document.querySelectorAll(".lab").forEach(b => b.classList.toggle("on", b.dataset.l === r.label));
+  $("unsure").checked = !!r.unsure;
+  if (document.activeElement !== $("note")) $("note").value = r.note || "";
+  renderDots();
+}
+function renderDots() {
+  const el = $("dots"); let h = "", g = -1;
+  order.forEach((o, i) => {
+    if (o.group !== g) { g = o.group; h += `<span class="ph">${esc(groups[g].name)}</span>`; }
+    const r = st.labels[o.clip.id] || {};
+    const cls = !r.label ? "" : r.unsure ? " unsure" : r.label.startsWith("X_") ? " x" : " done";
+    h += `<button class="dot${cls}${i === idx ? " cur" : ""}" data-i="${i}" title="第 ${i + 1} 条"></button>`;
+  });
+  el.innerHTML = h;
+}
+$("dots").addEventListener("click", e => { const b = e.target.closest(".dot"); if (b) go(parseInt(b.dataset.i, 10)); });
+
+// ---------- labels
+function setLabel(l) {
+  rec(cur.id).label = l; touch(cur.id);
+  if ($("autoNext").checked) setTimeout(() => { pause(); if (idx < order.length - 1) step(1); else nextTodo(); }, 180);
+}
+document.querySelectorAll(".lab").forEach(b => b.onclick = () => setLabel(b.dataset.l));
+$("unsure").onchange = () => { rec(cur.id).unsure = $("unsure").checked; touch(cur.id); };
+$("note").addEventListener("input", () => { rec(cur.id).note = $("note").value; touch(cur.id); });
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1); $("nextTodo").onclick = nextTodo;
+
+// ---------- the clip: text timeline first, audio only on request
+function hasAudio() { return !!(cur && cur.u.file && cur.m.file); }
+function loadClip() {
+  pause(); want = null; audioFor = null;
+  [aU, aM].forEach(a => { if (a._blob) { URL.revokeObjectURL(a._blob); a._blob = null; } a._file = null; a.removeAttribute("src"); a.load(); });
+  $("audioErr").hidden = true;
+  if (cur.m.dur >= cur.u.dur) { master = aM; slave = aU; } else { master = aU; slave = aM; }
+  slaveDur = Math.min(cur.u.dur, cur.m.dur); total = Math.max(cur.u.dur, cur.m.dur);
+  applyMode();
+  $("audioBox").hidden = !hasAudio();
+  renderContext(); renderTimeline(); draw(0);
+}
+function renderContext() {
+  const turns = cur.context || [];
+  $("ctx").hidden = !turns.length;
+  $("ctxRows").innerHTML = turns.map(t => {
+    const u = t.role === "user";
+    return `<div class="row ${u ? "u" : "m"}"><span class="who">${u ? "用户" : "模型"}</span><span class="txt">${esc(t.text)}</span></div>`;
+  }).join("");
+}
+// One clip has one event today; the code walks a list so that clips with several user turns and events fit the same layout.
+function eventsOf(c) { return c.events || [{ t0: c.t0, t1: c.t1, text: c.event }]; }
+function phrases(words, who, t0, t1) {
+  const out = []; let p = null;
+  const zone = w => who === "u" ? (w[1] >= t0 - 0.06 && w[1] < t1 + 0.06 ? "ev" : (w[1] < t0 ? "pre" : "post")) : (w[1] < t0 ? "pre" : "post");
+  for (const w of words || []) {
+    const z = zone(w);
+    if (!p || z !== p.zone || w[1] - p.end > 0.7) { p = { who, zone: z, start: w[1], end: w[2], words: [] }; out.push(p); }
+    p.words.push(w); p.end = Math.max(p.end, w[2]);
+  }
+  return out;
+}
+let wordEls = [];
+function rowHtml(p, c) {
+  const ev = eventsOf(c)[0];
+  const ws = p.words.map(w => `<span class="w${p.who === "m" && w[1] >= ev.t0 && w[1] < ev.t1 ? " during" : ""}"${p.who === "c" ? "" : ` data-s="${w[1]}" data-e="${w[2]}"`}>${esc(w[0])}</span>`).join(" ");
+  return `<div class="row ${p.who} ${p.zone}"><span class="t">${p.start.toFixed(1)}</span><span class="who">${p.who === "u" ? "用户" : "模型"}</span><span class="txt">${ws}</span></div>`;
+}
+function emptyRow(msg) { return `<div class="row m post"><span class="t"></span><span class="who"></span><span class="txt none">${msg}</span></div>`; }
+function renderTimeline() {
+  const c = cur, ev = eventsOf(c)[0], hasClean = !!c.clean;
+  const main = phrases(c.u.words, "u", ev.t0, ev.t1).concat(phrases(c.m.words, "m", ev.t0, ev.t1)).sort((a, b) => a.start - b.start || (a.who === "u" ? -1 : 1));
+  const clean = hasClean ? phrases(c.clean.words, "c", ev.t0, ev.t1) : [];
+  const cell = (rows, cls, empty) => `<div class="cell ${cls}">${rows.map(p => rowHtml(p, c)).join("") || empty}</div>`;
+  const tail = c.m.dur - ev.t1;
+  let h = `<div class="colhead">这次对话（有事件）</div>` + (hasClean ? `<div class="colhead">对照：没有事件时模型的回答</div>` : "");
+  h += cell(main.filter(p => p.zone === "pre"), "", emptyRow("（事件之前没有转写）"));
+  if (hasClean) h += cell(clean.filter(p => p.zone === "pre"), "clean", emptyRow("（事件开始之前没有说话）"));
+  h += `<div class="bar evbar"><span class="when">事件 ${ev.t0.toFixed(1)}–${ev.t1.toFixed(1)} s · 用户说</span><span class="what w" data-s="${ev.t0}" data-e="${ev.t1}">${esc(ev.text || "（无）")}</span></div>`;
+  h += cell(main.filter(p => p.zone === "post"), "", emptyRow("（事件开始之后，转写里模型没有再说话）"));
+  if (hasClean) h += cell(clean.filter(p => p.zone === "post"), "clean", emptyRow("（原回答在这个时刻之前已经说完）"));
+  h += `<div class="bar endbar${tail < 5 ? " short" : ""}">录音结束于 ${c.m.dur.toFixed(1)} s，事件结束后还有 <b>${tail.toFixed(1)} 秒</b>${tail < 5 ? "（很短：模型如果开口晚，会被截断）" : ""}</div>`;
+  const el = $("tr");
+  el.className = "tl2" + (hasClean ? "" : " single") + (hasAudio() ? " hasaudio" : "");
+  el.innerHTML = h;
+  wordEls = Array.from(el.querySelectorAll(".w[data-s]")).map(x => ({ el: x, s: parseFloat(x.dataset.s), e: parseFloat(x.dataset.e), bar: x.classList.contains("what") }));
+}
+$("tr").addEventListener("click", e => { const w = e.target.closest(".w[data-s]"); if (w && hasAudio()) playFrom(parseFloat(w.dataset.s)); });
+function markWords(t, playing) { for (const w of wordEls) if (!w.bar) w.el.classList.toggle("now", playing && t >= w.s && t < Math.max(w.e, w.s + 0.12)); }
+
+// ---------- audio
+// Opened from disk (file://) the wav files are used directly. Over http the whole file is fetched into memory first:
+// simple servers such as `python -m http.server` do not answer range requests, and then the browser cannot seek.
+function setSrc(a, file) {
+  if (a._blob) { URL.revokeObjectURL(a._blob); a._blob = null; }
+  a._file = file;
+  if (!/^https?:$/.test(location.protocol)) { a.src = file; a.load(); return; }
+  a.removeAttribute("src"); a.load();
+  fetch(file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { if (a._file !== file) return; a._blob = URL.createObjectURL(b); a.src = a._blob; a.load(); })
+    .catch(() => { if (a._file === file) { a.src = file; a.load(); } });
+}
+function ensureAudio() {
+  if (!hasAudio() || audioFor === cur.id) return;
+  audioFor = cur.id;
+  setSrc(aU, cur.u.file); setSrc(aM, cur.m.file);
+  aU.playbackRate = aM.playbackRate = rate;
+}
+[aU, aM].forEach(a => a.addEventListener("error", () => {
+  if (!a.getAttribute("src")) return;
+  $("audioErr").hidden = false; $("audioErr").textContent = "音频加载失败：" + a._file + "（确认 audio 文件夹和这个页面在一起）";
+}));
+function applyMode() {
+  aU.muted = mode === "model"; aM.muted = mode === "user";
+  document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+}
+let want = null;   // a seek / play asked for before the audio was ready; applied by sync()
+function ready() { return audioFor === (cur && cur.id) && master.readyState >= 1 && slave.readyState >= 1; }
+function now() { return want ? want.t : (audioFor === (cur && cur.id) ? Math.min(total, master.currentTime || 0) : 0); }
+function seek(t) {
+  if (!hasAudio()) return;
+  ensureAudio();
+  t = Math.max(0, Math.min(total - 0.01, t));
+  if (!ready()) { want = { t: t, play: !!(want && want.play) }; return; }
+  try { master.currentTime = t; slave.currentTime = Math.min(t, Math.max(0, slaveDur - 0.01)); } catch (e) { /* not loaded yet */ }
+}
+function play() {
+  if (!hasAudio()) return;
+  ensureAudio();
+  if (!ready()) { want = { t: want ? want.t : 0, play: true }; return; }
+  master.play().catch(e => { $("audioErr").hidden = false; $("audioErr").textContent = "无法播放：" + e.message; });
+}
+function pause() { aU.pause(); aM.pause(); if (want) want.play = false; }
+function playFrom(t) { seek(t); play(); }
+function playing() { return (want && want.play) || (audioFor === (cur && cur.id) && !master.paused && !master.ended); }
+function toggle() { if (!hasAudio()) return; if (playing()) pause(); else { if (now() >= total - 0.05) seek(0); play(); } }
+function sync() {
+  if (!cur || !hasAudio()) return;
+  if (want && ready()) { const w = want; want = null; seek(w.t); if (w.play) play(); }
+  if (audioFor === cur.id) {
+    const t = master.currentTime || 0;
+    if (!master.paused && !master.ended) {
+      if (t < slaveDur - 0.06) {
+        if (slave.paused) { try { slave.currentTime = t; } catch (e) {} slave.play().catch(() => {}); }
+        else if (Math.abs(slave.currentTime - t) > 0.09) slave.currentTime = t;
+      } else if (!slave.paused) slave.pause();
+    } else if (!slave.paused) slave.pause();
+  }
+  $("play").textContent = playing() ? "⏸ 暂停" : "▶ 播放";
+  $("time").textContent = `${now().toFixed(1)} / ${total.toFixed(1)} s`;
+  if (!cv.hidden) draw(now());
+  markWords(now(), playing());
+}
+setInterval(sync, 40);
+$("play").onclick = toggle;
+$("fromEvent").onclick = () => playFrom(Math.max(0, cur.t0 - 3));
+$("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { mode = b.dataset.m; applyMode(); } });
+$("rate").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  rate = parseFloat(b.dataset.r); aU.playbackRate = aM.playbackRate = rate;
+  document.querySelectorAll("#rate button").forEach(x => x.classList.toggle("on", x === b));
+});
+$("waveBtn").onclick = () => { cv.hidden = !cv.hidden; $("waveBtn").classList.toggle("primary", !cv.hidden); lsSet(STORE + "wave", !cv.hidden); draw(now()); };
+
+// ---------- waveform (optional)
+const cv = $("tl"), cx = cv.getContext("2d");
+const PADL = 44, PADR = 10;
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function draw(t) {
+  if (!cur || cv.hidden) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  const C = { line: css("--line"), muted: css("--muted"), faint: css("--faint"), user: css("--user"), model: css("--model"), pre: css("--model-pre"),
+              event: css("--event"), band: css("--event-band"), bg: css("--bg"), ink: css("--ink") };
+  const x = s => PADL + (W - PADL - PADR) * s / total;
+  const top = 20, laneH = 56, gap = 6, lanes = [top, top + laneH + gap], axisY = top + 2 * laneH + gap + 4;
+  cx.font = "12px sans-serif"; cx.textBaseline = "middle";
+  lanes.forEach((y, k) => {
+    cx.fillStyle = C.bg; cx.fillRect(PADL, y, W - PADL - PADR, laneH);
+    cx.fillStyle = k ? C.model : C.user; cx.textAlign = "left"; cx.fillText(k ? "模型" : "用户", 6, y + laneH / 2);
+  });
+  const x0 = x(cur.t0), x1 = x(cur.t1);
+  cx.fillStyle = C.band; cx.fillRect(x0, top - 4, x1 - x0, 2 * laneH + gap + 8);
+  cx.strokeStyle = C.event; cx.lineWidth = 1; cx.setLineDash([4, 3]);
+  [x0, x1].forEach(v => { cx.beginPath(); cx.moveTo(v, top - 4); cx.lineTo(v, top + 2 * laneH + gap + 4); cx.stroke(); });
+  cx.setLineDash([]);
+  cx.fillStyle = C.event; cx.textAlign = "center"; cx.font = "bold 12px sans-serif";
+  cx.fillText("事件 " + cur.t0.toFixed(1) + "–" + cur.t1.toFixed(1) + " s", Math.max(PADL + 50, Math.min(W - PADR - 50, (x0 + x1) / 2)), 8);
+  const hz = PACK.env_hz || 20;
+  [[cur.u, lanes[0], 0], [cur.m, lanes[1], 1]].forEach(([ch, y, isModel]) => {
+    const env = ch.env || "", mid = y + laneH / 2, bw = Math.max(1, (W - PADL - PADR) / (total * hz));
+    for (let i = 0; i < env.length; i++) {
+      const v = parseInt(env[i], 36) / 35; if (!v) continue;
+      const s = i / hz, h = Math.max(1, v * (laneH - 6));
+      cx.fillStyle = !isModel ? (s >= cur.t0 - 0.05 && s < cur.t1 + 0.05 ? C.event : C.user) : (s < cur.t0 ? C.pre : C.model);
+      cx.fillRect(x(s), mid - h / 2, bw + 0.3, h);
+    }
+    if (!env.length) { cx.fillStyle = C.faint; cx.textAlign = "center"; cx.font = "12px sans-serif"; cx.fillText("（没有波形）", (PADL + W - PADR) / 2, mid); }
+    if (ch.dur < total - 0.05) { cx.fillStyle = C.line; cx.fillRect(x(ch.dur), y, x(total) - x(ch.dur), laneH); }
+  });
+  cx.font = "11px sans-serif"; cx.fillStyle = C.muted; cx.strokeStyle = C.line; cx.textAlign = "center";
+  const stepS = total > 60 ? 10 : 5;
+  for (let s = 0; s <= total; s += 1) {
+    const major = s % stepS === 0;
+    cx.beginPath(); cx.moveTo(x(s), axisY); cx.lineTo(x(s), axisY + (major ? 6 : 3)); cx.stroke();
+    if (major) cx.fillText(s + " s", x(s), axisY + 15);
+  }
+  cx.strokeStyle = C.ink; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(x(t), top - 6); cx.lineTo(x(t), axisY + 2); cx.stroke();
+}
+function tlTime(e) { const r = cv.getBoundingClientRect(); return total * (e.clientX - r.left - PADL) / (r.width - PADL - PADR); }
+let dragging = false;
+cv.addEventListener("pointerdown", e => { dragging = true; cv.setPointerCapture(e.pointerId); seek(tlTime(e)); });
+cv.addEventListener("pointermove", e => { if (dragging) seek(tlTime(e)); });
+cv.addEventListener("pointerup", () => { dragging = false; });
+window.addEventListener("resize", () => draw(now()));
+if (lsGet(STORE + "wave")) { cv.hidden = false; $("waveBtn").classList.add("primary"); }
+
+// ---------- export / import
+function csvCell(v) { v = String(v == null ? "" : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function exportCsv() {
+  const head = ["clip_id", "annotator", "label", "unsure", "note", "timestamp", "pack_id", "slice"];
+  const inPack = new Set(order.map(o => o.clip.id)), ids = order.map(o => o.clip.id).concat(Object.keys(st.labels).filter(i => !inPack.has(i)).sort());
+  const lines = [head.join(",")];
+  for (const id of ids) { const r = st.labels[id]; if (!r || !(r.label || r.note || r.unsure)) continue;
+    lines.push([id, me.code, r.label, r.unsure ? 1 : 0, r.note || "", r.ts || "", PACK.pack_id, me.slice].map(csvCell).join(",")); }
+  const todo = order.filter(o => !labelOf(o.clip.id)).length;
+  if (todo && !confirm(`还有 ${todo} 条没标。仍然导出现在的进度吗？`)) return;
+  download(`labels_${me.code}_${PACK.pack_id}_${stamp()}.csv`, "﻿" + lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
+  st.lastExport = new Date().toISOString(); save();
+  toast(`已导出 ${lines.length - 1} 条。把这个 CSV 文件交回。`, 5000);
+}
+function exportBackup() {
+  download(`progress_${me.code}_${stamp()}.json`, JSON.stringify({ format: "sidetalk-label-progress", pack_id: PACK.pack_id, annotator: me.code, slice: me.slice, exported_at: new Date().toISOString(), labels: st.labels }, null, 1), "application/json");
+  toast("进度已存成文件。换浏览器或换电脑时用「导入」读回。", 5000);
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+    else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function importFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let incoming = {}, owner = "";
+    try {
+      if (/\.json$/i.test(file.name)) { const j = JSON.parse(rd.result); incoming = j.labels || {}; owner = j.annotator || ""; }
+      else {
+        const rows = parseCsv(rd.result), head = rows.shift(), col = n => head.indexOf(n);
+        for (const r of rows) { owner = owner || r[col("annotator")];
+          incoming[r[col("clip_id")]] = { label: r[col("label")] || "", unsure: r[col("unsure")] === "1", note: r[col("note")] || "", ts: r[col("timestamp")] || "" }; }
+      }
+    } catch (e) { toast("读不了这个文件：" + e.message, 5000); return; }
+    if (owner && owner !== me.code && !confirm(`这个文件是代号 ${owner} 的，现在的代号是 ${me.code}。仍然导入？`)) return;
+    let n = 0;
+    for (const id in incoming) { const a = incoming[id], b = st.labels[id];
+      if (!a || LABELS.indexOf(a.label) < 0 && a.label !== "") continue;
+      if (!b || !b.ts || (a.ts && a.ts > b.ts)) { st.labels[id] = { label: a.label || "", unsure: !!a.unsure, note: a.note || "", ts: a.ts || "" }; n++; } }
+    save(); refreshMeta(); toast(`导入完成：更新了 ${n} 条（同一条以时间较新的为准）。`, 5000);
+  };
+  rd.readAsText(file);
+}
+$("btnCsv").onclick = exportCsv; $("btnBackup").onclick = exportBackup;
+$("btnImport").onclick = () => $("file").click();
+$("file").onchange = e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ""; };
+$("btnSwitch").onclick = () => { pause(); $("app").hidden = true; $("login").hidden = false; };
+
+// ---------- options + keyboard
+["onlyTodo", "autoNext"].forEach(id => {
+  const o = lsGet(STORE + "opt") || {}; $(id).checked = !!o[id];
+  $(id).addEventListener("change", () => { const p = lsGet(STORE + "opt") || {}; p[id] = $(id).checked; lsSet(STORE + "opt", p); });
+});
+document.addEventListener("keydown", e => {
+  if ($("app").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "textarea" || tag === "input" && e.target.type !== "checkbox" || tag === "select") { if (e.key === "Escape") e.target.blur(); return; }
+  const k = e.key.toLowerCase();
+  if (k >= "1" && k <= "6") setLabel(LABELS[parseInt(k, 10) - 1]);
+  else if (k === " ") toggle();
+  else if (k === "e") playFrom(Math.max(0, cur.t0 - 3));
+  else if (k === "m") { mode = mode === "model" ? "mix" : "model"; applyMode(); }
+  else if (k === "u") { $("unsure").checked = !$("unsure").checked; $("unsure").onchange(); }
+  else if (k === "arrowleft") step(-1);
+  else if (k === "arrowright" || k === "enter") step(1);
+  else if (k === "n") nextTodo();
+  else return;
+  e.preventDefault();
+});
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.blur(); });
+initLogin();
+</script>
+</body>
+</html>

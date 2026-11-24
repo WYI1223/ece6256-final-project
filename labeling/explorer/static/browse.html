@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据集浏览</title>
+<style>
+:root {
+  --bg: #f4f5f7; --card: #fff; --ink: #1c2330; --muted: #6b7484; --faint: #9aa2b1; --line: #dfe3ea;
+  --accent: #2456c7; --accent-soft: #e6edfb; --event: #c9740a; --event-soft: #fdf0dc;
+  --user: #0f7b7b; --model: #4a55a8; --rej: #b3261e; --other: #b0306a; --other-soft: #fbe8f1;
+  --loss: rgba(30, 138, 76, .10); --pref: rgba(138, 79, 158, .16); --tag: #8a4f9e; --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171c; --card: #1d2128; --ink: #e6e9ef; --muted: #9aa3b2; --faint: #6d7686; --line: #2e343f;
+    --accent: #7ea4ff; --accent-soft: #233253; --event: #f0a53a; --event-soft: #3a2c14; --user: #4cc4c4; --model: #9aa5f5;
+    --rej: #ff8a80; --other: #f08cbc; --other-soft: #3a1e2c; --loss: rgba(79, 194, 127, .12); --pref: rgba(199, 155, 224, .18); --tag: #c79be0; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14.5px/1.55 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 5px 11px; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+a { color: var(--accent); }
+.muted { color: var(--muted); } .small { font-size: 12.5px; }
+header.bar { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+header.bar select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); max-width: 520px; }
+.wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; padding: 14px 16px; max-width: 1600px; margin: 0 auto; }
+@media (max-width: 1000px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.card + .card { margin-top: 12px; }
+h1 { font-size: 18px; margin: 0 0 6px; } h2 { font-size: 15px; margin: 0 0 6px; }
+.intro p { margin: 6px 0; }
+details > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.45 ui-monospace, Consolas, monospace; background: var(--bg); border-radius: 6px; padding: 8px; max-height: 360px; overflow: auto; }
+#groups { max-height: calc(100vh - 220px); overflow: auto; margin-top: 8px; }
+#groups button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 4px; font-size: 13px; background: transparent; }
+#groups button.on { background: var(--accent-soft); }
+#filter { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.script { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; font-size: 13.5px; margin-bottom: 10px; }
+.script dt { color: var(--muted); white-space: nowrap; } .script dd { margin: 0; }
+.script .ev { color: var(--event); font-weight: 600; } .script .rp { color: var(--other); }
+#wave { width: 100%; display: block; cursor: pointer; touch-action: none; border-radius: 6px; }
+.player { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.player .time { font: 12.5px ui-monospace, Consolas, monospace; color: var(--muted); }
+.player label { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: 4px 0 10px; }
+.legend span { cursor: pointer; } .legend span:hover { color: var(--accent); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+table.tl { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.tl th { text-align: left; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); padding: 4px 6px; position: sticky; top: 49px; background: var(--card); }
+table.tl td { vertical-align: top; padding: 3px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+table.tl td.t { font: 12px ui-monospace, Consolas, monospace; color: var(--faint); white-space: nowrap; width: 1%; }
+td.user { color: var(--user); } td.event { background: var(--event-soft); font-weight: 600; } td.other { background: var(--other-soft); }
+tr.mark td { color: var(--muted); font-size: 12.5px; background: var(--bg); }
+tr.mark td.t { color: var(--muted); }
+tr.post td.m { font-weight: 600; }
+.w { border-radius: 3px; } .w[data-s] { cursor: pointer; } .w[data-s]:hover { background: var(--accent-soft); }
+.w.now { background: var(--accent); color: #fff; }
+.w.during { text-decoration: underline; text-decoration-color: var(--event); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fr { font: 11px ui-monospace, Consolas, monospace; color: var(--faint); margin-right: 4px; }
+.tag { display: inline-block; border: 1.5px solid var(--tag); color: var(--tag); border-radius: 999px; padding: 0 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.untimed { font-size: 13.5px; margin: 6px 0 10px; padding: 6px 10px; border-left: 3px solid var(--line); }
+.meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; font-size: 12.5px; }
+.meta dt { color: var(--muted); } .meta dd { margin: 0; word-break: break-all; }
+.note { font-size: 13px; color: var(--muted); }
+.err { color: var(--rej); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="/">← 入口</a>
+  <b>数据集浏览</b>
+  <select id="ds"></select>
+  <span class="small muted" id="dsCount"></span>
+</header>
+<div class="wrap">
+  <aside>
+    <section class="card intro" id="intro"></section>
+    <section class="card">
+      <input id="filter" placeholder="按脚本号 / 话题过滤">
+      <div class="small muted" id="gcount" style="margin-top:6px"></div>
+      <div id="groups"></div>
+    </section>
+  </aside>
+  <main>
+    <section class="card" id="view"><div class="muted">左边选一段脚本。</div></section>
+  </main>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const FR = 12.5, ENV_HZ = 20;
+let DS = [], ds = null, IDX = null, group = null, variant = null, run = 0, S = null;
+const params = new URLSearchParams(location.search);
+
+async function api(path) { const r = await fetch(path); const j = await r.json(); if (j && j.error) throw new Error(j.error); return j; }
+
+// ---------- datasets and groups
+async function init() {
+  DS = await api("/api/datasets");
+  const byGroup = [];
+  for (const d of DS) { let g = byGroup.find(x => x.name === d.group); if (!g) byGroup.push(g = { name: d.group, items: [] }); g.items.push(d); }
+  $("ds").innerHTML = byGroup.map(g => `<optgroup label="${esc(g.name)}">${g.items.map(d => `<option value="${d.key}">${esc(d.title)}</option>`).join("")}</optgroup>`).join("");
+  $("ds").value = params.get("ds") || DS[0].key;
+  $("ds").onchange = () => { params.set("ds", $("ds").value); params.delete("g"); history.replaceState(null, "", "?" + params); loadDs(); };
+  $("filter").oninput = renderGroups;
+  await loadDs();
+}
+async function loadDs() {
+  ds = DS.find(d => d.key === $("ds").value) || DS[0];
+  run = 0;
+  $("intro").innerHTML = `<h1>${esc(ds.title)}</h1>` + ds.intro.map(p => `<p>${esc(p)}</p>`).join("") +
+    `<p class="small muted">依据：${esc(ds.source)}</p>` +
+    ds.summaries.map(s => `<details><summary>汇总文件 ${esc(s.file)}</summary>${s.missing ? '<div class="err">本地没有这个文件</div>' : `<pre>${esc(JSON.stringify(s.json, null, 1))}</pre>`}</details>`).join("");
+  $("groups").innerHTML = '<div class="muted small">读取中…</div>';
+  IDX = await api(`/api/index?ds=${ds.key}`);
+  $("dsCount").textContent = `${IDX.groups.length} 组 · ${IDX.count} 条`;
+  renderGroups();
+  const g = IDX.groups.find(x => x.id === params.get("g")) || IDX.groups[0];
+  if (g) pickGroup(g.id);
+}
+function renderGroups() {
+  const f = $("filter").value.trim().toLowerCase();
+  const list = IDX.groups.filter(g => !f || g.title.toLowerCase().includes(f));
+  $("gcount").textContent = `${list.length} 组`;
+  $("groups").innerHTML = list.slice(0, 600).map(g => `<button data-g="${esc(g.id)}" class="${group && g.id === group.id ? "on" : ""}">${esc(g.title)} <span class="muted small">(${g.variants.length})</span></button>`).join("");
+}
+$("groups").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pickGroup(b.dataset.g); });
+function pickGroup(id) {
+  group = IDX.groups.find(g => g.id === id); params.set("g", id); history.replaceState(null, "", "?" + params);
+  renderGroups();
+  const keep = variant && group.variants.find(v => v.arm === variant.arm);
+  pickVariant((keep || group.variants[0]).id);
+}
+async function pickVariant(id) {
+  variant = group.variants.find(v => v.id === id);
+  stopAll();
+  $("view").innerHTML = '<div class="muted">读取中…</div>';
+  try { S = await api(`/api/sample?ds=${ds.key}&id=${encodeURIComponent(id)}&run=${run}`); }
+  catch (e) { $("view").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  render();
+}
+
+// ---------- the sample
+let view = [0, 1], lanesAudio = [], wordEls = [];
+function render() {
+  const tabs = group.variants.map(v => `<button data-v="${esc(v.id)}" class="${v.id === variant.id ? "on" : ""}">${esc(v.label)}</button>`).join("");
+  const runs = S.runs ? `<span class="small muted">运行：</span><select id="runSel">${S.runs.map((r, i) => `<option value="${i}" ${i === run ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>` : "";
+  let h = `<h2>${esc(group.title)}</h2><div class="tabs">${tabs}</div>${runs}`;
+  if (S.error) { $("view").innerHTML = h + `<p class="err">${esc(S.error)}</p>`; bindTop(); return; }
+  h += scriptHtml(S.script);
+  h += `<canvas id="wave"></canvas>
+    <div class="player"><button id="play" class="primary">▶ 播放</button><button id="fromEv">从事件前 3 秒</button>
+      <button id="zoom">${zoomed ? "看全段" : "放大到事件附近"}</button>
+      <span id="mutes"></span><span class="time" id="time"></span></div>
+    <div class="legend" id="legend"></div>`;
+  if (S.untimed && S.untimed.length) h += `<div class="untimed"><div class="small muted">脚本原文（这条样本没有记下这些句子的时间）：</div>${S.untimed.map(l => `<div><b class="${l.role === "event" ? "" : ""}">${esc(l.name)}</b>：${esc(l.text)}</div>`).join("")}</div>`;
+  h += `<table class="tl" id="tl"></table>`;
+  h += (S.notes || []).map(n => `<p class="note">${esc(n)}</p>`).join("");
+  h += `<details><summary>这条样本的全部字段</summary><dl class="meta">${(S.meta || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>`;
+  $("view").innerHTML = h;
+  bindTop();
+  const ev = (S.bands || []).find(b => b.kind === "event");
+  view = zoomed && ev ? [Math.max(0, ev.t0 - 8), Math.min(S.dur, ev.t1 + 12)] : [0, S.dur];
+  setupAudio(); renderTimeline(); renderLegend(); draw(0);
+}
+let zoomed = false;
+function bindTop() {
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => pickVariant(b.dataset.v));
+  if ($("runSel")) $("runSel").onchange = () => { run = parseInt($("runSel").value, 10); pickVariant(variant.id); };
+  if ($("zoom")) $("zoom").onclick = () => { zoomed = !zoomed; render(); };
+}
+function scriptHtml(sc) {
+  if (!sc) return "";
+  let rows = [];
+  if (sc.topic) rows.push(["话题", esc(sc.topic)]);
+  if (sc.third_party) rows.push(["屋里的人", esc(`${sc.third_party.name}（${sc.third_party.relation}）`)]);
+  if (sc.turns) { sc.turns.forEach((t, i) => rows.push([`开场 ${i + 1}`, esc(t)])); rows.push(["问题", esc(sc.question)]); }
+  if (sc.events) for (const [k, v] of Object.entries(sc.events)) rows.push([`事件 ${k}`, `<span class="ev">${esc(v)}</span>` + (sc.replies && sc.replies[k] ? `　<span class="rp">旁人：${esc(sc.replies[k])}</span>` : "")]);
+  if (sc.lines) {
+    for (const [k, v] of Object.entries(sc.lines)) rows.push([k, k === "ev_amb" ? `<span class="ev">${esc(v)}</span>` : esc(v)]);
+    if (sc.replies) for (const [k, v] of Object.entries(sc.replies)) rows.push([`旁人（${k}）`, `<span class="rp">${esc(v)}</span>`]);
+    if (sc.context_cue) rows.push(["上文线索", esc(sc.context_cue) + (sc.category ? ` · ${esc(sc.category)}` : "")]);
+    if (sc.review_status) rows.push(["复核状态", esc(sc.review_status)]);
+  }
+  return `<details open><summary>脚本 ${esc(sc.id || "")}</summary><dl class="script">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></details>`;
+}
+
+// ---------- text timeline: one row per line / phrase / mark, one column per voice
+function phrases(ws, cuts) {
+  const out = []; let p = null;
+  const zone = t => cuts.filter(c => t >= c).length;
+  for (const w of ws) {
+    const z = zone(w[1]);
+    if (!p || z !== p.z || w[1] - p.end > 0.7) { p = { z, start: w[1], end: w[2], words: [] }; out.push(p); }
+    p.words.push(w); p.end = Math.max(p.end, w[2]);
+  }
+  return out;
+}
+function renderTimeline() {
+  const ev = (S.bands || []).find(b => b.kind === "event");
+  const t0 = ev ? ev.t0 : Infinity, t1 = ev ? ev.t1 : Infinity;
+  const tracks = S.tracks || [];
+  const cols = [{ key: "user", label: "用户侧（用户 / 事件 / 旁人）" }].concat(tracks.map(t => ({ key: t.key, label: t.label })));
+  const rows = [];
+  for (const l of S.lines || []) rows.push({ t: l.start, col: "user", kind: l.role, html: `<span class="w" data-s="${l.start}">${esc(l.text)}</span>`, end: l.end, cls: l.role });
+  for (const tr of tracks) {
+    const cuts = [t0]; if (tr.tag) cuts.push(tr.tag.t);
+    for (const p of phrases(tr.words, cuts)) {
+      const html = `<span class="fr">帧 ${p.words[0][3]}</span>` + p.words.map(w => {
+        if (tr.key === "own" && (w[0] === "North" || w[0] === "South") && Math.abs(w[1] - t1) < 1.0)
+          return `<span class="tag" title="帧 ${w[3]}">${w[0] === "North" ? "▁North 对我" : "▁South 不对我"}</span>`;
+        return `<span class="w${w[1] >= t0 && w[1] < t1 ? " during" : ""}" data-s="${w[1]}" data-e="${w[2]}" title="${w[1].toFixed(2)} s · 帧 ${w[3]}">${esc(w[0])}</span>`;
+      }).join(" ");
+      rows.push({ t: p.start, col: tr.key, html, post: p.start >= t0 });
+    }
+    if (tr.tag) rows.push({ t: tr.tag.t, col: tr.key, html: `<span class="tag">${esc(tr.tag.word)} · ${esc(tr.tag.text)} · 帧 ${tr.tag.frame}</span>`, post: true, order: -1 });
+  }
+  for (const m of S.marks || []) rows.push({ t: m.t, mark: true, html: esc(m.label) });
+  for (const s of S.shade || []) rows.push({ t: s.t0, mark: true, html: `▼ ${esc(s.label)}（${s.t0.toFixed(2)}–${s.t1.toFixed(2)} s）` });
+  rows.sort((a, b) => a.t - b.t || (b.mark ? 1 : 0) - (a.mark ? 1 : 0) || (a.order || 0) - (b.order || 0));
+  let h = `<tr><th>时间</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr>`;
+  for (const r of rows) {
+    if (r.mark) { h += `<tr class="mark"><td class="t">${r.t.toFixed(2)}</td><td colspan="${cols.length}">${r.html}</td></tr>`; continue; }
+    h += `<tr class="${r.post ? "post" : ""}"><td class="t">${r.t.toFixed(1)}</td>` +
+      cols.map(c => c.key === r.col ? `<td class="${c.key === "user" ? (r.cls || "user") : "m"}">${r.html}</td>` : "<td></td>").join("") + "</tr>";
+  }
+  $("tl").innerHTML = h;
+  wordEls = Array.from($("tl").querySelectorAll(".w[data-e]")).map(x => ({ el: x, s: +x.dataset.s, e: +x.dataset.e }));
+}
+document.addEventListener("click", e => { const w = e.target.closest("#tl .w[data-s]"); if (w) playFrom(+w.dataset.s); });
+function renderLegend() {
+  const items = [];
+  for (const b of S.bands || []) items.push([b.kind === "event" ? "var(--event)" : "var(--other)", `${b.label} ${b.t0.toFixed(2)}–${b.t1.toFixed(2)} s`, b.t0]);
+  for (const s of S.shade || []) items.push([s.kind === "loss" ? "var(--loss)" : "var(--pref)", s.label, s.t0]);
+  for (const tr of S.tracks || []) if (tr.tag) items.push(["var(--tag)", `${tr.label}：${tr.tag.word}（${tr.tag.text}）帧 ${tr.tag.frame}`, tr.tag.t]);
+  for (const m of S.marks || []) items.push(["var(--faint)", `${m.t.toFixed(2)} s ${m.label}`, m.t]);
+  $("legend").innerHTML = items.map(([c, t, at]) => `<span data-t="${at}"><i style="background:${c}"></i>${esc(t)}</span>`).join("");
+  $("legend").onclick = e => { const s = e.target.closest("span[data-t]"); if (s) playFrom(Math.max(0, +s.dataset.t - 1)); };
+}
+
+// ---------- waveform
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+const PADL = 120, PADR = 10, LANE = 54, GAP = 8, TOP = 20;
+function draw(t) {
+  const cv = $("wave"); if (!cv || !S || S.error) return;
+  const lanes = S.lanes || [], W = cv.clientWidth, H = TOP + lanes.length * (LANE + GAP) + 26, dpr = window.devicePixelRatio || 1;
+  if (cv.height !== Math.round(H * dpr) || cv.width !== Math.round(W * dpr)) { cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const cx = cv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  const [v0, v1] = view, x = s => PADL + (W - PADL - PADR) * (s - v0) / (v1 - v0);
+  const col = { user: css("--user"), model: css("--model"), rej: css("--rej") };
+  const laneY = i => TOP + i * (LANE + GAP), bottom = TOP + lanes.length * (LANE + GAP) - GAP;
+  cx.font = "12px sans-serif"; cx.textBaseline = "middle";
+  lanes.forEach((ln, i) => {
+    const y = laneY(i);
+    cx.fillStyle = css("--bg"); cx.fillRect(PADL, y, W - PADL - PADR, LANE);
+    cx.fillStyle = col[ln.color] || col.model; cx.textAlign = "left";
+    const lab = ln.label.length > 9 ? ln.label.slice(0, 9) + "…" : ln.label; cx.fillText(lab, 4, y + LANE / 2);
+  });
+  // shaded windows on the assistant lanes
+  for (const s of S.shade || []) {
+    cx.fillStyle = s.kind === "loss" ? css("--loss") : css("--pref");
+    lanes.forEach((ln, i) => { if (ln.color !== "user") cx.fillRect(x(s.t0), laneY(i), x(s.t1) - x(s.t0), LANE); });
+  }
+  for (const b of S.bands || []) {
+    const c = b.kind === "event" ? css("--event") : css("--other");
+    cx.globalAlpha = .15; cx.fillStyle = c; cx.fillRect(x(b.t0), TOP - 4, x(b.t1) - x(b.t0), bottom - TOP + 8); cx.globalAlpha = 1;
+    cx.fillStyle = c; cx.font = "bold 12px sans-serif"; cx.textAlign = "center"; cx.fillText(b.label, (x(b.t0) + x(b.t1)) / 2, 9);
+  }
+  lanes.forEach((ln, i) => {
+    const env = ln.env || "", mid = laneY(i) + LANE / 2, bw = Math.max(1, (W - PADL - PADR) / ((v1 - v0) * ENV_HZ));
+    for (let k = Math.floor(v0 * ENV_HZ); k < Math.min(env.length, Math.ceil(v1 * ENV_HZ)); k++) {
+      const v = parseInt(env[k], 36) / 35; if (!v) continue;
+      const s = k / ENV_HZ, h = Math.max(1, v * (LANE - 6));
+      const inBand = (S.bands || []).find(b => s >= b.t0 && s < b.t1);
+      cx.fillStyle = ln.color === "user" && inBand ? (inBand.kind === "event" ? css("--event") : css("--other")) : (col[ln.color] || col.model);
+      cx.fillRect(x(s), mid - h / 2, bw + .3, h);
+    }
+    if (!ln.audio) { cx.fillStyle = css("--faint"); cx.font = "11px sans-serif"; cx.textAlign = "right"; cx.fillText("（无音频：" + (ln.missing || "") + "）", W - PADR - 4, laneY(i) + 10); }
+  });
+  // tags as diamonds on their lane, marks as thin lines
+  for (const tr of S.tracks || []) if (tr.tag) {
+    const i = lanes.findIndex(l => l.key === tr.lane); if (i < 0) continue;
+    const xx = x(tr.tag.t), y = laneY(i) + 8; cx.fillStyle = css("--tag");
+    cx.beginPath(); cx.moveTo(xx, y - 6); cx.lineTo(xx + 6, y); cx.lineTo(xx, y + 6); cx.lineTo(xx - 6, y); cx.closePath(); cx.fill();
+    cx.font = "bold 11px sans-serif"; cx.textAlign = "left"; cx.fillText(tr.tag.text, xx + 8, y);
+  }
+  cx.strokeStyle = css("--faint"); cx.setLineDash([3, 3]);
+  for (const m of S.marks || []) { cx.beginPath(); cx.moveTo(x(m.t), TOP - 2); cx.lineTo(x(m.t), bottom); cx.stroke(); }
+  cx.setLineDash([]);
+  cx.fillStyle = css("--muted"); cx.strokeStyle = css("--line"); cx.font = "11px sans-serif"; cx.textAlign = "center";
+  const step = (v1 - v0) > 40 ? 5 : (v1 - v0) > 15 ? 2 : 1;
+  for (let s = Math.ceil(v0); s <= v1; s++) { if (s % step) continue; cx.beginPath(); cx.moveTo(x(s), bottom + 2); cx.lineTo(x(s), bottom + 7); cx.stroke(); cx.fillText(s + " s", x(s), bottom + 16); }
+  if (t >= v0 && t <= v1) { cx.strokeStyle = css("--ink"); cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(x(t), TOP - 6); cx.lineTo(x(t), bottom + 2); cx.stroke(); cx.lineWidth = 1; }
+}
+window.addEventListener("resize", () => draw(now()));
+document.addEventListener("pointerdown", e => {
+  const cv = e.target.closest && e.target.closest("#wave"); if (!cv) return;
+  const r = cv.getBoundingClientRect(); const t = view[0] + (view[1] - view[0]) * (e.clientX - r.left - PADL) / (r.width - PADL - PADR);
+  if (t >= view[0]) playFrom(t);
+});
+
+// ---------- audio: one element per lane, the longest is the clock
+let master = null, want = null;
+function setupAudio() {
+  lanesAudio = (S.lanes || []).filter(l => l.audio).map(l => { const a = new Audio(); a.preload = "auto"; a._lane = l; a._loaded = false; return a; });
+  const ex = S.exclusive || [];
+  $("mutes").innerHTML = lanesAudio.map((a, i) => {
+    const ln = a._lane, isEx = ex.includes(ln.key);
+    return `<label><input type="${isEx ? "radio" : "checkbox"}" name="${isEx ? "ex" : "m" + i}" data-i="${i}" ${isEx ? (ln.key === ex[0] ? "checked" : "") : "checked"}> ${esc(ln.label)}</label>`;
+  }).join("") + (lanesAudio.length ? "" : '<span class="small muted">这条样本没有音频</span>');
+  $("mutes").onchange = applyMutes; applyMutes();
+  $("play").onclick = toggle; $("fromEv").onclick = () => { const ev = (S.bands || []).find(b => b.kind === "event"); playFrom(ev ? Math.max(0, ev.t0 - 3) : 0); };
+  $("play").disabled = $("fromEv").disabled = !lanesAudio.length;
+}
+function applyMutes() { document.querySelectorAll("#mutes input").forEach(inp => { const a = lanesAudio[+inp.dataset.i]; if (a) a.muted = !inp.checked; }); }
+function ensureLoaded() {
+  for (const a of lanesAudio) if (!a._loaded) {
+    a._loaded = true;
+    fetch(a._lane.audio).then(r => r.blob()).then(b => { a.src = URL.createObjectURL(b); a.load(); });
+  }
+}
+function ready() { return lanesAudio.length && lanesAudio.every(a => a.readyState >= 1); }
+function pickMaster() { master = lanesAudio.reduce((m, a) => (!m || (a.duration || 0) > (m.duration || 0)) ? a : m, null); }
+function now() { return want ? want.t : (master ? master.currentTime : 0); }
+function playFrom(t) { if (!lanesAudio.length) return; ensureLoaded(); if (!ready()) { want = { t, play: true }; return; } pickMaster(); lanesAudio.forEach(a => { try { a.currentTime = Math.min(t, (a.duration || t) - .01); } catch (e) {} }); master.play(); }
+function toggle() { if (!lanesAudio.length) return; if (master && !master.paused) stopAll(); else playFrom(now() || 0); }
+function stopAll() { lanesAudio.forEach(a => a.pause()); want = null; }
+setInterval(() => {
+  if (!S || !lanesAudio.length) return;
+  if (want && ready()) { const w = want; want = null; playFrom(w.t); }
+  if (master && !master.paused) {
+    const t = master.currentTime;
+    for (const a of lanesAudio) if (a !== master) {
+      if (t < (a.duration || 0) - .05) { if (a.paused) { try { a.currentTime = t; } catch (e) {} a.play().catch(() => {}); } else if (Math.abs(a.currentTime - t) > .09) a.currentTime = t; }
+      else if (!a.paused) a.pause();
+    }
+  } else lanesAudio.forEach(a => { if (a !== master && !a.paused) a.pause(); });
+  const t = now(), p = master && !master.paused;
+  if ($("play")) $("play").textContent = p || (want && want.play) ? "⏸ 暂停" : "▶ 播放";
+  if ($("time")) $("time").textContent = `${t.toFixed(1)} / ${S.dur.toFixed(1)} s`;
+  for (const w of wordEls) w.el.classList.toggle("now", !!p && t >= w.s && t < Math.max(w.e, w.s + .12));
+  draw(t);
+}, 50);
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return; if (e.key === " ") { e.preventDefault(); toggle(); } });
+init().catch(e => { $("view").innerHTML = `<div class="err">${esc(e.message)}（服务是否在运行？）</div>`; });
+</script>
+</body>
+</html>

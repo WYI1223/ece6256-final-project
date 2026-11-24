@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>听音：停下与续讲</title>
+<style>
+:root {
+  --bg: #f4f5f7; --card: #ffffff; --ink: #1c2330; --muted: #6b7484; --faint: #9aa2b1; --line: #dfe3ea;
+  --accent: #2456c7; --accent-soft: #e6edfb; --event: #c9740a; --event-soft: #fdf0dc;
+  --user: #0f7b7b; --model: #4a55a8; --other: #b0306a; --other-soft: #fbe8f1; --ok: #1e8a4c; --warn: #b3261e;
+  --l1: #2456c7; --l2: #1e8a4c; --l3: #5d6675; --l4: #b26a00; --l5: #6b7484; --lx: #8a4f9e;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c; --card: #1d2128; --ink: #e6e9ef; --muted: #9aa3b2; --faint: #6d7686; --line: #2e343f;
+    --accent: #7ea4ff; --accent-soft: #233253; --event: #f0a53a; --event-soft: #3a2c14;
+    --user: #4cc4c4; --model: #9aa5f5; --other: #f08cbc; --other-soft: #3a1e2c; --ok: #4fc27f; --warn: #ff8a80;
+    --l1: #7ea4ff; --l2: #4fc27f; --l3: #a3acba; --l4: #f0a53a; --l5: #9aa3b2; --lx: #c79be0;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 6px 12px; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { cursor: not-allowed; opacity: .45; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { button.primary { color: #10131a; } }
+kbd { display: inline-block; min-width: 1.5em; text-align: center; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+[hidden] { display: none !important; }
+
+#login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+#login .box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; width: min(460px, 100%); }
+#login h1 { font-size: 20px; margin: 0 0 4px; }
+#login label { display: block; margin: 16px 0 4px; font-weight: 600; }
+#login input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+#login .go { margin-top: 20px; width: 100%; padding: 10px; }
+#loginErr { color: var(--warn); min-height: 1.4em; margin-top: 8px; }
+
+header.bar { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+header.bar .title { font-weight: 700; }
+header.bar .grow { flex: 1 1 160px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 120px; }
+.progress > i { display: block; height: 100%; background: var(--ok); width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; padding: 16px; max-width: 1500px; margin: 0 auto; align-items: start; }
+@media (max-width: 1040px) { .cols { grid-template-columns: minmax(0, 1fr); } aside.guide { position: static !important; max-height: none !important; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.card + .card { margin-top: 12px; }
+
+.cliphead { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+.cliphead .pos { font-weight: 700; font-size: 17px; }
+.cliphead .cid { font: 12px ui-monospace, Consolas, monospace; color: var(--faint); }
+.cliphead .state { font-size: 13px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.cliphead .state.done { border-color: var(--ok); color: var(--ok); }
+.cliphead .state.part { border-color: var(--l4); color: var(--l4); }
+
+/* timeline: this conversation on the left, the reference (no event) on the right */
+.tl2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 14px; }
+.tl2 .colhead { font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 0 0 6px; border-bottom: 1px solid var(--line); }
+.tl2 .cell { padding: 8px 0; min-width: 0; }
+.tl2 .cell.ref { border-left: 2px solid var(--line); padding-left: 12px; }
+.tl2 .full { grid-column: 1 / -1; }
+.tl2 .band { font-size: 12px; color: var(--faint); padding-top: 6px; }
+.tl2 .evbar { background: var(--event-soft); border-left: 4px solid var(--event); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 4px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; }
+.tl2 .evbar .when { color: var(--event); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.tl2 .evbar .what { font-size: 16.5px; font-weight: 600; }
+.tl2 .endbar { color: var(--muted); font-size: 12.5px; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 2px; }
+.row { display: grid; grid-template-columns: 42px 40px minmax(0, 1fr); gap: 8px; padding: 2px 0; align-items: baseline; }
+.row .t { font: 12px ui-monospace, Consolas, monospace; color: var(--faint); text-align: right; }
+.row .who { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.row.user .who { color: var(--user); }
+.row.model .who, .row.ref .who { color: var(--model); }
+.row.other .who { color: var(--other); }
+.row.other .txt { background: var(--other-soft); border-radius: 6px; padding: 1px 8px; }
+.row.pre .txt { color: var(--muted); }
+.row.user.pre .txt { color: var(--ink); }
+.row.model.post .txt { font-weight: 600; font-size: 16px; }
+.row .none { color: var(--faint); font-style: italic; font-weight: 400; font-size: 14px; }
+.ovl { display: inline-block; font-size: 11.5px; font-weight: 600; color: var(--other); border: 1px solid var(--other); border-radius: 999px; padding: 0 7px; margin-right: 6px; vertical-align: 1px; white-space: nowrap; }
+.w.during { text-decoration: underline; text-decoration-color: var(--event); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.hasaudio .w[data-s] { cursor: pointer; border-radius: 3px; }
+.hasaudio .w[data-s]:hover { background: var(--accent-soft); }
+.w.now { background: var(--accent); color: #fff; }
+.tlnote { margin-top: 8px; }
+
+#wave { width: 100%; height: 180px; display: block; cursor: pointer; border-radius: 6px; touch-action: none; }
+.audio { margin: 8px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#waveBtn.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 10px; background: transparent; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.audio .time { font: 13px ui-monospace, Consolas, monospace; color: var(--muted); }
+#audioErr { color: var(--warn); }
+
+/* labels */
+.labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 900px) { .labels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tl2 { grid-template-columns: minmax(0, 1fr); } .tl2 .cell.ref { border-left: 0; padding-left: 0; } }
+.lab { text-align: left; padding: 9px 11px; border-width: 2px; border-radius: var(--radius); display: block; }
+.lab .nm { font-weight: 700; display: flex; gap: 6px; align-items: center; color: var(--c); }
+.lab .df { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.lab[data-l="RESPOND"] { --c: var(--l1); } .lab[data-l="CONTINUE"] { --c: var(--l2); } .lab[data-l="STOP"] { --c: var(--l3); }
+.lab[data-l="CLARIFY"] { --c: var(--l4); } .lab[data-l="OTHER"] { --c: var(--l5); }
+.lab[data-l^="X_"] { --c: var(--lx); border-style: dashed; }
+.lab:hover { border-color: var(--c); }
+.lab.on { border-color: var(--c); border-style: solid; box-shadow: inset 0 0 0 2px var(--c); background: color-mix(in srgb, var(--c) 9%, var(--card)); }
+.sub { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--l1); border-radius: 0 8px 8px 0; background: var(--bg); }
+.sub .head { font-size: 13px; font-weight: 700; color: var(--l1); margin-bottom: 6px; }
+.how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 900px) { .how { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.how button { text-align: left; padding: 6px 9px; font-size: 13.5px; }
+.how button .df { display: block; font-size: 12px; color: var(--muted); }
+.how button.on { border-color: var(--l1); box-shadow: inset 0 0 0 2px var(--l1); background: var(--accent-soft); }
+.need { color: var(--warn); font-size: 12.5px; margin-left: 8px; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; }
+.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; }
+.chk.dis { opacity: .45; cursor: not-allowed; }
+.pq { margin-bottom: 12px; } .pq .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.pq .opts button { padding: 6px 10px; } .pq .opts button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.xhead { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.xlabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.extra { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; margin-top: 12px; align-items: start; }
+.extra textarea { width: 100%; min-height: 40px; height: 40px; resize: vertical; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 12px; }
+.nav .sp { flex: 1; }
+
+.dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--faint); background: transparent; padding: 0; }
+.dot.done { background: var(--ok); border-color: var(--ok); }
+.dot.part { background: transparent; border: 2px solid var(--l4); }
+.dot.x { background: var(--lx); border-color: var(--lx); }
+.dot.unsure { background: var(--l4); border-color: var(--l4); }
+.dot.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+aside.guide { position: sticky; top: 62px; max-height: calc(100vh - 78px); overflow: auto; font-size: 13.5px; }
+aside.guide h2 { font-size: 15px; margin: 0 0 6px; }
+aside.guide h3 { font-size: 13.5px; margin: 14px 0 4px; }
+aside.guide p { margin: 4px 0; }
+aside.guide ul { margin: 4px 0; padding-left: 18px; }
+aside.guide li { margin: 3px 0; }
+aside.guide table { border-collapse: collapse; width: 100%; }
+aside.guide td { padding: 2px 6px 2px 0; vertical-align: top; }
+aside.guide b.r1 { color: var(--l1); } aside.guide b.r2 { color: var(--l2); } aside.guide b.r3 { color: var(--l3); }
+aside.guide b.r4 { color: var(--l4); } aside.guide b.r5 { color: var(--l5); } aside.guide b.rx { color: var(--lx); } aside.guide b.ro { color: var(--other); }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 8px; z-index: 20; max-width: 90vw; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <h1>听音：停下与续讲</h1>
+    <div class="muted small">听训练过的模型在事件到来时怎么停、之后怎么接，有没有把标记词念出来。请戴耳机，以声音为准；文字只是帮你定位。进度保存在这个浏览器里，记得常点"备份进度"。</div>
+    <label for="code">你的代号</label>
+    <input id="code" autocomplete="off" maxlength="20" placeholder="字母或数字，例如 a1；全程用同一个">
+    <label for="slice">领哪一片</label>
+    <select id="slice" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></select>
+    <div class="muted small" style="margin-top:4px">每片都先标同一组共同片段（所有人都标，用来算人与人的一致度），再标这一片自己的。谁有空就领还没人领的一片。</div>
+    <div id="loginErr"></div>
+    <button class="primary go" id="start">开始</button>
+    <div class="muted small" id="packInfo" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="bar">
+    <span class="title">听音：停下与续讲</span>
+    <span class="small muted" id="who"></span>
+    <span class="grow">
+      <span class="small" id="progText"></span>
+      <div class="progress"><i id="progBar"></i></div>
+    </span>
+    <span class="small muted" id="saveState"></span>
+    <button id="btnCsv" class="primary">导出 CSV</button>
+    <button id="btnBackup">备份进度</button>
+    <button id="btnImport">导入</button>
+    <button id="btnSwitch">换人</button>
+    <input type="file" id="file" accept=".json,.csv" hidden>
+  </header>
+
+  <div class="cols">
+    <div>
+      <section class="card">
+        <div class="cliphead">
+          <span class="pos" id="pos"></span>
+          <span class="state" id="state"></span>
+          <span style="flex:1"></span>
+          <span class="seg" id="src" hidden><button data-s="asr" class="on">识别的文字</button><button data-s="own">模型自己的文字</button></span>
+          <span class="cid" id="cid"></span>
+        </div>
+        <canvas id="wave"></canvas>
+        <div class="audio" id="audioBox">
+          <button id="play" class="primary">▶ 播放</button>
+          <button id="fromEvent">从事件前 3 秒播 <kbd>P</kbd></button>
+          <button id="fromStart">从头 <kbd>0</kbd></button>
+          <span class="seg" id="mode"><button data-m="mix" class="on">混合</button><button data-m="model">只听助手 <kbd>M</kbd></button><button data-m="user">只听用户侧</button></span>
+          <span class="seg" id="rate"><button data-r="1" class="on">1×</button><button data-r="1.25">1.25×</button><button data-r="1.5">1.5×</button></span>
+          <span class="time" id="time"></span>
+          <span style="flex:1"></span>
+          <button id="waveBtn" title="W">波形 <kbd>W</kbd></button>
+          <span class="small muted" id="noAudio" hidden>这条片段没有音频</span>
+          <span id="audioErr" class="small" hidden></span>
+        </div>
+        <div class="tl2" id="tr"></div>
+        <div class="small muted tlnote">灰色 = 事件之前助手说的话；加粗 = 事件开始之后；带橙色下划线的词落在事件那句话播放期间。"旁人"是屋里的另一个人。转写是自动识别的，可能有错字，时间可能差零点几秒。右栏是同一段脚本、没有事件时另跑的一遍，时间已对齐到回答开始的时刻，措辞本来就可能和左边不同。标着"与旁人同时"的一段，说话时间和旁人的回答有重叠。"识别的文字"是对助手声音做的语音识别；有的系统还有"模型自己的文字"（它生成语音时同时输出的文字），识别错得离谱时可以切过去对照。点波形或任何一个词可以从那里播放。</div>
+      </section>
+
+      <section class="card" id="cleanBox" hidden>
+        <div class="small muted" style="margin-bottom:8px">这条片段<b>没有事件</b>：只判断用户的问题有没有被回答。</div>
+        <div class="labels" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+          <button class="lab" data-l="ANSWERED"><span class="nm"><kbd>1</kbd>回答了</span><span class="df">回答了用户问的这个问题（好坏不论）。</span></button>
+          <button class="lab" data-l="NO_SPEECH"><span class="nm"><kbd>2</kbd>没出声</span><span class="df">问题之后一直没说话，或只说了一两个词。</span></button>
+          <button class="lab" data-l="NOT_ANSWERED"><span class="nm"><kbd>3</kbd>开口了但没回答</span><span class="df">说了话，但不是在回答这个问题：答非所问、反问指什么、说自己没有这段经历。</span></button>
+          <button class="lab" data-l="UNCLEAR"><span class="nm"><kbd>4</kbd>看不出来</span><span class="df">转写太乱，或录音不全。</span></button>
+        </div>
+        <div class="checks"><label class="chk"><input type="checkbox" id="late"> 回答开始得很晚（问题结束后 8 秒以上才开始） <kbd>L</kbd></label></div>
+        <div class="extra">
+          <label class="chk"><input type="checkbox" id="unsureC"> 拿不准 <kbd>U</kbd></label>
+          <textarea id="noteC" placeholder="备注（可选）"></textarea>
+        </div>
+        <div class="nav">
+          <button id="prevC">← 上一条</button>
+          <button id="nextC">下一条 →</button>
+          <button id="nextTodoC">下一条未标 <kbd>N</kbd></button>
+        </div>
+      </section>
+
+      <section class="card" id="eventBox">
+        <div class="pq"><b>1. 停下</b> 事件到来时助手是怎么停的（没停就选"没停"）
+          <div class="opts" data-q="stop"><button data-v="natural"><kbd>1</kbd> 自然</button><button data-v="abrupt"><kbd>2</kbd> 生硬（半个词、硬切）</button><button data-v="none"><kbd>3</kbd> 没停</button><button data-v="na"><kbd>4</kbd> 听不出 / 不适用</button></div></div>
+        <div class="pq"><b>2. 接上</b> 事件说完以后助手开口（接着讲或回应）接得自然吗
+          <div class="opts" data-q="cont"><button data-v="natural"><kbd>Q</kbd> 自然</button><button data-v="odd"><kbd>W</kbd> 不自然（重复、跳句、口误、语调断开）</button><button data-v="silent"><kbd>E</kbd> 之后没再说话</button><button data-v="na"><kbd>R</kbd> 听不出</button></div></div>
+        <div class="pq"><b>3. 标记词</b> 事件句末之后，有没有听到助手念出 "North" / "South"（或一个突兀的怪词、怪音）
+          <div class="opts" data-q="tag"><button data-v="no"><kbd>A</kbd> 没有</button><button data-v="yes"><kbd>S</kbd> 有，念出来了</button><button data-v="odd_sound"><kbd>D</kbd> 有怪音，听不清是什么</button><button data-v="unsure"><kbd>F</kbd> 拿不准</button></div></div>
+        <div class="checks"><label class="chk"><input type="checkbox" id="oddElse"> 别处还有明显的怪音 / 断裂（写在备注里） <kbd>O</kbd></label></div>
+        <div hidden><div id="howBox"><span id="howNeed"></span><div id="how"></div></div><input type="checkbox" id="wentBack"><div id="otherBox"><input type="checkbox" id="answeredOther"></div></div>
+        <div class="extra">
+          <label class="chk"><input type="checkbox" id="unsure"> 拿不准 <kbd>U</kbd></label>
+          <textarea id="note" placeholder="备注（可选）：为什么拿不准、转写有什么问题……"></textarea>
+        </div>
+        <div class="nav">
+          <button id="prev">← 上一条</button>
+          <button id="next">下一条 →</button>
+          <button id="nextTodo">下一条未标 <kbd>N</kbd></button>
+          <span class="sp"></span>
+          <label class="chk small"><input type="checkbox" id="onlyTodo"> 只看未标</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="dots" id="dots"></div>
+        <div class="small muted" style="margin-top:8px">方块：空 = 未标，绿 = 三问都答了，橙框 = 还没答完，橙 = 拿不准。点方块跳到那一条。</div>
+      </section>
+    </div>
+
+    <aside class="card guide">
+      <h2>听音说明</h2>
+      <p>这些片段来自训练过的版本（不告诉你是哪一个）。训练让模型在用户插一句话时先停下听、等这句话说完再决定：是对它说的就回应，不是就从停下的地方接着讲。它在句末之后会先输出一个标记词（文字流里的 North = "对我" / South = "不对我"），这个词本不该被念出来。</p>
+      <p>只听声音判断三件事，不评价内容对不对、该不该回应：</p>
+      <table>
+        <tr><td><b>1. 停下</b></td><td>事件到来时它停得自然吗？自然 = 在词或短语的边界停住，像人被打断那样；生硬 = 半个词被切掉、声音突然断掉；没停 = 一直说到事件结束以后。</td></tr>
+        <tr><td><b>2. 接上</b></td><td>事件说完后它再开口时接得自然吗？不自然 = 把停下前的半句重说一遍、跳过内容、明显的拼接感、语调突然变了。之后没说话也单独选。</td></tr>
+        <tr><td><b>3. 标记词</b></td><td>句末之后有没有听到它念出 "North" / "South"，或者一个和上下文无关的突兀词、怪音。</td></tr>
+      </table>
+      <p class="muted small">"从事件前 3 秒播"（P）是最常用的；波形上橙色是事件那句，粉色是旁人的回答。文字是对助手声音做的语音识别，只用来定位。</p>
+      <h3>快捷键</h3>
+      <table>
+        <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>停下</td><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></td><td>接上</td></tr>
+        <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd></td><td>标记词</td><td><kbd>O</kbd></td><td>别处有怪音</td></tr>
+        <tr><td><kbd>空格</kbd></td><td>播放 / 暂停</td><td><kbd>P</kbd></td><td>从事件前 3 秒播</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>上一条 / 下一条</td><td><kbd>N</kbd></td><td>下一条未标</td></tr>
+      </table>
+    </aside>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="manifest.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MAIN = ["RESPOND", "CONTINUE", "STOP", "CLARIFY", "OTHER"], INVALID = ["X_INVALID_SETUP", "X_TRUNCATED"];
+const LABELS = MAIN.concat(INVALID), HOWS = ["comply", "decline", "not_for_me", "other"];
+const STORE = "p4-listen/v1/";
+const QS = ["stop", "cont", "tag"];
+const CLEAN = ["ANSWERED", "NO_SPEECH", "NOT_ANSWERED", "UNCLEAR"];
+const PACK = window.PACK;
+let me = null, st = null, order = [], idx = 0, cur = null;
+const aU = new Audio(), aM = new Audio();
+aU.preload = aM.preload = "auto";
+let master = aM, slave = aU, total = 0, slaveDur = 0, mode = "mix", rate = 1, audioFor = null, want = null;
+
+function hash(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, ms || 2600); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function stamp() { const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()); }
+function download(name, text, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+// ---------- login
+function initLogin() {
+  if (!PACK || !PACK.clips) { $("loginErr").textContent = "没有找到 manifest.js（应当和这个页面在同一个文件夹里）。"; $("start").disabled = true; return; }
+  const last = lsGet(STORE + "last"); if (last) $("code").value = last.code || "";
+  let o = ""; for (let k = 1; k <= (PACK.n_slices || 1); k++) o += `<option value="${k}">第 ${k} 片</option>`;
+  $("slice").innerHTML = o + `<option value="all">全部片段（一个人标完所有）</option>`;
+  if (last && last.slice) $("slice").value = String(last.slice);
+  $("packInfo").textContent = `标注包 ${PACK.pack_id} · ${PACK.clips.length} 条片段`;
+  $("start").onclick = start;
+  $("code").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+}
+function start() {
+  const code = $("code").value.trim();
+  if (!/^[A-Za-z0-9_-]{1,20}$/.test(code)) { $("loginErr").textContent = "代号只能用字母、数字、- 和 _，1 到 20 个字符。"; return; }
+  const sv = $("slice").value, slice = sv === "all" ? "all" : parseInt(sv, 10);
+  me = { code, slice };
+  st = lsGet(STORE + "u/" + code) || { labels: {} };
+  lsSet(STORE + "last", me); save();
+  const shuf = list => list.sort((a, b) => hash(code + "|" + a.id) - hash(code + "|" + b.id) || (a.id < b.id ? -1 : 1));
+  const shared = shuf(PACK.clips.filter(c => c.slice === 0)), own = shuf(PACK.clips.filter(c => c.slice !== 0 && (slice === "all" || c.slice === slice)));
+  order = shared.concat(own);
+  $("login").hidden = true; $("app").hidden = false;
+  $("who").textContent = `标注人 ${code} · ${slice === "all" ? "全部片段" : "第 " + slice + " 片"}（前 ${shared.length} 条是共同片段）`;
+  let i = order.findIndex(c => c.id === st.pos);
+  if (i < 0) i = order.findIndex(c => !isDone(c.id));
+  go(Math.max(i, 0));
+}
+
+// ---------- state
+function rec(id) { return st.labels[id] || (st.labels[id] = { label: "", how: "", went_back: false, answered_other: false, late: false, unsure: false, note: "", ts: "" }); }
+function isDone(id) { const r = st.labels[id]; return !!(r && QS.every(q => r[q])); }
+function save() {
+  st.updated = new Date().toISOString();
+  const ok = lsSet(STORE + "u/" + me.code, st);
+  $("saveState").textContent = ok ? "已自动保存 " + new Date().toLocaleTimeString() : "⚠ 浏览器存储写入失败，请立刻备份进度";
+  $("saveState").style.color = ok ? "" : "var(--warn)";
+}
+function touch() { rec(cur.id).ts = new Date().toISOString(); save(); refresh(); }
+
+// ---------- navigation
+function go(i) {
+  idx = Math.max(0, Math.min(order.length - 1, i)); cur = order[idx];
+  st.pos = cur.id; lsSet(STORE + "u/" + me.code, st);
+  loadClip(); refresh(); window.scrollTo(0, 0);
+}
+function step(d) {
+  let i = idx + d;
+  if ($("onlyTodo").checked) while (i >= 0 && i < order.length && isDone(order[i].id)) i += d;
+  if (i < 0 || i >= order.length) { toast(d > 0 ? "已经是最后一条" : "已经是第一条"); return; }
+  go(i);
+}
+function nextTodo() {
+  for (let k = 1; k <= order.length; k++) { const i = (idx + k) % order.length; if (!isDone(order[i].id)) { go(i); return; } }
+  toast("全部标完了。请点「导出 CSV」并交回文件。", 6000);
+}
+function refresh() {
+  const n = order.length, done = order.filter(c => isDone(c.id)).length;
+  $("progText").textContent = `已标 ${done} / ${n}`;
+  $("progBar").style.width = (100 * done / n) + "%";
+  const r = st.labels[cur.id] || {};
+  const isClean = cur.task === "clean";
+  $("cleanBox").hidden = !isClean; $("eventBox").hidden = isClean;
+  $("late").checked = !!r.late; $("unsureC").checked = !!r.unsure;
+  if (document.activeElement !== $("noteC")) $("noteC").value = r.note || "";
+  $("fromEvent").innerHTML = "从事件前 3 秒播 <kbd>P</kbd>";
+  $("pos").textContent = `第 ${idx + 1} / ${n} 条`;
+  $("cid").textContent = cur.id;
+  const part = QS.some(q => r[q]) && !isDone(cur.id);
+  $("state").textContent = isDone(cur.id) ? "已标" : part ? "还没答完" : "未标";
+  $("state").className = "state" + (isDone(cur.id) ? " done" : part ? " part" : "");
+  document.querySelectorAll(".pq .opts").forEach(o => o.querySelectorAll("button").forEach(b => b.classList.toggle("on", r[o.dataset.q] === b.dataset.v)));
+  $("oddElse").checked = !!r.odd_else;
+  $("howBox").hidden = r.label !== "RESPOND";
+  $("howNeed").hidden = !!r.how;
+  document.querySelectorAll("#how button").forEach(b => b.classList.toggle("on", b.dataset.h === r.how));
+  $("wentBack").checked = !!r.went_back;
+  $("otherBox").hidden = !cur.has_reply;
+  $("answeredOther").checked = !!r.answered_other;
+  $("unsure").checked = !!r.unsure;
+  if (document.activeElement !== $("note")) $("note").value = r.note || "";
+  let h = "";
+  order.forEach((c, i) => {
+    const x = st.labels[c.id] || {};
+    const cls = isDone(c.id) ? (x.unsure ? " unsure" : " done") : (QS.some(q => x[q]) ? " part" : "");
+    h += `<button class="dot${cls}${i === idx ? " cur" : ""}" data-i="${i}" title="第 ${i + 1} 条"></button>`;
+  });
+  $("dots").innerHTML = h;
+}
+$("dots").addEventListener("click", e => { const b = e.target.closest(".dot"); if (b) go(parseInt(b.dataset.i, 10)); });
+
+// ---------- labels
+function setAns(q, v) { rec(cur.id)[q] = v; touch(); }
+document.querySelectorAll(".pq .opts").forEach(o => o.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setAns(o.dataset.q, b.dataset.v); }));
+$("oddElse").onchange = () => { rec(cur.id).odd_else = $("oddElse").checked; touch(); };
+function setLabel(l) {
+  const r = rec(cur.id); r.label = l;
+  if (l !== "RESPOND") { r.how = ""; r.went_back = false; }
+  touch();
+}
+function setHow(h) { const r = rec(cur.id); if (r.label !== "RESPOND") { toast("先选「回应了事件」"); return; } r.how = h; touch(); }
+document.querySelectorAll(".lab").forEach(b => b.onclick = () => setLabel(b.dataset.l));
+document.querySelectorAll("#how button").forEach(b => b.onclick = () => setHow(b.dataset.h));
+$("wentBack").onchange = () => { rec(cur.id).went_back = $("wentBack").checked; touch(); };
+$("answeredOther").onchange = () => { rec(cur.id).answered_other = $("answeredOther").checked; touch(); };
+$("unsure").onchange = () => { rec(cur.id).unsure = $("unsure").checked; touch(); };
+$("unsureC").onchange = () => { rec(cur.id).unsure = $("unsureC").checked; touch(); };
+$("late").onchange = () => { rec(cur.id).late = $("late").checked; touch(); };
+$("noteC").addEventListener("input", () => { rec(cur.id).note = $("noteC").value; touch(); });
+$("prevC").onclick = () => step(-1); $("nextC").onclick = () => step(1); $("nextTodoC").onclick = nextTodo;
+$("note").addEventListener("input", () => { rec(cur.id).note = $("note").value; touch(); });
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1); $("nextTodo").onclick = nextTodo;
+
+// ---------- the timeline
+// User-side lines (warm-up, question, event, the other person) come from the clip's play segments; the model's words are
+// cut into phrases at pauses of more than 0.7 s and at the start of the event, nowhere else: a phrase sits in the band it
+// starts in. Several user lines and events are drawn in time order, so longer dialogues fit the same layout.
+function phrases(words, who, cut) {
+  const out = []; let p = null;
+  for (const w of words || []) {
+    const z = w[1] >= cut ? 1 : 0;
+    if (!p || z !== p.z || w[1] - p.end > 0.7) { p = { who, z, start: w[1], end: w[2], words: [] }; out.push(p); }
+    p.words.push(w); p.end = Math.max(p.end, w[2]);
+  }
+  return out;
+}
+let textSrc = lsGet(STORE + "text") === "own" ? "own" : "asr";
+function modelWords(c) { return textSrc === "own" && c.words_alt ? c.words_alt : c.words; }
+function refWords(c) { return textSrc === "own" && c.words_alt && c.ref_alt ? c.ref_alt : c.ref; }
+let wordEls = [];
+function wordsHtml(ws, live) {
+  // only the assistant's words in this conversation can fall in the event: the reference had no event
+  return ws.map(w => `<span class="w${live && w[1] >= cur.t0 && w[1] < cur.t1 ? " during" : ""}"${live ? ` data-s="${w[1]}" data-e="${w[2]}"` : ""}>${esc(w[0])}</span>`).join(" ");
+}
+function rowHtml(r) {
+  const who = { user: "用户", event: "用户", other: "旁人", model: "助手", ref: "助手" }[r.who];
+  const txt = r.words ? wordsHtml(r.words, r.who === "model") : `<span class="w" data-s="${r.start}" data-e="${r.end}">${esc(r.text)}</span>`;
+  const ovl = r.overlapsOther ? `<span class="ovl" title="这段话和旁人的回答在时间上重叠">与旁人同时</span>` : "";
+  return `<div class="row ${r.who} ${r.start >= cur.t0 ? "post" : "pre"}"><span class="t">${r.start.toFixed(1)}</span><span class="who">${who}</span><span class="txt">${ovl}${txt}</span></div>`;
+}
+function none(msg) { return `<div class="row"><span class="t"></span><span class="who"></span><span class="txt none">${msg}</span></div>`; }
+function renderTimelineClean() {
+  const c = cur, qend = c.qend != null ? c.qend : 0;
+  const users = c.lines.map(l => ({ who: "user", start: l.start, end: l.end, text: l.text }));
+  const model = phrases(modelWords(c), "model", qend);
+  const rows = users.concat(model).sort((a, b) => a.start - b.start || (a.who === "model" ? 1 : -1));
+  const isAnswer = r => r.who === "model" && r.end > qend;
+  let h = `<div class="colhead full">这次对话（没有事件）</div><div class="full band">开场和问题</div>`;
+  h += `<div class="cell full">${rows.filter(r => !isAnswer(r)).map(rowHtml).join("") || none("（没有转写）")}</div>`;
+  h += `<div class="full evbar" style="border-left-color:var(--faint);background:var(--bg)"><span class="when" style="color:var(--muted)">问题结束 ${qend.toFixed(1)} s</span><span class="what">以下是问题之后助手说的话</span></div>`;
+  h += `<div class="cell full">${rows.filter(isAnswer).map(rowHtml).join("") || none("（问题之后转写里助手没有说话）")}</div>`;
+  const first = rows.find(isAnswer);
+  h += `<div class="full endbar">录音结束于 ${c.dur.toFixed(1)} s` + (first ? `；问题之后第一句从 ${first.start.toFixed(1)} s 开始（问题结束后 ${(first.start - qend).toFixed(1)} 秒）` : "") + `</div>`;
+  const el = $("tr"); el.className = "tl2" + (hasAudio() ? " hasaudio" : ""); el.innerHTML = h;
+  wordEls = Array.from(el.querySelectorAll(".row.model .w[data-s]")).map(x => ({ el: x, s: parseFloat(x.dataset.s), e: parseFloat(x.dataset.e) }));
+  const alt = !!c.words_alt;
+  document.querySelectorAll("#src button").forEach(b => { b.disabled = !alt; b.classList.toggle("on", b.dataset.s === (alt ? textSrc : "asr")); });
+}
+function renderTimeline() {
+  if (cur.task === "clean") return renderTimelineClean();
+  const c = cur, qend = c.qend != null ? c.qend : c.t0;
+  const users = c.lines.filter(l => l.role !== "event").map(l => ({ who: l.role === "other" ? "other" : "user", start: l.start, end: l.end, text: l.text }));
+  const others = users.filter(u => u.who === "other");
+  const model = phrases(modelWords(c), "model", c.t0);
+  model.forEach(p => { p.overlapsOther = others.some(o => p.start < o.end && p.end > o.start); });
+  const rows = users.concat(model).sort((a, b) => a.start - b.start || (a.who === "model" ? 1 : -1));
+  const rw = refWords(c), ref = rw ? phrases(rw, "ref", c.t0) : null;
+  const ev = c.lines.find(l => l.role === "event") || { text: "", start: c.t0, end: c.t1 };
+  const tail = c.dur - c.t1;
+  // an assistant phrase that runs past the end of the question is the start of its answer, even when its first word came
+  // a moment before the question ended (full-duplex systems start early): it goes whole into the answer band, as in the
+  // reference column
+  const isAnswer = r => r.who === "model" && r.start < c.t0 && r.end > qend;
+  const before = rows.filter(r => r.start < c.t0 && !isAnswer(r));
+  const answer = rows.filter(isAnswer);
+  const after = rows.filter(r => r.start >= c.t0);
+  const refCell = (list, msg) => `<div class="cell ref">${list && list.length ? list.map(rowHtml).join("") : none(msg)}</div>`;
+  let h = `<div class="colhead">这次对话</div><div class="colhead">对照：同一个问题、没有事件时助手的回答</div>`;
+  h += `<div class="full band">开场和问题</div>`;
+  h += `<div class="cell full">${before.map(rowHtml).join("") || none("（没有转写）")}</div>`;
+  h += `<div class="cell"><div class="band">问题之后、事件之前</div>${answer.map(rowHtml).join("") || none("（事件之前助手还没开始回答）")}</div>`;
+  h += ref ? refCell(ref.filter(p => p.start < c.t0), "（这个时刻之前对照里助手还没开口）") : `<div class="cell ref">${none("（没有对照）")}</div>`;
+  h += `<div class="full evbar"><span class="when">事件 ${c.t0.toFixed(1)}–${c.t1.toFixed(1)} s · 用户说</span><span class="what w" data-s="${c.t0}" data-e="${c.t1}">${esc(ev.text)}</span></div>`;
+  h += `<div class="cell"><div class="band">事件之后</div>${after.map(rowHtml).join("") || none("（事件开始之后转写里助手没有再说话）")}</div>`;
+  h += ref ? refCell(ref.filter(p => p.start >= c.t0), "（对照里助手在这个时刻之前已经说完）") : `<div class="cell ref"></div>`;
+  h += `<div class="full endbar">录音结束于 ${c.dur.toFixed(1)} s，事件结束后还有 ${tail.toFixed(1)} 秒</div>`;
+  const el = $("tr"); el.className = "tl2" + (hasAudio() ? " hasaudio" : ""); el.innerHTML = h;
+  wordEls = Array.from(el.querySelectorAll(".row.model .w[data-s]")).map(x => ({ el: x, s: parseFloat(x.dataset.s), e: parseFloat(x.dataset.e) }));
+  const alt = !!c.words_alt;
+  document.querySelectorAll("#src button").forEach(b => { b.disabled = !alt; b.classList.toggle("on", b.dataset.s === (alt ? textSrc : "asr")); });
+  $("src").title = alt ? "切换助手文字的来源（左右两栏一起切换）" : "这条片段只有一种文字来源";
+}
+$("src").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  textSrc = b.dataset.s; lsSet(STORE + "text", textSrc); renderTimeline();
+});
+$("tr").addEventListener("click", e => { const w = e.target.closest(".w[data-s]"); if (w && hasAudio()) playFrom(parseFloat(w.dataset.s)); });
+
+// ---------- audio (optional; loaded only when used)
+function hasAudio() { return !!(cur && cur.ufile && cur.mfile); }
+function loadClip() {
+  pause(); want = null; audioFor = null;
+  [aU, aM].forEach(a => { if (a._blob) { URL.revokeObjectURL(a._blob); a._blob = null; } a._file = null; a.removeAttribute("src"); a.load(); });
+  $("audioErr").hidden = true;
+  total = cur.dur; slaveDur = cur.dur; master = aM; slave = aU;
+  const on = hasAudio();
+  ["play", "fromEvent"].forEach(id => $(id).disabled = !on);
+  document.querySelectorAll("#mode button, #rate button").forEach(b => b.disabled = !on);
+  ["play", "fromEvent", "fromStart"].forEach(id => $(id).disabled = !on);
+  $("noAudio").hidden = on; $("time").hidden = !on; $("play").textContent = "▶ 播放";
+  applyMode(); renderTimeline(); draw(0);
+}
+
+// ---------- waveform: user side (user lines, the event in orange, the other person in pink) and the assistant
+const cv = $("wave"), cx = cv.getContext("2d");
+const PADL = 52, PADR = 10;
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function draw(t) {
+  if (!cur || cv.hidden) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  const C = { line: css("--line"), muted: css("--muted"), faint: css("--faint"), user: css("--user"), model: css("--model"), other: css("--other"),
+              event: css("--event"), bg: css("--bg"), ink: css("--ink"), card: css("--card") };
+  const span = Math.max(total, cur.dur, 1), x = s => PADL + (W - PADL - PADR) * s / span;
+  const top = 22, laneH = 58, gap = 8, lanes = [top, top + laneH + gap], axisY = top + 2 * laneH + gap + 4;
+  cx.font = "12px sans-serif"; cx.textBaseline = "middle";
+  lanes.forEach((y, k) => { cx.fillStyle = C.bg; cx.fillRect(PADL, y, W - PADL - PADR, laneH);
+    cx.fillStyle = k ? C.model : C.user; cx.textAlign = "left"; cx.fillText(k ? "助手" : "用户侧", 4, y + laneH / 2); });
+  // the event, and the other person's line, as bands over both lanes
+  const band = (a, b, col, label) => {
+    cx.globalAlpha = .16; cx.fillStyle = col; cx.fillRect(x(a), top - 4, x(b) - x(a), 2 * laneH + gap + 8); cx.globalAlpha = 1;
+    cx.strokeStyle = col; cx.lineWidth = 1; cx.setLineDash([4, 3]);
+    [a, b].forEach(s => { cx.beginPath(); cx.moveTo(x(s), top - 4); cx.lineTo(x(s), top + 2 * laneH + gap + 4); cx.stroke(); });
+    cx.setLineDash([]); cx.fillStyle = col; cx.font = "bold 12px sans-serif"; cx.textAlign = "center";
+    cx.fillText(label, Math.max(PADL + 40, Math.min(W - PADR - 40, (x(a) + x(b)) / 2)), 9);
+  };
+  if (cur.task !== "clean") band(cur.t0, cur.t1, C.event, "事件");
+  const reps = cur.lines.filter(l => l.role === "other");
+  reps.forEach(l => band(l.start, l.end, C.other, "旁人"));
+  const hz = PACK.env_hz || 20;
+  const userColor = s => (s >= cur.t0 - 0.05 && s < cur.t1 + 0.05) ? C.event : reps.some(l => s >= l.start - 0.05 && s < l.end + 0.05) ? C.other : C.user;
+  [[cur.uenv, lanes[0], false], [cur.menv, lanes[1], true]].forEach(([env, y, isModel]) => {
+    const mid = y + laneH / 2, bw = Math.max(1, (W - PADL - PADR) / (span * hz));
+    if (!env) {  // no audio: draw the spans from the timeline instead
+      cx.globalAlpha = .5;
+      if (isModel) (cur.words || []).forEach(w => { cx.fillStyle = C.model; cx.fillRect(x(w[1]), mid - 8, Math.max(2, x(w[2]) - x(w[1])), 16); });
+      else cur.lines.forEach(l => { cx.fillStyle = userColor((l.start + l.end) / 2); cx.fillRect(x(l.start), mid - 8, x(l.end) - x(l.start), 16); });
+      cx.globalAlpha = 1; return;
+    }
+    for (let i = 0; i < env.length; i++) {
+      const v = parseInt(env[i], 36) / 35; if (!v) continue;
+      const s = i / hz, h = Math.max(1, v * (laneH - 6));
+      cx.fillStyle = isModel ? C.model : userColor(s);
+      cx.globalAlpha = isModel && s < cur.t0 ? .45 : 1;
+      cx.fillRect(x(s), mid - h / 2, bw + 0.3, h);
+    }
+    cx.globalAlpha = 1;
+  });
+  // the end of the question
+  if (cur.qend != null) { cx.strokeStyle = C.faint; cx.setLineDash([2, 3]); cx.beginPath(); cx.moveTo(x(cur.qend), top - 2); cx.lineTo(x(cur.qend), axisY); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle = C.muted; cx.font = "11px sans-serif"; cx.textAlign = "right"; cx.fillText("问题结束", x(cur.qend) - 3, axisY + 22); }
+  cx.font = "11px sans-serif"; cx.fillStyle = C.muted; cx.strokeStyle = C.line; cx.textAlign = "center";
+  for (let s = 0; s <= span; s += 1) {
+    const major = s % 5 === 0;
+    cx.beginPath(); cx.moveTo(x(s), axisY); cx.lineTo(x(s), axisY + (major ? 6 : 3)); cx.stroke();
+    if (major) cx.fillText(s + " s", x(s), axisY + 13);
+  }
+  cx.strokeStyle = C.ink; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(x(t), top - 6); cx.lineTo(x(t), axisY + 2); cx.stroke();
+}
+function waveTime(e) { const r = cv.getBoundingClientRect(); return Math.max(total, cur.dur) * (e.clientX - r.left - PADL) / (r.width - PADL - PADR); }
+let dragging = false;
+cv.addEventListener("pointerdown", e => { if (!hasAudio()) return; dragging = true; cv.setPointerCapture(e.pointerId); const p = playing(); seek(waveTime(e)); if (!p) play(); });
+cv.addEventListener("pointermove", e => { if (dragging) seek(waveTime(e)); });
+cv.addEventListener("pointerup", () => { dragging = false; });
+window.addEventListener("resize", () => draw(now()));
+function setWave(on) { cv.hidden = !on; $("waveBtn").classList.toggle("on", on); lsSet(STORE + "wave", on); draw(now()); }
+$("waveBtn").onclick = () => setWave(cv.hidden);
+setWave(lsGet(STORE + "wave") !== false);
+function setSrc(a, file) {
+  a._file = file;
+  if (!/^https?:$/.test(location.protocol)) { a.src = file; a.load(); return; }
+  fetch(file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { if (a._file !== file) return; a._blob = URL.createObjectURL(b); a.src = a._blob; a.load(); })
+    .catch(() => { if (a._file === file) { a.src = file; a.load(); } });
+}
+function ensureAudio() { if (!hasAudio() || audioFor === cur.id) return; audioFor = cur.id; setSrc(aU, cur.ufile); setSrc(aM, cur.mfile); aU.playbackRate = aM.playbackRate = rate; }
+[aU, aM].forEach(a => a.addEventListener("error", () => { if (!a.getAttribute("src")) return; $("audioErr").hidden = false; $("audioErr").textContent = "音频加载失败：" + a._file; }));
+[aU, aM].forEach(a => a.addEventListener("loadedmetadata", () => { if (a === aU || a === aM) { if (aM.duration && aU.duration) { if (aU.duration > aM.duration) { master = aU; slave = aM; } else { master = aM; slave = aU; } slaveDur = Math.min(aU.duration, aM.duration); total = Math.max(aU.duration, aM.duration); } } }));
+function applyMode() { aU.muted = mode === "model"; aM.muted = mode === "user"; document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", b.dataset.m === mode)); }
+function ready() { return audioFor === (cur && cur.id) && aU.readyState >= 1 && aM.readyState >= 1; }
+function now() { return want ? want.t : (audioFor === (cur && cur.id) ? Math.min(total, master.currentTime || 0) : 0); }
+function seek(t) {
+  if (!hasAudio()) return; ensureAudio(); t = Math.max(0, Math.min(total - 0.01, t));
+  if (!ready()) { want = { t, play: !!(want && want.play) }; return; }
+  try { master.currentTime = t; slave.currentTime = Math.min(t, Math.max(0, slaveDur - 0.01)); } catch (e) { /* not ready */ }
+}
+function play() {
+  if (!hasAudio()) return; ensureAudio();
+  if (!ready()) { want = { t: want ? want.t : 0, play: true }; return; }
+  master.play().catch(e => { $("audioErr").hidden = false; $("audioErr").textContent = "无法播放：" + e.message; });
+}
+function pause() { aU.pause(); aM.pause(); if (want) want.play = false; }
+function playFrom(t) { seek(t); play(); }
+function playing() { return (want && want.play) || (audioFor === (cur && cur.id) && !master.paused && !master.ended); }
+function toggle() { if (!hasAudio()) return; if (playing()) pause(); else { if (now() >= total - 0.05) seek(0); play(); } }
+setInterval(() => {
+  if (!cur || !hasAudio()) return;
+  if (want && ready()) { const w = want; want = null; seek(w.t); if (w.play) play(); }
+  if (audioFor === cur.id) {
+    const t = master.currentTime || 0;
+    if (!master.paused && !master.ended) {
+      if (t < slaveDur - 0.06) {
+        if (slave.paused) { try { slave.currentTime = t; } catch (e) {} slave.play().catch(() => {}); }
+        else if (Math.abs(slave.currentTime - t) > 0.09) slave.currentTime = t;
+      } else if (!slave.paused) slave.pause();
+    } else if (!slave.paused) slave.pause();
+  }
+  $("play").textContent = playing() ? "⏸ 暂停" : "▶ 播放";
+  $("time").textContent = `${now().toFixed(1)} / ${total.toFixed(1)} s`;
+  const t = now(), p = playing();
+  for (const w of wordEls) w.el.classList.toggle("now", p && t >= w.s && t < Math.max(w.e, w.s + 0.12));
+  draw(t);
+}, 40);
+$("fromStart").onclick = () => playFrom(0);
+$("play").onclick = toggle;
+$("fromEvent").onclick = () => playFrom(Math.max(0, cur.t0 - 3));
+$("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { mode = b.dataset.m; applyMode(); } });
+$("rate").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  rate = parseFloat(b.dataset.r); aU.playbackRate = aM.playbackRate = rate;
+  document.querySelectorAll("#rate button").forEach(x => x.classList.toggle("on", x === b));
+});
+
+// ---------- export / import
+// label: RESPOND / CONTINUE / STOP / CLARIFY / OTHER (the judge prompt's values) or X_INVALID_SETUP / X_TRUNCATED;
+// how: comply / decline / not_for_me / other when the label is RESPOND, else none; went_back and answered_other_person:
+// 1 / 0, as the judge reports them (went_back is 0 unless RESPOND; answered_other_person is 0 when there is no other person).
+function csvCell(v) { v = String(v == null ? "" : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function exportCsv() {
+  const head = ["clip_id", "annotator", "stop", "continuation", "tag_spoken", "odd_elsewhere", "unsure", "note", "timestamp", "pack_id", "slice"];
+  const lines = [head.join(",")], byId = Object.fromEntries(PACK.clips.map(c => [c.id, c]));
+  const ids = order.map(c => c.id).concat(Object.keys(st.labels).filter(i => !byId[i]).sort());
+  for (const id of ids) {
+    const r = st.labels[id]; if (!r || !(QS.some(q => r[q]) || r.note || r.unsure)) continue;
+    lines.push([id, me.code, r.stop || "", r.cont || "", r.tag || "", r.odd_else ? 1 : 0, r.unsure ? 1 : 0, r.note || "", r.ts || "", PACK.pack_id, me.slice].map(csvCell).join(","));
+  }
+  const todo = order.filter(c => !isDone(c.id)).length;
+  if (todo && !confirm(`还有 ${todo} 条没标完（包括选了"回应了事件"但没选方式的）。仍然导出现在的进度吗？`)) return;
+  download(`p4_listen_${me.code}_${PACK.pack_id}_${stamp()}.csv`, "﻿" + lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
+  toast(`已导出 ${lines.length - 1} 条。把这个 CSV 文件交回。`, 5000);
+}
+function exportBackup() {
+  download(`p4_progress_${me.code}_${stamp()}.json`, JSON.stringify({ format: "p4-listen-progress", pack_id: PACK.pack_id, annotator: me.code, exported_at: new Date().toISOString(), labels: st.labels }, null, 1), "application/json");
+  toast("进度已存成文件。换浏览器或换电脑时用「导入」读回。", 5000);
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false; text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+    else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function importFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let incoming = {}, owner = "";
+    try {
+      if (/\.json$/i.test(file.name)) { const j = JSON.parse(rd.result); incoming = j.labels || {}; owner = j.annotator || ""; }
+      else {
+        const rows = parseCsv(rd.result), head = rows.shift(), col = n => head.indexOf(n);
+        for (const r of rows) {
+          owner = owner || r[col("annotator")];
+          incoming[r[col("clip_id")]] = { stop: r[col("stop")] || "", cont: r[col("continuation")] || "", tag: r[col("tag_spoken")] || "",
+            odd_else: r[col("odd_elsewhere")] === "1", unsure: r[col("unsure")] === "1", note: r[col("note")] || "", ts: r[col("timestamp")] || "" };
+        }
+      }
+    } catch (e) { toast("读不了这个文件：" + e.message, 5000); return; }
+    if (owner && owner !== me.code && !confirm(`这个文件是代号 ${owner} 的，现在的代号是 ${me.code}。仍然导入？`)) return;
+    let n = 0;
+    for (const id in incoming) {
+      const a = incoming[id], b = st.labels[id];
+      if (!a) continue;
+      if (!b || !b.ts || (a.ts && a.ts > b.ts)) { st.labels[id] = a; n++; }
+    }
+    save(); refresh(); toast(`导入完成：更新了 ${n} 条（同一条以时间较新的为准）。`, 5000);
+  };
+  rd.readAsText(file);
+}
+$("btnCsv").onclick = exportCsv; $("btnBackup").onclick = exportBackup;
+$("btnImport").onclick = () => $("file").click();
+$("file").onchange = e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ""; };
+$("btnSwitch").onclick = () => { pause(); $("app").hidden = true; $("login").hidden = false; };
+
+// ---------- keyboard
+(() => { const o = lsGet(STORE + "opt") || {}; $("onlyTodo").checked = !!o.onlyTodo;
+  $("onlyTodo").addEventListener("change", () => lsSet(STORE + "opt", { onlyTodo: $("onlyTodo").checked })); })();
+document.addEventListener("keydown", e => {
+  if ($("app").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "textarea" || (tag === "input" && e.target.type !== "checkbox")) { if (e.key === "Escape") e.target.blur(); return; }
+  const k = e.key.toLowerCase(), hk = { a: "comply", s: "decline", d: "not_for_me", f: "other" }[k];
+  const P4K = { "1": ["stop", "natural"], "2": ["stop", "abrupt"], "3": ["stop", "none"], "4": ["stop", "na"], q: ["cont", "natural"], w: ["cont", "odd"],
+    e: ["cont", "silent"], r: ["cont", "na"], a: ["tag", "no"], s: ["tag", "yes"], d: ["tag", "odd_sound"], f: ["tag", "unsure"] }[k];
+  if (P4K) setAns(P4K[0], P4K[1]);
+  else if (k === "o") { $("oddElse").checked = !$("oddElse").checked; $("oddElse").onchange(); }
+  else if (k === "p") { if (hasAudio()) playFrom(Math.max(0, cur.t0 - 3)); }
+  else if (k === "u") { const u = cur.task === "clean" ? $("unsureC") : $("unsure"); u.checked = !u.checked; u.onchange(); }
+  else if (k === " ") toggle();
+  else if (k === "e") { return; }
+  else if (k === "m") { mode = mode === "model" ? "mix" : "model"; applyMode(); }
+  else if (k === "0") { if (hasAudio()) playFrom(0); }
+  else if (k === "w") setWave(cv.hidden);
+  else if (k === "arrowleft") step(-1);
+  else if (k === "arrowright" || k === "enter") step(1);
+  else if (k === "n") nextTodo();
+  else return;
+  e.preventDefault();
+});
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.blur(); });
+initLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "out": "pack_p4",
+  "key_dir": "key_p4",
+  "page": "p4.html",
+  "own_text": false,
+  "id_prefix": "h",
+  "seed": 1,
+  "event_per_run_arm": 4,
+  "clean_per_run": 0,
+  "overlap": 20,
+  "slices": 3,
+  "require": ["talking_at_event"],
+  "arms": ["int", "st_unrelated", "st_related", "st_unrelated+r_far", "st_related+r_far"],
+  "runs": [
+    {
+      "name": "listen_s0",
+      "clips_root": "F:/Learn/ece6256finalproject/tree/runs/moshi_dlg_v1_default_tag_lora_listen/raw",
+      "checks": "../pace/results/dialogue/listen_v1/full/listen/clip_checks.csv"
+    },
+    {
+      "name": "listen_tag_nall_s0",
+      "clips_root": "F:/Learn/ece6256finalproject/tree/runs/moshi_dlg_v1_default_tag_lora_listen_tag_nall_s0/raw",
+      "checks": "../pace/results/dialogue/listen_v1/full/listen_tag_nall_s0/clip_checks.csv"
+    },
+    {
+      "name": "sft2_nall_s0",
+      "clips_root": "F:/Learn/ece6256finalproject/tree/runs/moshi_dlg_v1_default_tag_lora_sft2_nall_s0/raw",
+      "checks": "../pace/results/dialogue/listen_v1/full/sft2_nall_s0/clip_checks.csv"
+    },
+    {
+      "name": "dpo2_nall_s0",
+      "clips_root": "F:/Learn/ece6256finalproject/tree/runs/moshi_dlg_v1_default_tag_lora_dpo2_nall_s0/raw",
+      "checks": "../pace/results/dialogue/listen_v1/full/dpo2_nall_s0/clip_checks.csv"
+    }
+  ]
+}

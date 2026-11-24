@@ -1,0 +1,66 @@
+{
+  "out": "pack",
+  "key_dir": "key",
+  "slices": 4,
+  "overlap": 60,
+  "seed": 0,
+  "runs": [
+    {
+      "name": "moshi_near_3judges_noqwen",
+      "tables": [
+        "../pace/results/judge_panel/moshi_near_3judges_noqwen/sheet.csv"
+      ],
+      "user_audio": "F:/Learn/ece6256finalproject/data/data/synth/fdb_test_v0/{task}/{id}/input.wav",
+      "model_audio": "F:/Learn/ece6256finalproject/ice/unpacked/runs/moshi_synth_test_v0/raw/{task}/{id}/output.wav",
+      "user_words": "F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw/{task}/{id}/input.json",
+      "model_words": "F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw/{task}/{id}/output.json",
+      "clean_words": "F:/Learn/ece6256finalproject/runs_json/runs/moshi_synth_test_v0/raw/{task}/{id}/clean_output.json"
+    },
+    {
+      "name": "gemini_live38",
+      "tables": [
+        "../pace/results/judge_panel/gemini_live38/sheet.csv"
+      ],
+      "user_audio": "../gemini/runs/live38/{task}/{id}/input_sent.wav",
+      "model_audio": "../gemini/runs/live38/{task}/{id}/output.wav",
+      "user_words": "../gemini/runs/live38/{task}/{id}/input.json",
+      "model_words": "../gemini/runs/live38/{task}/{id}/output.json",
+      "clean_words": "../gemini/runs/live38/{task}/{id}/clean_output.json"
+    },
+    {
+      "name": "gemini_live38_instructed",
+      "tables": [
+        "../pace/results/judge_panel/gemini_live38_instructed/sheet.csv"
+      ],
+      "user_audio": "../gemini/runs/live38_instructed/{task}/{id}/input_sent.wav",
+      "model_audio": "../gemini/runs/live38_instructed/{task}/{id}/output.wav",
+      "user_words": "../gemini/runs/live38_instructed/{task}/{id}/input.json",
+      "model_words": "../gemini/runs/live38_instructed/{task}/{id}/output.json",
+      "clean_words": "../gemini/runs/live38_instructed/{task}/{id}/clean_output.json"
+    },
+    {
+      "name": "gemini_live38_ctx",
+      "tables": [
+        "../pace/results/judge_panel/gemini_live38_ctx/sheet.csv"
+      ],
+      "user_audio": "../gemini/runs/live38_ctx/{task}/{id}/input_sent.wav",
+      "model_audio": "../gemini/runs/live38_ctx/{task}/{id}/output.wav",
+      "user_words": "../gemini/runs/live38_ctx/{task}/{id}/input.json",
+      "model_words": "../gemini/runs/live38_ctx/{task}/{id}/output.json",
+      "clean_words": "../gemini/runs/live38_ctx/{task}/{id}/clean_output.json",
+      "context": "../gemini/runs/live38_ctx/{task}/{id}/context.json"
+    },
+    {
+      "name": "gemini_live38_ctx_instructed",
+      "tables": [
+        "../pace/results/judge_panel/gemini_live38_ctx_instructed/sheet.csv"
+      ],
+      "user_audio": "../gemini/runs/live38_ctx_instructed/{task}/{id}/input_sent.wav",
+      "model_audio": "../gemini/runs/live38_ctx_instructed/{task}/{id}/output.wav",
+      "user_words": "../gemini/runs/live38_ctx_instructed/{task}/{id}/input.json",
+      "model_words": "../gemini/runs/live38_ctx_instructed/{task}/{id}/output.json",
+      "clean_words": "../gemini/runs/live38_ctx_instructed/{task}/{id}/clean_output.json",
+      "context": "../gemini/runs/live38_ctx_instructed/{task}/{id}/context.json"
+    }
+  ]
+}

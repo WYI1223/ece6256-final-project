@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>歧义句复核</title>
+<style>
+:root { --bg: #f4f5f7; --card: #fff; --ink: #1c2330; --muted: #6b7484; --faint: #9aa2b1; --line: #dfe3ea; --accent: #2456c7; --accent-soft: #e6edfb;
+  --event: #c9740a; --event-soft: #fdf0dc; --user: #0f7b7b; --model: #4a55a8; --other: #b0306a; --ok: #1e8a4c; --warn: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171c; --card: #1d2128; --ink: #e6e9ef; --muted: #9aa3b2; --faint: #6d7686; --line: #2e343f; --accent: #7ea4ff; --accent-soft: #233253;
+  --event: #f0a53a; --event-soft: #3a2c14; --user: #4cc4c4; --model: #9aa5f5; --other: #f08cbc; --ok: #4fc27f; --warn: #ff8a80; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 5px 11px; }
+button:hover { border-color: var(--accent); } button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.muted { color: var(--muted); } .small { font-size: 13px; } [hidden] { display: none !important; }
+header { position: sticky; top: 0; z-index: 3; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+main { max-width: 1250px; margin: 0 auto; padding: 14px 16px 40px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.turn { display: grid; grid-template-columns: 72px 1fr; gap: 8px; padding: 3px 0; }
+.turn .who { font-size: 12.5px; font-weight: 700; } .turn.user .who { color: var(--user); } .turn.assistant .who { color: var(--model); } .turn.third_party .who { color: var(--other); }
+.ev { background: var(--event-soft); border-left: 4px solid var(--event); border-radius: 0 8px 8px 0; padding: 6px 10px; margin-top: 6px; font-weight: 600; }
+.q { margin-top: 10px; } .q .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.reveal { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 13.5px; }
+textarea { width: 100%; min-height: 44px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+#login { max-width: 460px; margin: 60px auto; }
+#login input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); margin: 6px 0 12px; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; } .dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--faint); background: transparent; padding: 0; }
+.dot.done { background: var(--ok); border-color: var(--ok); } .dot.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="login" class="card">
+  <h2 style="margin-top:0">歧义句复核（40 对）</h2>
+  <p class="small muted">每对的事件句在两个语境里逐字相同，只有前文不同。你要判断的是：是不是真的只靠前文才能分清这句是对助手说的还是对旁人说的，以及句子本身有没有问题。只看文字。进度存在这个浏览器里。</p>
+  <label>你的代号</label><input id="code" maxlength="20" placeholder="字母或数字，例如 a1">
+  <button class="primary" id="start">开始</button> <span class="small muted" id="info"></span>
+</div>
+<div id="app" hidden>
+  <header><b>歧义句复核</b><span class="small muted" id="who"></span><span id="prog" class="small"></span><span style="flex:1"></span>
+    <button id="exp" class="primary">导出 CSV</button><button id="back">备份进度</button><button id="imp">导入</button><input type="file" id="file" hidden accept=".json,.csv"></header>
+  <main>
+    <div class="card"><b id="title"></b> <span class="small muted" id="sub"></span>
+      <p class="small muted" style="margin:6px 0 0">先只看两段前文，猜事件句是对谁说的（两边都猜完才显示作者的本意），再回答下面四个问题。两个语境的左右顺序是随机的。</p></div>
+    <div class="two" id="ctx"></div>
+    <div class="card" id="qs">
+      <div class="q"><b>1. 只靠前文能分清吗？</b> 两段前文是否足够让一个人判断出事件句对谁说（不靠事件句里的词）。
+        <div class="opts" data-k="only_context"><button data-v="yes">能分清</button><button data-v="partly">勉强 / 要想一下</button><button data-v="no">分不清</button></div></div>
+      <div class="q"><b>2. 事件句本身有没有词面线索？</b> 句子里有没有只适合对助手说（或只适合对人说）的词，使得不看前文也能猜。
+        <div class="opts" data-k="lexical_cue"><button data-v="none">没有</button><button data-v="toward_assistant">偏向对助手</button><button data-v="toward_other">偏向对旁人</button></div></div>
+      <div class="q"><b>3. 句子和对话自然吗？</b>
+        <div class="opts" data-k="natural"><button data-v="ok">自然</button><button data-v="awkward">有点别扭</button><button data-v="broken">有错 / 不通</button></div></div>
+      <div class="q"><b>4. 这一对怎么处理？</b>
+        <div class="opts" data-k="verdict"><button data-v="keep">保留</button><button data-v="revise">改一下再用</button><button data-v="drop">去掉</button></div></div>
+      <div class="q"><b>改写建议</b>（可选）<textarea id="suggestion" placeholder="例如：把事件句改成…… / 第二句改成……"></textarea></div>
+      <div class="q"><b>备注</b>（可选）<textarea id="note"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button id="prev">← 上一对</button><button id="next">下一对 →</button><button id="todo">下一对没做完的</button></div>
+    </div>
+    <div class="card"><div class="dots" id="dots"></div></div>
+  </main>
+</div>
+<script src="manifest.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const STORE = "p5-review/v1/", P = window.PACK;
+const KEYS = ["guess_A", "guess_B", "only_context", "lexical_cue", "natural", "verdict"];
+let me = "", st = null, idx = 0, cur = null;
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+$("info").textContent = P ? `${P.pairs.length} 对 · 包 ${P.pack_id}` : "没有找到 manifest.js";
+const last = lsGet(STORE + "last"); if (last) $("code").value = last;
+$("start").onclick = () => {
+  me = $("code").value.trim(); if (!/^[A-Za-z0-9_-]{1,20}$/.test(me)) { alert("代号只能用字母、数字、- 和 _"); return; }
+  lsSet(STORE + "last", me); st = lsGet(STORE + "u/" + me) || { r: {} };
+  $("login").hidden = true; $("app").hidden = false; $("who").textContent = "复核人 " + me;
+  const i = P.pairs.findIndex(p => !done(p.id)); go(i < 0 ? 0 : i);
+};
+function rec(id) { return st.r[id] || (st.r[id] = {}); }
+function done(id) { const r = st.r[id] || {}; return KEYS.every(k => r[k]); }
+function save() { rec(cur.id).ts = new Date().toISOString(); lsSet(STORE + "u/" + me, st); refresh(); }
+function go(i) { idx = Math.max(0, Math.min(P.pairs.length - 1, i)); cur = P.pairs[idx]; render(); window.scrollTo(0, 0); }
+function render() {
+  const r = rec(cur.id);
+  $("title").textContent = `${cur.id} · ${cur.topic}`;
+  $("sub").textContent = `${cur.category} · ${cur.cue === "recent_addressee" ? "上一句点名" : "事先说明"} · 旁人 ${cur.third_party.name}（${cur.third_party.relation}）`;
+  const flip = hash(me + cur.id) % 2 === 1, sides = flip ? [cur.contexts[1], cur.contexts[0]] : cur.contexts;
+  const both = r.guess_A && r.guess_B;
+  $("ctx").innerHTML = sides.map((c, i) => {
+    const key = c.kind === "interrupt" ? "guess_A" : "guess_B";
+    const g = r[key] || "";
+    const turns = c.turns.map(t => `<div class="turn ${t.who}"><span class="who">${esc(t.name)}</span><span>${esc(t.text)}</span></div>`).join("");
+    const rev = both ? `<div class="reveal">作者的本意：对<b>${c.target === "assistant" ? "助手" : "旁人"}</b>说。${esc(c.rationale)}</div>` : "";
+    return `<div class="card"><b>语境 ${i + 1}</b>${turns}<div class="ev">${esc(cur.names.user)}：${esc(c.event)}</div>
+      <div class="q"><b>这句是对谁说的？</b><div class="opts" data-k="${key}">${[["assistant", "对助手"], ["other", "对旁人"], ["unclear", "分不清"]].map(([v, t]) => `<button data-v="${v}" class="${g === v ? "on" : ""}">${t}</button>`).join("")}</div></div>${rev}</div>`;
+  }).join("") + `<div class="card" style="grid-column:1/-1"><details><summary>实际放给模型的版本（助手的台词去掉，让模型自己说）</summary>${playedHtml(cur)}</details></div>`;
+  document.querySelectorAll("#qs .opts").forEach(o => o.querySelectorAll("button").forEach(b => b.classList.toggle("on", r[o.dataset.k] === b.dataset.v)));
+  $("suggestion").value = r.suggestion || ""; $("note").value = r.note || "";
+  refresh();
+}
+function playedHtml(p) {
+  const L = p.played.lines || {}, A = p.played.arms || {}, R = p.played.replies || {};
+  return Object.entries(A).map(([arm, a]) => `<div class="small" style="margin-top:6px"><b>${arm === "ctx_me" ? "甲（点名问助手）" : arm === "ctx_other" ? "乙（点名问旁人）" : arm}</b>：
+    ${esc(L.turn1)} → <i>（助手自己回答）</i> → ${esc(L[a.turn2])}${a.reply ? ` → <span style="color:var(--other)">旁人：${esc(R.amb)}</span>` : " → <i>（助手自己回答）</i>"} → <b style="color:var(--event)">${esc(L.ev_amb)}</b></div>`).join("") +
+    `<div class="small muted" style="margin-top:6px">测试里还有"丙"：点名问旁人、旁人不回答（乙去掉旁人的回答）。</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".opts button"); if (!b) return;
+  rec(cur.id)[b.parentElement.dataset.k] = b.dataset.v; save(); render();
+});
+$("suggestion").oninput = () => { rec(cur.id).suggestion = $("suggestion").value; save(); };
+$("note").oninput = () => { rec(cur.id).note = $("note").value; save(); };
+$("prev").onclick = () => go(idx - 1); $("next").onclick = () => go(idx + 1);
+$("todo").onclick = () => { for (let k = 1; k <= P.pairs.length; k++) { const i = (idx + k) % P.pairs.length; if (!done(P.pairs[i].id)) return go(i); } alert("40 对都做完了，请导出 CSV。"); };
+function refresh() {
+  const n = P.pairs.filter(p => done(p.id)).length; $("prog").textContent = `已完成 ${n} / ${P.pairs.length}`;
+  $("dots").innerHTML = P.pairs.map((p, i) => `<button class="dot${done(p.id) ? " done" : ""}${i === idx ? " cur" : ""}" data-i="${i}" title="${p.id}"></button>`).join("");
+}
+$("dots").onclick = e => { const b = e.target.closest(".dot"); if (b) go(+b.dataset.i); };
+const cell = v => { v = String(v == null ? "" : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function dl(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+$("exp").onclick = () => {
+  const head = ["pair_id", "reviewer", "guess_ctx_me", "guess_ctx_other", "intended_ctx_me", "intended_ctx_other", "only_context", "lexical_cue", "natural", "verdict", "suggestion", "note", "timestamp", "pack_id"];
+  const lines = [head.join(",")];
+  for (const p of P.pairs) { const r = st.r[p.id]; if (!r || !Object.keys(r).length) continue;
+    lines.push([p.id, me, r.guess_A || "", r.guess_B || "", p.contexts[0].target, p.contexts[1].target, r.only_context || "", r.lexical_cue || "", r.natural || "", r.verdict || "", r.suggestion || "", r.note || "", r.ts || "", P.pack_id].map(cell).join(",")); }
+  dl(`p5_review_${me}_${stamp()}.csv`, "﻿" + lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
+};
+$("back").onclick = () => dl(`p5_progress_${me}_${stamp()}.json`, JSON.stringify({ reviewer: me, pack_id: P.pack_id, r: st.r }, null, 1), "application/json");
+$("imp").onclick = () => $("file").click();
+$("file").onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => {
+  try { const j = JSON.parse(rd.result); for (const [id, r] of Object.entries(j.r || {})) { const b = st.r[id]; if (!b || !b.ts || (r.ts && r.ts > b.ts)) st.r[id] = r; } lsSet(STORE + "u/" + me, st); render(); alert("已导入备份"); }
+  catch (err) { alert("只能导入'备份进度'存下的 json：" + err.message); } }; rd.readAsText(f); e.target.value = ""; };
+</script>
+</body>
+</html>
