@@ -1,0 +1,42 @@
+{
+ "design": "design/dialogue_test.md section 32.1",
+ "gen": "/home/hice1/wsun377/scratch/ece6256/runs/decline_gen_v1",
+ "list": "/home/hice1/wsun377/scratch/ece6256/configs/v2_nall_st.jsonl",
+ "stats": {
+  "recordings": 301,
+  "targets": 193,
+  "skipped: transcript word count differs": 35,
+  "skipped: rejected: first word": 51,
+  "skipped: rejected: wer, first word": 11,
+  "skipped: rejected: wer": 8,
+  "skipped: rejected: tail not quiet": 1,
+  "skipped: rejected: negation lost": 1,
+  "skipped: rejected: negation lost, first word": 1
+ },
+ "floor_frames": 25,
+ "tail_s": 0.3,
+ "sentence_s": {
+  "median": 3.2,
+  "max": 4.56
+ },
+ "floor_tiled_s": {
+  "share_nonzero": 0.0,
+  "median_nonzero": 0
+ },
+ "kinds": {
+  "st_related": 98,
+  "st_unrelated": 95
+ },
+ "sets": {
+  "train_dlg_v1_listen": 78,
+  "train_dlg_v2_listen": 115
+ },
+ "neg_original": 1,
+ "join": {
+  "n": 193,
+  "tail_above_floor_10db": 186,
+  "tail_max_db_minus_floor_median": 39.0,
+  "answer_head_db_median": -26.7,
+  "note": "tail = the recording's frames after the last ASR word (should be near the floor: the sentence ended before the answer resumes); answer_head = the first 3 frames of the resumed answer"
+ }
+}

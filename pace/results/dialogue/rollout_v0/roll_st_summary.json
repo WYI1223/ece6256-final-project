@@ -1,0 +1,19 @@
+{
+ "design": "design/dialogue_test.md section 30",
+ "cls": "st",
+ "scores": "/home/hice1/wsun377/scratch/ece6256/runs/rollout_v1_nall_s0/scores.csv",
+ "rule": "(tag_label == 'other') + (new_stretch_status == 'new')",
+ "tie": "skip",
+ "stats": {
+  "groups": 457,
+  "pairs": 190,
+  "tag_key_written": 31,
+  "tie_skipped": 267
+ },
+ "reward_gap_best_minus_worst": {
+  "median": 1.0,
+  "max": 2.0
+ },
+ "dpo_frames": 25,
+ "rule_note": "rejected = preferred up to the cut frame, then the lowest-reward rollout's decoded audio, then the preferred sample's own floor tiled to the end; user channel unchanged; words before the cut unchanged; window [tag_frame, tag_frame + frames) of the preferred json"
+}
