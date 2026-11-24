@@ -144,7 +144,7 @@ def main():
         n_frames = len(x) // FRAME
         cut = cut_frame(js, args.cls)
         total = cut + free_n                                   # content frames fed (user side)
-        user = np.zeros(total * FRAME, np.float32)
+        user = np.zeros((total + max_delay) * FRAME, np.float32)   # + max_delay silent frames: the flush steps feed them
         user[: min(len(user), len(x))] = x[: min(len(user), len(x)), 1]
         ts = time.time()
         with torch.no_grad():
