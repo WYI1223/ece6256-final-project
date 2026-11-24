@@ -5,7 +5,7 @@
 # env: LORA (<ckpt>/consolidated with lora.safetensors + config.json; required), TAG (run name suffix, default: the adapter run's name),
 #      CLASSES ("int st noans"), LISTS_DIR ($W/configs; uses dpo_probe_<cls>.jsonl), LIMIT (150; 0 = all), K (4), FREE_S (5),
 #      SEED (4242), OUT ($W/runs/rollout_v0_<TAG>), CHECK (1 = also run rollout_pairs.py --check with the 30.2 reward rules into
-#      <OUT>/pairs_check/<cls>, dry run of the pairing; nothing is trained), OVERWRITE (0)
+#      <OUT>/pairs_check/<cls>, dry run of the pairing; nothing is trained), OVERWRITE (0), SCORE (1; 0 when class jobs run in parallel into one OUT)
 #   smoke:  LORA=... TAG=smoke LIMIT=3 K=2 CHECK=1 sbatch -t 00:30:00 -w <node> $W/pace/slurm/rollout_sample.sbatch
 #   step 0: LORA=... TAG=nall_s0 sbatch -t 02:30:00 -w <node> $W/pace/slurm/rollout_sample.sbatch
 #SBATCH -J wyi-fd-rollout_sample
@@ -22,7 +22,7 @@ LORA=${LORA:?LORA=<ckpt>/consolidated is required}
 [ -f "$LORA/lora.safetensors" ] && [ -f "$LORA/config.json" ] || { echo "LORA=$LORA has no lora.safetensors + config.json" >&2; exit 1; }
 TAG=${TAG:-$(basename "$(dirname "$(dirname "$(dirname "$LORA")")")")}
 CLASSES=${CLASSES:-"int st noans"}; LISTS_DIR=${LISTS_DIR:-$W/configs}; LIMIT=${LIMIT:-150}; K=${K:-4}; FREE_S=${FREE_S:-5}; SEED=${SEED:-4242}
-OUT=${OUT:-$W/runs/rollout_v0_$TAG}; CHECK=${CHECK:-0}; OVERWRITE=${OVERWRITE:-0}
+OUT=${OUT:-$W/runs/rollout_v0_$TAG}; CHECK=${CHECK:-0}; OVERWRITE=${OVERWRITE:-0}; SCORE=${SCORE:-1}
 export HF_HOME="$W/hf" HF_HUB_OFFLINE=1 XDG_CACHE_HOME="$W/.cache" PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8 PYTHONIOENCODING=utf-8
 if ! command -v module >/dev/null 2>&1; then
   for f in /etc/profile.d/z00_lmod_pace.sh /etc/profile.d/modules.sh; do [ -r "$f" ] && source "$f" && break; done
@@ -51,8 +51,12 @@ for c in $CLASSES; do
   echo "== sample $c wall: $(( $(date +%s) - S )) s"
   ROOTS="$ROOTS $OUT/$c"
 done
+if [ "$SCORE" = "1" ]; then
 echo "== score =="
 python -I "$W/pace/scripts/rollout_score.py" --roots $ROOTS --out "$OUT/scores.csv" --summary "$OUT/summary.md" --window 25 || exit 2
+else
+  echo "== SCORE=0: no scoring here (several class jobs share $OUT; score them together afterwards)"
+fi
 if [ "$CHECK" = "1" ]; then
   echo "== rollout_pairs.py --check (dry run of the pairing, 30.2 rules; nothing is trained) =="
   for c in $CLASSES; do
