@@ -151,7 +151,9 @@ def main():
             # forced rows from the sample: text stream (trainer's interleaver) + Mimi codes of Moshi's channel, content frames < cut
             text = text_stream(inter, js, n_frames)
             mimi.reset_streaming()
-            moshi_codes = mimi.encode(torch.from_numpy(np.ascontiguousarray(x[: cut * FRAME, 0])).to(args.device)[None, None])[0].cpu().numpy()  # [8, cut]
+            # frame by frame in Mimi's streaming mode (the CUDA graph is captured for one 80 ms frame; a whole-channel call would need another shape)
+            moshi_codes = np.concatenate([mimi.encode(torch.from_numpy(np.ascontiguousarray(x[t * FRAME: (t + 1) * FRAME, 0])).to(args.device)[None, None])[0].cpu().numpy()
+                                          for t in range(cut)], axis=1)  # [8, cut]
             mimi.reset_streaming()
             forcer.rows = {}
             for t in range(min(cut, moshi_codes.shape[1])):
