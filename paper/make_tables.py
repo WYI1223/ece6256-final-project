@@ -87,6 +87,7 @@ SYSTEMS = [
     ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s0", "listen_v1/full/sft2_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "dpo_v1/labels/dpo_nall_s0", "listen_v1/full/dpo_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps", "dpo_v1/labels/sft2_nall_s1", "listen_v1/full/sft2_nall_s1/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts, seed 1, + 1000 DPO steps", "dpo_v1/labels/dpo_nall_s1", "listen_v1/full/dpo_nall_s1/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "dpo_v1/labels/dpo2_nall_s0", "listen_v1/full/dpo2_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx_v1/labels/ctx2_nall_s0", "listen_v1/full/ctx2_nall_s0/clip_checks.csv"),
 ]
@@ -143,6 +144,7 @@ def main():
              ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps"),
              ("LoRA retimed + token, 457 scripts, seed 1", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("Moshi", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps"),
              ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"),
+             ("LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, seed 1, + 1000 DPO steps"), ("LoRA retimed + token, 457 scripts, seed 1", "LoRA retimed + token, 457 scripts, seed 1, + 1000 DPO steps"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "LoRA retimed + token, 457 scripts, seed 1, + 1000 DPO steps"), ("Moshi", "LoRA retimed + token, 457 scripts, seed 1, + 1000 DPO steps"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, seed 1, + 1000 DPO steps"),
              ("LoRA retimed + token + context pairs, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Moshi", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + context pairs v2, 457 scripts"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
@@ -253,6 +255,7 @@ def main():
               ("LoRA retimed + token, 457 scripts, seed 1", "listen_tag_nall_s1"), ("LoRA retimed + token + no-event samples, 457 scripts", "listen_tag_nall_clean_s0"),
               ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "sft2_nall_s0"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "dpo_nall_s0"),
               ("LoRA retimed + token, 457 scripts, seed 1, + 1000 SFT steps", "sft2_nall_s1"),
+              ("LoRA retimed + token, 457 scripts, seed 1, + 1000 DPO steps", "dpo_nall_s1"),
               ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "dpo2_nall_s0"),
               ("LoRA retimed + token + context pairs, 457 scripts", "ctx_nall_s0"), ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx2_nall_s0")]
     L += ["", "## Decision and execution on interruptions (scripts valid in all five event cells)", "",
