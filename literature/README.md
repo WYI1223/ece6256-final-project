@@ -122,7 +122,7 @@
 | `hsiao2026aspirin` | Hsiao et al., *ASPIRin*, arXiv:2604.10065 | 把词表投影成说 / 不说的二元状态再做 GRPO，规则奖励平衡打断用户和响应延迟；直接在原始词元上做 RL 会让语义崩、重复，投影后重复 n-gram 降一半以上 | ✓（11/23 读摘要） |
 | `arora2026rlaif` | Arora et al., *Optimizing Conversational Quality in Spoken Dialogue Systems with RLAIF*, arXiv:2601.19063（页面没写会议） | 多奖励 DPO（语义、音质 / 可懂度、情绪一致），偏好对来自 Switchboard 语境下采样的 10 个候选（§6.1）；对 blockwise 双工模型 SCoT 把逐块对数概率加总进 DPO（§4.2，式 4），双工上 ROUGE-L 19.8→23.1（§7.4）。优化的是回答内容质量，不是话轮时机；单奖励只改善自己那个指标 | ✓✓（11/23 读 arXiv HTML §4.1–4.2、6.1、6.3、7.4） |
 | `arora2025talkingturns` | Arora et al., *Talking Turns*, ICLR 2025, arXiv:2503.01174 | 系统接话时机不对、打断太急、很少 backchannel | ✓ |
-| `wu2025aligning` | Wu, Mazaré, Zeghidour, Défossez, *Aligning Spoken Dialogue Models from User Interactions*, ICML 2025（PMLR 267:67476–67498）, arXiv:2506.21463 | **在 Moshi 上做离线偏好优化**。数据：部署 Moshi 收集的真实对话，LLM 评审标出问题回复，构造 15 万+ 偏好对；语境截到问题回复之前的用户最后一句，胜/负是同一语境下的不同续写（§4.2）。时机类问题里，负例是模型打断用户或**长时间沉默不答**，正例是推迟到用户说完、或按时给出回答（§4.2）。只用**文本流**的概率算 DPO，文本 + 音频一起算训练不稳（§4.1，式 3–4）；用长度归一的 DPO-LN，β = 0.3（附录 A、B）。表 2：只用“该答不答”对（Type-C）QA 涨但语速失控（replay length 20.8→88.5），加上“打断用户”对（Type-B）能压住；最终混合下采样了不答对。用户语音按原时间戳用 TTS 重合成（隐私） | ✓✓（11/23 读 arXiv HTML 摘要、§4.1–4.2、5.1–5.3、6.1.1–6.1.3、7、附录 A–B；PMLR 目录页） |
+| `wu2025aligning` | Wu, Mazaré, Zeghidour, Défossez, *Aligning Spoken Dialogue Models from User Interactions*, ICML 2025（PMLR 267:67476–67498）, arXiv:2506.21463 | **在 Moshi 上做离线偏好优化**。数据：部署 Moshi 收集的真实对话，LLM 评审标出问题回复，构造 15 万+ 偏好对；语境截到问题回复之前的用户最后一句，胜/负是同一语境下的不同续写（§4.2）。时机类问题里，负例是模型打断用户或**长时间沉默不答**，正例是推迟到用户说完、或按时给出回答（§4.2）。只用**文本流**的概率算 DPO，文本 + 音频一起算训练不稳（§4.1，式 3–4）；用长度归一的 DPO-LN，β = 0.3（附录 A、B）。表 2：只用“该答不答”对（Type-C）QA 涨但语速失控（replay length 20.8→88.5），加上“打断用户”对（Type-B）能压住；最终混合下采样了不答对。用户语音按原时间戳用 TTS 重合成（隐私）。**11/24 补：时机类的负例就是部署中的 Moshi 真实产生的打断或沉默，正例才是构造的**（推迟到用户说完后，或由 Mistral Large 2 补写、TTS 合成，§4.2）；数据是离线收集、离线训练的。§6.1 表 4：换一个声音略有不同的模型（作者称之为 off-policy）用同一批数据训练，QA +1.0，replay length 19.3→91.3；§7 把在线 RLHF 列为未来工作 | ✓✓（11/23 读 arXiv HTML 摘要、§4.1–4.2、5.1–5.3、6.1.1–6.1.3、7、附录 A–B；PMLR 目录页） |
 
 **偏好优化里加监督项、在线蒸馏、DAgger（11/23 协调会话要的出处）**
 
@@ -136,7 +136,35 @@
 
 只看到引用、没读原文的：ORISE（Chen et al. 2025，在线 REINFORCE 处理打断和附和，Ohashi §2.2 和 DuplexPO §2.2 都引了）、Align-SLM（Lin et al.，ACL 2025，arXiv:2411.01834，无文本口语 LM 的 RLAIF/DPO）、SpeechAlign、ParaS2S、WavAlign。
 
-另有：SteerDuplex（NeurIPS 2026 workshop，✓，报告了 reward hacking）、SteerablePlex（arXiv:2610.12201，✓）、Dual-Axis Generative Reward Model（arXiv:2604.14920，✓）、ORISE（?，没找到原始页面）。
+另有：SteerDuplex（NeurIPS 2026 workshop，✓，报告了 reward hacking；11/24 读了正文，条目见下表 `tyagi2026steerduplex`）、SteerablePlex（arXiv:2610.12201，✓）、Dual-Axis Generative Reward Model（arXiv:2604.14920，✓）、ORISE（?，没找到原始页面；11/24 再查：HumDial 窗口似然文和 CharDuplex 都把它引成 Chen et al. 2025，*Reinforcement Learning Enhanced Full-Duplex Spoken Dialogue Language Models for Conversational Interactions*，COLM 2025，都没给 arXiv 号，原文仍没找到）。
+
+**GRPO / RLVR 的出处，和全双工时机上的在线 RL（11/24 协调会话要的）**
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `shao2024deepseekmath` | Shao et al., *DeepSeekMath*, arXiv:2402.03300（v3，无会议） | **GRPO 原始出处**（§4.1）。式 3：对每个问题从旧策略采 G 个输出，PPO 式的逐词裁剪比值 × 优势，**KL 不放进奖励而是直接加在损失里**（式 4，无偏估计 πref/πθ − log(πref/πθ) − 1）。结果监督：优势 = (r_i − mean)/std，组内归一，整条输出每个词同一值（§4.1.2）；另有过程监督（§4.1.3）。不需要价值模型（图 4）。**原文的奖励是训练出来的奖励模型**（§4.2：KL 系数 0.04，每题采 64 个，策略每次探索后只更新一次）。§5.2.1 统一框架表把 DPO/RFT 归为离线采样、Online RFT/GRPO 归为在线；图 5：Online RFT 后期明显优于离线 RFT | ✓✓（11/24 读 arXiv HTML v3 §4.1–4.2、5.2.1–5.2.2） |
+| `guo2025deepseekr1` | Guo et al., *DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning*, Nature 645:633–638 (2025), arXiv:2501.12948 | 用 GRPO（引 Shao 2024）+ **规则奖励**（准确性：答案匹配 / 编译跑测试；格式：`<think>` 标签）训练 R1-Zero（§1、§2.2）。"GRPO + 规则可验证奖励"最常引的就是这篇 | ✓（11/24 读 arXiv HTML v2 §1、§2.2，Nature 页面核对标题卷页） |
+| `lambert2024tulu3` | Lambert et al., *Tülu 3*, arXiv:2411.15124（v5；abs 页没写会议） | **"RLVR"这个名字的出处**：摘要称其为"a novel method we call"RLVR。§6 式 7–8：RLHF 目标里把奖励模型换成验证函数 v(x,y)=α（对）/0（错），减 β·KL；α=10；**优化器是 PPO，不是 GRPO**；数据是 GSM8K、MATH、IFEval 式约束（表 22）。自述是 STaR 等自举推理方法的简化形式 | ✓✓（11/24 读 abs 页和 HTML v5 §6、6.1） |
+| `hu2026windowlikelihood` | Hu et al., *Integrate the Reward, Don't Sample It: Window Likelihood for Interruptions and Backchannels in Full-Duplex Speech Models*, arXiv:2610.35581（v4；HTML 标题略不同：…for Telling Interruptions from Backchannels…；无会议） | **和我们最接近的一篇**。打断 / 附和二分类，规则窗口奖励（2 s 窗口内停没停，式 2），明确"no LLM judge"。WL：从当前策略采一条续写，teacher-forced 算每帧停止概率 p_k，窗口停止概率 S=1−∏(1−p_k)（式 3）；打断 −log S、附和 −log(1−S)，加 β=0.05 的 KL（式 5–7），续写本身不回传梯度。§4.2：GRPO 在 S→0 时梯度消失，log 形式不会。对 GRPO G16 和两种掩码：Lychee-FD F1 91.4 vs 最好 GRPO 84.2，MiniCPM-o 89.6 vs 83.9；BayLing、Freeze-Omni 上 GRPO 塌掉（表 2，§6.1）。Kyutai 的 GRPO 检查点 PersonaPlex 52.4 < 基座 61.7。**不讨论 DPO** | ✓（11/24 子代理读 HTML v4 §1–7 原文，附录只有摘要；我没有亲自读） |
+| `jung2026hiplex` | Jung et al., *HiPLEX*, arXiv:2610.07727（无会议） | Moshi / PersonaPlex 上的 GRPO，把"控制"和"内容"分开算优势（§3.3）。时机奖励全是规则（Silero VAD：起说延迟、抢说惩罚、停顿闯入、附和、被打断让出），语义奖励用 LLM 评审（附录 H）。在 Seamless 录音窗口上做当前策略的 rollout，一组共享同一用户语境（§3.3）。只用时机奖励会让语义质量下降、重复增多（§1，附录 M） | ✓（11/24 子代理读 HTML 前段原文，中段只有摘要） |
+| `wu2026charduplex` | Wu et al., *CharDuplex*, arXiv:2609.34461（无会议） | GLM-4-Voice 上 GRPO；奖励 = 两个 LLM 评审（角色一致、交互质量）+ 两个确定性时机项（按时开口、被打断后让出，缺失记 −1，式 4–5）。**在 LLM 模拟用户的实时对话里 rollout**（FDGym），并明说预录续写做不到这一点（§3.4） | ✓（同上） |
+| `tyagi2026steerduplex` | Tyagi et al., *SteerDuplex*, arXiv:2609.12623（abs 页无会议；先前记录为 NeurIPS 2026 workshop） | Moshi 上两阶段 RL（GDPO），规则时机奖励 + 波形完整性门 + LLM 评审。§7.2：只奖励"快"会出现空回复；"一直安静的模型也能拿到打断分"——reward hacking 的直接例子 | ✓（同上） |
+
+**DPO 负样本在当前策略下本来就不太可能出现时会怎样（11/24）**
+
+| key | 文献 | 要点 | 核对 |
+|---|---|---|---|
+| `ren2025learningdynamics` | Ren & Sutherland, *Learning Dynamics of LLM Finetuning*, ICLR 2025（官方论文集页）, arXiv:2407.10490 | **"squeezing effect"**：对一个回复施加负梯度，会压低几乎所有输出的概率，并把这部分概率挤到模型原本最自信的输出上；**负梯度加在本来就不太可能的输出上时最严重**（§1；§3.3；图 2 的"valley"）。§3.3：离线 DPO 的 y⁻ 不是从模型采的，很可能落在低谷，于是几乎所有回复的置信度都被压低。§3.2：由此解释为什么负梯度大的算法需要在线采样。§4.2/图 4：margin 一直涨，chosen 的置信度涨得不多；teacher-forced 的 greedy 序列置信度涨得很快，作者说这会强化模型原有的偏好 | ✓✓（11/24 亲自读 arXiv HTML v4 §1、§3.2–3.3、§5；ICLR 论文集页）；§4.2 细节和附录 D–E 来自子代理 |
+| `tajwar2024preference` | Tajwar et al., *Preference Fine-Tuning of LLMs Should Leverage Suboptimal, On-Policy Data*, ICML 2024, arXiv:2404.14367 | 在线采样和"负梯度"（压低坏回复）都比离线最大似然好，两者互补；**高奖励回复落在参考策略低概率区时**两者尤其重要（摘要，§1，图 1）。说的是参考策略下高奖励区的位置，**不是**"被拒样本在当前策略下概率低" | ✓（子代理读 HTML v3 §1–5.2.2） |
+| `razin2025likelihood` | Razin et al., *Unintentional Unalignment: Likelihood Displacement in DPO*, ICLR 2025, arXiv:2410.08847 | 损失在降、chosen 的对数概率也在降（likelihood displacement，定义 1）；用隐藏表示的 CHES 分预测，**取决于 chosen 和 rejected 有多像**，不是 rejected 的概率（§4，Takeaway 2）。和我们"共享前缀、只在决定点分叉"的配对有关：两条续写很像 | ✓（子代理读 HTML v4 §1–5、附录 D） |
+
+**结论（11/24）**：没找到哪篇明说"DPO 的 margin 越拉越大、但自由生成的行为不变"。机制上最接近的是 Ren & Sutherland 的 squeezing effect：负梯度打在模型本来就不太可能的续写上，被挤走的概率会流向模型原有的众数输出。在我们的设定里，这个众数就是基座原本的行为。用"可能解释"的语气引，不要写成他们证明了我们的现象。
+
+**在线 RL 这七篇管不管旁人说话 / side-talk（11/24，全文关键词检索 side-talk、third-party、addressee、device-directed、bystander、background speech、other speaker、multi-party 等，命中处读上下文）**：**没有一篇把"不是对助手说的话"作为训练目标或奖励项。**
+- `ohashi2026alignment`：训练的四个轴里没有这一项。只在附录 C 表 4 的 MTR-DuplexBench "Background Speech"（能否忽略非用户说话人）上做了评测，RL 后成功率反而略降：Moshi 44.8 → RL(Fisher) 41.8 / RL(Seamless) 41.1。
+- `tyagi2026steerduplex`：RL 窗口里有 "noise" 和 "speech-mirror" 两类场景（§3.2），但正文没定义，看不出是否包含旁人说话。只在 FDB-v1.5 上评测（§6.2，表 11）：background speech 60% → 59%，"speech directed elsewhere" 后恢复 42% → 48%。
+- `hsiao2026aspirin`：只在引言里把 background speech、addressee detection 列为全双工要面对的问题，方法和奖励不涉及。
+- `li2026duplexpo`、`jung2026hiplex`、`wu2026charduplex`、`hu2026windowlikelihood`：没有相关内容。DuplexPO 只在 SFT 数据里混了非语音噪声（Freesound / MUSAN）。
 
 **"Fisher 微调导致闯过停顿"没有查到直接的对照实验。** 最接近的间接证据是上面 DuplexPO 的 SFT 退步、Ohashi 的 Safety 下降，以及 FDB v1 里 Moshi 在约 98% 的用户停顿处接话（相关性）。写"风格漂移"时引这三条，不要写成已被证明的因果。
 
