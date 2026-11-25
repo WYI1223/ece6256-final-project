@@ -1659,6 +1659,31 @@ window now, lp_pos −79), int (a) +77.0, (b) +63.1, the 75 decline pairs +77.5 
 32.4). Files: `dpo_v1/metrics_lora_dlg_cap2_nall_s0.jsonl`, `logprob_probe_cap2_nall_s0.json`, `listen_v1/full/cap2_nall_s0/`,
 `ambiguity_v0/cap2_nall_s0/`, packs `moshi_dlg_v1_cap2_nall_s0_json.tar`, `moshi_ambig_v0_cap2_nall_s0_json.tar`.
 
+**Half-data control (design 33; the owner's "我们能否用一半数据集重新跑一下训练？…瓶颈是不是数据集？"; jobs 7309230 reference pass
+17 min, 7309641 training 64 min, 7309642 six arms 61 min, 7311215 40 pairs 13 min, 7311216 probe 5 min; 2026-11-25 03:48–06:13, about
+2.7 GPU-h).** dpo2's recipe with every list cut to the 229 scripts of the n400 first stage: start `lora_dlg_listen_tag_n400_s0`
+(7209627, restored from the local archive by the disk session), `configs/n400_v1/train_dpo_{int,st,noans}.jsonl` = dpo2's rows whose
+(listen set, pair id) is among the n400 scripts, 229 / 916 / 229 preferred samples with 458 + 916 + 229 = 1,603 pairs (dpo2: 457 /
+1,826 / 457, 3,197 pairs), the same 1 : 1 : 1 sampling, β 0.1, 25 frames, weights 1 / 1, 1000 steps, seed 0. Reference pass of the
+n400 start on its 1,603 pairs: lp_pos − lp_neg +21.1, median +19.0, 84% positive (`dpo_v1/dpo_ref_n400_s0.json`,
+`ref_n400_s0_summary.md`). Training (`metrics_lora_dlg_dpo2_n400_s0.jsonl`, last 200 steps): text_loss_win 0.21 (dpo2 0.31),
+tag_p_correct 0.99 (0.95), dpo_acc 1.00, margin 63 (50), lp_pos −7.4 / lp_neg −84 (−11.8 / −70): with half the data and the same
+number of steps every sample is seen twice as often, so the fit to the training pairs is tighter, not looser. Six arms: 57 / 60 valid
+(dpo2 58), talking at the event 98% in every arm, 0 / 60 unanswered clean questions (58 / 60 answered), the proxy "new stretch
+relative to the line" 18% (11 / 60) on the interruption arm against 14% on each of the four side-talk arms (dpo2: 22% against
+9–12%); in the reply cells talking when the other person's reply began 45 / 59 and 45 / 59, stopping within 1 s in 10 / 45 and
+14 / 45 (dpo2: 41 / 59, 11 / 41 and 13 / 41). 40 pairs: speaks on 甲 80%, 乙 72%, 甲 − 乙 +8 [−7, +22] (dpo2 82% / 78%, +5), tag
+P(me) at the event's end 0.49. Probe on the 600 pairs (`logprob_probe_dpo2_n400_s0.json`): no-answer +98.0, side-talk +91.6, int
+(a) +53.2, (b) +44.9 (dpo2 +78.7 / +90.9 / +61.8 / +43.8) — but the probe pairs are training scripts, and for this adapter half of
+them are unseen: split by whether the script is among its 229, no-answer +107.0 / +86.8 (seen / unseen), side-talk +104.2 / +80.2,
+int (a) +71.2 / +36.1 (88% positive), int (b) +57.3 / +33.1 (88%), while dpo2 (which trained on all of them) is flat across the same
+split (+78 / +79, +91 / +91, +62 / +62, +43 / +45). So on scripts it never saw, the half-data adapter's preference on the interruption
+pairs is a little over half of dpo2's; on the six arms and the 40 pairs the proxies sit at dpo2's level. Judged readings are the
+coordinator's (design 33.1). Files: `listen_v1/full/dpo2_n400_s0/`, `ambiguity_v0/dpo2_n400_s0/` with `readings_dpo2_n400_s0_proxy.md`,
+packs `moshi_dlg_v1_dpo2_n400_s0_json.tar`, `moshi_ambig_v0_dpo2_n400_s0_json.tar`. The first submission of the 40 pairs and the
+probe was refused by the per-user submit limit (QOSMaxSubmitJobPerUserLimit; the queue is shared with another project's jobs) and
+resubmitted after training; the design-33 chain cost nothing extra.
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
