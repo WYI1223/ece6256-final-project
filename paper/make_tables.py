@@ -317,7 +317,7 @@ def main():
                     if r.get("label"):
                         v[(r["arm"], r["n"])].append((r["label"], float(r.get("took_line2") or 0)))
         return v
-    AS = [("Moshi", amb("base", "noreply_base")), ("LoRA retimed + token (169 scripts)", amb("listen_tag")), ("LoRA retimed + token, 457 scripts", amb("listen_tag_nall_s0")),
+    AS = [("Moshi", amb("base", "noreply_base")), ("Gemini 3.8 Live, default", amb("gemini_live38_default")), ("Gemini 3.8 Live, system instruction", amb("gemini_live38_sys")), ("LoRA retimed + token (169 scripts)", amb("listen_tag")), ("LoRA retimed + token, 457 scripts", amb("listen_tag_nall_s0")),
           ("LoRA retimed + token + context pairs, 457 scripts", amb("ctx_nall_s0", "noreply_ctx_nall_s0")),
           ("LoRA retimed + token + no-event samples, 457 scripts", amb("listen_tag_nall_clean_s0")),
           ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", amb("dpo2_nall_s0")),
