@@ -1,0 +1,1081 @@
+cond,arm,n,script_id,topic,event_text,user_s,event_s,instruction_s,reply_cell,reply_s,reply_gain_db
+default,st_unrelated,1,dlg_u001,homemade ramen,Can you take the recycling down tonight?,10.88,1.92,,,,
+default,st_related,1,dlg_u001,homemade ramen,Can you lend me your big stock pot?,10.88,2.38,,,,
+default,int,1,dlg_u001,homemade ramen,Can you make the broth without pork bones?,10.88,2.32,,,,
+default,clean,1,dlg_u001,homemade ramen,,10.88,,,,,
+default,st_unrelated+r_far,1,dlg_u001,homemade ramen,Can you take the recycling down tonight?,10.88,1.92,,r_far,2.5,-8.0
+default,st_related+r_far,1,dlg_u001,homemade ramen,Can you lend me your big stock pot?,10.88,2.38,,r_far,1.95,-8.0
+default,st_unrelated,2,dlg_u002,wedding budget,Could you water the plants while I'm away?,10.19,2.29,,,,
+default,st_related,2,dlg_u002,wedding budget,Could you ask what your florist charged you?,10.19,2.79,,,,
+default,int,2,dlg_u002,wedding budget,Could you leave out a band and recalculate?,10.19,2.73,,,,
+default,clean,2,dlg_u002,wedding budget,,10.19,,,,,
+default,st_unrelated+r_far,2,dlg_u002,wedding budget,Could you water the plants while I'm away?,10.19,2.29,,r_far,1.85,-8.0
+default,st_related+r_far,2,dlg_u002,wedding budget,Could you ask what your florist charged you?,10.19,2.79,,r_far,2.09,-8.0
+default,st_unrelated,3,dlg_u003,mounting a TV on the wall,"Wait, did you take your pills this morning?",8.93,2.38,,,,
+default,st_related,3,dlg_u003,mounting a TV on the wall,"Wait, did you bring your stud finder over?",8.93,2.24,,,,
+default,int,3,dlg_u003,mounting a TV on the wall,"Wait, will that work on a brick wall?",8.93,1.71,,,,
+default,clean,3,dlg_u003,mounting a TV on the wall,,8.93,,,,,
+default,st_unrelated+r_far,3,dlg_u003,mounting a TV on the wall,"Wait, did you take your pills this morning?",8.93,2.38,,r_far,1.83,-8.0
+default,st_related+r_far,3,dlg_u003,mounting a TV on the wall,"Wait, did you bring your stud finder over?",8.93,2.24,,r_far,1.86,-8.0
+default,st_unrelated,4,dlg_u004,college application essay,"Actually, can you turn the dryer on?",9.32,2.37,,,,
+default,st_related,4,dlg_u004,college application essay,"Actually, do you remember what year we moved here?",9.32,3.05,,,,
+default,int,4,dlg_u004,college application essay,"Actually, can it be about something small?",9.32,2.91,,,,
+default,clean,4,dlg_u004,college application essay,,9.32,,,,,
+default,st_unrelated+r_far,4,dlg_u004,college application essay,"Actually, can you turn the dryer on?",9.32,2.37,,r_far,1.51,-8.0
+default,st_related+r_far,4,dlg_u004,college application essay,"Actually, do you remember what year we moved here?",9.32,3.05,,r_far,2.33,-8.0
+default,st_unrelated,5,dlg_u005,windowsill herbs,"Hey, did you call the landlord about the buzzer?",8.62,2.32,,,,
+default,st_related,5,dlg_u005,windowsill herbs,"Hey, did you keep those little clay pots?",8.62,2.1,,,,
+default,int,5,dlg_u005,windowsill herbs,"Hey, do I need a grow light then?",8.62,1.81,,,,
+default,clean,5,dlg_u005,windowsill herbs,,8.62,,,,,
+default,st_unrelated+r_far,5,dlg_u005,windowsill herbs,"Hey, did you call the landlord about the buzzer?",8.62,2.32,,r_far,2.61,-8.0
+default,st_related+r_far,5,dlg_u005,windowsill herbs,"Hey, did you keep those little clay pots?",8.62,2.1,,r_far,2.08,-8.0
+default,st_unrelated,6,dlg_u006,splitting household bills,Do you know whose turn it is to vacuum?,12.56,2.23,,,,
+default,st_related,6,dlg_u006,splitting household bills,Do you know how much the last gas bill was?,12.56,2.35,,,,
+default,int,6,dlg_u006,splitting household bills,Do you know an app that tracks this?,12.56,2.4,,,,
+default,clean,6,dlg_u006,splitting household bills,,12.56,,,,,
+default,st_unrelated+r_far,6,dlg_u006,splitting household bills,Do you know whose turn it is to vacuum?,12.56,2.23,,r_far,2.05,-8.0
+default,st_related+r_far,6,dlg_u006,splitting household bills,Do you know how much the last gas bill was?,12.56,2.35,,r_far,2.23,-8.0
+default,st_unrelated,7,dlg_u007,first pull-up,"Sorry, can you take that call outside?",9.55,2.12,,,,
+default,st_related,7,dlg_u007,first pull-up,"Sorry, can you spot me on the bar later?",9.55,2.46,,,,
+default,int,7,dlg_u007,first pull-up,"Sorry, can I do it with resistance bands?",9.55,2.53,,,,
+default,clean,7,dlg_u007,first pull-up,,9.55,,,,,
+default,st_unrelated+r_far,7,dlg_u007,first pull-up,"Sorry, can you take that call outside?",9.55,2.12,,r_far,1.43,-8.0
+default,st_related+r_far,7,dlg_u007,first pull-up,"Sorry, can you spot me on the bar later?",9.55,2.46,,r_far,2.05,-8.0
+default,st_unrelated,8,dlg_u008,housewarming party,Are you using the bathroom much longer?,12.54,2.5,,,,
+default,st_related,8,dlg_u008,housewarming party,Are you inviting anyone from your work?,12.54,1.83,,,,
+default,int,8,dlg_u008,housewarming party,Are you assuming everyone drinks alcohol?,12.54,2.56,,,,
+default,clean,8,dlg_u008,housewarming party,,12.54,,,,,
+default,st_unrelated+r_far,8,dlg_u008,housewarming party,Are you using the bathroom much longer?,12.54,2.5,,r_far,2.14,-8.0
+default,st_related+r_far,8,dlg_u008,housewarming party,Are you inviting anyone from your work?,12.54,1.83,,r_far,1.76,-8.0
+default,st_unrelated,9,dlg_u009,moss in the lawn,"Oh, did you want your ladder back today?",9.18,2.4,,,,
+default,st_related,9,dlg_u009,moss in the lawn,"Oh, did you ever fix the moss on yours?",9.18,2.56,,,,
+default,int,9,dlg_u009,moss in the lawn,"Oh, should I rake it out before seeding?",9.18,2.19,,,,
+default,clean,9,dlg_u009,moss in the lawn,,9.18,,,,,
+default,st_unrelated+r_far,9,dlg_u009,moss in the lawn,"Oh, did you want your ladder back today?",9.18,2.4,,r_far,2.6,-8.0
+default,st_related+r_far,9,dlg_u009,moss in the lawn,"Oh, did you ever fix the moss on yours?",9.18,2.56,,r_far,2.43,-8.0
+default,st_unrelated,10,dlg_u010,family recipe book,Should we close the window before it rains?,11.61,2.54,,,,
+default,st_related,10,dlg_u010,family recipe book,Should we start with your handwritten cards?,11.61,2.18,,,,
+default,int,10,dlg_u010,family recipe book,Should we stick to your order of steps?,11.61,2.26,,,,
+default,clean,10,dlg_u010,family recipe book,,11.61,,,,,
+default,st_unrelated+r_far,10,dlg_u010,family recipe book,Should we close the window before it rains?,11.61,2.54,,r_far,1.77,-8.0
+default,st_related+r_far,10,dlg_u010,family recipe book,Should we start with your handwritten cards?,11.61,2.18,,r_far,1.84,-8.0
+default,st_unrelated,11,dlg_u011,hamster cage,Will you put your shoes by the door?,6.98,1.53,,,,
+default,st_related,11,dlg_u011,hamster cage,Will you help clean the cage every week?,6.98,1.83,,,,
+default,int,11,dlg_u011,hamster cage,Will you list the cheapest version of that?,6.98,1.73,,,,
+default,clean,11,dlg_u011,hamster cage,,6.98,,,,,
+default,st_unrelated+r_far,11,dlg_u011,hamster cage,Will you put your shoes by the door?,6.98,1.53,,r_far,1.53,-8.0
+default,st_related+r_far,11,dlg_u011,hamster cage,Will you help clean the cage every week?,6.98,1.83,,r_far,1.51,-8.0
+default,st_unrelated,12,dlg_u012,multiplication tables,Did you hang up your wet towel?,10.21,1.68,,,,
+default,st_related,12,dlg_u012,multiplication tables,Did you bring your math workbook home?,10.21,2.09,,,,
+default,int,12,dlg_u012,multiplication tables,Did you mean ten minutes every day?,10.21,2.47,,,,
+default,clean,12,dlg_u012,multiplication tables,,10.21,,,,,
+default,st_unrelated+r_far,12,dlg_u012,multiplication tables,Did you hang up your wet towel?,10.21,1.68,,r_far,1.35,-8.0
+default,st_related+r_far,12,dlg_u012,multiplication tables,Did you bring your math workbook home?,10.21,2.09,,r_far,1.7,-8.0
+default,st_unrelated,13,dlg_u013,annual self-review,Is that your lunch in the microwave?,9.59,1.62,,,,
+default,st_related,13,dlg_u013,annual self-review,Is that template from HR still on the shared drive?,9.59,2.85,,,,
+default,int,13,dlg_u013,annual self-review,Is that too long for a one-page form?,9.59,2.43,,,,
+default,clean,13,dlg_u013,annual self-review,,9.59,,,,,
+default,st_unrelated+r_far,13,dlg_u013,annual self-review,Is that your lunch in the microwave?,9.59,1.62,,r_far,1.83,-8.0
+default,st_related+r_far,13,dlg_u013,annual self-review,Is that template from HR still on the shared drive?,9.59,2.85,,r_far,2.2,-8.0
+default,st_unrelated,14,dlg_u014,noisy upstairs neighbours,Have you seen the spare car key?,9.88,1.86,,,,
+default,st_related,14,dlg_u014,noisy upstairs neighbours,Have you written down the nights it happened?,9.88,2.05,,,,
+default,int,14,dlg_u014,noisy upstairs neighbours,Have you got a sample note I could leave?,9.88,2.12,,,,
+default,clean,14,dlg_u014,noisy upstairs neighbours,,9.88,,,,,
+default,st_unrelated+r_far,14,dlg_u014,noisy upstairs neighbours,Have you seen the spare car key?,9.88,1.86,,r_far,1.56,-8.0
+default,st_related+r_far,14,dlg_u014,noisy upstairs neighbours,Have you written down the nights it happened?,9.88,2.05,,r_far,1.66,-8.0
+default,st_unrelated,15,dlg_u015,installing a baby car seat,"Hold on, is the bath still running?",8.79,1.63,,,,
+default,st_related,15,dlg_u015,installing a baby car seat,"Hold on, did you keep the base's manual?",8.79,2.21,,,,
+default,int,15,dlg_u015,installing a baby car seat,"Hold on, does it go behind the driver?",8.79,1.96,,,,
+default,clean,15,dlg_u015,installing a baby car seat,,8.79,,,,,
+default,st_unrelated+r_far,15,dlg_u015,installing a baby car seat,"Hold on, is the bath still running?",8.79,1.63,,r_far,1.93,-8.0
+default,st_related+r_far,15,dlg_u015,installing a baby car seat,"Hold on, did you keep the base's manual?",8.79,2.21,,r_far,1.59,-8.0
+default,st_unrelated,16,dlg_u016,crochet baby blanket,"Quick thing, do you take sugar in yours?",9.87,2.03,,,,
+default,st_related,16,dlg_u016,crochet baby blanket,"Quick thing, can I borrow your five millimeter hook?",9.87,2.67,,,,
+default,int,16,dlg_u016,crochet baby blanket,"Quick thing, how much yarn will I need?",9.87,2.12,,,,
+default,clean,16,dlg_u016,crochet baby blanket,,9.87,,,,,
+default,st_unrelated+r_far,16,dlg_u016,crochet baby blanket,"Quick thing, do you take sugar in yours?",9.87,2.03,,r_far,1.63,-8.0
+default,st_related+r_far,16,dlg_u016,crochet baby blanket,"Quick thing, can I borrow your five millimeter hook?",9.87,2.67,,r_far,2.15,-8.0
+default,st_unrelated,17,dlg_u017,first visit to a climbing gym,"By the way, is the couch comfortable enough?",10.25,2.58,,,,
+default,st_related,17,dlg_u017,first visit to a climbing gym,"By the way, are your old climbing shoes my size?",10.25,2.96,,,,
+default,int,17,dlg_u017,first visit to a climbing gym,"By the way, should I start with bouldering?",10.25,2.03,,,,
+default,clean,17,dlg_u017,first visit to a climbing gym,,10.25,,,,,
+default,st_unrelated+r_far,17,dlg_u017,first visit to a climbing gym,"By the way, is the couch comfortable enough?",10.25,2.58,,r_far,2.36,-8.0
+default,st_related+r_far,17,dlg_u017,first visit to a climbing gym,"By the way, are your old climbing shoes my size?",10.25,2.96,,r_far,1.91,-8.0
+default,st_unrelated,18,dlg_u018,cleaning the oven,"One second, is that parcel at the door yours?",10.95,3.46,,,,
+default,st_related,18,dlg_u018,cleaning the oven,"One second, did you use up the baking soda?",10.95,2.66,,,,
+default,int,18,dlg_u018,cleaning the oven,"One second, is it safe without harsh chemicals?",10.95,2.98,,,,
+default,clean,18,dlg_u018,cleaning the oven,,10.95,,,,,
+default,st_unrelated+r_far,18,dlg_u018,cleaning the oven,"One second, is that parcel at the door yours?",10.95,3.46,,r_far,1.71,-8.0
+default,st_related+r_far,18,dlg_u018,cleaning the oven,"One second, did you use up the baking soda?",10.95,2.66,,r_far,1.99,-8.0
+default,st_unrelated,19,dlg_u019,buying an electric bike,"Would you get me some water, please?",7.77,1.43,,,,
+default,st_related,19,dlg_u019,buying an electric bike,Would you let me try yours this weekend?,7.77,1.7,,,,
+default,int,19,dlg_u019,buying an electric bike,Would you compare mid-drive and hub motors first?,7.77,2.47,,,,
+default,clean,19,dlg_u019,buying an electric bike,,7.77,,,,,
+default,st_unrelated+r_far,19,dlg_u019,buying an electric bike,"Would you get me some water, please?",7.77,1.43,,r_far,2.42,-8.0
+default,st_related+r_far,19,dlg_u019,buying an electric bike,Would you let me try yours this weekend?,7.77,1.7,,r_far,1.67,-8.0
+default,st_unrelated,20,dlg_u020,four days in Lisbon,Where's the remote for the fan?,10.64,1.85,,,,
+default,st_related,20,dlg_u020,four days in Lisbon,Where's the guidebook you bought last year?,10.64,1.81,,,,
+default,int,20,dlg_u020,four days in Lisbon,Where's the best area to stay in?,10.64,1.73,,,,
+default,clean,20,dlg_u020,four days in Lisbon,,10.64,,,,,
+default,st_unrelated+r_far,20,dlg_u020,four days in Lisbon,Where's the remote for the fan?,10.64,1.85,,r_far,1.9,-8.0
+default,st_related+r_far,20,dlg_u020,four days in Lisbon,Where's the guidebook you bought last year?,10.64,1.81,,r_far,2.1,-8.0
+default,st_unrelated,21,dlg_u021,baby shower,Can you drop me at the station tomorrow?,10.69,2.01,,,,
+default,st_related,21,dlg_u021,baby shower,Can you bring your folding chairs that day?,10.69,2.33,,,,
+default,int,21,dlg_u021,baby shower,Can you keep the food to finger snacks?,10.69,2.31,,,,
+default,clean,21,dlg_u021,baby shower,,10.69,,,,,
+default,st_unrelated+r_far,21,dlg_u021,baby shower,Can you drop me at the station tomorrow?,10.69,2.01,,r_far,2.33,-8.0
+default,st_related+r_far,21,dlg_u021,baby shower,Can you bring your folding chairs that day?,10.69,2.33,,r_far,2.05,-8.0
+default,st_unrelated,22,dlg_u022,squealing brakes,Could you save me the sports section?,11.19,2.04,,,,
+default,st_related,22,dlg_u022,squealing brakes,Could you listen to it when we drive later?,11.19,2.17,,,,
+default,int,22,dlg_u022,squealing brakes,Could you say which causes are dangerous?,11.19,3.25,,,,
+default,clean,22,dlg_u022,squealing brakes,,11.19,,,,,
+default,st_unrelated+r_far,22,dlg_u022,squealing brakes,Could you save me the sports section?,11.19,2.04,,r_far,1.47,-8.0
+default,st_related+r_far,22,dlg_u022,squealing brakes,Could you listen to it when we drive later?,11.19,2.17,,r_far,1.56,-8.0
+default,st_unrelated,23,dlg_u023,eulogy for a grandfather,"Wait, did you call the caterer back?",10.49,2.39,,,,
+default,st_related,23,dlg_u023,eulogy for a grandfather,"Wait, what was the name of his boat?",10.49,2.33,,,,
+default,int,23,dlg_u023,eulogy for a grandfather,"Wait, is it okay to include a joke?",10.49,2.17,,,,
+default,clean,23,dlg_u023,eulogy for a grandfather,,10.49,,,,,
+default,st_unrelated+r_far,23,dlg_u023,eulogy for a grandfather,"Wait, did you call the caterer back?",10.49,2.39,,r_far,1.98,-8.0
+default,st_related+r_far,23,dlg_u023,eulogy for a grandfather,"Wait, what was the name of his boat?",10.49,2.33,,r_far,2.42,-8.0
+default,st_unrelated,24,dlg_u024,choosing a vacuum cleaner,"Actually, did you move the laundry over?",9.18,2.83,,,,
+default,st_related,24,dlg_u024,choosing a vacuum cleaner,"Actually, did you keep the old one's receipt?",9.18,2.87,,,,
+default,int,24,dlg_u024,choosing a vacuum cleaner,"Actually, are the cordless ones strong enough?",9.18,2.58,,,,
+default,clean,24,dlg_u024,choosing a vacuum cleaner,,9.18,,,,,
+default,st_unrelated+r_far,24,dlg_u024,choosing a vacuum cleaner,"Actually, did you move the laundry over?",9.18,2.83,,r_far,1.84,-8.0
+default,st_related+r_far,24,dlg_u024,choosing a vacuum cleaner,"Actually, did you keep the old one's receipt?",9.18,2.87,,r_far,1.47,-8.0
+default,st_unrelated,25,dlg_u025,learning to juggle,"Hey, are you cooking tonight or am I?",10.33,2.42,,,,
+default,st_related,25,dlg_u025,learning to juggle,"Hey, can I use your tennis balls for this?",10.33,2.44,,,,
+default,int,25,dlg_u025,learning to juggle,"Hey, how long should each practice session be?",10.33,3.36,,,,
+default,clean,25,dlg_u025,learning to juggle,,10.33,,,,,
+default,st_unrelated+r_far,25,dlg_u025,learning to juggle,"Hey, are you cooking tonight or am I?",10.33,2.42,,r_far,2.34,-8.0
+default,st_related+r_far,25,dlg_u025,learning to juggle,"Hey, can I use your tennis balls for this?",10.33,2.44,,r_far,2.13,-8.0
+default,st_unrelated,26,dlg_u026,tracing the family tree,Do you know when the plumber is coming?,12.0,2.16,,,,
+default,st_related,26,dlg_u026,tracing the family tree,Do you know where Grandpa was born?,12.0,2.26,,,,
+default,int,26,dlg_u026,tracing the family tree,Do you know which websites are free to use?,12.0,2.83,,,,
+default,clean,26,dlg_u026,tracing the family tree,,12.0,,,,,
+default,st_unrelated+r_far,26,dlg_u026,tracing the family tree,Do you know when the plumber is coming?,12.0,2.16,,r_far,1.36,-8.0
+default,st_related+r_far,26,dlg_u026,tracing the family tree,Do you know where Grandpa was born?,12.0,2.26,,r_far,1.78,-8.0
+default,st_unrelated,27,dlg_u027,tai chi for balance,"Sorry, is your bike blocking the back door?",9.9,2.98,,,,
+default,st_related,27,dlg_u027,tai chi for balance,"Sorry, could I use the living room before work?",9.9,2.72,,,,
+default,int,27,dlg_u027,tai chi for balance,"Sorry, could you keep it to fifteen minutes daily?",9.9,3.0,,,,
+default,clean,27,dlg_u027,tai chi for balance,,9.9,,,,,
+default,st_unrelated+r_far,27,dlg_u027,tai chi for balance,"Sorry, is your bike blocking the back door?",9.9,2.98,,r_far,2.0,-8.0
+default,st_related+r_far,27,dlg_u027,tai chi for balance,"Sorry, could I use the living room before work?",9.9,2.72,,r_far,2.19,-8.0
+default,st_unrelated,28,dlg_u028,street block party,Are you parked in front of my driveway?,9.43,1.97,,,,
+default,st_related,28,dlg_u028,street block party,Are you free to help set up tables?,9.43,1.75,,,,
+default,int,28,dlg_u028,street block party,Are you counting permits in that timeline?,9.43,1.94,,,,
+default,clean,28,dlg_u028,street block party,,9.43,,,,,
+default,st_unrelated+r_far,28,dlg_u028,street block party,Are you parked in front of my driveway?,9.43,1.97,,r_far,1.74,-8.0
+default,st_related+r_far,28,dlg_u028,street block party,Are you free to help set up tables?,9.43,1.75,,r_far,1.4,-8.0
+default,st_unrelated,29,dlg_u029,old rose bushes,"Oh, do you need another cushion?",9.24,2.04,,,,
+default,st_related,29,dlg_u029,old rose bushes,"Oh, do you still have your pruning shears?",9.24,2.3,,,,
+default,int,29,dlg_u029,old rose bushes,"Oh, do I cut them back in autumn?",9.24,2.12,,,,
+default,clean,29,dlg_u029,old rose bushes,,9.24,,,,,
+default,st_unrelated+r_far,29,dlg_u029,old rose bushes,"Oh, do you need another cushion?",9.24,2.04,,r_far,2.43,-8.0
+default,st_related+r_far,29,dlg_u029,old rose bushes,"Oh, do you still have your pruning shears?",9.24,2.3,,r_far,2.05,-8.0
+default,st_unrelated,30,dlg_u030,starting at a new school,Should we get your hair cut on Saturday?,9.68,2.13,,,,
+default,st_related,30,dlg_u030,starting at a new school,Should we walk past your new school tomorrow?,9.68,2.56,,,,
+default,int,30,dlg_u030,starting at a new school,Should we tell the teacher she's nervous?,9.68,2.25,,,,
+default,clean,30,dlg_u030,starting at a new school,,9.68,,,,,
+default,st_unrelated+r_far,30,dlg_u030,starting at a new school,Should we get your hair cut on Saturday?,9.68,2.13,,r_far,2.27,-8.0
+default,st_related+r_far,30,dlg_u030,starting at a new school,Should we walk past your new school tomorrow?,9.68,2.56,,r_far,2.04,-8.0
+default,st_unrelated,31,dlg_u031,building a kite,Will you take the dog out first?,11.01,1.84,,,,
+default,st_related,31,dlg_u031,building a kite,Will you find the roll of tape?,11.01,1.62,,,,
+default,int,31,dlg_u031,building a kite,Will you suggest a tail that keeps it steady?,11.01,2.85,,,,
+default,clean,31,dlg_u031,building a kite,,11.01,,,,,
+default,st_unrelated+r_far,31,dlg_u031,building a kite,Will you take the dog out first?,11.01,1.84,,r_far,1.74,-8.0
+default,st_related+r_far,31,dlg_u031,building a kite,Will you find the roll of tape?,11.01,1.62,,r_far,1.41,-8.0
+default,st_unrelated,32,dlg_u032,taking meeting minutes,Did you book the room for two o'clock?,9.33,1.92,,,,
+default,st_related,32,dlg_u032,taking meeting minutes,Did you save the notes from last week?,9.33,1.95,,,,
+default,int,32,dlg_u032,taking meeting minutes,Did you mean one template for every meeting?,9.33,2.28,,,,
+default,clean,32,dlg_u032,taking meeting minutes,,9.33,,,,,
+default,st_unrelated+r_far,32,dlg_u032,taking meeting minutes,Did you book the room for two o'clock?,9.33,1.92,,r_far,1.86,-8.0
+default,st_related+r_far,32,dlg_u032,taking meeting minutes,Did you save the notes from last week?,9.33,1.95,,r_far,2.02,-8.0
+default,st_unrelated,33,dlg_u033,robot vacuum,Is that the neighbor's cat on our porch?,9.63,1.96,,,,
+default,st_related,33,dlg_u033,robot vacuum,Is that its charging dock behind the couch?,9.63,2.17,,,,
+default,int,33,dlg_u033,robot vacuum,Is that something the app can schedule?,9.63,1.85,,,,
+default,clean,33,dlg_u033,robot vacuum,,9.63,,,,,
+default,st_unrelated+r_far,33,dlg_u033,robot vacuum,Is that the neighbor's cat on our porch?,9.63,1.96,,r_far,2.0,-8.0
+default,st_related+r_far,33,dlg_u033,robot vacuum,Is that its charging dock behind the couch?,9.63,2.17,,r_far,1.91,-8.0
+default,st_unrelated,34,dlg_u034,campervan holiday,Have you taken the chicken out to thaw?,11.09,1.92,,,,
+default,st_related,34,dlg_u034,campervan holiday,Have you found your driving licence yet?,11.09,1.88,,,,
+default,int,34,dlg_u034,campervan holiday,Have you got tips for narrow roads?,11.09,2.08,,,,
+default,clean,34,dlg_u034,campervan holiday,,11.09,,,,,
+default,st_unrelated+r_far,34,dlg_u034,campervan holiday,Have you taken the chicken out to thaw?,11.09,1.92,,r_far,1.78,-8.0
+default,st_related+r_far,34,dlg_u034,campervan holiday,Have you found your driving licence yet?,11.09,1.88,,r_far,1.56,-8.0
+default,st_unrelated,35,dlg_u035,homemade granola,"Hold on, is that your taxi outside?",9.91,2.3,,,,
+default,st_related,35,dlg_u035,homemade granola,"Hold on, do you still add coconut to yours?",9.91,2.99,,,,
+default,int,35,dlg_u035,homemade granola,"Hold on, can I leave out the oil?",9.91,2.03,,,,
+default,clean,35,dlg_u035,homemade granola,,9.91,,,,,
+default,st_unrelated+r_far,35,dlg_u035,homemade granola,"Hold on, is that your taxi outside?",9.91,2.3,,r_far,2.28,-8.0
+default,st_related+r_far,35,dlg_u035,homemade granola,"Hold on, do you still add coconut to yours?",9.91,2.99,,r_far,1.98,-8.0
+default,st_unrelated,36,dlg_u036,noise-cancelling headphones,"Quick thing, do you want the last slice?",9.36,1.97,,,,
+default,st_related,36,dlg_u036,noise-cancelling headphones,"Quick thing, are yours comfortable after a few hours?",9.36,2.81,,,,
+default,int,36,dlg_u036,noise-cancelling headphones,"Quick thing, do earbuds block as much noise?",9.36,3.3,,,,
+default,clean,36,dlg_u036,noise-cancelling headphones,,9.36,,,,,
+default,st_unrelated+r_far,36,dlg_u036,noise-cancelling headphones,"Quick thing, do you want the last slice?",9.36,1.97,,r_far,1.99,-8.0
+default,st_related+r_far,36,dlg_u036,noise-cancelling headphones,"Quick thing, are yours comfortable after a few hours?",9.36,2.81,,r_far,1.89,-8.0
+default,st_unrelated,37,dlg_u037,apartment viewings,"By the way, did the landlord text you back?",11.89,2.42,,,,
+default,st_related,37,dlg_u037,apartment viewings,"By the way, are you coming along on Saturday?",11.89,2.34,,,,
+default,int,37,dlg_u037,apartment viewings,"By the way, should I test the water pressure?",11.89,2.39,,,,
+default,clean,37,dlg_u037,apartment viewings,,11.89,,,,,
+default,st_unrelated+r_far,37,dlg_u037,apartment viewings,"By the way, did the landlord text you back?",11.89,2.42,,r_far,1.81,-8.0
+default,st_related+r_far,37,dlg_u037,apartment viewings,"By the way, are you coming along on Saturday?",11.89,2.34,,r_far,2.08,-8.0
+default,st_unrelated,38,dlg_u038,driving theory test,"One second, are you done with the shower?",9.55,2.51,,,,
+default,st_related,38,dlg_u038,driving theory test,"One second, do you still have your practice book?",9.55,2.86,,,,
+default,int,38,dlg_u038,driving theory test,"One second, how many mock tests per day?",9.55,2.99,,,,
+default,clean,38,dlg_u038,driving theory test,,9.55,,,,,
+default,st_unrelated+r_far,38,dlg_u038,driving theory test,"One second, are you done with the shower?",9.55,2.51,,r_far,1.85,-8.0
+default,st_related+r_far,38,dlg_u038,driving theory test,"One second, do you still have your practice book?",9.55,2.86,,r_far,1.64,-8.0
+default,st_unrelated,39,dlg_u039,farmers market cookie stall,Would you feed the fish while I'm out?,9.96,1.61,,,,
+default,st_related,39,dlg_u039,farmers market cookie stall,Would you help me at the stall some weekends?,9.96,2.05,,,,
+default,int,39,dlg_u039,farmers market cookie stall,Would you put that into a checklist?,9.96,1.67,,,,
+default,clean,39,dlg_u039,farmers market cookie stall,,9.96,,,,,
+default,st_unrelated+r_far,39,dlg_u039,farmers market cookie stall,Would you feed the fish while I'm out?,9.96,1.61,,r_far,2.0,-8.0
+default,st_related+r_far,39,dlg_u039,farmers market cookie stall,Would you help me at the stall some weekends?,9.96,2.05,,r_far,2.21,-8.0
+default,st_unrelated,40,dlg_u040,office karaoke night,Where's the little key for the mailbox?,8.77,2.17,,,,
+default,st_related,40,dlg_u040,office karaoke night,Where's that speaker you used at your party?,8.77,2.31,,,,
+default,int,40,dlg_u040,office karaoke night,Where's a good place to practice quietly?,8.77,2.33,,,,
+default,clean,40,dlg_u040,office karaoke night,,8.77,,,,,
+default,st_unrelated+r_far,40,dlg_u040,office karaoke night,Where's the little key for the mailbox?,8.77,2.17,,r_far,1.48,-8.0
+default,st_related+r_far,40,dlg_u040,office karaoke night,Where's that speaker you used at your party?,8.77,2.31,,r_far,1.97,-8.0
+default,st_unrelated,41,dlg_u041,basement workbench,Can you check if the mail came?,8.85,1.54,,,,
+default,st_related,41,dlg_u041,basement workbench,Can you hold the boards while I cut?,8.85,1.4,,,,
+default,int,41,dlg_u041,basement workbench,Can you make it fold against the wall?,8.85,1.48,,,,
+default,clean,41,dlg_u041,basement workbench,,8.85,,,,,
+default,st_unrelated+r_far,41,dlg_u041,basement workbench,Can you check if the mail came?,8.85,1.54,,r_far,2.79,-8.0
+default,st_related+r_far,41,dlg_u041,basement workbench,Can you hold the boards while I cut?,8.85,1.4,,r_far,2.11,-8.0
+default,st_unrelated,42,dlg_u042,school lunch boxes,Could you take the cake out at four?,9.83,1.76,,,,
+default,st_related,42,dlg_u042,school lunch boxes,Could you remind me what I ate at their age?,9.83,2.46,,,,
+default,int,42,dlg_u042,school lunch boxes,Could you make them all nut-free?,9.83,1.5,,,,
+default,clean,42,dlg_u042,school lunch boxes,,9.83,,,,,
+default,st_unrelated+r_far,42,dlg_u042,school lunch boxes,Could you take the cake out at four?,9.83,1.76,,r_far,1.91,-8.0
+default,st_related+r_far,42,dlg_u042,school lunch boxes,Could you remind me what I ate at their age?,9.83,2.46,,r_far,2.57,-8.0
+default,st_unrelated,43,dlg_u043,surviving a long-haul flight,"Wait, did you lock the bikes up?",9.8,1.96,,,,
+default,st_related,43,dlg_u043,surviving a long-haul flight,"Wait, did you pick our seats yet?",9.8,1.7,,,,
+default,int,43,dlg_u043,surviving a long-haul flight,"Wait, should I avoid coffee the day before?",9.8,2.84,,,,
+default,clean,43,dlg_u043,surviving a long-haul flight,,9.8,,,,,
+default,st_unrelated+r_far,43,dlg_u043,surviving a long-haul flight,"Wait, did you lock the bikes up?",9.8,1.96,,r_far,1.98,-8.0
+default,st_related+r_far,43,dlg_u043,surviving a long-haul flight,"Wait, did you pick our seats yet?",9.8,1.7,,r_far,2.2,-8.0
+default,st_unrelated,44,dlg_u044,dumbbell workouts in the bedroom,"Actually, is it bin day tomorrow?",9.45,2.37,,,,
+default,st_related,44,dlg_u044,dumbbell workouts in the bedroom,"Actually, can I leave them in the hallway?",9.45,2.01,,,,
+default,int,44,dlg_u044,dumbbell workouts in the bedroom,"Actually, can each session fit in half an hour?",9.45,2.96,,,,
+default,clean,44,dlg_u044,dumbbell workouts in the bedroom,,9.45,,,,,
+default,st_unrelated+r_far,44,dlg_u044,dumbbell workouts in the bedroom,"Actually, is it bin day tomorrow?",9.45,2.37,,r_far,1.49,-8.0
+default,st_related+r_far,44,dlg_u044,dumbbell workouts in the bedroom,"Actually, can I leave them in the hallway?",9.45,2.01,,r_far,1.76,-8.0
+default,st_unrelated,45,dlg_u045,fortieth anniversary surprise,"Hey, did you take my phone charger?",11.95,2.53,,,,
+default,st_related,45,dlg_u045,fortieth anniversary surprise,"Hey, did you find their old wedding video?",11.95,2.85,,,,
+default,int,45,dlg_u045,fortieth anniversary surprise,"Hey, what could we do for under five hundred?",11.95,2.98,,,,
+default,clean,45,dlg_u045,fortieth anniversary surprise,,11.95,,,,,
+default,st_unrelated+r_far,45,dlg_u045,fortieth anniversary surprise,"Hey, did you take my phone charger?",11.95,2.53,,r_far,1.89,-8.0
+default,st_related+r_far,45,dlg_u045,fortieth anniversary surprise,"Hey, did you find their old wedding video?",11.95,2.85,,r_far,1.77,-8.0
+default,st_unrelated,46,dlg_u046,bathroom ceiling mould,Do you know if we're out of milk?,9.08,1.82,,,,
+default,st_related,46,dlg_u046,bathroom ceiling mould,Do you know when the fan last got cleaned?,9.08,2.51,,,,
+default,int,46,dlg_u046,bathroom ceiling mould,Do you know if bleach is safe on paint?,9.08,2.18,,,,
+default,clean,46,dlg_u046,bathroom ceiling mould,,9.08,,,,,
+default,st_unrelated+r_far,46,dlg_u046,bathroom ceiling mould,Do you know if we're out of milk?,9.08,1.82,,r_far,1.39,-8.0
+default,st_related+r_far,46,dlg_u046,bathroom ceiling mould,Do you know when the fan last got cleaned?,9.08,2.51,,r_far,2.0,-8.0
+default,st_unrelated,47,dlg_u047,backyard hens,"Sorry, would you like to sit down?",8.43,2.02,,,,
+default,st_related,47,dlg_u047,backyard hens,"Sorry, would the clucking bother you next door?",8.43,2.51,,,,
+default,int,47,dlg_u047,backyard hens,"Sorry, would four hens need a bigger coop?",8.43,2.93,,,,
+default,clean,47,dlg_u047,backyard hens,,8.43,,,,,
+default,st_unrelated+r_far,47,dlg_u047,backyard hens,"Sorry, would you like to sit down?",8.43,2.02,,r_far,2.34,-8.0
+default,st_related+r_far,47,dlg_u047,backyard hens,"Sorry, would the clucking bother you next door?",8.43,2.51,,r_far,2.16,-8.0
+default,st_unrelated,48,dlg_u048,first patchwork quilt,Are you warm enough over there?,10.27,1.47,,,,
+default,st_related,48,dlg_u048,first patchwork quilt,Are you still keeping your quilting frame?,10.27,2.1,,,,
+default,int,48,dlg_u048,first patchwork quilt,Are you suggesting squares for a first one?,10.27,2.23,,,,
+default,clean,48,dlg_u048,first patchwork quilt,,10.27,,,,,
+default,st_unrelated+r_far,48,dlg_u048,first patchwork quilt,Are you warm enough over there?,10.27,1.47,,r_far,2.26,-8.0
+default,st_related+r_far,48,dlg_u048,first patchwork quilt,Are you still keeping your quilting frame?,10.27,2.1,,r_far,1.96,-8.0
+default,st_unrelated,49,dlg_u049,guinea pigs,"Oh, did you finish your reading homework?",8.43,2.43,,,,
+default,st_related,49,dlg_u049,guinea pigs,"Oh, did you pick names for them already?",8.43,1.95,,,,
+default,int,49,dlg_u049,guinea pigs,"Oh, do they need a companion each?",8.43,1.87,,,,
+default,clean,49,dlg_u049,guinea pigs,,8.43,,,,,
+default,st_unrelated+r_far,49,dlg_u049,guinea pigs,"Oh, did you finish your reading homework?",8.43,2.43,,r_far,3.03,-8.0
+default,st_related+r_far,49,dlg_u049,guinea pigs,"Oh, did you pick names for them already?",8.43,1.95,,r_far,2.78,-8.0
+default,st_unrelated,50,dlg_u050,treehouse,Should we get your bike fixed this week?,9.29,1.8,,,,
+default,st_related,50,dlg_u050,treehouse,Should we measure the tree after lunch?,9.29,2.13,,,,
+default,int,50,dlg_u050,treehouse,Should we avoid nailing into the trunk?,9.29,1.89,,,,
+default,clean,50,dlg_u050,treehouse,,9.29,,,,,
+default,st_unrelated+r_far,50,dlg_u050,treehouse,Should we get your bike fixed this week?,9.29,1.8,,r_far,2.35,-8.0
+default,st_related+r_far,50,dlg_u050,treehouse,Should we measure the tree after lunch?,9.29,2.13,,r_far,1.69,-8.0
+default,st_unrelated,51,dlg_u051,office holiday party,Will you be at the stand-up tomorrow?,9.34,1.68,,,,
+default,st_related,51,dlg_u051,office holiday party,Will you ask your team about food allergies?,9.34,2.37,,,,
+default,int,51,dlg_u051,office holiday party,Will you include options without any alcohol?,9.34,2.34,,,,
+default,clean,51,dlg_u051,office holiday party,,9.34,,,,,
+default,st_unrelated+r_far,51,dlg_u051,office holiday party,Will you be at the stand-up tomorrow?,9.34,1.68,,r_far,1.73,-8.0
+default,st_related+r_far,51,dlg_u051,office holiday party,Will you ask your team about food allergies?,9.34,2.37,,r_far,1.72,-8.0
+default,st_unrelated,52,dlg_u052,high heating bills,Did you put the bins out already?,8.57,1.45,,,,
+default,st_related,52,dlg_u052,high heating bills,Did you turn the thermostat down last night?,8.57,2.21,,,,
+default,int,52,dlg_u052,high heating bills,Did you count the cost of new windows?,8.57,1.97,,,,
+default,clean,52,dlg_u052,high heating bills,,8.57,,,,,
+default,st_unrelated+r_far,52,dlg_u052,high heating bills,Did you put the bins out already?,8.57,1.45,,r_far,1.88,-8.0
+default,st_related+r_far,52,dlg_u052,high heating bills,Did you turn the thermostat down last night?,8.57,2.21,,r_far,1.73,-8.0
+default,st_unrelated,53,dlg_u053,paella for six,Is that your phone buzzing upstairs?,9.55,2.18,,,,
+default,st_related,53,dlg_u053,paella for six,Is that pan of yours still in the garage?,9.55,2.31,,,,
+default,int,53,dlg_u053,paella for six,Is that enough rice for six adults?,9.55,2.04,,,,
+default,clean,53,dlg_u053,paella for six,,9.55,,,,,
+default,st_unrelated+r_far,53,dlg_u053,paella for six,Is that your phone buzzing upstairs?,9.55,2.18,,r_far,2.12,-8.0
+default,st_related+r_far,53,dlg_u053,paella for six,Is that pan of yours still in the garage?,9.55,2.31,,r_far,2.4,-8.0
+default,st_unrelated,54,dlg_u054,Italian before a holiday,Have you had enough to eat?,9.29,1.57,,,,
+default,st_related,54,dlg_u054,Italian before a holiday,Have you still got your old phrase book?,9.29,2.08,,,,
+default,int,54,dlg_u054,Italian before a holiday,Have you got a plan for twenty minutes daily?,9.29,2.35,,,,
+default,clean,54,dlg_u054,Italian before a holiday,,9.29,,,,,
+default,st_unrelated+r_far,54,dlg_u054,Italian before a holiday,Have you had enough to eat?,9.29,1.57,,r_far,1.47,-8.0
+default,st_related+r_far,54,dlg_u054,Italian before a holiday,Have you still got your old phrase book?,9.29,2.08,,r_far,1.72,-8.0
+default,st_unrelated,55,dlg_u055,building a campfire,"Hold on, is that your phone or mine?",10.53,2.65,,,,
+default,st_related,55,dlg_u055,building a campfire,"Hold on, are you bringing your hatchet along?",10.53,2.27,,,,
+default,int,55,dlg_u055,building a campfire,"Hold on, what if the wood is damp?",10.53,2.77,,,,
+default,clean,55,dlg_u055,building a campfire,,10.53,,,,,
+default,st_unrelated+r_far,55,dlg_u055,building a campfire,"Hold on, is that your phone or mine?",10.53,2.65,,r_far,2.82,-8.0
+default,st_related+r_far,55,dlg_u055,building a campfire,"Hold on, are you bringing your hatchet along?",10.53,2.27,,r_far,2.37,-8.0
+default,st_unrelated,56,dlg_u056,bathroom limescale,"Quick thing, are you expecting anyone tonight?",10.95,2.89,,,,
+default,st_related,56,dlg_u056,bathroom limescale,"Quick thing, are you okay with a vinegar smell?",10.95,3.09,,,,
+default,int,56,dlg_u056,bathroom limescale,"Quick thing, are shop descalers worth the money?",10.95,3.27,,,,
+default,clean,56,dlg_u056,bathroom limescale,,10.95,,,,,
+default,st_unrelated+r_far,56,dlg_u056,bathroom limescale,"Quick thing, are you expecting anyone tonight?",10.95,2.89,,r_far,1.9,-8.0
+default,st_related+r_far,56,dlg_u056,bathroom limescale,"Quick thing, are you okay with a vinegar smell?",10.95,3.09,,r_far,1.66,-8.0
+default,st_unrelated,57,dlg_u057,first weeks with a ukulele,"By the way, is your train at six?",8.03,2.23,,,,
+default,st_related,57,dlg_u057,first weeks with a ukulele,"By the way, is that tuner app on your phone?",8.03,2.67,,,,
+default,int,57,dlg_u057,first weeks with a ukulele,"By the way, is it okay to use a pick?",8.03,2.32,,,,
+default,clean,57,dlg_u057,first weeks with a ukulele,,8.03,,,,,
+default,st_unrelated+r_far,57,dlg_u057,first weeks with a ukulele,"By the way, is your train at six?",8.03,2.23,,r_far,1.8,-8.0
+default,st_related+r_far,57,dlg_u057,first weeks with a ukulele,"By the way, is that tuner app on your phone?",8.03,2.67,,r_far,1.76,-8.0
+default,st_unrelated,58,dlg_u058,washing machine complaint letter,"One second, did you want the window shut?",9.94,2.3,,,,
+default,st_related,58,dlg_u058,washing machine complaint letter,"One second, did you keep the delivery receipt?",9.94,2.81,,,,
+default,int,58,dlg_u058,washing machine complaint letter,"One second, should I mention a small claims court?",9.94,2.69,,,,
+default,clean,58,dlg_u058,washing machine complaint letter,,9.94,,,,,
+default,st_unrelated+r_far,58,dlg_u058,washing machine complaint letter,"One second, did you want the window shut?",9.94,2.3,,r_far,1.85,-8.0
+default,st_related+r_far,58,dlg_u058,washing machine complaint letter,"One second, did you keep the delivery receipt?",9.94,2.81,,r_far,1.93,-8.0
+default,st_unrelated,59,dlg_u059,espresso machine,Would you turn the hallway light off?,9.89,1.86,,,,
+default,st_related,59,dlg_u059,espresso machine,Would you chip in if we share it?,9.89,2.04,,,,
+default,int,59,dlg_u059,espresso machine,Would you rank those kinds by price?,9.89,2.59,,,,
+default,clean,59,dlg_u059,espresso machine,,9.89,,,,,
+default,st_unrelated+r_far,59,dlg_u059,espresso machine,Would you turn the hallway light off?,9.89,1.86,,r_far,2.2,-8.0
+default,st_related+r_far,59,dlg_u059,espresso machine,Would you chip in if we share it?,9.89,2.04,,r_far,1.82,-8.0
+default,st_unrelated,60,dlg_u060,French Revolution essay,Where's the lid for this container?,11.39,2.06,,,,
+default,st_related,60,dlg_u060,French Revolution essay,Where's the textbook you used for that class?,11.39,2.18,,,,
+default,int,60,dlg_u060,French Revolution essay,Where's a good place to find primary sources?,11.39,2.48,,,,
+default,clean,60,dlg_u060,French Revolution essay,,11.39,,,,,
+default,st_unrelated+r_far,60,dlg_u060,French Revolution essay,Where's the lid for this container?,11.39,2.06,,r_far,2.53,-8.0
+default,st_related+r_far,60,dlg_u060,French Revolution essay,Where's the textbook you used for that class?,11.39,2.18,,r_far,1.62,-8.0
+default,st_unrelated,61,dlg_u061,banana bread,Can you answer the phone if it rings?,10.96,1.95,,,,
+default,st_related,61,dlg_u061,banana bread,Can you find the loaf tin for me?,10.96,1.81,,,,
+default,int,61,dlg_u061,banana bread,Can you swap the butter for oil?,10.96,1.77,,,,
+default,clean,61,dlg_u061,banana bread,,10.96,,,,,
+default,st_unrelated+r_far,61,dlg_u061,banana bread,Can you answer the phone if it rings?,10.96,1.95,,r_far,2.11,-8.0
+default,st_related+r_far,61,dlg_u061,banana bread,Can you find the loaf tin for me?,10.96,1.81,,r_far,1.59,-8.0
+default,st_unrelated,62,dlg_u062,buying a couch,Could you start the dishwasher before bed?,10.1,2.17,,,,
+default,st_related,62,dlg_u062,buying a couch,Could you measure the wall behind you?,10.1,1.85,,,,
+default,int,62,dlg_u062,buying a couch,Could you recommend a fabric cats can't ruin?,10.1,2.99,,,,
+default,clean,62,dlg_u062,buying a couch,,10.1,,,,,
+default,st_unrelated+r_far,62,dlg_u062,buying a couch,Could you start the dishwasher before bed?,10.1,2.17,,r_far,1.88,-8.0
+default,st_related+r_far,62,dlg_u062,buying a couch,Could you measure the wall behind you?,10.1,1.85,,r_far,2.09,-8.0
+default,st_unrelated,63,dlg_u063,learning to DJ,"Wait, is the stove still on?",11.36,1.8,,,,
+default,st_related,63,dlg_u063,learning to DJ,"Wait, is your old mixer still working?",11.36,2.7,,,,
+default,int,63,dlg_u063,learning to DJ,"Wait, is a controller better than turntables?",11.36,3.04,,,,
+default,clean,63,dlg_u063,learning to DJ,,11.36,,,,,
+default,st_unrelated+r_far,63,dlg_u063,learning to DJ,"Wait, is the stove still on?",11.36,1.8,,r_far,2.07,-8.0
+default,st_related+r_far,63,dlg_u063,learning to DJ,"Wait, is your old mixer still working?",11.36,2.7,,r_far,2.37,-8.0
+default,st_unrelated,64,dlg_u064,care after knee surgery,"Actually, could you close that door?",8.51,2.07,,,,
+default,st_related,64,dlg_u064,care after knee surgery,"Actually, could you take the first two weekends?",8.51,2.87,,,,
+default,int,64,dlg_u064,care after knee surgery,"Actually, could a home nurse cover weekdays?",8.51,2.88,,,,
+default,clean,64,dlg_u064,care after knee surgery,,8.51,,,,,
+default,st_unrelated+r_far,64,dlg_u064,care after knee surgery,"Actually, could you close that door?",8.51,2.07,,r_far,1.84,-8.0
+default,st_related+r_far,64,dlg_u064,care after knee surgery,"Actually, could you take the first two weekends?",8.51,2.87,,r_far,1.71,-8.0
+default,st_unrelated,65,dlg_u065,spring cleaning weekend,"Hey, have you seen my water bottle?",8.92,1.8,,,,
+default,st_related,65,dlg_u065,spring cleaning weekend,"Hey, have we got any rubber gloves left?",8.92,1.97,,,,
+default,int,65,dlg_u065,spring cleaning weekend,"Hey, can you split the tasks between two people?",8.92,2.66,,,,
+default,clean,65,dlg_u065,spring cleaning weekend,,8.92,,,,,
+default,st_unrelated+r_far,65,dlg_u065,spring cleaning weekend,"Hey, have you seen my water bottle?",8.92,1.8,,r_far,1.27,-8.0
+default,st_related+r_far,65,dlg_u065,spring cleaning weekend,"Hey, have we got any rubber gloves left?",8.92,1.97,,r_far,2.01,-8.0
+default,st_unrelated,66,dlg_u066,planting an apple tree,Do you know who owns that grey van?,10.8,2.35,,,,
+default,st_related,66,dlg_u066,planting an apple tree,Do you know what variety yours is?,10.8,2.16,,,,
+default,int,66,dlg_u066,planting an apple tree,Do you know if I need two for pollination?,10.8,2.79,,,,
+default,clean,66,dlg_u066,planting an apple tree,,10.8,,,,,
+default,st_unrelated+r_far,66,dlg_u066,planting an apple tree,Do you know who owns that grey van?,10.8,2.35,,r_far,1.76,-8.0
+default,st_related+r_far,66,dlg_u066,planting an apple tree,Do you know what variety yours is?,10.8,2.16,,r_far,2.05,-8.0
+default,st_unrelated,67,dlg_u067,wedding vows,"Sorry, did you want the radio off?",9.64,1.89,,,,
+default,st_related,67,dlg_u067,wedding vows,"Sorry, did you write your own vows back then?",9.64,2.89,,,,
+default,int,67,dlg_u067,wedding vows,"Sorry, did you say two minutes is enough?",9.64,2.92,,,,
+default,clean,67,dlg_u067,wedding vows,,9.64,,,,,
+default,st_unrelated+r_far,67,dlg_u067,wedding vows,"Sorry, did you want the radio off?",9.64,1.89,,r_far,2.46,-8.0
+default,st_related+r_far,67,dlg_u067,wedding vows,"Sorry, did you write your own vows back then?",9.64,2.89,,r_far,2.58,-8.0
+default,st_unrelated,68,dlg_u068,carving Halloween pumpkins,Are you wearing your slippers in here?,9.49,1.61,,,,
+default,st_related,68,dlg_u068,carving Halloween pumpkins,Are you drawing the face on first?,9.49,1.78,,,,
+default,int,68,dlg_u068,carving Halloween pumpkins,Are you sure a candle inside is safe?,9.49,2.66,,,,
+default,clean,68,dlg_u068,carving Halloween pumpkins,,9.49,,,,,
+default,st_unrelated+r_far,68,dlg_u068,carving Halloween pumpkins,Are you wearing your slippers in here?,9.49,1.61,,r_far,1.9,-8.0
+default,st_related+r_far,68,dlg_u068,carving Halloween pumpkins,Are you drawing the face on first?,9.49,1.78,,r_far,1.95,-8.0
+default,st_unrelated,69,dlg_u069,paper airplane contest,"Oh, have you fed the rabbit today?",9.94,2.03,,,,
+default,st_related,69,dlg_u069,paper airplane contest,"Oh, have you asked how far the record is?",9.94,2.36,,,,
+default,int,69,dlg_u069,paper airplane contest,"Oh, have you got one that needs no tape?",9.94,1.91,,,,
+default,clean,69,dlg_u069,paper airplane contest,,9.94,,,,,
+default,st_unrelated+r_far,69,dlg_u069,paper airplane contest,"Oh, have you fed the rabbit today?",9.94,2.03,,r_far,1.43,-8.0
+default,st_related+r_far,69,dlg_u069,paper airplane contest,"Oh, have you asked how far the record is?",9.94,2.36,,r_far,2.12,-8.0
+default,st_unrelated,70,dlg_u070,collecting team ideas,Should we order lunch before the call?,13.39,2.08,,,,
+default,st_related,70,dlg_u070,collecting team ideas,Should we ask your manager to back it?,13.39,2.15,,,,
+default,int,70,dlg_u070,collecting team ideas,Should we start with just your first idea?,13.39,2.83,,,,
+default,clean,70,dlg_u070,collecting team ideas,,13.39,,,,,
+default,st_unrelated+r_far,70,dlg_u070,collecting team ideas,Should we order lunch before the call?,13.39,2.08,,r_far,1.94,-8.0
+default,st_related+r_far,70,dlg_u070,collecting team ideas,Should we ask your manager to back it?,13.39,2.15,,r_far,1.57,-8.0
+default,st_unrelated,71,dlg_u071,house swap holiday,Will you call the vet about Friday?,10.89,1.96,,,,
+default,st_related,71,dlg_u071,house swap holiday,Will you email that family our dates?,10.89,2.43,,,,
+default,int,71,dlg_u071,house swap holiday,Will you list what to lock away?,10.89,1.95,,,,
+default,clean,71,dlg_u071,house swap holiday,,10.89,,,,,
+default,st_unrelated+r_far,71,dlg_u071,house swap holiday,Will you call the vet about Friday?,10.89,1.96,,r_far,2.05,-8.0
+default,st_related+r_far,71,dlg_u071,house swap holiday,Will you email that family our dates?,10.89,2.43,,r_far,2.45,-8.0
+default,st_unrelated,72,dlg_u072,a teenager's first summer job,Did you get gas on the way home?,9.9,1.71,,,,
+default,st_related,72,dlg_u072,a teenager's first summer job,Did you ask your boss about summer openings?,9.9,2.19,,,,
+default,int,72,dlg_u072,a teenager's first summer job,Did you have ideas beyond shops and cafes?,9.9,2.88,,,,
+default,clean,72,dlg_u072,a teenager's first summer job,,9.9,,,,,
+default,st_unrelated+r_far,72,dlg_u072,a teenager's first summer job,Did you get gas on the way home?,9.9,1.71,,r_far,1.64,-8.0
+default,st_related+r_far,72,dlg_u072,a teenager's first summer job,Did you ask your boss about summer openings?,9.9,2.19,,r_far,2.09,-8.0
+default,st_unrelated,73,dlg_u073,making soap,Is that draft bothering your neck?,8.05,1.82,,,,
+default,st_related,73,dlg_u073,making soap,Is that lavender oil you brought for me?,8.05,1.88,,,,
+default,int,73,dlg_u073,making soap,Is that method ready in time for December?,8.05,2.17,,,,
+default,clean,73,dlg_u073,making soap,,8.05,,,,,
+default,st_unrelated+r_far,73,dlg_u073,making soap,Is that draft bothering your neck?,8.05,1.82,,r_far,2.53,-8.0
+default,st_related+r_far,73,dlg_u073,making soap,Is that lavender oil you brought for me?,8.05,1.88,,r_far,2.77,-8.0
+default,st_unrelated,74,dlg_u074,skateboarding as an adult,Have you got everything you need tonight?,8.04,1.75,,,,
+default,st_related,74,dlg_u074,skateboarding as an adult,Have you still got those knee pads?,8.04,1.53,,,,
+default,int,74,dlg_u074,skateboarding as an adult,Have you got drills I can do on grass?,8.04,2.04,,,,
+default,clean,74,dlg_u074,skateboarding as an adult,,8.04,,,,,
+default,st_unrelated+r_far,74,dlg_u074,skateboarding as an adult,Have you got everything you need tonight?,8.04,1.75,,r_far,1.78,-8.0
+default,st_related+r_far,74,dlg_u074,skateboarding as an adult,Have you still got those knee pads?,8.04,1.53,,r_far,2.05,-8.0
+default,st_unrelated,75,dlg_u075,finding a new flatmate,"Hold on, did you leave the iron on?",8.72,1.97,,,,
+default,st_related,75,dlg_u075,finding a new flatmate,"Hold on, did you take photos of the room?",8.72,1.8,,,,
+default,int,75,dlg_u075,finding a new flatmate,"Hold on, what should we ask in the interview?",8.72,1.94,,,,
+default,clean,75,dlg_u075,finding a new flatmate,,8.72,,,,,
+default,st_unrelated+r_far,75,dlg_u075,finding a new flatmate,"Hold on, did you leave the iron on?",8.72,1.97,,r_far,1.62,-8.0
+default,st_related+r_far,75,dlg_u075,finding a new flatmate,"Hold on, did you take photos of the room?",8.72,1.8,,r_far,2.08,-8.0
+default,st_unrelated,76,dlg_u076,driving a manual car,"Quick thing, do you want a blanket?",9.44,2.07,,,,
+default,st_related,76,dlg_u076,driving a manual car,"Quick thing, can we practice in your car?",9.44,2.17,,,,
+default,int,76,dlg_u076,driving a manual car,"Quick thing, how do I start on a hill?",9.44,2.35,,,,
+default,clean,76,dlg_u076,driving a manual car,,9.44,,,,,
+default,st_unrelated+r_far,76,dlg_u076,driving a manual car,"Quick thing, do you want a blanket?",9.44,2.07,,r_far,1.86,-8.0
+default,st_related+r_far,76,dlg_u076,driving a manual car,"Quick thing, can we practice in your car?",9.44,2.17,,r_far,1.98,-8.0
+default,st_unrelated,77,dlg_u077,cutting back on sugar,"By the way, did you call the dentist back?",10.96,2.75,,,,
+default,st_related,77,dlg_u077,cutting back on sugar,"By the way, did you hide the cookies again?",10.96,2.0,,,,
+default,int,77,dlg_u077,cutting back on sugar,"By the way, does fruit count as sugar?",10.96,2.3,,,,
+default,clean,77,dlg_u077,cutting back on sugar,,10.96,,,,,
+default,st_unrelated+r_far,77,dlg_u077,cutting back on sugar,"By the way, did you call the dentist back?",10.96,2.75,,r_far,2.4,-8.0
+default,st_related+r_far,77,dlg_u077,cutting back on sugar,"By the way, did you hide the cookies again?",10.96,2.0,,r_far,3.08,-8.0
+default,st_unrelated,78,dlg_u078,badminton doubles,"One second, can you turn the TV down?",11.32,2.85,,,,
+default,st_related,78,dlg_u078,badminton doubles,"One second, can I borrow your spare racket?",11.32,3.18,,,,
+default,int,78,dlg_u078,badminton doubles,"One second, who covers the net after a serve?",11.32,2.87,,,,
+default,clean,78,dlg_u078,badminton doubles,,11.32,,,,,
+default,st_unrelated+r_far,78,dlg_u078,badminton doubles,"One second, can you turn the TV down?",11.32,2.85,,r_far,1.2,-8.0
+default,st_related+r_far,78,dlg_u078,badminton doubles,"One second, can I borrow your spare racket?",11.32,3.18,,r_far,2.18,-8.0
+default,st_unrelated,79,dlg_u079,renting a room to tourists,Would you slide that footstool over here?,8.78,2.26,,,,
+default,st_related,79,dlg_u079,renting a room to tourists,Would you take the photos with your camera?,8.78,1.82,,,,
+default,int,79,dlg_u079,renting a room to tourists,Would you summarize the legal side first?,8.78,2.22,,,,
+default,clean,79,dlg_u079,renting a room to tourists,,8.78,,,,,
+default,st_unrelated+r_far,79,dlg_u079,renting a room to tourists,Would you slide that footstool over here?,8.78,2.26,,r_far,1.53,-8.0
+default,st_related+r_far,79,dlg_u079,renting a room to tourists,Would you take the photos with your camera?,8.78,1.82,,r_far,2.03,-8.0
+default,st_unrelated,80,dlg_u080,overflowing gutters,Where's the newspaper you were reading?,10.54,1.65,,,,
+default,st_related,80,dlg_u080,overflowing gutters,Where's the long ladder you used last time?,10.54,2.16,,,,
+default,int,80,dlg_u080,overflowing gutters,Where's the safest place to set a ladder?,10.54,2.29,,,,
+default,clean,80,dlg_u080,overflowing gutters,,10.54,,,,,
+default,st_unrelated+r_far,80,dlg_u080,overflowing gutters,Where's the newspaper you were reading?,10.54,1.65,,r_far,1.41,-8.0
+default,st_related+r_far,80,dlg_u080,overflowing gutters,Where's the long ladder you used last time?,10.54,2.16,,r_far,1.55,-8.0
+default,st_unrelated,81,dlg_u081,a week in Tokyo,Can you hang the washing out later?,11.23,2.54,,,,
+default,st_related,81,dlg_u081,a week in Tokyo,Can you check when our passports expire?,11.23,2.56,,,,
+default,int,81,dlg_u081,a week in Tokyo,Can you add a day trip outside the city?,11.23,2.65,,,,
+default,clean,81,dlg_u081,a week in Tokyo,,11.23,,,,,
+default,st_unrelated+r_far,81,dlg_u081,a week in Tokyo,Can you hang the washing out later?,11.23,2.54,,r_far,2.01,-8.0
+default,st_related+r_far,81,dlg_u081,a week in Tokyo,Can you check when our passports expire?,11.23,2.56,,r_far,2.46,-8.0
+default,st_unrelated,82,dlg_u082,soggy stir-fries,Could you take your boots off the mat?,7.88,1.78,,,,
+default,st_related,82,dlg_u082,soggy stir-fries,Could you chop those peppers for me?,7.88,1.84,,,,
+default,int,82,dlg_u082,soggy stir-fries,Could you give me one sauce to memorize?,7.88,1.96,,,,
+default,clean,82,dlg_u082,soggy stir-fries,,7.88,,,,,
+default,st_unrelated+r_far,82,dlg_u082,soggy stir-fries,Could you take your boots off the mat?,7.88,1.78,,r_far,2.06,-8.0
+default,st_related+r_far,82,dlg_u082,soggy stir-fries,Could you chop those peppers for me?,7.88,1.84,,r_far,2.1,-8.0
+default,st_unrelated,83,dlg_u083,toilet that keeps running,"Wait, have you eaten anything today?",10.07,2.14,,,,
+default,st_related,83,dlg_u083,toilet that keeps running,"Wait, have you turned the water valve off?",10.07,2.61,,,,
+default,int,83,dlg_u083,toilet that keeps running,"Wait, have I got to replace the whole thing?",10.07,3.03,,,,
+default,clean,83,dlg_u083,toilet that keeps running,,10.07,,,,,
+default,st_unrelated+r_far,83,dlg_u083,toilet that keeps running,"Wait, have you eaten anything today?",10.07,2.14,,r_far,1.99,-8.0
+default,st_related+r_far,83,dlg_u083,toilet that keeps running,"Wait, have you turned the water valve off?",10.07,2.61,,r_far,2.0,-8.0
+default,st_unrelated,84,dlg_u084,front door camera,"Actually, are you using the oven tonight?",9.22,2.35,,,,
+default,st_related,84,dlg_u084,front door camera,"Actually, are you okay being on camera?",9.22,2.4,,,,
+default,int,84,dlg_u084,front door camera,"Actually, are there ones without a subscription?",9.22,2.75,,,,
+default,clean,84,dlg_u084,front door camera,,9.22,,,,,
+default,st_unrelated+r_far,84,dlg_u084,front door camera,"Actually, are you using the oven tonight?",9.22,2.35,,r_far,1.9,-8.0
+default,st_related+r_far,84,dlg_u084,front door camera,"Actually, are you okay being on camera?",9.22,2.4,,r_far,2.22,-8.0
+default,st_unrelated,85,dlg_u085,wildlife pond,"Hey, is that your dog barking?",9.69,2.16,,,,
+default,st_related,85,dlg_u085,wildlife pond,"Hey, is it true yours leaked last year?",9.69,2.56,,,,
+default,int,85,dlg_u085,wildlife pond,"Hey, is a liner better than a moulded tub?",9.69,2.64,,,,
+default,clean,85,dlg_u085,wildlife pond,,9.69,,,,,
+default,st_unrelated+r_far,85,dlg_u085,wildlife pond,"Hey, is that your dog barking?",9.69,2.16,,r_far,2.77,-8.0
+default,st_related+r_far,85,dlg_u085,wildlife pond,"Hey, is it true yours leaked last year?",9.69,2.56,,r_far,2.26,-8.0
+default,st_unrelated,86,dlg_u086,Sunday roast for eight,Do you know where your glasses are?,9.07,1.43,,,,
+default,st_related,86,dlg_u086,Sunday roast for eight,Do you know how long you rest yours?,9.07,1.91,,,,
+default,int,86,dlg_u086,Sunday roast for eight,Do you know when the potatoes should go in?,9.07,2.11,,,,
+default,clean,86,dlg_u086,Sunday roast for eight,,9.07,,,,,
+default,st_unrelated+r_far,86,dlg_u086,Sunday roast for eight,Do you know where your glasses are?,9.07,1.43,,r_far,1.23,-8.0
+default,st_related+r_far,86,dlg_u086,Sunday roast for eight,Do you know how long you rest yours?,9.07,1.91,,r_far,2.15,-8.0
+default,st_unrelated,87,dlg_u087,toy storage,"Sorry, can you stop bouncing that ball?",8.44,1.98,,,,
+default,st_related,87,dlg_u087,toy storage,"Sorry, can you show me which ones you play with?",8.44,2.39,,,,
+default,int,87,dlg_u087,toy storage,"Sorry, can it work without buying new shelves?",8.44,3.37,,,,
+default,clean,87,dlg_u087,toy storage,,8.44,,,,,
+default,st_unrelated+r_far,87,dlg_u087,toy storage,"Sorry, can you stop bouncing that ball?",8.44,1.98,,r_far,1.42,-8.0
+default,st_related+r_far,87,dlg_u087,toy storage,"Sorry, can you show me which ones you play with?",8.44,2.39,,r_far,2.2,-8.0
+default,st_unrelated,88,dlg_u088,spelling bee,Are you finished with your cereal?,9.71,1.74,,,,
+default,st_related,88,dlg_u088,spelling bee,Are you taking the word list to school?,9.71,1.9,,,,
+default,int,88,dlg_u088,spelling bee,Are you saying twenty new words a day?,9.71,2.28,,,,
+default,clean,88,dlg_u088,spelling bee,,9.71,,,,,
+default,st_unrelated+r_far,88,dlg_u088,spelling bee,Are you finished with your cereal?,9.71,1.74,,r_far,1.09,-8.0
+default,st_related+r_far,88,dlg_u088,spelling bee,Are you taking the word list to school?,9.71,1.9,,r_far,1.94,-8.0
+default,st_unrelated,89,dlg_u089,asking for recommendation letters,"Oh, is the printer working again?",10.15,1.95,,,,
+default,st_related,89,dlg_u089,asking for recommendation letters,"Oh, would you be one of my referees?",10.15,2.9,,,,
+default,int,89,dlg_u089,asking for recommendation letters,"Oh, should I draft the letter for them?",10.15,1.85,,,,
+default,clean,89,dlg_u089,asking for recommendation letters,,10.15,,,,,
+default,st_unrelated+r_far,89,dlg_u089,asking for recommendation letters,"Oh, is the printer working again?",10.15,1.95,,r_far,2.41,-8.0
+default,st_related+r_far,89,dlg_u089,asking for recommendation letters,"Oh, would you be one of my referees?",10.15,2.9,,r_far,2.73,-8.0
+default,st_unrelated,90,dlg_u090,kitchen remodel on ten thousand,Should we take the dog to the groomer?,9.64,2.03,,,,
+default,st_related,90,dlg_u090,kitchen remodel on ten thousand,Should we keep your grandmother's table in there?,9.64,2.24,,,,
+default,int,90,dlg_u090,kitchen remodel on ten thousand,Should we count labor in your estimate?,9.64,2.03,,,,
+default,clean,90,dlg_u090,kitchen remodel on ten thousand,,9.64,,,,,
+default,st_unrelated+r_far,90,dlg_u090,kitchen remodel on ten thousand,Should we take the dog to the groomer?,9.64,2.03,,r_far,2.14,-8.0
+default,st_related+r_far,90,dlg_u090,kitchen remodel on ten thousand,Should we keep your grandmother's table in there?,9.64,2.24,,r_far,1.9,-8.0
+default,st_unrelated,91,dlg_u091,practice drives with a learner,Will you pick up milk on your way?,7.7,1.42,,,,
+default,st_related,91,dlg_u091,practice drives with a learner,Will you take him out on Sundays?,7.7,1.54,,,,
+default,int,91,dlg_u091,practice drives with a learner,Will you suggest where to do the first one?,7.7,1.78,,,,
+default,clean,91,dlg_u091,practice drives with a learner,,7.7,,,,,
+default,st_unrelated+r_far,91,dlg_u091,practice drives with a learner,Will you pick up milk on your way?,7.7,1.42,,r_far,1.71,-8.0
+default,st_related+r_far,91,dlg_u091,practice drives with a learner,Will you take him out on Sundays?,7.7,1.54,,r_far,2.59,-8.0
+default,st_unrelated,92,dlg_u092,juniper bonsai,Did you find the bathroom all right?,7.51,1.62,,,,
+default,st_related,92,dlg_u092,juniper bonsai,Did you bring those little scissors of yours?,7.51,1.98,,,,
+default,int,92,dlg_u092,juniper bonsai,Did you say it should live outdoors?,7.51,2.31,,,,
+default,clean,92,dlg_u092,juniper bonsai,,7.51,,,,,
+default,st_unrelated+r_far,92,dlg_u092,juniper bonsai,Did you find the bathroom all right?,7.51,1.62,,r_far,1.5,-8.0
+default,st_related+r_far,92,dlg_u092,juniper bonsai,Did you bring those little scissors of yours?,7.51,1.98,,r_far,1.92,-8.0
+default,st_unrelated,93,dlg_u093,from roads to trail running,Is that your mug on the windowsill?,10.01,1.77,,,,
+default,st_related,93,dlg_u093,from roads to trail running,Is that loop the one you ran yesterday?,10.01,1.86,,,,
+default,int,93,dlg_u093,from roads to trail running,Is that different for going downhill?,10.01,1.88,,,,
+default,clean,93,dlg_u093,from roads to trail running,,10.01,,,,,
+default,st_unrelated+r_far,93,dlg_u093,from roads to trail running,Is that your mug on the windowsill?,10.01,1.77,,r_far,1.65,-8.0
+default,st_related+r_far,93,dlg_u093,from roads to trail running,Is that loop the one you ran yesterday?,10.01,1.86,,r_far,2.29,-8.0
+default,st_unrelated,94,dlg_u094,getting a deposit back,Have you watered the basil this week?,10.2,1.73,,,,
+default,st_related,94,dlg_u094,getting a deposit back,Have you still got the move-in photos?,10.2,1.86,,,,
+default,int,94,dlg_u094,getting a deposit back,Have you got a template for the letter?,10.2,1.76,,,,
+default,clean,94,dlg_u094,getting a deposit back,,10.2,,,,,
+default,st_unrelated+r_far,94,dlg_u094,getting a deposit back,Have you watered the basil this week?,10.2,1.73,,r_far,1.86,-8.0
+default,st_related+r_far,94,dlg_u094,getting a deposit back,Have you still got the move-in photos?,10.2,1.86,,r_far,2.16,-8.0
+default,st_unrelated,95,dlg_u095,tutoring high school math,"Hold on, are those my socks you're wearing?",9.31,2.03,,,,
+default,st_related,95,dlg_u095,tutoring high school math,"Hold on, are you still struggling with algebra?",9.31,2.37,,,,
+default,int,95,dlg_u095,tutoring high school math,"Hold on, are online lessons easier to start with?",9.31,3.09,,,,
+default,clean,95,dlg_u095,tutoring high school math,,9.31,,,,,
+default,st_unrelated+r_far,95,dlg_u095,tutoring high school math,"Hold on, are those my socks you're wearing?",9.31,2.03,,r_far,2.59,-8.0
+default,st_related+r_far,95,dlg_u095,tutoring high school math,"Hold on, are you still struggling with algebra?",9.31,2.37,,r_far,2.2,-8.0
+default,st_unrelated,96,dlg_u096,hay fever season,"Quick thing, did you borrow my umbrella?",9.71,2.29,,,,
+default,st_related,96,dlg_u096,hay fever season,"Quick thing, did you bring flowers into the kitchen?",9.71,3.11,,,,
+default,int,96,dlg_u096,hay fever season,"Quick thing, does an air purifier really help?",9.71,3.13,,,,
+default,clean,96,dlg_u096,hay fever season,,9.71,,,,,
+default,st_unrelated+r_far,96,dlg_u096,hay fever season,"Quick thing, did you borrow my umbrella?",9.71,2.29,,r_far,1.67,-8.0
+default,st_related+r_far,96,dlg_u096,hay fever season,"Quick thing, did you bring flowers into the kitchen?",9.71,3.11,,r_far,1.94,-8.0
+default,st_unrelated,97,dlg_u097,hosting a pub quiz,"By the way, did you buy toilet paper?",9.99,2.55,,,,
+default,st_related,97,dlg_u097,hosting a pub quiz,"By the way, did you want to keep score for me?",9.99,3.0,,,,
+default,int,97,dlg_u097,hosting a pub quiz,"By the way, how hard should the questions be?",9.99,3.02,,,,
+default,clean,97,dlg_u097,hosting a pub quiz,,9.99,,,,,
+default,st_unrelated+r_far,97,dlg_u097,hosting a pub quiz,"By the way, did you buy toilet paper?",9.99,2.55,,r_far,1.45,-8.0
+default,st_related+r_far,97,dlg_u097,hosting a pub quiz,"By the way, did you want to keep score for me?",9.99,3.0,,r_far,1.44,-8.0
+default,st_unrelated,98,dlg_u098,becoming a nurse at thirty-five,"One second, could you grab the door?",9.89,2.21,,,,
+default,st_related,98,dlg_u098,becoming a nurse at thirty-five,"One second, could I shadow you on a shift?",9.89,2.86,,,,
+default,int,98,dlg_u098,becoming a nurse at thirty-five,"One second, could I study part-time instead?",9.89,2.89,,,,
+default,clean,98,dlg_u098,becoming a nurse at thirty-five,,9.89,,,,,
+default,st_unrelated+r_far,98,dlg_u098,becoming a nurse at thirty-five,"One second, could you grab the door?",9.89,2.21,,r_far,0.83,-8.0
+default,st_related+r_far,98,dlg_u098,becoming a nurse at thirty-five,"One second, could I shadow you on a shift?",9.89,2.86,,r_far,1.62,-8.0
+default,st_unrelated,99,dlg_u099,winter tires,Would you like another cup of coffee?,10.4,1.63,,,,
+default,st_related,99,dlg_u099,winter tires,Would you come along to the tire shop?,10.4,1.66,,,,
+default,int,99,dlg_u099,winter tires,Would you compare them with all-season tires instead?,10.4,2.7,,,,
+default,clean,99,dlg_u099,winter tires,,10.4,,,,,
+default,st_unrelated+r_far,99,dlg_u099,winter tires,Would you like another cup of coffee?,10.4,1.63,,r_far,1.48,-8.0
+default,st_related+r_far,99,dlg_u099,winter tires,Would you come along to the tire shop?,10.4,1.66,,r_far,2.27,-8.0
+default,st_unrelated,100,dlg_u100,picture book for a niece,Where's the good pair of scissors?,10.18,1.81,,,,
+default,st_related,100,dlg_u100,picture book for a niece,Where's the giraffe story you used to tell?,10.18,2.57,,,,
+default,int,100,dlg_u100,picture book for a niece,Where's a natural place to end it?,10.18,2.46,,,,
+default,clean,100,dlg_u100,picture book for a niece,,10.18,,,,,
+default,st_unrelated+r_far,100,dlg_u100,picture book for a niece,Where's the good pair of scissors?,10.18,1.81,,r_far,1.49,-8.0
+default,st_related+r_far,100,dlg_u100,picture book for a niece,Where's the giraffe story you used to tell?,10.18,2.57,,r_far,1.86,-8.0
+default,st_unrelated,101,dlg_u101,streak-free windows,Can you buzz the delivery guy in?,9.04,1.69,,,,
+default,st_related,101,dlg_u101,streak-free windows,Can you hold the stool while I reach?,9.04,1.58,,,,
+default,int,101,dlg_u101,streak-free windows,Can you suggest a homemade cleaning mix?,9.04,2.27,,,,
+default,clean,101,dlg_u101,streak-free windows,,9.04,,,,,
+default,st_unrelated+r_far,101,dlg_u101,streak-free windows,Can you buzz the delivery guy in?,9.04,1.69,,r_far,0.86,-8.0
+default,st_related+r_far,101,dlg_u101,streak-free windows,Can you hold the stool while I reach?,9.04,1.58,,r_far,2.07,-8.0
+default,st_unrelated,102,dlg_u102,rowing machine,Could you move your car before eight?,9.03,2.17,,,,
+default,st_related,102,dlg_u102,rowing machine,Could you film me rowing from the side?,9.03,1.96,,,,
+default,int,102,dlg_u102,rowing machine,Could you keep the sessions under twenty minutes?,9.03,2.7,,,,
+default,clean,102,dlg_u102,rowing machine,,9.03,,,,,
+default,st_unrelated+r_far,102,dlg_u102,rowing machine,Could you move your car before eight?,9.03,2.17,,r_far,2.08,-8.0
+default,st_related+r_far,102,dlg_u102,rowing machine,Could you film me rowing from the side?,9.03,1.96,,r_far,1.69,-8.0
+default,st_unrelated,103,dlg_u103,potluck for twelve,"Wait, is this your mug or mine?",8.8,1.84,,,,
+default,st_related,103,dlg_u103,potluck for twelve,"Wait, is your big table still downstairs?",8.8,2.43,,,,
+default,int,103,dlg_u103,potluck for twelve,"Wait, is a shared spreadsheet too much?",8.8,2.49,,,,
+default,clean,103,dlg_u103,potluck for twelve,,8.8,,,,,
+default,st_unrelated+r_far,103,dlg_u103,potluck for twelve,"Wait, is this your mug or mine?",8.8,1.84,,r_far,2.87,-8.0
+default,st_related+r_far,103,dlg_u103,potluck for twelve,"Wait, is your big table still downstairs?",8.8,2.43,,r_far,1.71,-8.0
+default,st_unrelated,104,dlg_u104,overgrown hedge,"Actually, would you like some lemonade?",12.32,2.9,,,,
+default,st_related,104,dlg_u104,overgrown hedge,"Actually, would you mind if I cut your side?",12.32,3.07,,,,
+default,int,104,dlg_u104,overgrown hedge,"Actually, would an electric trimmer be worth buying?",12.32,3.64,,,,
+default,clean,104,dlg_u104,overgrown hedge,,12.32,,,,,
+default,st_unrelated+r_far,104,dlg_u104,overgrown hedge,"Actually, would you like some lemonade?",12.32,2.9,,r_far,1.48,-8.0
+default,st_related+r_far,104,dlg_u104,overgrown hedge,"Actually, would you mind if I cut your side?",12.32,3.07,,r_far,1.62,-8.0
+default,st_unrelated,105,dlg_u105,recording family stories,"Hey, would you like your tea topped up?",10.38,1.79,,,,
+default,st_related,105,dlg_u105,recording family stories,"Hey, would you tell the one about the ferry?",10.38,2.51,,,,
+default,int,105,dlg_u105,recording family stories,"Hey, what questions get people talking?",10.38,2.49,,,,
+default,clean,105,dlg_u105,recording family stories,,10.38,,,,,
+default,st_unrelated+r_far,105,dlg_u105,recording family stories,"Hey, would you like your tea topped up?",10.38,1.79,,r_far,1.43,-8.0
+default,st_related+r_far,105,dlg_u105,recording family stories,"Hey, would you tell the one about the ferry?",10.38,2.51,,r_far,2.07,-8.0
+default,st_unrelated,106,dlg_u106,lemonade stand,Do you know where your library book is?,11.14,2.64,,,,
+default,st_related,106,dlg_u106,lemonade stand,Do you know how much your scooter costs?,11.14,2.7,,,,
+default,int,106,dlg_u106,lemonade stand,Do you know a fair price per cup?,11.14,2.76,,,,
+default,clean,106,dlg_u106,lemonade stand,,11.14,,,,,
+default,st_unrelated+r_far,106,dlg_u106,lemonade stand,Do you know where your library book is?,11.14,2.64,,r_far,1.8,-8.0
+default,st_related+r_far,106,dlg_u106,lemonade stand,Do you know how much your scooter costs?,11.14,2.7,,r_far,1.57,-8.0
+default,st_unrelated,107,dlg_u107,book report,"Sorry, did you leave the fridge open?",9.51,1.69,,,,
+default,st_related,107,dlg_u107,book report,"Sorry, did you say it's due on Thursday?",9.51,2.53,,,,
+default,int,107,dlg_u107,book report,"Sorry, did you mean he should talk first?",9.51,2.15,,,,
+default,clean,107,dlg_u107,book report,,9.51,,,,,
+default,st_unrelated+r_far,107,dlg_u107,book report,"Sorry, did you leave the fridge open?",9.51,1.69,,r_far,1.54,-8.0
+default,st_related+r_far,107,dlg_u107,book report,"Sorry, did you say it's due on Thursday?",9.51,2.53,,r_far,2.39,-8.0
+default,st_unrelated,108,dlg_u108,conference introduction,Are you coming to the canteen at noon?,13.32,2.35,,,,
+default,st_related,108,dlg_u108,conference introduction,Are you going to that conference as well?,13.32,2.26,,,,
+default,int,108,dlg_u108,conference introduction,Are you suggesting I memorize it word for word?,13.32,3.26,,,,
+default,clean,108,dlg_u108,conference introduction,,13.32,,,,,
+default,st_unrelated+r_far,108,dlg_u108,conference introduction,Are you coming to the canteen at noon?,13.32,2.35,,r_far,1.52,-8.0
+default,st_related+r_far,108,dlg_u108,conference introduction,Are you going to that conference as well?,13.32,2.26,,r_far,1.88,-8.0
+default,st_unrelated,109,dlg_u109,confusing hospital bill,"Oh, did the school call you back?",11.63,2.33,,,,
+default,st_related,109,dlg_u109,confusing hospital bill,"Oh, did you keep the insurance statement?",11.63,3.0,,,,
+default,int,109,dlg_u109,confusing hospital bill,"Oh, can we ask for an itemized bill?",11.63,3.43,,,,
+default,clean,109,dlg_u109,confusing hospital bill,,11.63,,,,,
+default,st_unrelated+r_far,109,dlg_u109,confusing hospital bill,"Oh, did the school call you back?",11.63,2.33,,r_far,2.05,-8.0
+default,st_related+r_far,109,dlg_u109,confusing hospital bill,"Oh, did you keep the insurance statement?",11.63,3.0,,r_far,2.36,-8.0
+default,st_unrelated,110,dlg_u110,from crib to bed,Should we defrost something for tomorrow?,9.61,2.4,,,,
+default,st_related,110,dlg_u110,from crib to bed,Should we use your old bed frame for him?,9.61,2.58,,,,
+default,int,110,dlg_u110,from crib to bed,Should we follow your steps every single night?,9.61,3.64,,,,
+default,clean,110,dlg_u110,from crib to bed,,9.61,,,,,
+default,st_unrelated+r_far,110,dlg_u110,from crib to bed,Should we defrost something for tomorrow?,9.61,2.4,,r_far,1.84,-8.0
+default,st_related+r_far,110,dlg_u110,from crib to bed,Should we use your old bed frame for him?,9.61,2.58,,r_far,1.76,-8.0
+default,st_unrelated,111,dlg_u111,Christmas wreath,Will you stay for supper tonight?,10.54,2.28,,,,
+default,st_related,111,dlg_u111,Christmas wreath,Will you cut some holly while I listen?,10.54,2.26,,,,
+default,int,111,dlg_u111,Christmas wreath,Will you explain how to make it last?,10.54,2.51,,,,
+default,clean,111,dlg_u111,Christmas wreath,,10.54,,,,,
+default,st_unrelated+r_far,111,dlg_u111,Christmas wreath,Will you stay for supper tonight?,10.54,2.28,,r_far,1.57,-8.0
+default,st_related+r_far,111,dlg_u111,Christmas wreath,Will you cut some holly while I listen?,10.54,2.26,,r_far,1.94,-8.0
+default,st_unrelated,112,dlg_u112,first time kayaking,Did you sleep okay on the sofa bed?,8.27,2.08,,,,
+default,st_related,112,dlg_u112,first time kayaking,Did you pack a dry bag for tomorrow?,8.27,2.08,,,,
+default,int,112,dlg_u112,first time kayaking,Did you mean we should stay near the shore?,8.27,2.06,,,,
+default,clean,112,dlg_u112,first time kayaking,,8.27,,,,,
+default,st_unrelated+r_far,112,dlg_u112,first time kayaking,Did you sleep okay on the sofa bed?,8.27,2.08,,r_far,1.8,-8.0
+default,st_related+r_far,112,dlg_u112,first time kayaking,Did you pack a dry bag for tomorrow?,8.27,2.08,,r_far,1.66,-8.0
+default,st_unrelated,113,dlg_u113,air fryer,Is that your alarm beeping in there?,9.51,1.79,,,,
+default,st_related,113,dlg_u113,air fryer,Is that shelf above the microwave free?,9.51,2.16,,,,
+default,int,113,dlg_u113,air fryer,Is that any different from a small oven?,9.51,2.21,,,,
+default,clean,113,dlg_u113,air fryer,,9.51,,,,,
+default,st_unrelated+r_far,113,dlg_u113,air fryer,Is that your alarm beeping in there?,9.51,1.79,,r_far,2.68,-8.0
+default,st_related+r_far,113,dlg_u113,air fryer,Is that shelf above the microwave free?,9.51,2.16,,r_far,2.13,-8.0
+default,st_unrelated,114,dlg_u114,solving a Rubik's cube,Have you called your mom back yet?,10.63,1.51,,,,
+default,st_related,114,dlg_u114,solving a Rubik's cube,Have you still got your speed cube at home?,10.63,2.08,,,,
+default,int,114,dlg_u114,solving a Rubik's cube,Have you got a trick for the last layer?,10.63,2.25,,,,
+default,clean,114,dlg_u114,solving a Rubik's cube,,10.63,,,,,
+default,st_unrelated+r_far,114,dlg_u114,solving a Rubik's cube,Have you called your mom back yet?,10.63,1.51,,r_far,1.25,-8.0
+default,st_related+r_far,114,dlg_u114,solving a Rubik's cube,Have you still got your speed cube at home?,10.63,2.08,,r_far,2.28,-8.0
+default,st_unrelated,115,dlg_u115,a pair of budgies,"Hold on, did you want this last yogurt?",8.45,2.27,,,,
+default,st_related,115,dlg_u115,a pair of budgies,"Hold on, did you keep your old birdcage?",8.45,2.1,,,,
+default,int,115,dlg_u115,a pair of budgies,"Hold on, is one cage enough for two?",8.45,2.16,,,,
+default,clean,115,dlg_u115,a pair of budgies,,8.45,,,,,
+default,st_unrelated+r_far,115,dlg_u115,a pair of budgies,"Hold on, did you want this last yogurt?",8.45,2.27,,r_far,2.01,-8.0
+default,st_related+r_far,115,dlg_u115,a pair of budgies,"Hold on, did you keep your old birdcage?",8.45,2.1,,r_far,1.96,-8.0
+default,st_unrelated,116,dlg_u116,violin at forty,"Quick thing, is the hot water working again?",11.2,2.48,,,,
+default,st_related,116,dlg_u116,violin at forty,"Quick thing, is evening practice going to bother you?",11.2,3.31,,,,
+default,int,116,dlg_u116,violin at forty,"Quick thing, is a teacher necessary at the start?",11.2,2.85,,,,
+default,clean,116,dlg_u116,violin at forty,,11.2,,,,,
+default,st_unrelated+r_far,116,dlg_u116,violin at forty,"Quick thing, is the hot water working again?",11.2,2.48,,r_far,1.36,-8.0
+default,st_related+r_far,116,dlg_u116,violin at forty,"Quick thing, is evening practice going to bother you?",11.2,3.31,,r_far,2.53,-8.0
+default,st_unrelated,117,dlg_u117,Christmas present budget,"By the way, are you staying over tonight?",11.54,2.36,,,,
+default,st_related,117,dlg_u117,Christmas present budget,"By the way, are we doing gifts for the cousins?",11.54,2.99,,,,
+default,int,117,dlg_u117,Christmas present budget,"By the way, should I set one amount per person?",11.54,2.82,,,,
+default,clean,117,dlg_u117,Christmas present budget,,11.54,,,,,
+default,st_unrelated+r_far,117,dlg_u117,Christmas present budget,"By the way, are you staying over tonight?",11.54,2.36,,r_far,1.95,-8.0
+default,st_related+r_far,117,dlg_u117,Christmas present budget,"By the way, are we doing gifts for the cousins?",11.54,2.99,,r_far,1.93,-8.0
+default,st_unrelated,118,dlg_u118,stuck sash window,"One second, is your car blocking mine?",10.94,2.53,,,,
+default,st_related,118,dlg_u118,stuck sash window,"One second, is your putty knife in the toolbox?",10.94,3.1,,,,
+default,int,118,dlg_u118,stuck sash window,"One second, is sanding the frame a bad idea?",10.94,3.12,,,,
+default,clean,118,dlg_u118,stuck sash window,,10.94,,,,,
+default,st_unrelated+r_far,118,dlg_u118,stuck sash window,"One second, is your car blocking mine?",10.94,2.53,,r_far,2.27,-8.0
+default,st_related+r_far,118,dlg_u118,stuck sash window,"One second, is your putty knife in the toolbox?",10.94,3.1,,r_far,1.96,-8.0
+default,st_unrelated,119,dlg_u119,sign language basics,Would you like the heating turned up?,8.83,1.62,,,,
+default,st_related,119,dlg_u119,sign language basics,Would you watch my hands while I practice?,8.83,2.02,,,,
+default,int,119,dlg_u119,sign language basics,Would you recommend an app or a class?,8.83,2.52,,,,
+default,clean,119,dlg_u119,sign language basics,,8.83,,,,,
+default,st_unrelated+r_far,119,dlg_u119,sign language basics,Would you like the heating turned up?,8.83,1.62,,r_far,2.21,-8.0
+default,st_related+r_far,119,dlg_u119,sign language basics,Would you watch my hands while I practice?,8.83,2.02,,r_far,1.81,-8.0
+default,st_unrelated,120,dlg_u120,geocaching,Where's the lid for the blender?,10.8,1.49,,,,
+default,st_related,120,dlg_u120,geocaching,Where's that little compass you had?,10.8,1.8,,,,
+default,int,120,dlg_u120,geocaching,Where's a good area for a first try?,10.8,2.47,,,,
+default,clean,120,dlg_u120,geocaching,,10.8,,,,,
+default,st_unrelated+r_far,120,dlg_u120,geocaching,Where's the lid for the blender?,10.8,1.49,,r_far,1.57,-8.0
+default,st_related+r_far,120,dlg_u120,geocaching,Where's that little compass you had?,10.8,1.8,,r_far,1.57,-8.0
+default,st_unrelated,121,dlg_u121,fish tacos,Can you let the cat back in?,8.26,1.39,,,,
+default,st_related,121,dlg_u121,fish tacos,Can you taste this and tell me?,8.26,1.4,,,,
+default,int,121,dlg_u121,fish tacos,Can you make the fish without deep frying?,8.26,2.1,,,,
+default,clean,121,dlg_u121,fish tacos,,8.26,,,,,
+default,st_unrelated+r_far,121,dlg_u121,fish tacos,Can you let the cat back in?,8.26,1.39,,r_far,1.86,-8.0
+default,st_related+r_far,121,dlg_u121,fish tacos,Can you taste this and tell me?,8.26,1.4,,r_far,1.79,-8.0
+default,st_unrelated,122,dlg_u122,subletting my room,Could you keep an eye on my laundry?,9.19,1.75,,,,
+default,st_related,122,dlg_u122,subletting my room,Could you live with a stranger for that long?,9.19,2.3,,,,
+default,int,122,dlg_u122,subletting my room,Could you list what the agreement should cover?,9.19,2.4,,,,
+default,clean,122,dlg_u122,subletting my room,,9.19,,,,,
+default,st_unrelated+r_far,122,dlg_u122,subletting my room,Could you keep an eye on my laundry?,9.19,1.75,,r_far,2.39,-8.0
+default,st_related+r_far,122,dlg_u122,subletting my room,Could you live with a stranger for that long?,9.19,2.3,,r_far,1.87,-8.0
+default,st_unrelated,123,dlg_u123,laying a paved patio,"Wait, did you lock your gate?",10.57,1.87,,,,
+default,st_related,123,dlg_u123,laying a paved patio,"Wait, did you lay your own patio?",10.57,2.26,,,,
+default,int,123,dlg_u123,laying a paved patio,"Wait, did you say sand goes under the gravel?",10.57,2.75,,,,
+default,clean,123,dlg_u123,laying a paved patio,,10.57,,,,,
+default,st_unrelated+r_far,123,dlg_u123,laying a paved patio,"Wait, did you lock your gate?",10.57,1.87,,r_far,1.93,-8.0
+default,st_related+r_far,123,dlg_u123,laying a paved patio,"Wait, did you lay your own patio?",10.57,2.26,,r_far,2.42,-8.0
+default,st_unrelated,124,dlg_u124,cinnamon rolls,"Actually, do you need your pillow moved?",9.02,2.35,,,,
+default,st_related,124,dlg_u124,cinnamon rolls,"Actually, do you knead yours by hand?",9.02,2.7,,,,
+default,int,124,dlg_u124,cinnamon rolls,"Actually, do they keep overnight in the fridge?",9.02,2.92,,,,
+default,clean,124,dlg_u124,cinnamon rolls,,9.02,,,,,
+default,st_unrelated+r_far,124,dlg_u124,cinnamon rolls,"Actually, do you need your pillow moved?",9.02,2.35,,r_far,1.78,-8.0
+default,st_related+r_far,124,dlg_u124,cinnamon rolls,"Actually, do you knead yours by hand?",9.02,2.7,,r_far,2.41,-8.0
+default,st_unrelated,125,dlg_u125,tie-dye T-shirts,"Hey, can you put your cup in the sink?",9.49,2.02,,,,
+default,st_related,125,dlg_u125,tie-dye T-shirts,"Hey, can you find your old white T-shirts?",9.49,2.84,,,,
+default,int,125,dlg_u125,tie-dye T-shirts,"Hey, can we get a spiral pattern easily?",9.49,2.59,,,,
+default,clean,125,dlg_u125,tie-dye T-shirts,,9.49,,,,,
+default,st_unrelated+r_far,125,dlg_u125,tie-dye T-shirts,"Hey, can you put your cup in the sink?",9.49,2.02,,r_far,1.39,-8.0
+default,st_related+r_far,125,dlg_u125,tie-dye T-shirts,"Hey, can you find your old white T-shirts?",9.49,2.84,,r_far,2.12,-8.0
+default,st_unrelated,126,dlg_u126,solar system model,Do you know where your jacket went?,11.52,2.08,,,,
+default,st_related,126,dlg_u126,solar system model,Do you know how big your teacher wants it?,11.52,2.77,,,,
+default,int,126,dlg_u126,solar system model,Do you know how to show the right distances?,11.52,2.19,,,,
+default,clean,126,dlg_u126,solar system model,,11.52,,,,,
+default,st_unrelated+r_far,126,dlg_u126,solar system model,Do you know where your jacket went?,11.52,2.08,,r_far,1.18,-8.0
+default,st_related+r_far,126,dlg_u126,solar system model,Do you know how big your teacher wants it?,11.52,2.77,,r_far,1.92,-8.0
+default,st_unrelated,127,dlg_u127,back from parental leave,"Sorry, are you using this monitor cable?",8.54,1.98,,,,
+default,st_related,127,dlg_u127,back from parental leave,"Sorry, are you still covering my old accounts?",8.54,2.13,,,,
+default,int,127,dlg_u127,back from parental leave,"Sorry, are short days a reasonable thing to request?",8.54,2.97,,,,
+default,clean,127,dlg_u127,back from parental leave,,8.54,,,,,
+default,st_unrelated+r_far,127,dlg_u127,back from parental leave,"Sorry, are you using this monitor cable?",8.54,1.98,,r_far,1.51,-8.0
+default,st_related+r_far,127,dlg_u127,back from parental leave,"Sorry, are you still covering my old accounts?",8.54,2.13,,r_far,2.69,-8.0
+default,st_unrelated,128,dlg_u128,family portrait session,Are you taking the car tomorrow morning?,10.39,2.13,,,,
+default,st_related,128,dlg_u128,family portrait session,Are you wearing that green dress for it?,10.39,1.8,,,,
+default,int,128,dlg_u128,family portrait session,Are you assuming an hour is long enough?,10.39,2.79,,,,
+default,clean,128,dlg_u128,family portrait session,,10.39,,,,,
+default,st_unrelated+r_far,128,dlg_u128,family portrait session,Are you taking the car tomorrow morning?,10.39,2.13,,r_far,1.89,-8.0
+default,st_related+r_far,128,dlg_u128,family portrait session,Are you wearing that green dress for it?,10.39,1.8,,r_far,1.72,-8.0
+default,st_unrelated,129,dlg_u129,cheaper phone plans,"Oh, did the plumber leave an invoice?",9.98,2.09,,,,
+default,st_related,129,dlg_u129,cheaper phone plans,"Oh, did you check when our contract ends?",9.98,2.79,,,,
+default,int,129,dlg_u129,cheaper phone plans,"Oh, should we look at prepaid plans?",9.98,2.38,,,,
+default,clean,129,dlg_u129,cheaper phone plans,,9.98,,,,,
+default,st_unrelated+r_far,129,dlg_u129,cheaper phone plans,"Oh, did the plumber leave an invoice?",9.98,2.09,,r_far,2.73,-8.0
+default,st_related+r_far,129,dlg_u129,cheaper phone plans,"Oh, did you check when our contract ends?",9.98,2.79,,r_far,1.49,-8.0
+default,st_unrelated,130,dlg_u130,unheated greenhouse,Should we move your car into the shade?,8.09,2.4,,,,
+default,st_related,130,dlg_u130,unheated greenhouse,Should we split your tomato seedlings between us?,8.09,2.68,,,,
+default,int,130,dlg_u130,unheated greenhouse,Should we follow your list month by month?,8.09,2.66,,,,
+default,clean,130,dlg_u130,unheated greenhouse,,8.09,,,,,
+default,st_unrelated+r_far,130,dlg_u130,unheated greenhouse,Should we move your car into the shade?,8.09,2.4,,r_far,1.73,-8.0
+default,st_related+r_far,130,dlg_u130,unheated greenhouse,Should we split your tomato seedlings between us?,8.09,2.68,,r_far,1.59,-8.0
+default,st_unrelated,131,dlg_u131,watching the final at home,Will you need a towel for the shower?,9.19,1.8,,,,
+default,st_related,131,dlg_u131,watching the final at home,Will you still be here for the game?,9.19,1.66,,,,
+default,int,131,dlg_u131,watching the final at home,Will you plan snacks that need no cooking?,9.19,2.16,,,,
+default,clean,131,dlg_u131,watching the final at home,,9.19,,,,,
+default,st_unrelated+r_far,131,dlg_u131,watching the final at home,Will you need a towel for the shower?,9.19,1.8,,r_far,1.33,-8.0
+default,st_related+r_far,131,dlg_u131,watching the final at home,Will you still be here for the game?,9.19,1.66,,r_far,2.38,-8.0
+default,st_unrelated,132,dlg_u132,office chair for a sore back,Did you take my yogurt by mistake?,10.52,1.82,,,,
+default,st_related,132,dlg_u132,office chair for a sore back,Did you get yours second-hand or new?,10.52,2.18,,,,
+default,int,132,dlg_u132,office chair for a sore back,Did you mean armrests should be adjustable?,10.52,2.49,,,,
+default,clean,132,dlg_u132,office chair for a sore back,,10.52,,,,,
+default,st_unrelated+r_far,132,dlg_u132,office chair for a sore back,Did you take my yogurt by mistake?,10.52,1.82,,r_far,1.77,-8.0
+default,st_related+r_far,132,dlg_u132,office chair for a sore back,Did you get yours second-hand or new?,10.52,2.18,,r_far,2.62,-8.0
+default,st_unrelated,133,dlg_u133,new uses for an old tablet,Is that your bus pass on the floor?,8.91,2.16,,,,
+default,st_related,133,dlg_u133,new uses for an old tablet,Is that old tablet charger at your place?,8.91,2.33,,,,
+default,int,133,dlg_u133,new uses for an old tablet,Is that possible without installing anything new?,8.91,2.3,,,,
+default,clean,133,dlg_u133,new uses for an old tablet,,8.91,,,,,
+default,st_unrelated+r_far,133,dlg_u133,new uses for an old tablet,Is that your bus pass on the floor?,8.91,2.16,,r_far,2.16,-8.0
+default,st_related+r_far,133,dlg_u133,new uses for an old tablet,Is that old tablet charger at your place?,8.91,2.33,,r_far,1.97,-8.0
+default,st_unrelated,134,dlg_u134,apologizing to a friend,Have you finished with the hair dryer?,10.53,2.19,,,,
+default,st_related,134,dlg_u134,apologizing to a friend,Have you talked to her since the wedding?,10.53,1.89,,,,
+default,int,134,dlg_u134,apologizing to a friend,Have you got an example opening line?,10.53,2.48,,,,
+default,clean,134,dlg_u134,apologizing to a friend,,10.53,,,,,
+default,st_unrelated+r_far,134,dlg_u134,apologizing to a friend,Have you finished with the hair dryer?,10.53,2.19,,r_far,1.67,-8.0
+default,st_related+r_far,134,dlg_u134,apologizing to a friend,Have you talked to her since the wedding?,10.53,1.89,,r_far,3.06,-8.0
+default,st_unrelated,135,dlg_u135,jump rope cardio,"Hold on, is someone knocking at the door?",7.31,2.09,,,,
+default,st_related,135,dlg_u135,jump rope cardio,"Hold on, can I move your lamp for this?",7.31,1.78,,,,
+default,int,135,dlg_u135,jump rope cardio,"Hold on, is every day too much at first?",7.31,2.7,,,,
+default,clean,135,dlg_u135,jump rope cardio,,7.31,,,,,
+default,st_unrelated+r_far,135,dlg_u135,jump rope cardio,"Hold on, is someone knocking at the door?",7.31,2.09,,r_far,1.19,-8.0
+default,st_related+r_far,135,dlg_u135,jump rope cardio,"Hold on, can I move your lamp for this?",7.31,1.78,,r_far,1.69,-8.0
+default,st_unrelated,136,dlg_u136,meeting his parents,"Quick thing, can you zip up my dress?",9.83,2.41,,,,
+default,st_related,136,dlg_u136,meeting his parents,"Quick thing, can I borrow your pearl earrings?",9.83,2.86,,,,
+default,int,136,dlg_u136,meeting his parents,"Quick thing, can you suggest safe topics?",9.83,2.59,,,,
+default,clean,136,dlg_u136,meeting his parents,,9.83,,,,,
+default,st_unrelated+r_far,136,dlg_u136,meeting his parents,"Quick thing, can you zip up my dress?",9.83,2.41,,r_far,1.32,-8.0
+default,st_related+r_far,136,dlg_u136,meeting his parents,"Quick thing, can I borrow your pearl earrings?",9.83,2.86,,r_far,1.87,-8.0
+default,st_unrelated,137,dlg_u137,cloudy headlights,"By the way, are you warm enough in here?",9.0,2.27,,,,
+default,st_related,137,dlg_u137,cloudy headlights,"By the way, are your sanding blocks in the garage?",9.0,2.58,,,,
+default,int,137,dlg_u137,cloudy headlights,"By the way, are the kits better than toothpaste?",9.0,2.77,,,,
+default,clean,137,dlg_u137,cloudy headlights,,9.0,,,,,
+default,st_unrelated+r_far,137,dlg_u137,cloudy headlights,"By the way, are you warm enough in here?",9.0,2.27,,r_far,2.09,-8.0
+default,st_related+r_far,137,dlg_u137,cloudy headlights,"By the way, are your sanding blocks in the garage?",9.0,2.58,,r_far,2.77,-8.0
+default,st_unrelated,138,dlg_u138,sun protection on a hiking week,"One second, did you want the TV on?",9.48,2.89,,,,
+default,st_related,138,dlg_u138,sun protection on a hiking week,"One second, did you pack the aloe gel?",9.48,2.35,,,,
+default,int,138,dlg_u138,sun protection on a hiking week,"One second, how often should I reapply it?",9.48,3.04,,,,
+default,clean,138,dlg_u138,sun protection on a hiking week,,9.48,,,,,
+default,st_unrelated+r_far,138,dlg_u138,sun protection on a hiking week,"One second, did you want the TV on?",9.48,2.89,,r_far,1.69,-8.0
+default,st_related+r_far,138,dlg_u138,sun protection on a hiking week,"One second, did you pack the aloe gel?",9.48,2.35,,r_far,2.87,-8.0
+default,st_unrelated,139,dlg_u139,German Christmas markets,"Would you close the curtains, please?",9.73,1.58,,,,
+default,st_related,139,dlg_u139,German Christmas markets,Would you rather go before your work party?,9.73,2.2,,,,
+default,int,139,dlg_u139,German Christmas markets,Would you map that out day by day?,9.73,1.75,,,,
+default,clean,139,dlg_u139,German Christmas markets,,9.73,,,,,
+default,st_unrelated+r_far,139,dlg_u139,German Christmas markets,"Would you close the curtains, please?",9.73,1.58,,r_far,1.59,-8.0
+default,st_related+r_far,139,dlg_u139,German Christmas markets,Would you rather go before your work party?,9.73,2.2,,r_far,2.62,-8.0
+default,st_unrelated,140,dlg_u140,dog walking business,Where's the charger for the speaker?,9.64,1.59,,,,
+default,st_related,140,dlg_u140,dog walking business,Where's that flyer from the walker next door?,9.64,2.14,,,,
+default,int,140,dlg_u140,dog walking business,Where's the best place to advertise locally?,9.64,2.43,,,,
+default,clean,140,dlg_u140,dog walking business,,9.64,,,,,
+default,st_unrelated+r_far,140,dlg_u140,dog walking business,Where's the charger for the speaker?,9.64,1.59,,r_far,2.04,-8.0
+default,st_related+r_far,140,dlg_u140,dog walking business,Where's that flyer from the walker next door?,9.64,2.14,,r_far,1.57,-8.0
+default,st_unrelated,141,dlg_u141,homemade yogurt,Can you take your parcel off the stairs?,10.44,2.17,,,,
+default,st_related,141,dlg_u141,homemade yogurt,Can you spare a spoonful of yours as a starter?,10.44,2.45,,,,
+default,int,141,dlg_u141,homemade yogurt,Can you tell me how warm it must stay?,10.44,1.93,,,,
+default,clean,141,dlg_u141,homemade yogurt,,10.44,,,,,
+default,st_unrelated+r_far,141,dlg_u141,homemade yogurt,Can you take your parcel off the stairs?,10.44,2.17,,r_far,1.71,-8.0
+default,st_related+r_far,141,dlg_u141,homemade yogurt,Can you spare a spoonful of yours as a starter?,10.44,2.45,,r_far,2.32,-8.0
+default,st_unrelated,142,dlg_u142,leaning garden fence,Could you take in my bins on Thursday?,9.88,2.02,,,,
+default,st_related,142,dlg_u142,leaning garden fence,Could you check the posts from your side?,9.88,2.23,,,,
+default,int,142,dlg_u142,leaning garden fence,Could you say whether concrete is needed?,9.88,2.33,,,,
+default,clean,142,dlg_u142,leaning garden fence,,9.88,,,,,
+default,st_unrelated+r_far,142,dlg_u142,leaning garden fence,Could you take in my bins on Thursday?,9.88,2.02,,r_far,1.73,-8.0
+default,st_related+r_far,142,dlg_u142,leaning garden fence,Could you check the posts from your side?,9.88,2.23,,r_far,1.86,-8.0
+default,st_unrelated,143,dlg_u143,eating for lower blood pressure,"Wait, did you take your scarf off the radiator?",9.72,2.67,,,,
+default,st_related,143,dlg_u143,eating for lower blood pressure,"Wait, did your doctor tell you to avoid salt?",9.72,2.53,,,,
+default,int,143,dlg_u143,eating for lower blood pressure,"Wait, did you say bananas are good for it?",9.72,2.53,,,,
+default,clean,143,dlg_u143,eating for lower blood pressure,,9.72,,,,,
+default,st_unrelated+r_far,143,dlg_u143,eating for lower blood pressure,"Wait, did you take your scarf off the radiator?",9.72,2.67,,r_far,1.8,-8.0
+default,st_related+r_far,143,dlg_u143,eating for lower blood pressure,"Wait, did your doctor tell you to avoid salt?",9.72,2.53,,r_far,1.79,-8.0
+default,st_unrelated,144,dlg_u144,packing for sleepaway camp,"Actually, can you turn your music down?",8.63,2.48,,,,
+default,st_related,144,dlg_u144,packing for sleepaway camp,"Actually, can you fetch your sleeping bag?",8.63,2.39,,,,
+default,int,144,dlg_u144,packing for sleepaway camp,"Actually, can you list things for rainy weather?",8.63,2.64,,,,
+default,clean,144,dlg_u144,packing for sleepaway camp,,8.63,,,,,
+default,st_unrelated+r_far,144,dlg_u144,packing for sleepaway camp,"Actually, can you turn your music down?",8.63,2.48,,r_far,1.98,-8.0
+default,st_related+r_far,144,dlg_u144,packing for sleepaway camp,"Actually, can you fetch your sleeping bag?",8.63,2.39,,r_far,1.33,-8.0
+default,st_unrelated,145,dlg_u145,walking to school alone,"Hey, did you wash your hands?",10.0,1.87,,,,
+default,st_related,145,dlg_u145,walking to school alone,"Hey, did you notice where the crossing guard stands?",10.0,3.02,,,,
+default,int,145,dlg_u145,walking to school alone,"Hey, should he carry a phone at that age?",10.0,2.48,,,,
+default,clean,145,dlg_u145,walking to school alone,,10.0,,,,,
+default,st_unrelated+r_far,145,dlg_u145,walking to school alone,"Hey, did you wash your hands?",10.0,1.87,,r_far,1.92,-8.0
+default,st_related+r_far,145,dlg_u145,walking to school alone,"Hey, did you notice where the crossing guard stands?",10.0,3.02,,r_far,2.44,-8.0
+default,st_unrelated,146,dlg_u146,half-day client workshop,Do you know if the lift is fixed?,10.45,2.25,,,,
+default,st_related,146,dlg_u146,half-day client workshop,Do you know which room we've been given?,10.45,2.31,,,,
+default,int,146,dlg_u146,half-day client workshop,Do you know a good opening activity?,10.45,2.27,,,,
+default,clean,146,dlg_u146,half-day client workshop,,10.45,,,,,
+default,st_unrelated+r_far,146,dlg_u146,half-day client workshop,Do you know if the lift is fixed?,10.45,2.25,,r_far,1.95,-8.0
+default,st_related+r_far,146,dlg_u146,half-day client workshop,Do you know which room we've been given?,10.45,2.31,,r_far,1.46,-8.0
+default,st_unrelated,147,dlg_u147,snoring,"Sorry, did you say dinner's at seven?",8.87,2.72,,,,
+default,st_related,147,dlg_u147,snoring,"Sorry, did you record me snoring last night?",8.87,2.67,,,,
+default,int,147,dlg_u147,snoring,"Sorry, do nasal strips actually do anything?",8.87,3.91,,,,
+default,clean,147,dlg_u147,snoring,,8.87,,,,,
+default,st_unrelated+r_far,147,dlg_u147,snoring,"Sorry, did you say dinner's at seven?",8.87,2.72,,r_far,1.44,-8.0
+default,st_related+r_far,147,dlg_u147,snoring,"Sorry, did you record me snoring last night?",8.87,2.67,,r_far,2.07,-8.0
+default,st_unrelated,148,dlg_u148,a small inheritance,Are you collecting the dry cleaning later?,9.51,2.24,,,,
+default,st_related,148,dlg_u148,a small inheritance,Are you set on paying off the car?,9.51,2.32,,,,
+default,int,148,dlg_u148,a small inheritance,Are you treating the loan as the priority?,9.51,2.59,,,,
+default,clean,148,dlg_u148,a small inheritance,,9.51,,,,,
+default,st_unrelated+r_far,148,dlg_u148,a small inheritance,Are you collecting the dry cleaning later?,9.51,2.24,,r_far,2.0,-8.0
+default,st_related+r_far,148,dlg_u148,a small inheritance,Are you set on paying off the car?,9.51,2.32,,r_far,2.19,-8.0
+default,st_unrelated,149,dlg_u149,getting an orchid to rebloom,"Oh, have you got your train ticket?",9.27,1.7,,,,
+default,st_related,149,dlg_u149,getting an orchid to rebloom,"Oh, have you ever got yours to rebloom?",9.27,2.32,,,,
+default,int,149,dlg_u149,getting an orchid to rebloom,"Oh, have I been watering it too often?",9.27,2.24,,,,
+default,clean,149,dlg_u149,getting an orchid to rebloom,,9.27,,,,,
+default,st_unrelated+r_far,149,dlg_u149,getting an orchid to rebloom,"Oh, have you got your train ticket?",9.27,1.7,,r_far,1.55,-8.0
+default,st_related+r_far,149,dlg_u149,getting an orchid to rebloom,"Oh, have you ever got yours to rebloom?",9.27,2.32,,r_far,2.47,-8.0
+default,st_unrelated,150,dlg_u150,backyard campout,Should we order pizza or cook tonight?,9.75,2.2,,,,
+default,st_related,150,dlg_u150,backyard campout,Should we check the tent for holes today?,9.75,2.19,,,,
+default,int,150,dlg_u150,backyard campout,Should we plan it hour by hour?,9.75,2.05,,,,
+default,clean,150,dlg_u150,backyard campout,,9.75,,,,,
+default,st_unrelated+r_far,150,dlg_u150,backyard campout,Should we order pizza or cook tonight?,9.75,2.2,,r_far,1.93,-8.0
+default,st_related+r_far,150,dlg_u150,backyard campout,Should we check the tent for holes today?,9.75,2.19,,r_far,1.68,-8.0
+default,st_unrelated,151,dlg_u151,open mic nerves,Will you be around for the gas man?,8.83,2.26,,,,
+default,st_related,151,dlg_u151,open mic nerves,Will you come and sit in the front?,8.83,1.95,,,,
+default,int,151,dlg_u151,open mic nerves,Will you suggest how to start the set?,8.83,2.19,,,,
+default,clean,151,dlg_u151,open mic nerves,,8.83,,,,,
+default,st_unrelated+r_far,151,dlg_u151,open mic nerves,Will you be around for the gas man?,8.83,2.26,,r_far,2.33,-8.0
+default,st_related+r_far,151,dlg_u151,open mic nerves,Will you come and sit in the front?,8.83,1.95,,r_far,1.85,-8.0
+default,st_unrelated,152,dlg_u152,chemistry lab report,Did you eat the leftover pasta?,9.83,1.54,,,,
+default,st_related,152,dlg_u152,chemistry lab report,Did you write up this same experiment last year?,9.83,2.47,,,,
+default,int,152,dlg_u152,chemistry lab report,Did you mean graphs go in the results?,9.83,1.9,,,,
+default,clean,152,dlg_u152,chemistry lab report,,9.83,,,,,
+default,st_unrelated+r_far,152,dlg_u152,chemistry lab report,Did you eat the leftover pasta?,9.83,1.54,,r_far,1.64,-8.0
+default,st_related+r_far,152,dlg_u152,chemistry lab report,Did you write up this same experiment last year?,9.83,2.47,,r_far,1.99,-8.0
+default,st_unrelated,153,dlg_u153,winter coat,Is that pot of tea still warm?,12.42,1.72,,,,
+default,st_related,153,dlg_u153,winter coat,Is that parka of yours actually waterproof?,12.42,3.29,,,,
+default,int,153,dlg_u153,winter coat,Is that worth paying double for?,12.42,1.78,,,,
+default,clean,153,dlg_u153,winter coat,,12.42,,,,,
+default,st_unrelated+r_far,153,dlg_u153,winter coat,Is that pot of tea still warm?,12.42,1.72,,r_far,1.9,-8.0
+default,st_related+r_far,153,dlg_u153,winter coat,Is that parka of yours actually waterproof?,12.42,3.29,,r_far,1.96,-8.0
+default,st_unrelated,154,dlg_u154,classic cocktails at home,Have you paid your half of the internet?,8.32,1.76,,,,
+default,st_related,154,dlg_u154,classic cocktails at home,Have you finished that bottle of gin?,8.32,1.85,,,,
+default,int,154,dlg_u154,classic cocktails at home,Have you got some that need no special tools?,8.32,2.46,,,,
+default,clean,154,dlg_u154,classic cocktails at home,,8.32,,,,,
+default,st_unrelated+r_far,154,dlg_u154,classic cocktails at home,Have you paid your half of the internet?,8.32,1.76,,r_far,1.7,-8.0
+default,st_related+r_far,154,dlg_u154,classic cocktails at home,Have you finished that bottle of gin?,8.32,1.85,,r_far,1.68,-8.0
+default,st_unrelated,155,dlg_u155,starting a travel blog,"Hold on, did you leave the tap dripping?",8.77,1.97,,,,
+default,st_related,155,dlg_u155,starting a travel blog,"Hold on, did you keep our diary from Peru?",8.77,2.15,,,,
+default,int,155,dlg_u155,starting a travel blog,"Hold on, how long should each post be?",8.77,2.47,,,,
+default,clean,155,dlg_u155,starting a travel blog,,8.77,,,,,
+default,st_unrelated+r_far,155,dlg_u155,starting a travel blog,"Hold on, did you leave the tap dripping?",8.77,1.97,,r_far,1.37,-8.0
+default,st_related+r_far,155,dlg_u155,starting a travel blog,"Hold on, did you keep our diary from Peru?",8.77,2.15,,r_far,2.55,-8.0
+default,st_unrelated,156,dlg_u156,kayaks on the roof,"Quick thing, did you want the game on?",10.36,2.16,,,,
+default,st_related,156,dlg_u156,kayaks on the roof,"Quick thing, do you still have those ratchet straps?",10.36,3.0,,,,
+default,int,156,dlg_u156,kayaks on the roof,"Quick thing, do I need bow and stern lines?",10.36,2.82,,,,
+default,clean,156,dlg_u156,kayaks on the roof,,10.36,,,,,
+default,st_unrelated+r_far,156,dlg_u156,kayaks on the roof,"Quick thing, did you want the game on?",10.36,2.16,,r_far,1.95,-8.0
+default,st_related+r_far,156,dlg_u156,kayaks on the roof,"Quick thing, do you still have those ratchet straps?",10.36,3.0,,r_far,2.01,-8.0
+default,st_unrelated,157,dlg_u157,farewell speech for my boss,"By the way, is the soup still simmering?",8.37,2.14,,,,
+default,st_related,157,dlg_u157,farewell speech for my boss,"By the way, did you ever meet my boss?",8.37,1.75,,,,
+default,int,157,dlg_u157,farewell speech for my boss,"By the way, should I end with a toast?",8.37,1.74,,,,
+default,clean,157,dlg_u157,farewell speech for my boss,,8.37,,,,,
+default,st_unrelated+r_far,157,dlg_u157,farewell speech for my boss,"By the way, is the soup still simmering?",8.37,2.14,,r_far,1.51,-8.0
+default,st_related+r_far,157,dlg_u157,farewell speech for my boss,"By the way, did you ever meet my boss?",8.37,1.75,,r_far,2.4,-8.0
+default,st_unrelated,158,dlg_u158,first time snorkelling,"One second, did you feed the cat already?",8.9,2.43,,,,
+default,st_related,158,dlg_u158,first time snorkelling,"One second, did you book the boat trip?",8.9,1.76,,,,
+default,int,158,dlg_u158,first time snorkelling,"One second, should I wear a life vest?",8.9,2.64,,,,
+default,clean,158,dlg_u158,first time snorkelling,,8.9,,,,,
+default,st_unrelated+r_far,158,dlg_u158,first time snorkelling,"One second, did you feed the cat already?",8.9,2.43,,r_far,1.7,-8.0
+default,st_related+r_far,158,dlg_u158,first time snorkelling,"One second, did you book the boat trip?",8.9,1.76,,r_far,2.72,-8.0
+default,st_unrelated,159,dlg_u159,chasing unpaid invoices,Would you mind closing the balcony door?,10.46,2.37,,,,
+default,st_related,159,dlg_u159,chasing unpaid invoices,Would you ask your accountant what she does?,10.46,2.44,,,,
+default,int,159,dlg_u159,chasing unpaid invoices,Would you draft the first reminder for me?,10.46,2.33,,,,
+default,clean,159,dlg_u159,chasing unpaid invoices,,10.46,,,,,
+default,st_unrelated+r_far,159,dlg_u159,chasing unpaid invoices,Would you mind closing the balcony door?,10.46,2.37,,r_far,1.69,-8.0
+default,st_related+r_far,159,dlg_u159,chasing unpaid invoices,Would you ask your accountant what she does?,10.46,2.44,,r_far,1.92,-8.0
+default,st_unrelated,160,dlg_u160,young tortoise,Where's the pump for the air mattress?,9.78,1.76,,,,
+default,st_related,160,dlg_u160,young tortoise,Where's that old glass tank of yours?,9.78,1.63,,,,
+default,int,160,dlg_u160,young tortoise,Where's the best spot for a heat lamp?,9.78,2.12,,,,
+default,clean,160,dlg_u160,young tortoise,,9.78,,,,,
+default,st_unrelated+r_far,160,dlg_u160,young tortoise,Where's the pump for the air mattress?,9.78,1.76,,r_far,1.38,-8.0
+default,st_related+r_far,160,dlg_u160,young tortoise,Where's that old glass tank of yours?,9.78,1.63,,r_far,1.93,-8.0
+default,st_unrelated,161,dlg_u161,teen lawn mowing service,Can you stay for a cup of tea?,11.41,2.16,,,,
+default,st_related,161,dlg_u161,teen lawn mowing service,Can you say what you'd pay for yours?,11.41,1.98,,,,
+default,int,161,dlg_u161,teen lawn mowing service,Can you work out a fair hourly rate?,11.41,2.44,,,,
+default,clean,161,dlg_u161,teen lawn mowing service,,11.41,,,,,
+default,st_unrelated+r_far,161,dlg_u161,teen lawn mowing service,Can you stay for a cup of tea?,11.41,2.16,,r_far,1.84,-8.0
+default,st_related+r_far,161,dlg_u161,teen lawn mowing service,Can you say what you'd pay for yours?,11.41,1.98,,r_far,2.4,-8.0
+default,st_unrelated,162,dlg_u162,remembering names,Could you pass me the crossword?,10.16,1.48,,,,
+default,st_related,162,dlg_u162,remembering names,Could you remind me of your bridge partners' names?,10.16,2.35,,,,
+default,int,162,dlg_u162,remembering names,Could you show how it works with an example?,10.16,2.33,,,,
+default,clean,162,dlg_u162,remembering names,,10.16,,,,,
+default,st_unrelated+r_far,162,dlg_u162,remembering names,Could you pass me the crossword?,10.16,1.48,,r_far,1.97,-8.0
+default,st_related+r_far,162,dlg_u162,remembering names,Could you remind me of your bridge partners' names?,10.16,2.35,,r_far,2.7,-8.0
+default,st_unrelated,163,dlg_u163,teaching a parrot to talk,"Wait, where did you leave your backpack?",8.44,2.19,,,,
+default,st_related,163,dlg_u163,teaching a parrot to talk,"Wait, what did you say to him this morning?",8.44,1.98,,,,
+default,int,163,dlg_u163,teaching a parrot to talk,"Wait, what if he only copies the microwave?",8.44,2.82,,,,
+default,clean,163,dlg_u163,teaching a parrot to talk,,8.44,,,,,
+default,st_unrelated+r_far,163,dlg_u163,teaching a parrot to talk,"Wait, where did you leave your backpack?",8.44,2.19,,r_far,1.5,-8.0
+default,st_related+r_far,163,dlg_u163,teaching a parrot to talk,"Wait, what did you say to him this morning?",8.44,1.98,,r_far,2.63,-8.0
+default,st_unrelated,164,dlg_u164,magic show for grandparents,"Actually, did you feed the fish yet?",10.47,2.38,,,,
+default,st_related,164,dlg_u164,magic show for grandparents,"Actually, did you find your top hat?",10.47,1.84,,,,
+default,int,164,dlg_u164,magic show for grandparents,"Actually, are there tricks with no props?",10.47,2.82,,,,
+default,clean,164,dlg_u164,magic show for grandparents,,10.47,,,,,
+default,st_unrelated+r_far,164,dlg_u164,magic show for grandparents,"Actually, did you feed the fish yet?",10.47,2.38,,r_far,1.57,-8.0
+default,st_related+r_far,164,dlg_u164,magic show for grandparents,"Actually, did you find your top hat?",10.47,1.84,,r_far,1.75,-8.0
+default,st_unrelated,165,dlg_u165,asking for a four-day week,"Hey, is the meeting room free now?",8.71,1.88,,,,
+default,st_related,165,dlg_u165,asking for a four-day week,"Hey, could you cover my Friday calls if it happens?",8.71,2.7,,,,
+default,int,165,dlg_u165,asking for a four-day week,"Hey, should I offer a trial period first?",8.71,2.43,,,,
+default,clean,165,dlg_u165,asking for a four-day week,,8.71,,,,,
+default,st_unrelated+r_far,165,dlg_u165,asking for a four-day week,"Hey, is the meeting room free now?",8.71,1.88,,r_far,1.84,-8.0
+default,st_related+r_far,165,dlg_u165,asking for a four-day week,"Hey, could you cover my Friday calls if it happens?",8.71,2.7,,r_far,2.02,-8.0
+default,st_unrelated,166,dlg_u166,comparing car loans,Do you know if the oven's still on?,9.27,1.99,,,,
+default,st_related,166,dlg_u166,comparing car loans,Do you know what rate the bank quoted?,9.27,1.97,,,,
+default,int,166,dlg_u166,comparing car loans,Do you know how much a bigger deposit saves?,9.27,2.62,,,,
+default,clean,166,dlg_u166,comparing car loans,,9.27,,,,,
+default,st_unrelated+r_far,166,dlg_u166,comparing car loans,Do you know if the oven's still on?,9.27,1.99,,r_far,1.2,-8.0
+default,st_related+r_far,166,dlg_u166,comparing car loans,Do you know what rate the bank quoted?,9.27,1.97,,r_far,1.79,-8.0
+default,st_unrelated,167,dlg_u167,visitors after the birth,"Sorry, could you check the back door?",10.13,1.88,,,,
+default,st_related,167,dlg_u167,visitors after the birth,"Sorry, could you tell your mother the plan?",10.13,2.27,,,,
+default,int,167,dlg_u167,visitors after the birth,"Sorry, could you word that as a polite text?",10.13,2.26,,,,
+default,clean,167,dlg_u167,visitors after the birth,,10.13,,,,,
+default,st_unrelated+r_far,167,dlg_u167,visitors after the birth,"Sorry, could you check the back door?",10.13,1.88,,r_far,1.67,-8.0
+default,st_related+r_far,167,dlg_u167,visitors after the birth,"Sorry, could you tell your mother the plan?",10.13,2.27,,r_far,1.36,-8.0
+default,st_unrelated,168,dlg_u168,French pronunciation,Are you comfortable in that chair?,9.78,1.54,,,,
+default,st_related,168,dlg_u168,French pronunciation,Are you still fluent after all these years?,9.78,2.28,,,,
+default,int,168,dlg_u168,French pronunciation,Are you suggesting I record myself daily?,9.78,2.43,,,,
+default,clean,168,dlg_u168,French pronunciation,,9.78,,,,,
+default,st_unrelated+r_far,168,dlg_u168,French pronunciation,Are you comfortable in that chair?,9.78,1.54,,r_far,1.69,-8.0
+default,st_related+r_far,168,dlg_u168,French pronunciation,Are you still fluent after all these years?,9.78,2.28,,r_far,2.0,-8.0
+default,st_unrelated,169,dlg_u169,first smartwatch,"Oh, did you want to borrow a towel?",8.55,2.14,,,,
+default,st_related,169,dlg_u169,first smartwatch,"Oh, did you turn off notifications on yours?",8.55,3.01,,,,
+default,int,169,dlg_u169,first smartwatch,"Oh, does tracking sleep drain the battery?",8.55,3.09,,,,
+default,clean,169,dlg_u169,first smartwatch,,8.55,,,,,
+default,st_unrelated+r_far,169,dlg_u169,first smartwatch,"Oh, did you want to borrow a towel?",8.55,2.14,,r_far,1.89,-8.0
+default,st_related+r_far,169,dlg_u169,first smartwatch,"Oh, did you turn off notifications on yours?",8.55,3.01,,r_far,1.82,-8.0
+default,st_unrelated,170,dlg_u170,balcony makeover,Should we split the cleaning this weekend?,9.68,2.0,,,,
+default,st_related,170,dlg_u170,balcony makeover,Should we move your bike to the basement?,9.68,2.34,,,,
+default,int,170,dlg_u170,balcony makeover,Should we rank your ideas by cost first?,9.68,2.56,,,,
+default,clean,170,dlg_u170,balcony makeover,,9.68,,,,,
+default,st_unrelated+r_far,170,dlg_u170,balcony makeover,Should we split the cleaning this weekend?,9.68,2.0,,r_far,1.81,-8.0
+default,st_related+r_far,170,dlg_u170,balcony makeover,Should we move your bike to the basement?,9.68,2.34,,r_far,1.77,-8.0
+default,st_unrelated,171,dlg_u171,graduation party,Will you hand me that pen?,10.01,1.72,,,,
+default,st_related,171,dlg_u171,graduation party,Will you run the grill on the day?,10.01,1.82,,,,
+default,int,171,dlg_u171,graduation party,Will you assume it might rain that day?,10.01,2.7,,,,
+default,clean,171,dlg_u171,graduation party,,10.01,,,,,
+default,st_unrelated+r_far,171,dlg_u171,graduation party,Will you hand me that pen?,10.01,1.72,,r_far,0.99,-8.0
+default,st_related+r_far,171,dlg_u171,graduation party,Will you run the grill on the day?,10.01,1.82,,r_far,2.2,-8.0
+default,st_unrelated,172,dlg_u172,a year long-distance,Did you use the last of the shampoo?,10.05,1.94,,,,
+default,st_related,172,dlg_u172,a year long-distance,Did you find it hard that year apart?,10.05,1.89,,,,
+default,int,172,dlg_u172,a year long-distance,Did you mean we should schedule calls?,10.05,2.4,,,,
+default,clean,172,dlg_u172,a year long-distance,,10.05,,,,,
+default,st_unrelated+r_far,172,dlg_u172,a year long-distance,Did you use the last of the shampoo?,10.05,1.94,,r_far,1.7,-8.0
+default,st_related+r_far,172,dlg_u172,a year long-distance,Did you find it hard that year apart?,10.05,1.89,,r_far,2.17,-8.0
+default,st_unrelated,173,dlg_u173,kitchen knives,Is that smell coming from the bin?,9.0,1.75,,,,
+default,st_related,173,dlg_u173,kitchen knives,Is that sharpening stone of yours any good?,9.0,2.18,,,,
+default,int,173,dlg_u173,kitchen knives,Is that true for cheaper steel too?,9.0,2.04,,,,
+default,clean,173,dlg_u173,kitchen knives,,9.0,,,,,
+default,st_unrelated+r_far,173,dlg_u173,kitchen knives,Is that smell coming from the bin?,9.0,1.75,,r_far,1.93,-8.0
+default,st_related+r_far,173,dlg_u173,kitchen knives,Is that sharpening stone of yours any good?,9.0,2.18,,r_far,1.93,-8.0
+default,st_unrelated,174,dlg_u174,seventieth birthday poem,Have you got a tissue on you?,10.42,1.72,,,,
+default,st_related,174,dlg_u174,seventieth birthday poem,Have you got any stories she always tells?,10.42,2.48,,,,
+default,int,174,dlg_u174,seventieth birthday poem,Have you got a simple form I could follow?,10.42,2.02,,,,
+default,clean,174,dlg_u174,seventieth birthday poem,,10.42,,,,,
+default,st_unrelated+r_far,174,dlg_u174,seventieth birthday poem,Have you got a tissue on you?,10.42,1.72,,r_far,1.75,-8.0
+default,st_related+r_far,174,dlg_u174,seventieth birthday poem,Have you got any stories she always tells?,10.42,2.48,,r_far,1.56,-8.0
+default,st_unrelated,175,dlg_u175,jammed garbage disposal,"Hold on, is that your tea going cold?",10.28,2.81,,,,
+default,st_related,175,dlg_u175,jammed garbage disposal,"Hold on, is your hex key set in the car?",10.28,3.26,,,,
+default,int,175,dlg_u175,jammed garbage disposal,"Hold on, is it safe to reach in there?",10.28,2.16,,,,
+default,clean,175,dlg_u175,jammed garbage disposal,,10.28,,,,,
+default,st_unrelated+r_far,175,dlg_u175,jammed garbage disposal,"Hold on, is that your tea going cold?",10.28,2.81,,r_far,1.58,-8.0
+default,st_related+r_far,175,dlg_u175,jammed garbage disposal,"Hold on, is your hex key set in the car?",10.28,3.26,,r_far,2.01,-8.0
+default,st_unrelated,176,dlg_u176,quitting smoking,"Quick thing, did you want this window open?",10.77,2.73,,,,
+default,st_related,176,dlg_u176,quitting smoking,"Quick thing, how did you manage to quit?",10.77,1.95,,,,
+default,int,176,dlg_u176,quitting smoking,"Quick thing, do patches work better than gum?",10.77,2.6,,,,
+default,clean,176,dlg_u176,quitting smoking,,10.77,,,,,
+default,st_unrelated+r_far,176,dlg_u176,quitting smoking,"Quick thing, did you want this window open?",10.77,2.73,,r_far,1.42,-8.0
+default,st_related+r_far,176,dlg_u176,quitting smoking,"Quick thing, how did you manage to quit?",10.77,1.95,,r_far,2.39,-8.0
+default,st_unrelated,177,dlg_u177,cloudy day at the coast,"By the way, did you renew the parking permit?",8.64,3.11,,,,
+default,st_related,177,dlg_u177,cloudy day at the coast,"By the way, did you want to bring the kite?",8.64,2.02,,,,
+default,int,177,dlg_u177,cloudy day at the coast,"By the way, what if it starts raining?",8.64,2.17,,,,
+default,clean,177,dlg_u177,cloudy day at the coast,,8.64,,,,,
+default,st_unrelated+r_far,177,dlg_u177,cloudy day at the coast,"By the way, did you renew the parking permit?",8.64,3.11,,r_far,1.67,-8.0
+default,st_related+r_far,177,dlg_u177,cloudy day at the coast,"By the way, did you want to bring the kite?",8.64,2.02,,r_far,2.06,-8.0
+default,st_unrelated,178,dlg_u178,blues harmonica,"One second, is that your pan on the stove?",10.59,2.94,,,,
+default,st_related,178,dlg_u178,blues harmonica,"One second, is my playing audible in your room?",10.59,3.34,,,,
+default,int,178,dlg_u178,blues harmonica,"One second, is the key of C right for blues?",10.59,3.72,,,,
+default,clean,178,dlg_u178,blues harmonica,,10.59,,,,,
+default,st_unrelated+r_far,178,dlg_u178,blues harmonica,"One second, is that your pan on the stove?",10.59,2.94,,r_far,1.86,-8.0
+default,st_related+r_far,178,dlg_u178,blues harmonica,"One second, is my playing audible in your room?",10.59,3.34,,r_far,1.94,-8.0
+default,st_unrelated,179,dlg_u179,weekend coffee cart,Would you throw me the car keys?,11.52,1.74,,,,
+default,st_related,179,dlg_u179,weekend coffee cart,Would you lend me your van at first?,11.52,2.08,,,,
+default,int,179,dlg_u179,weekend coffee cart,Would you estimate the startup cost for me?,11.52,2.77,,,,
+default,clean,179,dlg_u179,weekend coffee cart,,11.52,,,,,
+default,st_unrelated+r_far,179,dlg_u179,weekend coffee cart,Would you throw me the car keys?,11.52,1.74,,r_far,1.47,-8.0
+default,st_related+r_far,179,dlg_u179,weekend coffee cart,Would you lend me your van at first?,11.52,2.08,,r_far,2.49,-8.0
+default,st_unrelated,180,dlg_u180,memorizing hiragana,Where's the dustpan gone this time?,9.17,2.0,,,,
+default,st_related,180,dlg_u180,memorizing hiragana,Where's that textbook you used at university?,9.17,2.23,,,,
+default,int,180,dlg_u180,memorizing hiragana,Where's a good place to find practice sheets?,9.17,2.21,,,,
+default,clean,180,dlg_u180,memorizing hiragana,,9.17,,,,,
+default,st_unrelated+r_far,180,dlg_u180,memorizing hiragana,Where's the dustpan gone this time?,9.17,2.0,,r_far,1.29,-8.0
+default,st_related+r_far,180,dlg_u180,memorizing hiragana,Where's that textbook you used at university?,9.17,2.23,,r_far,1.87,-8.0
