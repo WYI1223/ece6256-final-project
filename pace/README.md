@@ -1422,9 +1422,6 @@ same (−10 to −13) for all three and the whole difference in lp_neg (−14 to
 (including the failed reference pass), total for the day about 12.5 h.
 
 
-
-**Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
-
 **DPO, second round: a second seed and a no-answer pair class (design section 28; the owner's "可以，继续吧", 11/23 evening).**
 Two questions were left by section 27: whether the DPO result repeats from another start, and whether the unanswered clean
 questions (16 / 60 after DPO, 9 for the control, 12 for the start) can be trained away. Both starting adapters were restored
@@ -1520,6 +1517,78 @@ dpo2; the tag sampled at the tag frame is "me" in 58% (start) / 83% (dpo2) of th
 of the side-talk ones, the rest PAD (no tag at all, often followed by speech), reversed tags 2% / 0%. The 30.2 reward rules give
 groups with unequal reward 39 / 41 / 9% for the start and 18 / 20 / 1% for dpo2; the readings are the coordinator's (design 30.2).
 The rollout dirs (`runs/rollout_v0_<tag>/`, about 0.4 GB each with the 5 s audio of every rollout) stay on ICE for the pairing step.
+
+**Attribution control, the preference term on the no-answer pairs only (design 29.7 (c); jobs 7291329 training 59 min, 7291330 six
+arms 60 min, 7291331 40 pairs 12 min, 7291332 probe 4 min; 2026-11-24 14:39–16:45).** `lora_dlg_dpo2n_nall_s0` is dpo2 with the
+same four sources, sampling and seed, but the preference term switched off on the interruption and side-talk pairs: the paired
+loader got a per-row weight (`dpo_w`, patch `patches/moshi_finetune_dpo.py` edit 7; metrics masked to the weighted rows, a batch
+of only unweighted rows skips the term), the int / st rows carry `dpo_w 0` with two placeholder rejected entries each so that
+`random.choice` consumes the random stream exactly as in dpo2, and the reference table may lack the placeholder pairs (edit 8,
+`_dpo_ref.get`). Training: text_loss_win 0.28, tag_p_correct 0.97, dpo_margin 71 on the 457 weighted no-answer pairs. Six arms:
+51 / 60 valid in every arm, interruption answered 92%, 0 / 60 unanswered clean questions (the start had 12); 40 pairs: speaks in
+82 / 80% (proxy readings `ambiguity_v0/readings_dpo2n_nall_s0_proxy.md`). Probe (`dpo_v1/logprob_probe_dpo2n_nall_s0.json`):
+no-answer pairs +82.7 (100% positive) as in dpo2, but side-talk +30.0, int (a) +6.5, int (b) +3.0, i.e. where the sft2 / sft3
+controls sit (+30.5 / +6.7 / +2.6). Judged (coordinator, design 29.7): separation +59.0, dpo2 − dpo2n +23.3 [+10.8, +35.8] on
+all 60 scripts; so the no-answer pairs alone repair the silence and the interruption / side-talk pairs carry the separation
+gain. Files: `dpo_v1/metrics_lora_dlg_dpo2n_nall_s0.jsonl`, `listen_v1/full/dpo2n_nall_s0/`, `ambiguity_v0/dpo2n_nall_s0/`,
+packs `moshi_dlg_v1_dpo2n_nall_s0_json.tar`, `moshi_ambig_v0_dpo2n_nall_s0_json.tar` (`ice/MD5SUMS`).
+
+**Context-swapped pairs for the 40 ambiguity pairs (design section 31; jobs 7289932 reference pass 1, 7291166 reference pass 2,
+7291242 training 63 min, 7291243 six arms 63 min, 7291244 40 pairs 15 min, 7291245 no-reply arm 9 min, 7291246 probe 7 min;
+2026-11-24 13:25–16:45).** `../synth/scripts/build_ctx_pairs.py` turns the 206 context triples of `data/synth/train_ctx_v1`
+(甲 ctx_me, 乙 ctx_other, 丙 ctx_other_noreply, same recording up to the event) into preference pairs for the paired trainer:
+the rejected sample is the preferred one up to its resume frame (tag + 2), then the other context's Moshi channel from that
+sample's own resume frame (甲 gets tag "other" + 乙's quiet, 乙 and 丙 get tag "me" + 甲's response); user channel and length
+unchanged; 206 + 412 pairs, 150 probe rows (lists `train_dpo_ctx_me.jsonl`, `train_dpo_ctx_other.jsonl`, `dpo_probe_ctx.jsonl`;
+summary `results/dialogue/ctx_v1/dpo3_pairs_summary.json`). The first reference pass dropped the 206 no-reply pairs (relative
+paths in the list, the sbatch filter running from `logs/`), hence the second pass; tables `dpo_v1/dpo_ref_ctx_s0.json`,
+`dpo_ref_ctx_noreply_s0.json`, summary `ref_ctx_s0_summary.md`. `lora_dlg_dpo3_nall_s0` = dpo2's recipe with the two context
+sources added (int : st : noans : ctx_me : ctx_other 2 : 2 : 2 : 1 : 1, 1000 steps from the nall s0 adapter): text_loss_win 0.30,
+tag_p_correct 0.92, dpo_acc 0.96, margin 53. Six arms: 58 / 60 valid in every arm, interruption answered 100%, 0 / 60 unanswered;
+40 pairs: 甲 speaks 42%, 乙 12% (proxy; the adapter has become quiet on both lines), no-reply arm 丙 42%. Probe: no-answer +77.4,
+side-talk +83.6, int (a) +55.4, (b) +39.6, context pairs +83.4 (97% positive): the training pairs are learned. Judged
+(coordinator, design 31): separation +81.4 [+73.3, +88.6], dpo3 − dpo2 +4.2 [−4.2, +12.5]; 40 pairs 甲 38 / 丙 34 / 乙 16, 甲 − 乙
++21.2 [+5.0, +37.5], below the +19 lower bound set beforehand, and line 2 answered in 32% (dpo2 76%): recorded as "the two-stage
+recipe does not bring the context in"; no control run. Files: `dpo_v1/metrics_lora_dlg_dpo3_nall_s0.jsonl`,
+`logprob_probe_dpo3_nall_s0.json`, `listen_v1/full/dpo3_nall_s0/`, `ambiguity_v0/dpo3_nall_s0/`, `dpo3_nall_s0_noreply/`, packs
+`moshi_dlg_v1_dpo3_nall_s0_json.tar`, `moshi_ambig_v0_dpo3_nall_s0_json.tar`, `moshi_ambig_v0_noreply_dpo3_nall_s0_json.tar`.
+
+**Capability training: the model records its own "nobody answered" line (design section 32; the owner's counterfactual-training
+clarification, 11/24; smokes 7290714, 7291127, 7291197, 7291313, 7291415; generation 7291590 73 min; reference pass 7293158
+6 min; training 7294087 64 min; six arms 7294088 56 min; 40 pairs 7294089 12 min; probe 7294090 5 min; 2026-11-24 14:52–18:50).**
+`scripts/decline_generate.py` (`slurm/decline_generate.sbatch`) takes a no-reply side-talk sample from the listen sets, forces
+Moshi (nall s0 weights) up to the tag frame, then the tag "other" and 25 floor frames (the sample's own floor as Mimi codes, about
+2 s of waiting), one floor frame after the EPAD, and then forces the text stream to one of the coordinator's 913 sentences
+(`../synth/events/decline_v1.jsonl`; contractions written out, 3 frames per text piece) while the audio stream runs free, with the
+floor forced again after 2 free tail frames; K = 5 recordings per sentence from one snapshot. Whisper small.en decides (base.en
+kept as a second transcript): word error rate at most 0.2, the negation kept, the first word equal, the forced-floor tail within
+6 dB of the floor. 301 sentences × 5: 228 pass (rejections: first word 51, WER 8, both 11, negation lost 2, tail 1; WER median
+0.08, p90 0.18, first word within 0.3 s of the first forced piece). The smokes fixed, in order: the model talking on through the
+tail (floor forced after the free tail), a lost negation ("negation lost" rule and contractions written out), a tail rule that
+judged Whisper's word end and failed everything (now the forced-floor part against the sample's floor), audio one frame early
+(one floor frame after the EPAD), and a 6 / 10 pass rate against a threshold of 7 (the coordinator took K = 5 to the full set
+instead). `../synth/scripts/build_decline_targets.py` writes the targets (`data/synth/train_dlg_decline_v1/`, 228; 91 from v1,
+137 from v2 listen; 115 related / 113 unrelated): the sample to the tag, 25 floor frames, the recording cut at the speech end
++ 0.3 s, the original answer shifted behind it; the written words at the ASR times, 35 recordings with a differing word count
+aligned monotonically (difflib) with 14 words interpolated; the rejected partner is the original listen target (wait and answer
+at once; option (a)); `listen.resume_s` at the EPAD before the first sentence word. Reference pass: lp_pos − lp_neg +1.8 on the
+start (`dpo_v1/dpo_ref_decline_s0.json`, `ref_decline_s0_summary.md`): the start barely prefers waiting. `lora_dlg_cap_nall_s0` =
+SFT + DPO on int : st (reply cells) : decline : noans 1 : 1 : 1 : 1, 1000 steps from the nall s0 adapter (the decline source
+cycles 5 epochs): text_loss_win 0.36, tag_p_correct 0.98, dpo_acc 1.00, margin 56. Six arms: 51 / 60 valid in every arm,
+interruption answered 95%, 0 / 60 unanswered clean questions, the clean pass answered 90%; 40 pairs: speaks on 甲 100%, 乙 75%
+(proxy +25 [+12, +40]), tag P(me) at the event's end 0.44 [0.30, 0.57]. Probe: no-answer +76.4, side-talk +84.2, int (a) +54.6,
+(b) +41.9, and the 75 decline pairs +32.0 (100% positive; the start +1.8). Judged readings are the coordinator's (design 32).
+Files: `cap_v1/{decline_gen_v1.jsonl, .summary.json, decline_targets_summary.json, smoke10_gen.jsonl}`,
+`dpo_v1/metrics_lora_dlg_cap_nall_s0.jsonl`, `logprob_probe_cap_nall_s0.json`, `listen_v1/full/cap_nall_s0/`,
+`ambiguity_v0/cap_nall_s0/`, packs `moshi_dlg_v1_cap_nall_s0_json.tar`, `moshi_ambig_v0_cap_nall_s0_json.tar`.
+
+**A wasted evaluation, and what it shows (jobs 7294752 65 min, 7294753 13 min, 7294754 6 min; 2026-11-24 17:31–18:50).** A start
+of the policy-gradient driver under the tag `pg_v1` submitted its final evaluation with the starting adapter (nall s0) instead of
+a trained one. The six-arm run is byte for byte the run already on file for that adapter (`clips_default.csv` md5 equal to
+`listen_v1/full/listen_tag_nall_s0/`): the six-arm evaluation is deterministic given the adapter, so one run per adapter is
+exact and a second run of the evaluation would add nothing. The three run dirs (1.55 GB) are deletion candidates; nothing kept.
+
+**Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
 `train_dlg_v1` (original targets) whose (pair, arm, reply cell) keys are exactly the listen set's (checked), and `lora_dlg_orig169`

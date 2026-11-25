@@ -4,8 +4,9 @@
  "list": "/home/hice1/wsun377/scratch/ece6256/configs/v2_nall_st.jsonl",
  "stats": {
   "recordings": 301,
-  "targets": 193,
-  "skipped: transcript word count differs": 35,
+  "words interpolated": 14,
+  "targets": 228,
+  "transcript word count differs: words aligned, gaps interpolated": 35,
   "skipped: rejected: first word": 51,
   "skipped: rejected: wer, first word": 11,
   "skipped: rejected: wer": 8,
@@ -24,18 +25,18 @@
   "median_nonzero": 0
  },
  "kinds": {
-  "st_related": 98,
-  "st_unrelated": 95
+  "st_related": 115,
+  "st_unrelated": 113
  },
  "sets": {
-  "train_dlg_v1_listen": 78,
-  "train_dlg_v2_listen": 115
+  "train_dlg_v1_listen": 91,
+  "train_dlg_v2_listen": 137
  },
  "neg_original": 1,
  "join": {
-  "n": 193,
-  "tail_above_floor_10db": 186,
-  "tail_max_db_minus_floor_median": 39.0,
+  "n": 228,
+  "tail_above_floor_10db": 218,
+  "tail_max_db_minus_floor_median": 39.4,
   "answer_head_db_median": -26.7,
   "note": "tail = the recording's frames after the last ASR word (should be near the floor: the sentence ended before the answer resumes); answer_head = the first 3 frames of the resumed answer"
  }
