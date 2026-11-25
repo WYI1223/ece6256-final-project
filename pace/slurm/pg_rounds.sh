@@ -50,7 +50,7 @@ open(sys.argv[5], 'w').write(''.join(json.dumps(x) + '\n' for x in sel))" $L $N 
   if [ "$PAR" = 1 ]; then
     PIDS=""; JIDS=""
     for c in int st noans; do
-      ( J=$(LORA=$ADAPTER TAG=${TAG}_r${r}_$c CLASSES=$c LISTS_DIR=$RD/lists LIMIT=0 K=$K OUT=$RD/rollouts SCORE=0 SEED=$((SEED + 1000 * r))           sbatch --parsable --wait -p coe-gpu -w $NODE -t 01:00:00 $W/pace/slurm/rollout_sample.sbatch); echo "$J" > $RD/sample_$c.job; echo "$(date +%F) $J pg_rounds $TAG round $r: sampling $c, $N x K=$K with $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt ) &
+      ( J=$(LORA=$ADAPTER TAG=${TAG}_r${r}_$c CLASSES=$c LISTS_DIR=$RD/lists LIMIT=0 K=$K OUT=$RD/rollouts SCORE=0 SEED=$((SEED + 1000 * r))           sbatch --parsable --wait -p coe-gpu -w $NODE -t 01:00:00 $W/pace/slurm/rollout_sample.sbatch); echo "$J" > $RD/sample_$c.job; echo "$(date +%F) $J pg_rounds $TAG round $r: sampling $c, $N x K=$K with $(basename $(dirname $(dirname $(dirname $ADAPTER))))" >> gate_jobs.txt ) &
       PIDS="$PIDS $!"
     done
     wait $PIDS
@@ -58,7 +58,7 @@ open(sys.argv[5], 'w').write(''.join(json.dumps(x) + '\n' for x in sel))" $L $N 
     python -I $W/pace/scripts/rollout_score.py --roots $RD/rollouts/int $RD/rollouts/st $RD/rollouts/noans --out $RD/rollouts/scores.csv --summary $RD/rollouts/summary.md --window 25 > $RD/score.log 2>&1 || { log "scoring failed"; exit 2; }
   else
     JS=$(LORA=$ADAPTER TAG=${TAG}_r$r CLASSES="int st noans" LISTS_DIR=$RD/lists LIMIT=0 K=$K OUT=$RD/rollouts SCORE=1 SEED=$((SEED + 1000 * r))       sbatch --parsable --wait -p coe-gpu -w $NODE -t 01:30:00 $W/pace/slurm/rollout_sample.sbatch) || { log "sampling job failed ($JS)"; exit 2; }
-    echo "$(date +%F) $JS pg_rounds $TAG round $r: sampling $N x K=$K per class with $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt
+    echo "$(date +%F) $JS pg_rounds $TAG round $r: sampling $N x K=$K per class with $(basename $(dirname $(dirname $(dirname $ADAPTER))))" >> gate_jobs.txt
   fi
   [ -s $RD/rollouts/scores.csv ] || { log "no scores after sampling job $JS; stopping"; exit 2; }
   # round-4 rule (design 30.6): with round 4 scored, compare the int / st shares of rollouts without any word to round 0's
@@ -81,7 +81,7 @@ open(sys.argv[5], 'w').write(''.join(json.dumps(x) + '\n' for x in sel))" $L $N 
   NAME=lora_dlg_${TAG}_r$r
   JT=$(env $COMMON PG=1 PG_W=$PG_W PG_AUDIO_W=$PG_AUDIO_W PG_KL=$PG_KL SEED=0 NAME=$NAME INIT_LORA=$ADAPTER/lora.safetensors TRAIN=$TRAIN STEPS=$STEPS_NOW CKPT_FREQ=$STEPS_NOW LR=$LR \
     sbatch --parsable --wait -p coe-gpu -w $NODE -c 8 -t 00:45:00 $W/pace/slurm/lora_dialogue.sbatch) || { log "training job failed ($JT)"; exit 4; }
-  echo "$(date +%F) $JT pg_rounds $TAG round $r: $STEPS_NOW PG steps on $USED weighted samples + anchor from $(basename $(dirname $(dirname $ADAPTER)))" >> gate_jobs.txt
+  echo "$(date +%F) $JT pg_rounds $TAG round $r: $STEPS_NOW PG steps on $USED weighted samples + anchor from $(basename $(dirname $(dirname $(dirname $ADAPTER))))" >> gate_jobs.txt
   NEW=$(ls -d $W/runs/${NAME}_s0_$JT/checkpoints/checkpoint_*/consolidated 2>/dev/null | tail -1)
   [ -f "$NEW/lora.safetensors" ] || { log "no adapter written by $JT; stopping"; exit 4; }
   python3 - $W/runs/${NAME}_s0_$JT/metrics.train.jsonl <<'PY'
@@ -91,7 +91,7 @@ for k in ("loss", "pg_loss", "pg_text_lp", "pg_audio_lp", "pg_kl", "pg_adv_abs",
     v = [r[k] for r in rows if k in r and r[k] == r[k]]
     if v: print(f"   {k}: first {v[0]:.4f} last {v[-1]:.4f} mean {statistics.mean(v):.4f}")
 PY
-  python -I $W/pace/scripts/pg_round_summary.py --round $r --adapter $(basename $(dirname $(dirname $NEW))) --scores $RD/rollouts/scores.csv --samples $RD/samples --metrics $W/runs/${NAME}_s0_$JT/metrics.train.jsonl --out $R0/rounds.csv | cut -c1-600
+  python -I $W/pace/scripts/pg_round_summary.py --round $r --adapter $(basename $(dirname $(dirname $(dirname $NEW)))) --scores $RD/rollouts/scores.csv --samples $RD/samples --metrics $W/runs/${NAME}_s0_$JT/metrics.train.jsonl --out $R0/rounds.csv | cut -c1-600
   if [ "$KEEP_WAV" = 0 ]; then rm -f $RD/samples/data_stereo/*.wav; log "round $r: its weighted-sample wavs removed (json, scores, rollouts kept)"; fi
   ADAPTER=$NEW
   log "round $r done: adapter $ADAPTER"
