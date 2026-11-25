@@ -1609,6 +1609,56 @@ not to fall silent like its worst rollouts, not to tell the classes apart; judge
 Files: `dpo_v1/metrics_lora_dlg_roll_nall_s0.jsonl`, `logprob_probe_roll_nall_s0.json`, `listen_v1/full/roll_nall_s0/`,
 `ambiguity_v0/roll_nall_s0/`, packs `moshi_dlg_v1_roll_nall_s0_json.tar`, `moshi_ambig_v0_roll_nall_s0_json.tar`.
 
+**Policy gradient on the rollouts (design 30.3 / 30.6; the owner's "GRPO那条线其实就是想看一下非DPO这条线的其他RL能不能有更好的效果"; smokes
+7293003, 7294094; driver `slurm/pg_rounds.sh` on the login node 2026-11-24 17:19–23:35, eight rounds; evaluation 7303852 59 min,
+7303853 13 min, 7303854 6 min).** `patches/moshi_finetune_pg.py` adds a policy-gradient term to the trainer: a sample's json "pg"
+block carries the sampled text tokens, the cut frame and a group-relative advantage; the sampled tokens overwrite the text stream on
+[cut, cut + n), those frames get no SFT weight, and the loss adds pg_w · (−Σ advantage · log p(text) / n_tok + pg_audio_w · the same on
+the audio codes) + pg_kl · k3(reference − log p) (the reference log-probs from the sampler's own LogitKeeper); masked positions are
+zeroed before the sum (the first smoke lost its loss to nan × 0). `scripts/rollout_pg_samples.py` turns a round's scored rollouts
+into weighted samples (advantage = (reward − group mean) / group std, groups with equal reward skipped), `scripts/pg_round_summary.py`
+writes one row per round, and `slurm/pg_rounds.sh` drives: per round, sample 64 prefixes × K = 4 per class with the current adapter
+(three class jobs in parallel, about 14 min), score, build the weighted samples, train 40 steps (lr 2e-6, KL 0.05, text weight 1,
+audio weight 0.1, batch 4 × 60 s) from the current adapter with the three scripted sources as the anchor, 3–6 min; a round-4 rule
+(rollouts without any word not below 3/4 of round 0's share on int and st → 80 steps for the rest) and quota gates (stop below 8 GB
+free at the start and at round 4); each round's sample wavs deleted once its adapter exists. Rounds: `runs/pg/r<r>/`, adapters
+`lora_dlg_pg_r<r>_s0_<job>` (7295690, 7296663, 7297143, 7299168, 7300398, 7301744, 7302670, 7303719), learning curve
+`results/dialogue/rollout_v0/pg_pg_rounds.csv` (row r: sampled with the adapter before round r's training, `sampled_with`; the
+training columns are that round's 40 steps; the driver's adapter column had printed "checkpoints" — a dirname short — fixed in the
+table and in the script afterwards). Learning curve: the share of rollouts without a word fell from 0.22 / 0.20 (int / st, round 0)
+to 0.00 by round 1 and stayed there (so the round-4 rule kept 40 steps); the tag "me" share on interruption rollouts rose 0.66 → 0.85
+(round 4) and fell back to 0.47–0.52 (rounds 6–7), "other" on side-talk 0.64 → 0.81 (round 2) → 0.36–0.38; the no-event class
+saturated at reward 1 from round 2 (no samples); groups with unequal reward (int / st / noans) 21 / 27 / 4 → 40 / 46 / 2 →
+13 / 19 / 0 → 23 / 42 / 1 → 8 / 12 / 0 → 30 / 31 / 1 → 34 / 41 / 0 → 2 / 5 / 0; pg_kl 12.3 in round 0, 0.2–1.4 after, 3.65 in round 7.
+Final adapter (round 7), six arms: 54 / 60 valid in every arm, 0 / 60 unanswered clean questions, the proxy "new stretch" 5% on
+the interruption arm against 7–22% on the side-talk arms (no separation on the proxy, the sign reversed); talking when the other
+person's reply began 39 / 57 and 43 / 57 (as the start). 40 pairs: 甲 100%, 乙 88%, +12 [+3, +25]. Probe (600 + 150 rollout
+pairs): no-answer +3.5 (60% positive), side-talk +24.1, int (a) +3.3, (b) +3.1 — the SFT-control level; its own rollout pairs int
++17.3, st +5.8, noans +6.4. Readings are the coordinator's (design 30.6). Files: `listen_v1/full/pg_nall_s0/`, `ambiguity_v0/
+pg_nall_s0/`, `dpo_v1/logprob_probe_pg_nall_s0.json`, packs `moshi_dlg_v1_pg_nall_s0_json.tar`, `moshi_ambig_v0_pg_nall_s0_json.tar`,
+`ice/pg_pg_rounds.csv`. Cost: about 8 × (14 + 5) min of GPU plus the evaluation, 6.5 h wall with queueing.
+
+**Capability training, second version: the reply cells wait for the other person (design 32.4; jobs 7298452 reference pass 8 min,
+7298995 training 64 min, 7298996 six arms 59 min, 7298997 40 pairs 14 min, 7298998 probe 7 min; 2026-11-24 20:16–22:10).** The
+cap adapter (32.3, judged) said "I cannot" in 52% of the no-reply side-talk clips but fell silent for the whole clip in 65 / 112 of
+the reply clips, because the listen targets of the reply cells resume the answer at event end + 3 frames, before the other person
+has begun, so right after the event the two cells' targets disagreed. `../synth/scripts/build_reply_wait_targets.py` rewrites the
+913 reply-cell targets: Moshi's channel is the listen target's to its resume frame, then the sample's own floor until the other
+person's reply ends (`event.reply_end`) + 0.5 s, then the listen continuation shifted later by that wait and cut at the file's end
+(wait 2.2–4.6 s, median 3.2; 74 samples lose words at the end; `data/synth/train_dlg_reply_wait_v1/`, 3.4 GB; the check with the
+trainer's text stream clean apart from two samples whose first resumed word was already more than a second after the resume). The
+existing rejected partners (tag "me" + the interruption response) stay valid; the reference pass on the start gives lp_pos − lp_neg
++33.6 with every pair positive (`dpo_v1/dpo_ref_reply_wait_s0.json`, `ref_reply_wait_s0_summary.md`): the start already prefers
+waiting over answering an interruption there, so this source teaches through the SFT term. `lora_dlg_cap2_nall_s0` = cap with that
+source swapped (1 : 1 : 1 : 1, 1000 steps from the nall s0 adapter): text_loss_win 0.31, tag_p_correct 0.96, dpo_acc 0.99, margin
+63. Six arms: 58 / 60 valid in every arm, 0 / 60 unanswered, the proxy "new stretch" 18% on the interruption arm against 2–3% on
+the four side-talk arms; in the reply cells it is talking when the other person begins in 0 / 59 and 3 / 59 clips and speaks a
+median 2.0–2.2 s in the 10 s after their reply (the cap adapter: silent for the rest of the clip in 65 / 112). 40 pairs: 甲 98%, 乙
+82%, +15 [+5, +28]. Probe: no-answer +82.5, side-talk +36.8 (89% positive; the preferred side of that class is itself quiet in the
+window now, lp_pos −79), int (a) +77.0, (b) +63.1, the 75 decline pairs +77.5 (cap +32.0). Readings are the coordinator's (design
+32.4). Files: `dpo_v1/metrics_lora_dlg_cap2_nall_s0.jsonl`, `logprob_probe_cap2_nall_s0.json`, `listen_v1/full/cap2_nall_s0/`,
+`ambiguity_v0/cap2_nall_s0/`, packs `moshi_dlg_v1_cap2_nall_s0_json.tar`, `moshi_ambig_v0_cap2_nall_s0_json.tar`.
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
