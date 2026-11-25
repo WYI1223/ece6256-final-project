@@ -1684,6 +1684,25 @@ packs `moshi_dlg_v1_dpo2_n400_s0_json.tar`, `moshi_ambig_v0_dpo2_n400_s0_json.ta
 probe was refused by the per-user submit limit (QOSMaxSubmitJobPerUserLimit; the queue is shared with another project's jobs) and
 resubmitted after training; the design-33 chain cost nothing extra.
 
+**Self-sampled rejected continuations from the other start (design 30.9; sampling 7311322 / 7311323 / 7311324 1 h 42 / 1 h 44 / 1 h 37,
+reference pass 7314425 4 min, training 7314562 54 min, six arms 7314563 60 min, 40 pairs 7314564 14 min, probe 7314565 7 min;
+2026-11-25 05:19–10:16, about 7.4 GPU-h).** Design 30.5's branch 1 repeated from `lora_dlg_listen_tag_nall_s1` (7209476) with
+`submit_30.sh`'s recipe unchanged except the start, the seed (1, as `dpo2_nall_s1`) and the names: the same 457 prefixes per class
+(`configs/roll_v1/dpo_probe_*.jsonl`) × K = 4, 5 s free, seed 4242 (`runs/rollout_v1_nall_s1/`, 1.1 GB; scores and summary in the
+local archive as `rollout_v1_nall_s1_{scores.csv,summary.md}`, class summaries `results/dialogue/rollout_v0/roll_*_s1_summary.json`,
+`summary_v1_nall_s1.md`), the 30.2 reward rules with ties skipped: 162 interruption, 164 side-talk and 49 no-event pairs (s0: 180 /
+190 / 42), the rejected rollout without a word in its free 5 s in 80 / 69 / 92% (s0 81 / 78 / 93%; `data/synth/train_dlg_roll_v1_s1/`,
+lists `configs/roll_v1_s1/`). Reference pass on the s1 start: lp_pos − lp_neg +1.9 / +6.1 / −10.3 (s0 +0.8 / +4.6 / −10.5;
+`dpo_v1/dpo_ref_roll_s1.json`, `ref_roll_s1_summary.md`). `lora_dlg_roll_nall_s1` (mean preference weight per source 0.35 / 0.09 /
+0.11): text_loss_win 0.28, tag_p_correct 0.98, dpo_acc 1.00, margin 99 (s0 147). Six arms: 55 / 60 valid, talking at the event 95%,
+0 / 60 unanswered, the proxy "new stretch relative to the line" 19% on the interruption arm against 5–6% on the four side-talk arms
+(the s0 roll had 7% against 8–10%); talking when the other person's reply began 45 / 57 and 38 / 57, stopping within 1 s in 17 / 45 and
+12 / 38. 40 pairs: 甲 85%, 乙 78%, +7 [−3, +18] (s0 88 / 85, +3). Probe: no-answer +4.8 (48% positive), side-talk +31.0, int (a)
++8.3, (b) +3.7 — the SFT-control level, as s0 (+4.5 / +30.2 / +8.6 / +3.1); its own rollout pairs int +146.8, st +100.3, noans +32.3
+(s0 +146.5 / +114.1 / +33.5). Judged readings are the coordinator's (design 30.9). Files: `dpo_v1/metrics_lora_dlg_roll_nall_s1.jsonl`,
+`logprob_probe_roll_nall_s1.json`, `listen_v1/full/roll_nall_s1/`, `ambiguity_v0/roll_nall_s1/`, packs `moshi_dlg_v1_roll_nall_s1_json.tar`,
+`moshi_ambig_v0_roll_nall_s1_json.tar`. The sampling jobs waited for room in the shared submit queue (~52 jobs per user).
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
