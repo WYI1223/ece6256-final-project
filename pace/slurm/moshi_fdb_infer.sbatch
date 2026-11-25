@@ -10,6 +10,7 @@
 #           LORA (a moshi-finetune <checkpoint>/consolidated dir: lora.safetensors + config.json) to run Moshi with an adapter
 #           DATA (full path; overrides DATASET) for a synth/ FDB-format set, with TASKS set to its arm names, e.g.
 #   DATA=$W/data/synth/fdb_test_v0 TASKS="st_far_voc st_far_plain st_far_neutral st_near_voc st_near_plain ov_far_plain ov_far_voc bkg_other_far bkg_libri_far int_near int_near_voc int_far" OUT=moshi_synth_test_v0 sbatch ...
+#           TAG_IDS (e.g. 1019,850) records the decision-tag probabilities every step (readings only; the adapters that write the tag do so on their own)
 #           KEEP_WAV=0 deletes every wav under raw/ once the metrics are written (the input copies and Moshi's output
 #           audio, 2.2 GB per test-set run); the json files the judge and summarize_runs.py read stay.
 #SBATCH -J wyi-fd-moshi_fdb
@@ -29,6 +30,8 @@ OUT=${OUT:-moshi_fdb}
 DATASET=${DATASET:-v1_5}
 LORA=${LORA:-}
 LORA_ARGS=""
+TAG_ARGS=""
+[ -n "${TAG_IDS:-}" ] && TAG_ARGS="--tag_ids $TAG_IDS"   # decision-tag readings (design section 20): P(me) / P(other) every step, as the six-arm evaluations; no behaviour change
 if [ -n "$LORA" ]; then
   [ -f "$LORA/lora.safetensors" ] && [ -f "$LORA/config.json" ] || { echo "LORA=$LORA has no lora.safetensors + config.json" >&2; exit 1; }
   LORA_ARGS="--lora_weight $LORA/lora.safetensors --config_path $LORA/config.json"
@@ -48,10 +51,10 @@ mkdir -p "$RUN"
 cd "$W/pilot_R/scripts"
 START=$(date +%s)
 if [ "$COND" = raw ] || [ "$COND" = both ]; then
-  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix "" --limit "$LIMIT" $LORA_ARGS
+  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix "" --limit "$LIMIT" $LORA_ARGS $TAG_ARGS
 fi
 if [ "$COND" = clean ] || [ "$COND" = both ]; then
-  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix clean_ --limit "$LIMIT" $LORA_ARGS
+  python -I run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix clean_ --limit "$LIMIT" $LORA_ARGS $TAG_ARGS
 fi
 echo "== inference wall time: $(( $(date +%s) - START )) s"
 
