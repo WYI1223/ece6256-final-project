@@ -409,9 +409,14 @@ async def collect(args, out: Path, clips):
         if not tp.exists():
             return 1, []
         prev = json.loads(tp.read_text(encoding="utf-8"))
-        k = int(prev.get("attempt", 1))
+        n_prev = sum(1 for e in [dst / "timeline_first_attempt.json"] + list(dst.glob("timeline_attempt*.json")) if e.exists())
+        k = max(int(prev.get("attempt", 1)), n_prev + 1)              # earlier timelines archived by older runs carry no attempt number
         hist = list(prev.get("previous_attempts", [])) + [{"attempt": k, "finished": prev.get("finished"), "error": prev.get("error"), "glitch": prev.get("glitch")}]
-        tp.rename(dst / ("timeline_first_attempt.json" if k == 1 else f"timeline_attempt{k}.json"))
+        target = dst / ("timeline_first_attempt.json" if k == 1 else f"timeline_attempt{k}.json")
+        while target.exists():
+            k += 1
+            target = dst / f"timeline_attempt{k}.json"
+        tp.rename(target)
         return k + 1, hist
 
     async def one(c):
