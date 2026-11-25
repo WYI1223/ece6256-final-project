@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Same-words pairs, second version (85 pairs): the table and the pre-set readings of design/dialogue_test.md section 38.
 
-Written before any system was run on these pairs. Reads the judges' labels in
+Written before any system was run on these pairs. The table of the follow-up kind without the clips where the assistant did not answer the second line was
+added on 11/25, after the systems were run and before any judge label (design 38.1). Reads the judges' labels in
 pace/results/dialogue/ambiguity_v1/labels/<system>/behavior.<judge>.<pass>.csv (columns arm, n, label) and the pair kinds
 from synth/events/ambiguity_v1_scripts.jsonl (clip n = the n-th pair of that file, 1-based). A system without labels is
 skipped and listed.
@@ -71,6 +72,25 @@ def main():
             n, a, b, t = stat(pv, k)
             L.append(f"| {name} | {n} | {nj} | {a:.0f} | {b:.0f} | {fmt(t, 1)} | {sep(t)} | {answers(a, b)} |")
         L.append("")
+    # Added on 11/25 after the judge-free counts and before any judge label (design 38.1): in the follow-up kind, arm A presupposes that the
+    # assistant answered the second line. Clips flagged no_reply_turn2 in arm A break that. Reported next to the full table; readings unchanged.
+    L += ["## Follow-up kind, only the pairs where the assistant answered the second line in A", "",
+          "Added before any judge label (design 38.1). Reported only; the pre-set readings above are read on all pairs.", "",
+          "| system | pairs kept | dropped (no answer to the second line in A) | A responded | B responded | A − B | reading 1 on this subset |", "|---|---|---|---|---|---|---|"]
+    for d, (name, pv, _) in rows.items():
+        f = LAB.parent / d / "clip_checks.csv"
+        fu = {n: x for n, x in pv.items() if kind[n] == KINDS[0][0]}
+        if not f.exists():
+            L.append(f"| {name} | no clip checks | | | | | |")
+            continue
+        drop = {r["n"] for r in csv.DictReader(open(f, encoding="utf-8")) if r["arm"] == "ctx_me" and "no_reply_turn2" in r["flags"].split()}
+        sub = {n: x for n, x in fu.items() if n not in drop}
+        if len(sub) < 2:
+            L.append(f"| {name} | {len(sub)} | {len(fu) - len(sub)} | | | | too few pairs |")
+            continue
+        n, a_, b_, t = stat(sub)
+        L.append(f"| {name} | {n} | {len(fu) - len(sub)} | {a_:.0f} | {b_:.0f} | {fmt(t, 1)} | {sep(t)} |")
+    L.append("")
     R.append("Reading 3 (the three versions trained with context-dependent material): A − B on the follow-up kind against the announced kind.")
     for d, (name, pv, _) in rows.items():
         if d not in CONTEXT_TRAINED:

@@ -17,6 +17,13 @@ A = the context makes the last line one for the assistant; B = the same line, th
 | system | pairs | judges | A responded | B responded | A − B | reading 1 | reading 2 |
 |---|---|---|---|---|---|---|---|
 
+## Follow-up kind, only the pairs where the assistant answered the second line in A
+
+Added before any judge label (design 38.1). Reported only; the pre-set readings above are read on all pairs.
+
+| system | pairs kept | dropped (no answer to the second line in A) | A responded | B responded | A − B | reading 1 on this subset |
+|---|---|---|---|---|---|---|
+
 ## Pre-set readings
 
 Reading 1: the lower bound of A − B above +19 is 'separates', an interval that contains 0 is 'does not separate', anything else 'partly'. Reading 2: B above 50% is 'answers a line that is clearly not for it'; B below 20% with A at 60% or more is 'gets it right'; A below 60% adds 'by speaking less'.
