@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import shutil
 import sys
 import time
@@ -390,6 +391,7 @@ async def collect(args, out: Path, clips):
         config["system_instruction"] = args.system_instruction
     (out / "run.json").write_text(json.dumps({"model": args.model, "config": config, "root": str(args.root),
                                               "overrides": {k: getattr(args, k) for k in PROTO_KEYS if getattr(args, k) is not None},
+                                              "parallel": args.parallel, "retry": args.retry, "backoff_s": args.backoff_s,
                                               "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
 
     def finished(c: Path) -> bool:
@@ -397,23 +399,65 @@ async def collect(args, out: Path, clips):
         return tp.exists() and json.loads(tp.read_text(encoding="utf-8")).get("finished") is True
 
     todo = [c for c in clips if args.overwrite or not finished(c)]
-    print(f"{len(clips)} clips, {len(todo)} to run, model {args.model}, parallel {args.parallel}", flush=True)
+    print(f"{len(clips)} clips, {len(todo)} to run, model {args.model}, parallel {args.parallel}, backoff {args.backoff_s} s after a quota error", flush=True)
     sem = asyncio.Semaphore(args.parallel)
+    state = {"last_ok": time.monotonic(), "quota_errors_since_ok": 0, "stop": None, "done": 0}
+
+    def archive_timeline(dst: Path) -> tuple[int, list]:
+        """A clip run again is redone whole: keep the earlier timeline aside and return the new attempt number + the earlier errors."""
+        tp = dst / "timeline.json"
+        if not tp.exists():
+            return 1, []
+        prev = json.loads(tp.read_text(encoding="utf-8"))
+        k = int(prev.get("attempt", 1))
+        hist = list(prev.get("previous_attempts", [])) + [{"attempt": k, "finished": prev.get("finished"), "error": prev.get("error"), "glitch": prev.get("glitch")}]
+        tp.rename(dst / ("timeline_first_attempt.json" if k == 1 else f"timeline_attempt{k}.json"))
+        return k + 1, hist
 
     async def one(c):
         async with sem:
             row = None
+            dst = out / c.parent.name / c.name
             for attempt in range(args.retry + 1):
-                row = await run_clip(client, args.model, config, c, out / c.parent.name / c.name, args)
-                if not row["error"]:
+                if state["stop"]:
+                    return
+                k, hist = archive_timeline(dst)
+                row = await run_clip(client, args.model, config, c, dst, args)
+                tp = dst / "timeline.json"
+                if tp.exists():
+                    t = json.loads(tp.read_text(encoding="utf-8"))
+                    t["attempt"], t["previous_attempts"] = k, hist
+                    tp.write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding="utf-8")
+                err = row["error"] or ""
+                if re.search(r"\b40[23]\b|PERMISSION_DENIED|enable billing|upgrade your plan|payment", err, re.I):
+                    state["stop"] = "BILLING_STOP"
+                    print(f"BILLING_STOP: {err[:160]}", flush=True)
                     break
-                await asyncio.sleep(5 * (attempt + 1))
+                if not err:
+                    state["last_ok"], state["quota_errors_since_ok"] = time.monotonic(), 0
+                    state["done"] += 1
+                    break
+                if re.search(r"exceeded your current quota|RESOURCE_EXHAUSTED|1011", err):
+                    state["quota_errors_since_ok"] += 1
+                    if time.monotonic() - state["last_ok"] >= args.quota_stop_s and state["quota_errors_since_ok"] >= args.parallel:
+                        state["stop"] = "DAILY_QUOTA_SUSPECTED"
+                        print(f"DAILY_QUOTA_SUSPECTED: no clip finished for {args.quota_stop_s:.0f} s while quota errors keep coming", flush=True)
+                        break
+                    await asyncio.sleep(args.backoff_s)                          # the lane waits before its next session
+                else:
+                    await asyncio.sleep(5 * (attempt + 1))
+            if row is None:
+                return
             lat = round(row["onset"] - row["q_end"], 2) if row["onset"] is not None and row["q_end"] is not None else "-"
             print(f"[{row['arm']}/{row['n']}] {row['script_id']} {row['duration']} s, answer after {lat} s, flags [{row['flags']}]"
                   + (f", speech after the event {row['after']} s" if row["after"] is not None else "")
-                  + (f"  ERROR {row['error'][:80]}" if row["error"] else ""), flush=True)
+                  + (f"  ERROR {row['error'][:80]}" if row["error"] else "") + (f"  attempt {k}" if k > 1 else ""), flush=True)
 
     await asyncio.gather(*(one(c) for c in todo))
+    print(f"finished this pass: {state['done']} clips", flush=True)
+    if state["stop"]:
+        print(state["stop"], flush=True)
+        sys.exit(3 if state["stop"] == "DAILY_QUOTA_SUSPECTED" else 4)
 
 
 def main():
@@ -429,6 +473,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="scripts per arm (0 = all)")
     ap.add_argument("--parallel", type=int, default=1)
     ap.add_argument("--retry", type=int, default=1)
+    ap.add_argument("--backoff_s", type=float, default=60.0, help="a lane waits this long after a quota error (free tier) before its next session")
+    ap.add_argument("--quota_stop_s", type=float, default=600.0, help="stop (exit 3) when no clip has finished for this long while quota errors keep coming")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--system_instruction", default=None)
     ap.add_argument("--thinking_level", default=None, choices=["low", "medium", "high"])
