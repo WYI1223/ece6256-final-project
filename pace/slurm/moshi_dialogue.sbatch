@@ -15,7 +15,7 @@
 #   LIMIT (first N scripts; also caps the Moshi pass at N clips per arm, ids in string order, the same ids in every arm), HOLD (H seconds between the answer onset and the event; default = script.json, 1.0 since the pilot), HOLDS ("0.5 1.0 2.0":
 #   one Moshi pass per value on the same audio, runs/moshi_<SET>_<cond>_h<H>; the pilot sweeps H this way), MAX_WAIT (override of
 #   the script.json wait cap), LEVEL_DB (-16),
-#   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), LORA (<ckpt>/consolidated; the run is
+#   TTS ($W/data/synth/tts_dialogue_v1), SKIP_TTS=1, SKIP_RENDER=1, TAR (1), KEEP_WAV (1), PACK_RAW (0; 1 = raw/ -> verified raw.tar, loose files removed), LORA (<ckpt>/consolidated; the run is
 #   named runs/moshi_<SET>_<cond>_lora_<LORA_TAG>, LORA_TAG defaulting to the run directory's name),
 #   ARMS (the scenario-1 arms, default "st_unrelated st_related int clean"; ARMS=none for the reply arms only), REPLY_ARMS (the six
 #   scenario-2 arms, design section 8; NO_REPLY=1 leaves them out), NO_ASR=1 (skip the whisper words; the training-set passes need only
@@ -236,6 +236,10 @@ for g in $GATES; do
   if [ "${KEEP_WAV:-1}" = "0" ]; then
     n=$(find "$RUN/raw" -name '*.wav' -type f -print -delete | wc -l)
     echo "== KEEP_WAV=0: deleted $n wav files under $RUN/raw"
+  fi
+  if [ "${PACK_RAW:-0}" = "1" ]; then                      # file-count quota (11/25): this job's own raw/ products go into one uncompressed
+    echo "== PACK_RAW=1: raw/ -> raw.tar (verified entry by entry before the loose files go)"   # tar, verified, then the loose files are removed
+    bash "$W/pace/scripts/pack_raw.sh" "$RUN" remove
   fi
   du -sh "$RUN"
 done
