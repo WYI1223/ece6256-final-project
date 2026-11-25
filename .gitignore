@@ -43,3 +43,6 @@ desktop.ini
 # --- local build output of proposal/build.sh; the submitted copy is proposal_submitted_2026-11-05.pdf ---
 proposal/proposal.pdf
 gemini/runs/
+
+# Full-Duplex-Bench v1.5 runs: per-clip json (latency_intervals / tag readings) stays in the local copies; the repo keeps vad_metrics_raw.csv, behavior_labels.csv, logs and summaries
+pace/results/fdb15/*/*/

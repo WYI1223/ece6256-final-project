@@ -1,0 +1,24 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-25-2026 07:45:10
+Job ID:    7314287
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-moshi_fdb
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-011-23-0.pace.gatech.edu  job: 7314287  Wed Nov 25 07:45:11 AM EST 2026  LIMIT=0 COND=both DATASET=v1_5 LORA=/home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated
+NVIDIA H100 80GB HBM3, 81559 MiB
+--tag_ids / --tag_write belong to --dialogue
+---------------------------------------
+Begin Slurm Epilog: Nov-25-2026 07:45:16
+Job ID:        7314287
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-moshi_fdb
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=00:01:28,vmem=0,walltime=00:00:11,mem=224604K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-011-23-0
+---------------------------------------
