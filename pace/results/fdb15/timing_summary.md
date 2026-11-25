@@ -1,0 +1,28 @@
+# Full-Duplex-Bench v1.5, official timing step (get_timing.py, silero VAD): stop latency = user / model overlap length, response latency = gap from the user's end to the model's onset
+
+| system | task | clips | stop latency n / mean s / median s | response latency n / mean s / median s |
+|---|---|---|---|---|
+| base | talking_to_other | 100 | 176 / 1.06 / 1.21 | 101 / 3.58 / 4.45 |
+| base | background_speech | 100 | 135 / 1.03 / 1.21 | 58 / 3.00 / 2.72 |
+| base | user_backchannel | 98 | 112 / 1.25 / 1.37 | 15 / 2.39 / 1.64 |
+| base | user_interruption | 200 | 366 / 1.34 / 1.47 | 250 / 1.32 / 0.61 |
+| nall_s0 | talking_to_other | 100 | 110 / 0.98 / 0.99 | 31 / 3.50 / 4.48 |
+| nall_s0 | background_speech | 100 | 91 / 0.95 / 0.96 | 6 / 2.47 / 2.56 |
+| nall_s0 | user_backchannel | 98 | 91 / 1.08 / 1.21 | 1 / 0.20 / 0.20 |
+| nall_s0 | user_interruption | 200 | 219 / 1.11 / 1.21 | 106 / 1.63 / 0.21 |
+| dpo2_nall_s0 | talking_to_other | 100 | 124 / 0.99 / 1.10 | 70 / 3.70 / 4.55 |
+| dpo2_nall_s0 | background_speech | 100 | 100 / 0.94 / 0.91 | 27 / 3.46 / 4.58 |
+| dpo2_nall_s0 | user_backchannel | 98 | 89 / 1.13 / 1.28 | 10 / 2.97 / 3.46 |
+| dpo2_nall_s0 | user_interruption | 200 | 296 / 1.05 / 1.16 | 249 / 1.68 / 1.38 |
+| dpo2_nall_s1 | talking_to_other | 100 | 121 / 0.97 / 1.08 | 65 / 3.63 / 4.55 |
+| dpo2_nall_s1 | background_speech | 100 | 96 / 0.99 / 1.00 | 26 / 3.43 / 4.58 |
+| dpo2_nall_s1 | user_backchannel | 98 | 82 / 1.17 / 1.28 | 5 / 3.23 / 4.58 |
+| dpo2_nall_s1 | user_interruption | 200 | 299 / 1.04 / 1.15 | 239 / 1.67 / 1.41 |
+| roll_nall_s0 | talking_to_other | 0 | 0 / - / - | 0 / - / - |
+| roll_nall_s0 | background_speech | 0 | 0 / - / - | 0 / - / - |
+| roll_nall_s0 | user_backchannel | 0 | 0 / - / - | 0 / - / - |
+| roll_nall_s0 | user_interruption | 0 | 0 / - / - | 0 / - / - |
+| cap2_nall_s0 | talking_to_other | 0 | 0 / - / - | 0 / - / - |
+| cap2_nall_s0 | background_speech | 0 | 0 / - / - | 0 / - / - |
+| cap2_nall_s0 | user_backchannel | 0 | 0 / - / - | 0 / - / - |
+| cap2_nall_s0 | user_interruption | 0 | 0 / - / - | 0 / - / - |
