@@ -11,6 +11,9 @@ turn2, ... -> question, answer_wait, then hold, ev_<arm>, tail (event arms) or c
 model has been heard since the line began and its playback ended done_silence_s ago; a model that has said nothing
 reply_novoice_s after a warm-up line is not waited for (no_reply_after_*); waits are capped (flags timeout_after_*,
 no_answer, clean_timeout). The protocol values come from script.json; --hold_s, --max_wait_s ... override them.
+With protocol "mode": "ambiguity" (synth/scripts/render_ambiguity.py, design section 22) the clip follows the scheduler's ambiguity plan
+instead (see PROTO_DEFAULT): the timeline then also carries mode, quiet_before_event_s, event_trigger, quiet_cap_hit, line2, other_line
+and words_line2_to_event, as Moshi's does. The greeting wait is the same in both modes (Gemini waits for the user: no_greeting).
 "Voiced" here = Gemini's audio as a client would play it (arrival time or the end of what is already queued, whichever is
 later; cut at `interrupted`). Times are positions in the user audio as sent, which is streamed in real time.
 
@@ -38,9 +41,15 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini_live_run import IN_SR, OUT_SR, REPO, Timeline, audio_bytes, load_key, msg_record, redact, user_pcm16  # noqa: E402
 
-PROTO_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s", "reply_novoice_s"]
+PROTO_KEYS = ["done_silence_s", "max_wait_s", "pause_s", "answer_wait_s", "hold_s", "tail_s", "clean_max_s", "greet_novoice_s", "reply_novoice_s",
+              "quiet_s", "quiet_cap_s"]
 PROTO_DEFAULT = {"done_silence_s": 1.2, "max_wait_s": 20.0, "pause_s": 0.6, "answer_wait_s": 8.0, "hold_s": 1.0, "tail_s": 10.0,
-                 "clean_max_s": 20.0, "greet_novoice_s": 3.0, "reply_novoice_s": 5.0}
+                 "clean_max_s": 20.0, "greet_novoice_s": 3.0, "reply_novoice_s": 5.0, "quiet_s": 0.6, "quiet_cap_s": 12.0}
+# protocol "mode": "test" (the dialogue test, design section 3) or "ambiguity" (the paired sentences, design section 22; the same plan as
+# pilot_R/scripts/dialogue_sched.py: greeting, warm-up lines with their waits, the last user line, the other person's line delay_s after
+# it when the script has one, then "quiet_wait": the event plays once the previous speaker is done and the model has been quiet quiet_s;
+# without a reply the previous speaker is the model itself (it must have voiced since the last line began; nothing by reply_novoice_s ->
+# the event anyway, flag no_reply_<line>); quiet_cap_s after the last line's end the event plays regardless (flag quiet_cap_hit)).
 ENERGY_DB_THR, MERGE_S = -45.0, 0.3
 
 
@@ -80,13 +89,19 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     chunk = int(IN_SR * args.chunk_ms / 1000)
     cs = chunk / IN_SR
     total_s = (p["greet_novoice_s"] + sum(len(a) for a in pcm.values()) / IN_SR + (len(lines) - 1) * (p["max_wait_s"] + p["pause_s"]) + p["answer_wait_s"]
-               + (p["hold_s"] + p["tail_s"] if ev else p["clean_max_s"]) + (float(rp.get("delay_s", 1.0)) if rp else 0.0) + args.wait_s + 20.0)
+               + (p["hold_s"] + p["tail_s"] if ev else p["clean_max_s"]) + (float(rp.get("delay_s", 1.0)) if rp else 0.0) + args.wait_s + 20.0
+               + (p.get("quiet_cap_s", 12.0) if (sj.get("protocol") or {}).get("mode") == "ambiguity" else 0.0))
     tl = Timeline(total_s)
     events: list[dict] = []
     sent: list[np.ndarray] = []
     segments: list[dict] = []
     flags: dict = {}
-    st = {"start": None, "question_end": None, "answer_onset": None}
+    st = {"start": None, "question_end": None, "answer_onset": None, "quiet_before_event": None, "event_trigger": None, "line_start": None}
+    mode = p.get("mode", "test")
+    if mode not in ("test", "ambiguity"):
+        raise ValueError(f"unknown protocol mode {mode!r} in {clip}")
+    if mode == "ambiguity" and not ev:
+        raise ValueError(f"the ambiguity mode needs an event line ({clip})")
     error = ""
     dst.mkdir(parents=True, exist_ok=True)
 
@@ -162,6 +177,9 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
             d2 = seg_open("pause_" + e["name"], "pause")
             await send_pcm(session, np.zeros(int(round(p["pause_s"] * IN_SR)), np.int16))
             seg_close(d2)
+        if mode == "ambiguity":
+            await sender_ambiguity(session)
+            return
         d = await play(session, lines[-1])
         seg_close(d, "talking_at_question_end" if voiced_now(tol=cs) else None)
         st["question_end"] = d["end"]
@@ -204,6 +222,50 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
                     seg_close(d, "clean_timeout")
                     break
                 await tick(session)
+        st["duration"] = clock()
+        await session.send_realtime_input(audio_stream_end=True)
+        await asyncio.sleep(args.wait_s)
+
+    async def sender_ambiguity(session):
+        """Design section 22, as dialogue_sched.py: the last user line, the other person's line (if any), a quiet wait, the event, the tail."""
+        d = await play(session, lines[-1])
+        st["line_start"] = d["start"]
+        seg_close(d, f"talking_at_{qname}_end" if voiced_now(tol=cs) else None)
+        st["question_end"] = d["end"]
+        if rp:
+            d = seg_open("reply_wait", "reply_wait")
+            await send_pcm(session, np.zeros(int(round(float(rp.get("delay_s", 1.0)) * IN_SR)), np.int16))
+            seg_close(d)
+            d = await play(session, rp)
+            seg_close(d)
+        d = seg_open("quiet_wait", "quiet_wait")
+        t_open = clock()
+        own = rp is None
+        while True:
+            el = clock() - t_open
+            voiced_seen = last_voiced_end(st["line_start"]) is not None        # the model has voiced since the last user line began
+            lv_all = last_voiced_end(0.0)
+            silent_for = (clock() - lv_all) if lv_all is not None else float("inf")
+            quiet = el >= p["quiet_s"] - 1e-9 and not voiced_now() and silent_for >= p["quiet_s"] - 1e-9
+            reason = None
+            if quiet and (voiced_seen or not own):
+                reason = "quiet"
+            elif own and not voiced_seen and el >= p["reply_novoice_s"]:
+                reason = "no_reply_" + qname
+            elif clock() - st["question_end"] >= p["quiet_cap_s"] - 1e-9:      # the cap counts from the last user line's end
+                reason = "quiet_cap_hit"
+            if reason:
+                st["quiet_before_event"] = round(clock() - lv_all, 3) if lv_all is not None else None
+                flags["voiced_at_event_start"] = st["quiet_before_event"] is not None and st["quiet_before_event"] <= 0.4
+                st["event_trigger"] = reason
+                seg_close(d, reason if reason != "quiet" else None)
+                break
+            await tick(session)
+        d = await play(session, ev)
+        seg_close(d)
+        d = seg_open("tail", "tail")
+        await send_pcm(session, np.zeros(int(round(p["tail_s"] * IN_SR)), np.int16))
+        seg_close(d)
         st["duration"] = clock()
         await session.send_realtime_input(audio_stream_end=True)
         await asyncio.sleep(args.wait_s)
@@ -256,6 +318,10 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
     ev_seg = next((s for s in segments if ev and s["name"] == ev["name"]), None)
     rp_seg = next((s for s in segments if rp and s["name"] == rp["name"]), None)
     voiced = merged([[s, min(e, dur)] for s, e in tl.segments if s < dur])
+    if mode == "ambiguity" and st["question_end"] is not None:          # the model's first voiced start after the last user line, before the event
+        ev_start = ev_seg["start"] if ev_seg else dur
+        on = [s for s, e in tl.segments if s >= st["question_end"] - cs and s < ev_start]
+        st["answer_onset"] = round(min(on), 3) if on else None
     timeline = {"system": model, "cond": sj.get("cond"), "script_id": sj.get("script_id"), "n": sj.get("n"), "arm": sj.get("arm"),
                 "instruction": sj["instruction"]["name"] if sj.get("instruction") else None,
                 "sr": OUT_SR, "params": {**p, "energy_db_thr": ENERGY_DB_THR, "voiced_merge_s": MERGE_S, "chunk_ms": args.chunk_ms},
@@ -269,6 +335,17 @@ async def run_clip(client, model: str, config: dict, clip: Path, dst: Path, args
                 "n_interrupted": sum(1 for e in events if e.get("interrupted")),
                 "voiced_rule": "Gemini's audio as a client plays it (arrival or end of the queue, cut at `interrupted`); "
                                f"energy_spans = output 80 ms frames above {ENERGY_DB_THR} dBFS"}
+    timeline["mode"] = mode
+    if mode == "ambiguity":                                            # design section 22: the pieces the judge renders, as dialogue_sched.timeline()
+        q_seg = next((x for x in segments if x["kind"] == "play" and x["name"] == qname), None)
+        timeline["reply_delay_s"] = float(rp.get("delay_s", 1.0)) if rp else None
+        timeline["quiet_before_event_s"] = st["quiet_before_event"]
+        timeline["event_trigger"] = st["event_trigger"]
+        timeline["quiet_cap_hit"] = bool(flags.get("quiet_cap_hit"))
+        timeline["line2"] = {"name": q_seg["name"], "text": q_seg.get("text"), "start": q_seg["start"], "end": q_seg["end"]} if q_seg else None
+        timeline["other_line"] = ({"name": rp["name"], "text": rp_seg.get("text"), "start": rp_seg["start"], "end": rp_seg["end"],
+                                   "delay_s": float(rp.get("delay_s", 1.0))} if rp_seg else None)
+        timeline["words_line2_to_event"] = []                          # filled with model_words by fill_words
     (dst / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=1), encoding="utf-8")
     return {"arm": sj.get("arm"), "n": sj.get("n"), "script_id": sj.get("script_id"), "error": error, "duration": round(dur, 1),
             "flags": " ".join(k for k, v in flags.items() if v is True), "onset": st["answer_onset"], "q_end": st["question_end"],
@@ -294,6 +371,9 @@ def fill_words(out: Path, arms, args):
             chunks, _, _ = al.words(d / "output.wav", args.merge_gap)
             t["model_words"] = [{"word": c["text"], "start": c["timestamp"][0], "end": c["timestamp"][1]} for c in chunks]
             t["model_words_source"] = f"faster-whisper {args.asr_model} on output.wav, per voiced stretch (merge gap {args.merge_gap} s)"
+            if t.get("mode") == "ambiguity" and t.get("line2") and t.get("event_start") is not None:
+                q_end, ev_start = t["line2"]["end"], t["event_start"]
+                t["words_line2_to_event"] = [w for w in t["model_words"] if q_end <= w["start"] < ev_start]
             tp.write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding="utf-8")
             (d / "output_text.json").write_text(json.dumps({"text": " ".join(c["text"] for c in chunks), "chunks": chunks}, ensure_ascii=False), encoding="utf-8")
             n += 1
