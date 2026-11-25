@@ -722,8 +722,8 @@ def main():
         raise SystemExit("--dialogue runs on its own (no --force_text / --input_override / --prefix)")
     if (args.silence_event or args.force_from) and not args.dialogue:
         raise SystemExit("--silence_event / --force_from belong to --dialogue")
-    if (args.tag_ids or args.tag_write) and not args.dialogue:
-        raise SystemExit("--tag_ids / --tag_write belong to --dialogue")
+    if args.tag_write and not args.dialogue:
+        raise SystemExit("--tag_write belongs to --dialogue")   # --tag_ids (readings only) also works on the FDB clips: <prefix>tag.npz / tag.json per clip
     if args.tag_write and not args.tag_ids:
         raise SystemExit("--tag_write needs --tag_ids ME,OTHER")
     if args.tag_write == "from" and not args.tag_from:
@@ -903,6 +903,8 @@ def main():
             seed_all(args.seed)
             t0 = time.time()
             outs, texts, step_tids = [], [], []
+            if reader is not None:
+                reader.begin()
             if hid:
                 hid.start()
             with torch.no_grad():
@@ -920,6 +922,8 @@ def main():
                         if steer_on:
                             k = len(step_tids)
                             steer.set(args.steer_alpha * steer_scale if steer_on[0] <= k < steer_on[1] else 0.0)
+                        if reader is not None:
+                            reader.frame = i                       # the user frame this step consumes
                         tk = lm_gen.step(codes[:, :, c:c + 1])
                         if tk is None:
                             step_tids.append(-1)
@@ -936,6 +940,12 @@ def main():
                 steer.set(0.0)
             sphn.write_wav(str(dst / out_name), y.astype(np.float32), sr)
             (dst / f"{args.prefix}output_text.json").write_text(json.dumps(texts))
+            if reader is not None:                                 # decision-tag readings (design section 20) on the FDB clips: free reading, no behaviour change
+                ev0_f = int(round(float(ts[0]) / frame_s)) if ts else None
+                ev1_f = int(round(float(ts[1]) / frame_s)) if ts else None
+                sampled = {k: t for k, t in enumerate(step_tids) if t in reader.ids}
+                np.savez_compressed(dst / f"{args.prefix}tag.npz", **reader.arrays())
+                (dst / f"{args.prefix}tag.json").write_text(json.dumps(reader.summary(ev0_f, ev1_f, sampled), indent=1), encoding="utf-8")
             if forced:
                 (dst / f"{args.prefix}force.json").write_text(json.dumps(forced.info(frame_s), indent=1), encoding="utf-8")
             if hid:
