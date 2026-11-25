@@ -46,6 +46,8 @@ def load_env():
 
 
 def items():
+    if (DIR / "items_blind.json").exists():
+        return json.loads((DIR / "items_blind.json").read_text(encoding="utf-8"))
     html = (DIR / "addressee_human_v0.html").read_text(encoding="utf-8")
     return json.loads(re.search(r"const ITEMS = (\[.*?\]);\n", html, re.S).group(1))
 
@@ -69,7 +71,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--judge", nargs="+", required=True)
     ap.add_argument("--show", action="store_true", help="print the prompt of the first item and stop")
+    ap.add_argument("--dir", default="labeling/addressee_human_v0", help="folder (under the repo) with items_blind.json; the model_<judge>.csv files go there")
     args = ap.parse_args()
+    global DIR
+    DIR = REPO / args.dir
     its = items()
     if args.show:
         print(render(its[0]))
