@@ -392,6 +392,10 @@ async def collect(args, out: Path, clips):
     (out / "run.json").write_text(json.dumps({"model": args.model, "config": config, "root": str(args.root),
                                               "overrides": {k: getattr(args, k) for k in PROTO_KEYS if getattr(args, k) is not None},
                                               "parallel": args.parallel, "retry": args.retry, "backoff_s": args.backoff_s,
+                                              "rerun_rule": "a clip is run again whole when its session ended in an error (not finished) or when its "
+                                                            "finished session recorded no input transcription (the server did not take the audio); "
+                                                            "a finished clip with input transcription and no output audio is a result and is kept; "
+                                                            "earlier timelines stay as timeline_first_attempt.json / timeline_attempt<k>.json",
                                               "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
 
     def finished(c: Path) -> bool:
