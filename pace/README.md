@@ -1588,6 +1588,27 @@ a trained one. The six-arm run is byte for byte the run already on file for that
 `listen_v1/full/listen_tag_nall_s0/`): the six-arm evaluation is deterministic given the adapter, so one run per adapter is
 exact and a second run of the evaluation would add nothing. The three run dirs (1.55 GB) are deletion candidates; nothing kept.
 
+**Self-sampled rejected continuations, branch 1: the worst rollout as the rejected sample (design 30.5; jobs 7292627 / 7292628 /
+7292630 sampling 64–70 min each, 7294630 reference pass 6 min, 7295192 training 57 min, 7295193 six arms 60 min, 7295194 40 pairs
+14 min, 7295195 probe 8 min; 2026-11-24 15:52–20:18).** All 457 prefixes per class × K = 4 from the nall s0 start, 5 s free, into
+`runs/rollout_v1_nall_s0/` (the step-0 prefixes reused; scores and summary in the local archive as `rollout_v1_nall_s0_{scores.csv,
+summary.md}`, class summaries in `results/dialogue/rollout_v0/`). `scripts/rollout_pairs.py` with the 30.2 reward rules and ties
+skipped: 180 interruption, 190 side-talk and 42 no-event pairs (the groups with unequal reward), the lowest-reward rollout of a group
+as the rejected sample at the prefix's own cut, its sampled words moved to start no earlier than tag + 2 (`data/synth/
+train_dlg_roll_v1/`, 150 probe pairs `configs/roll_v1/probe_roll.jsonl`); the rejected rollouts are fully silent in 81 / 78 / 93%
+of the pairs. Reference pass on the start: lp_pos − lp_neg +0.8 / +4.6 / −10.5 (`dpo_v1/dpo_ref_roll_s0.json`,
+`ref_roll_s0_summary.md`). `lora_dlg_roll_nall_s0` = dpo2's three sources, sampling and seed with the preference term only on
+the rows that have a rollout pair (per-row `dpo_w`; mean weight 0.39 / 0.10 / 0.09 per source), 1000 steps from the nall s0
+adapter: text_loss_win 0.25, tag_p_correct 0.97, dpo_acc 1.00, margin 147 (the rejected is silence, so the margin is an order of
+magnitude above dpo2's). Six arms: 56 / 60 valid in every arm, talking at the event 98% in every arm, 0 / 60 unanswered clean
+questions, but the proxy "new stretch relative to the line" is 7% on the interruption arm and 8–10% on the four side-talk arms:
+on the proxies the classes do not separate. 40 pairs: speaks on 甲 88% and 乙 85%, 甲 − 乙 +3 [−8, +15]. Probe: the three
+hand-built classes stay at the SFT-control level (no-answer +4.5 with 51% positive, side-talk +30.2, int (a) +8.6, (b) +3.1) while
+the adapter's own rollout pairs are learned by a wide margin (int +146.5, st +114.1). Reading before the judge: the model learned
+not to fall silent like its worst rollouts, not to tell the classes apart; judged readings are the coordinator's (design 30.5).
+Files: `dpo_v1/metrics_lora_dlg_roll_nall_s0.jsonl`, `logprob_probe_roll_nall_s0.json`, `listen_v1/full/roll_nall_s0/`,
+`ambiguity_v0/roll_nall_s0/`, packs `moshi_dlg_v1_roll_nall_s0_json.tar`, `moshi_ambig_v0_roll_nall_s0_json.tar`.
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
