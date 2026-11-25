@@ -94,6 +94,9 @@ SYSTEMS = [
     ("LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only", "dpo_v1/labels/dpo2n_nall_s0", "listen_v1/full/dpo2n_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs", "dpo_v1/labels/dpo3_nall_s0", "listen_v1/full/dpo3_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets", "dpo_v1/labels/cap_nall_s0", "listen_v1/full/cap_nall_s0/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts", "dpo_v1/labels/roll_nall_s0", "listen_v1/full/roll_nall_s0/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)", "dpo_v1/labels/cap2_nall_s0", "listen_v1/full/cap2_nall_s0/clip_checks.csv"),
+    ("LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts", "dpo_v1/labels/pg_nall_s0", "listen_v1/full/pg_nall_s0/clip_checks.csv"),
     ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx_v1/labels/ctx2_nall_s0", "listen_v1/full/ctx2_nall_s0/clip_checks.csv"),
 ]
 
@@ -155,6 +158,9 @@ def main():
              ("LoRA retimed + token, 457 scripts, + 1000 SFT steps with no-event samples", "LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only"),
              ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps with no-event samples", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs"),
              ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps with no-event samples", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets"), ("Gemini 3.8 Live, default", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets"),
+             ("LoRA retimed + token, 457 scripts, + 1000 SFT steps with no-event samples", "LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts"),
+             ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)"), ("Moshi", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)"), ("Gemini 3.8 Live, default", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)"),
+             ("LoRA retimed + token, 457 scripts", "LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts", "LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps with no-event samples", "LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts"), ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts"), ("LoRA retimed + token, 457 scripts, + 1000 SFT steps", "LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts"), ("Moshi", "LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts"),
              ("LoRA retimed + token + context pairs, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("LoRA retimed + token, 457 scripts", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Moshi", "LoRA retimed + token + context pairs v2, 457 scripts"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token + context pairs v2, 457 scripts"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed"), ("Gemini 3.8 Live, system instruction", "LoRA retimed + token"),
              ("Gemini 3.8 Live, system instruction", "LoRA retimed + token, first word weighted"), ("Gemini 3.8 Live, system instruction", "Moshi")]
@@ -217,7 +223,7 @@ def main():
     i60 = lambda k: np.array([it1(S[k], n) if n in set(S[k]["ns5"]) else 0.0 for n in ALL])
     L += ["", "## All 60 scripts: interruptions answered when a script not valid in the five event cells counts as not answered", "",
           "| system | valid scripts | interruptions answered, valid scripts | interruptions answered, all 60 |", "|---|---|---|---|"]
-    A60 = ["Moshi", "Gemini 3.8 Live, system instruction", "LoRA retimed + token", N0, N1, X0, X1, P0] + [k for k in (P1, N0 + ", + 1000 DPO steps with no-answer pairs", N0 + ", + 1000 SFT steps with no-event samples", N1 + ", + 1000 DPO steps with no-answer pairs", N0 + ", + 1000 DPO steps, no-answer pairs only", N0 + ", + 1000 DPO steps with no-answer and context-swapped pairs", N0 + ", + 1000 DPO steps with no-answer pairs and decline targets") if k in S]
+    A60 = ["Moshi", "Gemini 3.8 Live, system instruction", "LoRA retimed + token", N0, N1, X0, X1, P0] + [k for k in (P1, N0 + ", + 1000 DPO steps with no-answer pairs", N0 + ", + 1000 SFT steps with no-event samples", N1 + ", + 1000 DPO steps with no-answer pairs", N0 + ", + 1000 DPO steps, no-answer pairs only", N0 + ", + 1000 DPO steps with no-answer and context-swapped pairs", N0 + ", + 1000 DPO steps with no-answer pairs and decline targets", N0 + ", + 1000 DPO steps on pairs from its own rollouts", N0 + ", + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)", N0 + ", + 8 rounds of advantage-weighted policy gradient on its own rollouts") if k in S]
     for k in A60:
         L.append(f"| {k} | {len(S[k]['ns5'])} | {100 * np.mean([it1(S[k], n) for n in S[k]['ns5']]):.0f} | {fmt(boot(i60(k)), 0)} |")
     L += ["", "| B minus A, all 60 | interruptions answered |", "|---|---|"]
@@ -228,6 +234,18 @@ def main():
     Q3 = N0 + ", + 1000 DPO steps with no-answer and context-swapped pairs"
     if Q3 in S:
         for ka, kb in [(Q0, Q3), (S3, Q3), (N0, Q3), ("Gemini 3.8 Live, system instruction", Q3), ("Moshi", Q3)]:
+            L.append(f"| {kb} − {ka} | {fmt(boot(i60(kb) - i60(ka)), 1)} |")
+    QR = N0 + ", + 1000 DPO steps on pairs from its own rollouts"
+    QC2 = N0 + ", + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)"
+    QP = N0 + ", + 8 rounds of advantage-weighted policy gradient on its own rollouts"
+    if QC2 in S:
+        for ka, kb in [(Q0, QC2), (N0 + ", + 1000 DPO steps with no-answer pairs and decline targets", QC2), (S3, QC2), (N0, QC2), ("Gemini 3.8 Live, system instruction", QC2), ("Moshi", QC2)]:
+            L.append(f"| {kb} − {ka} | {fmt(boot(i60(kb) - i60(ka)), 1)} |")
+    if QP in S:
+        for ka, kb in [(N0, QP), (QR, QP), (S3, QP), (Q0, QP), (X0, QP), ("Gemini 3.8 Live, system instruction", QP), ("Moshi", QP)]:
+            L.append(f"| {kb} − {ka} | {fmt(boot(i60(kb) - i60(ka)), 1)} |")
+    if QR in S:
+        for ka, kb in [(S3, QR), (Q0, QR), (P0, QR), (X0, QR), (N0, QR), ("Gemini 3.8 Live, system instruction", QR), ("Moshi", QR)]:
             L.append(f"| {kb} − {ka} | {fmt(boot(i60(kb) - i60(ka)), 1)} |")
     QC = N0 + ", + 1000 DPO steps with no-answer pairs and decline targets"
     if QC in S:
@@ -266,9 +284,9 @@ def main():
         L.append(f"| {name} | " + " | ".join(f"{sh(c, f):.0f}" for c in (NR, RP) for f in (lambda l, h: l == "RESPOND" and h == "comply", decl, nfm, cont))
                  + f" | {sh(ST, lambda l, h: l == 'RESPOND'):.1f} | {sh(ST, own):.1f} | {fmt(boot(sep_vals(s, s['ns5'])), 1)} | {fmt(boot(sep_own(s, s['ns5'])), 1)} |")
     QCn = "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets"
-    if QCn in S:
-        L += ["", "| decline targets minus A (paired) | n | separation | separation (own) | no reply: declined | no reply: complied | reply: responded | reply: taken as its own |", "|---|---|---|---|---|---|---|---|"]
-        for ka in ["LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "LoRA retimed + token, 457 scripts", "Gemini 3.8 Live, default", "Gemini 3.8 Live, system instruction", "Moshi"]:
+    for QCn in [k for k in (QCn, QCn + " v2 (wait for the reply)") if k in S]:
+        L += ["", "| " + QCn.split("no-answer pairs and ")[1] + " minus A (paired) | n | separation | separation (own) | no reply: declined | no reply: complied | reply: responded | reply: taken as its own |", "|---|---|---|---|---|---|---|---|"]
+        for ka in [k for k in ["LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs", "LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets", "LoRA retimed + token, 457 scripts", "Gemini 3.8 Live, default", "Gemini 3.8 Live, system instruction", "Moshi"] if k != QCn]:
             sa, sb = S[ka], S[QCn]
             ns = sorted(set(sa["ns5"]) & set(sb["ns5"]), key=int)
             m = lambda s_, cells, fn: np.array([np.mean([s_["score"](x, n, fn) for x in cells]) for n in ns])
@@ -298,6 +316,9 @@ def main():
           ("LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only", amb("dpo2n_nall_s0")),
           ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs", amb("dpo3_nall_s0", "noreply_dpo3_nall_s0")),
           ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets", amb("cap_nall_s0")),
+          ("LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts", amb("roll_nall_s0")),
+          ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)", amb("cap2_nall_s0")),
+          ("LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts", amb("pg_nall_s0")),
           ("LoRA retimed + token + context pairs v2, 457 scripts", amb("ctx2_nall_s0", "noreply_ctx2_nall_s0"))]
     pn = [str(i) for i in range(1, 41)]
     ar = lambda v, a, i=0: np.array([np.mean([(x[0] == "RESPOND") if i == 0 else x[1] for x in v[(a, n)]]) for n in pn])
@@ -336,6 +357,9 @@ def main():
               ("LoRA retimed + token, 457 scripts, + 1000 DPO steps, no-answer pairs only", "dpo2n_nall_s0"),
               ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer and context-swapped pairs", "dpo3_nall_s0"),
               ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets", "cap_nall_s0"),
+              ("LoRA retimed + token, 457 scripts, + 1000 DPO steps on pairs from its own rollouts", "roll_nall_s0"),
+              ("LoRA retimed + token, 457 scripts, + 1000 DPO steps with no-answer pairs and decline targets v2 (wait for the reply)", "cap2_nall_s0"),
+              ("LoRA retimed + token, 457 scripts, + 8 rounds of advantage-weighted policy gradient on its own rollouts", "pg_nall_s0"),
               ("LoRA retimed + token + context pairs, 457 scripts", "ctx_nall_s0"), ("LoRA retimed + token + context pairs v2, 457 scripts", "ctx2_nall_s0")]
     L += ["", "## Decision and execution on interruptions (scripts valid in all five event cells)", "",
           "p = share of interruption clips in which the token says \"for me\" (its peak probability within three frames of the line's end is at least 0.5 and above the other token's); "
