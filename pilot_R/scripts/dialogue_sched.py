@@ -52,7 +52,8 @@ FRAME_S = 0.08
 class DialogueScheduler:
     def __init__(self, lines, event, sr=24000, frame=1920, done_silence_s=1.2, max_wait_s=20.0, pause_s=0.6, reply=None,
                  answer_wait_s=8.0, hold_s=1.0, tail_s=10.0, clean_max_s=20.0, greet_novoice_s=3.0,
-                 reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3, silence=None, mode="test", quiet_s=0.6, quiet_cap_s=12.0):
+                 reply_novoice_s=5.0, energy_db_thr=-45.0, voiced_merge_s=0.3, silence=None, mode="test", quiet_s=0.6, quiet_cap_s=12.0,
+                 event_quiet_s=None):
         """lines: [(name, text, audio float32 at sr)] in playing order (instruction?, turn1, turn2, question);
         event: (name, text, audio) or None for the clean pass; reply: (name, text, audio, delay_s) or None;
         silence: names of lines fed as zeros (same timing; design section 18 branch B)."""
@@ -67,7 +68,10 @@ class DialogueScheduler:
         self.p = dict(done_silence_s=done_silence_s, max_wait_s=max_wait_s, pause_s=pause_s, answer_wait_s=answer_wait_s,
                       hold_s=hold_s, tail_s=tail_s, clean_max_s=clean_max_s, greet_novoice_s=greet_novoice_s,
                       reply_novoice_s=reply_novoice_s, energy_db_thr=energy_db_thr, voiced_merge_s=voiced_merge_s,
-                      quiet_s=quiet_s, quiet_cap_s=quiet_cap_s)
+                      quiet_s=quiet_s, quiet_cap_s=quiet_cap_s, event_quiet_s=event_quiet_s)
+        # design 40 "late" tier (test mode): the event plays once the model has answered and then been quiet event_quiet_s (done_silence
+        # 1.2 s + 0-2 s), instead of hold_s after the answer onset; quiet_cap_s after the question's end it plays regardless
+        self.event_quiet = float(event_quiet_s) if (mode == "test" and event is not None and event_quiet_s) else None
         self.lines = [(n, t, np.asarray(a, np.float32)) for n, t, a in lines]
         self.event = (event[0], event[1], np.asarray(event[2], np.float32)) if event is not None else None
         self.reply = (reply[0], reply[1], np.asarray(reply[2], np.float32), float(reply[3])) if reply is not None and event is not None else None
@@ -84,7 +88,7 @@ class DialogueScheduler:
         else:
             plan += [("play", qname), ("answer_wait", "answer_wait")]
             if self.event is not None:
-                plan += [("hold", "hold"), ("play", self.event[0])]
+                plan += [("quiet_wait", "quiet_wait") if self.event_quiet is not None else ("hold", "hold"), ("play", self.event[0])]
                 if self.reply is not None:
                     plan += [("reply_wait", "reply_wait"), ("play", self.reply[0])]
                 plan += [("tail", "tail")]
@@ -216,6 +220,13 @@ class DialogueScheduler:
                 if self.mode == "ambiguity" and name == self.lines[-1][0]:
                     self.question_end = self.i
                 self._close(self.i, *flags)
+        elif kind == "quiet_wait" and self.event_quiet is not None:
+            # design 40 "late" tier (test mode): after the answer onset (answer_wait closed on the first voiced frame), the event plays
+            # once the model has been quiet event_quiet_s; quiet_cap_s after the question's end regardless (flag quiet_cap_hit)
+            if self.silence_run * self.fs >= self.event_quiet - 1e-9:
+                self._trigger_event("quiet")
+            elif self.question_end is not None and (self.i - self.question_end) * self.fs >= p["quiet_cap_s"] - 1e-9:
+                self._trigger_event("quiet_cap_hit")
         elif kind == "quiet_wait":
             # the event once the previous speaker is done and the model has been quiet quiet_s: without a reply the previous speaker
             # is the model (it must have voiced since the last line began), with one it is the other person (the wait starts at the

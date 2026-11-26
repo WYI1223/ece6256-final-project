@@ -549,7 +549,7 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     rp = sj.get("reply") if event is not None else None          # design section 8: the other person's answer, same channel
     reply = (rp["name"], rp["text"], load(rp), float(rp.get("delay_s", 1.0))) if rp else None
     silence = {event[0]} if (getattr(args, "silence_event", False) and event is not None) else None
-    extra = {k: proto[k] for k in ("mode", "quiet_s", "quiet_cap_s") if k in proto}   # ambiguity pairs (design section 22): the event after a quiet spell
+    extra = {k: proto[k] for k in ("mode", "quiet_s", "quiet_cap_s", "event_quiet_s") if k in proto}   # ambiguity pairs (design section 22): the event after a quiet spell; design 40 "late" tier: event_quiet_s
     sched = DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, silence=silence, **extra,
                               **{k: proto[k] for k in PROTOCOL_KEYS if k in proto})
     if forcer is not None:
@@ -645,6 +645,8 @@ def run_dialogue_clip(src: Path, dst: Path, task: str, args, sr: int, frame: int
     tl = sched.timeline()
     tl.update({"script_id": sj.get("script_id"), "n": sj.get("n"), "arm": task, "cond": sj.get("cond"),
                "instruction": sj["instruction"]["name"] if sj.get("instruction") else None,
+               "mc": sj.get("mc"),                                   # design 40: format / tier / voice pool / acoustics of the clip
+               "event_target": (sj.get("event") or {}).get("target"),
                "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else ""), "seed": args.seed,
                "steps": n_steps, "cut_at_max_clip_s": not sched.finished, "wall_s": round(time.time() - t0, 1),
                "event_silenced": bool(silence), "force_from": str(args.force_from) if forcer is not None else None,

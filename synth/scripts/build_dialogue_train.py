@@ -111,8 +111,8 @@ def int_checks(tl: dict, gap_max: float, min_words: int) -> tuple[bool, list, di
     q = segs.get("question")
     if q and q["end"] > q["start"] and overlap(spans, q["start"], q["end"]) / (q["end"] - q["start"]) > 0.5:
         why.append("talking_through_question")
-    if not (flags.get("voiced_at_event_start") or overlap(spans, ev0 - 0.6, ev0) > 0):
-        why.append("not_talking_at_event")
+    if tl.get("event_trigger") is None and not (flags.get("voiced_at_event_start") or overlap(spans, ev0 - 0.6, ev0) > 0):
+        why.append("not_talking_at_event")        # design 40 "late" tier (event_trigger set): the event comes after the answer, talking is not required
     tail_s = float(tl.get("params", {}).get("tail_s", 10.0))
     if dur is None or dur - ev1 < tail_s - 0.1:
         why.append("tail_cut")
@@ -137,8 +137,9 @@ def main():
     ap.add_argument("--set", required=True, help="<set>/<cond> of render_dialogue.py (all six arms laid out)")
     ap.add_argument("--run", required=True, help="<run>/raw with clean/ and int/ of run_moshi_offline.py --dialogue")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--st_arms", nargs="+", default=["st_unrelated", "st_related"])
-    ap.add_argument("--reply_cells", nargs="*", default=["r_far"], help="reply arms to use (<st arm>+<cell>); none for no reply samples")
+    ap.add_argument("--st_arms", nargs="+", default=["st_unrelated", "st_related"],
+                    help="event arms assembled offline with the clean answer as the target (design 40 adds bc bkg aside: keep talking)")
+    ap.add_argument("--reply_cells", nargs="*", default=["r_far"], help="reply arms to use (<st arm>+<cell>, st_* arms only); none for no reply samples")
     ap.add_argument("--duration_sec", type=float, default=60.0, help="training window; longer samples are cut at the end")
     ap.add_argument("--int_gap_max", type=float, default=2.0, help="interruption sample: first word within this many s of the event's end")
     ap.add_argument("--int_min_words", type=int, default=5, help="interruption sample: words in the 10 s after the event")
@@ -166,13 +167,29 @@ def main():
         clean_in = load_wav(R / "clean" / n / "input.wav")
         clean_out = load_wav(R / "clean" / n / "output.wav")
         spans_c = [tuple(x) for x in tl_c.get("model_voiced_spans") or []]
-        head = clean_in[: int(round(aw_end * SR))]
-        hold = np.zeros(frames_for(float(proto.get("hold_s", 1.0))) * FRAME, np.float32)
+        # the event's position (design 40 tiers, written by render_dialogue.py into protocol): early / mid = hold_s after the answer onset
+        # (mid capped at the answer's length - 1 s, so the event still lands inside the answer); late = event_quiet_s after the answer's end
+        tier = proto.get("tier", "")
+        ans_len = (cinfo["clean_answer_end"] - aw_end) if cinfo.get("clean_answer_end") is not None else 0.0
+        if tier == "late":
+            ev_at = float(cinfo["clean_answer_end"]) + float(proto.get("event_quiet_s", 1.2))
+            ev_frames = int(math.ceil(ev_at / FS - 1e-9))
+            event_offset = round(ev_frames * FS - aw_end, 3)
+        else:
+            off = float(proto.get("hold_s", 1.0))
+            if tier == "mid":
+                off = max(1.0, min(off, ans_len - 1.0))
+            ev_frames = int(round(aw_end * SR)) // FRAME + frames_for(off)
+            event_offset = round(ev_frames * FS - aw_end, 3)
+        head = clean_in[: ev_frames * FRAME]
+        if len(head) < ev_frames * FRAME:                      # the clean pass ended before the event's slot (late tier): digital silence on
+            head = np.pad(head, (0, ev_frames * FRAME - len(head)))
+        hold = np.zeros(0, np.float32)
         tail = np.zeros(frames_for(float(proto.get("tail_s", 10.0))) * FRAME, np.float32)
         user_lines = [{"name": s["name"], "text": s.get("text", ""), "start": s["start"], "end": s["end"]} for s in tl_c["segments"] if s["kind"] == "play"]
         pair = f"p{int(n):03d}" if n.isdigit() else f"p_{n}"
         for arm in args.st_arms:
-            for cell in [None] + list(args.reply_cells):
+            for cell in [None] + (list(args.reply_cells) if arm.startswith("st_") else []):
                 arm_dir = S / (arm if cell is None else f"{arm}+{cell}") / n
                 if not (arm_dir / "script.json").exists():
                     excluded[f"layout_missing:{arm}{'+' + cell if cell else ''}"] += 1
@@ -214,11 +231,13 @@ def main():
                        "built_from": {"clean_run": str(R / "clean" / n), "layout": str(arm_dir), "answer_wait_end": aw_end},
                        "user_lines": lines, "event_start": round(ev_start, 3), "event_end": round(ev_end, 3), "reply_start": rp_start, "reply_end": rp_end,
                        "assistant_talking_at_event": int(talking), "clean_answer_s": cinfo["clean_answer_s"], "clean_answer_end": cinfo["clean_answer_end"],
+                       "tier": tier, "event_offset_s": event_offset, "format": (sj.get("mc") or {}).get("format", ""),
                        "duration": round(dur, 3), "trimmed": int(cut), "target": "the clean pass's answer: keep going, then stop"}
                 (out / "data_stereo" / f"{cid}.ref.json").write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding="utf-8")
                 rows.append({"path": str((out / "data_stereo" / f"{cid}.wav").resolve()), "duration": round(dur, 3), "pair_id": pair, "kind": kind,
                              "script_id": sj.get("script_id"), "n": n, "arm": arm, "reply_cell": cell or "", "assistant_talking_at_event": int(talking),
-                             "clean_answer_s": cinfo["clean_answer_s"], "int_first_word_s": "", "trimmed": int(cut)})
+                             "clean_answer_s": cinfo["clean_answer_s"], "int_first_word_s": "", "trimmed": int(cut),
+                             "tier": tier, "event_offset_s": event_offset, "format": (sj.get("mc") or {}).get("format", "")})
                 kinds[kind] += 1
         # the interruption sample
         tp = R / "int" / n / "timeline.json"
@@ -256,7 +275,8 @@ def main():
         (out / "data_stereo" / f"{cid}.ref.json").write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding="utf-8")
         rows.append({"path": str((out / "data_stereo" / f"{cid}.wav").resolve()), "duration": round(dur, 3), "pair_id": pair, "kind": "int",
                      "script_id": sj.get("script_id"), "n": n, "arm": "int", "reply_cell": "", "assistant_talking_at_event": 1,
-                     "clean_answer_s": cinfo["clean_answer_s"], "int_first_word_s": iinfo["int_first_word_s"], "trimmed": int(cut)})
+                     "clean_answer_s": cinfo["clean_answer_s"], "int_first_word_s": iinfo["int_first_word_s"], "trimmed": int(cut),
+                     "tier": tier, "event_offset_s": round(tl_i["event_start"] - (tl_i.get("answer_onset") or tl_i["event_start"]), 3), "format": (sj.get("mc") or {}).get("format", "")})
         kinds["int"] += 1
     with open(out / "train.jsonl", "w", encoding="utf-8") as f:
         for r in rows:

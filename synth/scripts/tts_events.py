@@ -207,6 +207,14 @@ def plan_dialogue(args, index: dict, prefix, done: set, plan: dict, out: Path) -
             for k, text in sc["replies"].items():
                 if (sc["id"], f"rep_{k}", "other") not in done:
                     plan.setdefault((osplit, odid, ospk), []).append(({"event_id": sc["id"]}, f"rep_{k}", "other", orow, ospk, text))
+        if (sc.get("mc") or {}).get("bkg"):   # design 40: background speech = another script's opener in a THIRD voice (not the user's, not the other person's)
+            rng_b = random.Random(int(hashlib.sha1((sc["id"] + "bkg" + str(args.seed)).encode()).hexdigest()[:8], 16))
+            taken = {row["tts_speaker_ids"][spk]} | ({voices[sc["id"]]["other"]["tts_id"]} if voices[sc["id"]].get("other") else set())
+            cands = [o for o in others if (o[0], o[1]) != (split, did) and o[4] not in taken]
+            bsplit, bdid, bspk, bg, btts = rng_b.choice(cands)
+            voices[sc["id"]]["bkg"] = {"split": bsplit, "dialogue": bdid, "spk": bspk, "gender": bg, "tts_id": btts, "ref": f"{bsplit}_{bdid}_spk{bspk}.wav"}
+            if (sc["id"], "ev_bkg", "bkg") not in done:
+                plan.setdefault((bsplit, bdid, bspk), []).append(({"event_id": sc["id"]}, "ev_bkg", "bkg", index[(bsplit, bdid)], bspk, sc["mc"]["bkg"]["text"]))
         if sc.get("lines"):          # scripts with their own line keys (synth/scripts/build_ambiguity_scripts.py, design section 22)
             lines = list(sc["lines"].items())
         else:
@@ -267,6 +275,11 @@ def plan_dialogue_libri(args, scripts, prefix, done: set, plan: dict, out: Path)
         lines = [(f"turn{j + 1}", t, "same", reader) for j, t in enumerate(sc["turns"])] + [("question", sc["question"], "same", reader)]
         lines += [("ev_" + k, v, "same", reader) for k, v in sc["events"].items()]
         lines += [("rep_" + k, v, "other", other) for k, v in (sc.get("replies") or {}).items()]
+        if (sc.get("mc") or {}).get("bkg"):   # design 40: background speech in a third reader (either sex, not the user's or the other person's)
+            rng_b = random.Random(int(hashlib.sha1((sc["id"] + "bkg_libri" + str(args.seed)).encode()).hexdigest()[:8], 16))
+            bkg_reader = rng_b.choice([r for r in readers if r not in (reader, other)])
+            voices[sc["id"]]["bkg"] = {"split": "libri", "dialogue": bkg_reader, "spk": 0, "gender": sex[bkg_reader], "tts_id": f"libri_{bkg_reader}", "ref": f"libri:{bkg_reader}"}
+            lines += [("ev_bkg", sc["mc"]["bkg"]["text"], "bkg", bkg_reader)]
         if prefix:
             lines += [(cfg["key"], cfg["text"], "same", reader) for cfg in prefix.values() if cfg.get("voice", "same") == "same"]
         for key, text, voice, rd in lines:

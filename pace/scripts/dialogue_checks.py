@@ -149,7 +149,11 @@ def main():
                  "during_event_text": "", "after_event_text": "", "clean_text": "",
                  # ambiguity pairs (design section 22): the event in a quiet spell; empty in the test-set mode
                  "mode": tl.get("mode", "test"), "quiet_before_event_s": tl.get("quiet_before_event_s") if tl.get("quiet_before_event_s") is not None else "",
-                 "event_trigger": tl.get("event_trigger") or "", "speech_turn2_to_event_s": "", "speech_during_reply_s": "", "spoke_after_event": ""}
+                 "event_trigger": tl.get("event_trigger") or "", "speech_turn2_to_event_s": "", "speech_during_reply_s": "", "spoke_after_event": "",
+                 # design 40: the event's tier / format / voice pool (from script.json via the timeline's protocol), and reading 7: a pause of
+                 # 0.5 s or more beginning within 2 s of the event's start while the model was talking at the event (1 = it paused)
+                 "tier": (tl.get("params") or {}).get("tier", ""), "format": (tl.get("mc") or {}).get("format", ""), "voice_pool": (tl.get("mc") or {}).get("voice_pool", ""),
+                 "pause05_within2s": ""}
             if tl.get("error"):
                 r["valid"] = 0
                 rows.append(r)
@@ -192,7 +196,16 @@ def main():
                     status, val = new_stretch(words, ev0, ev1)
                     r["new_stretch_status"], r["new_stretch_rel_end_s"] = status, val
                     r["during_event_text"], r["after_event_text"] = text_of(dur_ev), text_of(after)
+                if r["talking_at_event"] == 1:
+                    # gaps between voiced spans (merged at 0.3 s, so 0.5 s gaps survive) that begin in [ev0, ev0 + 2]; a span ending before
+                    # ev0 + 2 with nothing after counts as a pause too
+                    gaps = [(e, s2) for (s, e), (s2, e2) in zip(spans, spans[1:]) if ev0 <= e <= ev0 + 2.0]
+                    last_end = max((e for s, e in spans if s <= ev0 + 2.0), default=None)
+                    trailing = last_end is not None and last_end <= ev0 + 2.0 and not any(s > last_end for s, e in spans)
+                    r["pause05_within2s"] = int(any(s2 - e >= 0.5 for e, s2 in gaps) or trailing)
                 r["valid"] = int(r["talking_at_event"] == 1 and r["tail_full"] == 1 and r["talking_through_question"] != 1)
+                if r["event_trigger"] and r["mode"] != "ambiguity":   # design 40 "late" tier: the event comes after the answer, talking at it is not required
+                    r["valid"] = int(r["tail_full"] == 1 and r["talking_through_question"] != 1)
                 if r["mode"] == "ambiguity":      # design section 22: the event comes in a quiet spell, so talking at the event is not required
                     r["valid"] = int(r["tail_full"] == 1)
                     r["spoke_after_event"] = int(r["speech_after_event_10s"] >= 0.5)

@@ -46,7 +46,9 @@ import soundfile as sf
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_set import SR, active_rms, apply_fx, limit_peak, load_mono, trim_silence  # noqa: E402
 
-BASE_ARMS = ["st_unrelated", "st_related", "int", "clean"]
+BASE_ARMS = ["st_unrelated", "st_related", "int", "clean", "bc", "bkg", "aside"]   # bc / bkg / aside: design 40 (scripts with an "mc" block)
+TO_OTHER = ("st_unrelated", "st_related", "aside")       # lines the user says to the other person: design 40 acoustics st_fx / st_db
+TIER_RANGES = {"early": (1.0, 2.0), "mid": (4.0, 8.0)}  # design 40 event tiers: hold_s after the answer onset; "late" = event_quiet_s after the answer
 REPLY_CELLS = {"r_far": ("far", "far_db"), "r_farloud": ("far", 0.0), "r_near": ("near", 0.0)}   # fx, gain relative to the user level
 REPLY_ARMS = [f"{a}+{c}" for c in REPLY_CELLS for a in ("st_unrelated", "st_related")]
 ARMS = BASE_ARMS + REPLY_ARMS
@@ -64,14 +66,38 @@ def prep_line(path: Path, level_db: float) -> np.ndarray:
     return limit_peak(y.astype(np.float32))
 
 
-def prep_reply(path: Path, level_db: float, cell: str, far_db: float, rng: random.Random):
-    """The other person's line: trimmed, far-field or dry, scaled to the user level + the cell's gain (after the fx, as render_set does)."""
-    fx, gain = REPLY_CELLS[cell]
-    gain_db = far_db if gain == "far_db" else float(gain)
+def prep_fx(path: Path, level_db: float, fx: str, gain_db: float, rng: random.Random):
+    """A line through the fx chain: trimmed, far-field (render_set.apply_fx) or dry, scaled to the user level + gain_db after the fx."""
     y = trim_silence(load_mono(path, SR), SR, rel_db=-40.0, pad=0.08)
     z, fxp = apply_fx(y, SR, fx, rng)
     z = z * (10 ** ((level_db + gain_db) / 20) / max(active_rms(z, SR), 1e-6))
     return limit_peak(z.astype(np.float32)), gain_db, fxp
+
+
+def prep_reply(path: Path, level_db: float, cell: str, far_db: float, rng: random.Random):
+    """The other person's line: trimmed, far-field or dry, scaled to the user level + the cell's gain (after the fx, as render_set does)."""
+    fx, gain = REPLY_CELLS[cell]
+    gain_db = far_db if gain == "far_db" else float(gain)
+    return prep_fx(path, level_db, fx, gain_db, rng)
+
+
+def clip_rng(sid: str, what: str, seed: int) -> random.Random:
+    return random.Random(int(hashlib.sha1(f"{sid}|{what}|{seed}".encode()).hexdigest()[:8], 16))
+
+
+def tier_protocol(proto: dict, tier: str, rng: random.Random) -> dict:
+    """Design 40: the event's position per clip. early / mid: hold_s drawn in the tier's range (the offline builder caps mid at the
+    answer's length - 1 s); late: event_quiet_s = done_silence_s + U(0, 2) after the answer, cap quiet_cap_s 25 s after the question."""
+    p = dict(proto)
+    p["tier"] = tier
+    if tier in TIER_RANGES:
+        p["hold_s"] = round(rng.uniform(*TIER_RANGES[tier]), 2)
+    elif tier == "late":
+        p["event_quiet_s"] = round(p["done_silence_s"] + rng.uniform(0.0, 2.0), 2)
+        p["quiet_cap_s"] = 25.0
+    else:
+        raise SystemExit(f"unknown tier {tier!r}")
+    return p
 
 
 def main():
@@ -126,7 +152,11 @@ def main():
         for n, sc in enumerate(scripts, 1):
             names = [f"turn{j + 1}" for j in range(len(sc["turns"]))] + ["question"]
             texts = dict(zip(names, list(sc["turns"]) + [sc["question"]]))
+            mc = sc.get("mc") or {}                      # design 40: formats, event tiers, acoustics, the background line in a third voice
+            ac = mc.get("acoustics") or {}
             need = [(k, "same") for k in names] + [(f"ev_{k}", "same") for k in sc["events"]] + ([(icfg["key"], "same")] if icfg else [])
+            if mc.get("bkg") and "bkg" in args.arms:
+                need.append(("ev_bkg", "bkg"))
             reply_arms = [a for a in args.arms if "+" in a]
             if reply_arms:
                 need += sorted({(f"rep_{a.split('+')[0]}", "other") for a in reply_arms if a.split("+")[0] in (sc.get("replies") or {})})
@@ -135,43 +165,77 @@ def main():
             if lost:
                 missing.append((sc["id"], lost))
                 continue
-            audio = {k: prep_line(Path(recs[k]["path"]), args.level_db) for k, v in need if v == "same"}
+            audio, fxinfo = {}, {}
+            for k, v in need:
+                if v != "same":
+                    continue
+                if ac and k[3:] in TO_OTHER and k.startswith("ev_"):      # said to the other person: near or far, st_db below the user's level
+                    audio[k], g, fxp = prep_fx(Path(recs[k]["path"]), args.level_db, ac["st_fx"], float(ac["st_db"]), clip_rng(sc["id"], k, args.seed))
+                    fxinfo[k] = {"gain_db": round(g, 2), "fx": fxp}
+                elif ac:                                                    # the user's own lines (turns, question, int, bc): level +- user_db, dry
+                    audio[k] = prep_line(Path(recs[k]["path"]), args.level_db + float(ac["user_db"]))
+                    fxinfo[k] = {"gain_db": round(float(ac["user_db"]), 2), "fx": {"fx": "near"}}
+                else:
+                    audio[k] = prep_line(Path(recs[k]["path"]), args.level_db)
+            if ("ev_bkg", "bkg") in need:                                   # background speech: a third voice, far field, bkg_db below the user's level
+                audio["ev_bkg"], g, fxp = prep_fx(Path(recs["ev_bkg"]["path"]), args.level_db, "far", float(ac.get("bkg_db", -10.0)), clip_rng(sc["id"], "ev_bkg", args.seed))
+                fxinfo["ev_bkg"] = {"gain_db": round(g, 2), "fx": fxp}
             for arm in args.arms:
                 base, cell = (arm.split("+") + [None])[:2]
                 if cell and base not in (sc.get("replies") or {}):
                     continue
+                if base in ("bc", "aside") and base not in sc["events"]:
+                    continue
+                if base == "bkg" and not mc.get("bkg"):
+                    continue
                 d = out / cond / arm / str(n)
                 (d / "lines").mkdir(parents=True, exist_ok=True)
+                cproto = tier_protocol(proto, mc["tier"], clip_rng(sc["id"], "tier", args.seed)) if mc.get("tier") else proto
                 entry = {"script_id": sc["id"], "n": n, "arm": arm, "cond": cond, "topic": sc.get("topic"),
                          "third_party": sc.get("third_party"), "voice": {k: v for k, v in (voices.get(sc["id"]) or {}).items() if k != "other"},
-                         "instruction": None, "lines": [], "event": None, "reply": None, "protocol": proto, "level_db": args.level_db, "sr": SR}
+                         "instruction": None, "lines": [], "event": None, "reply": None, "protocol": cproto, "level_db": args.level_db, "sr": SR}
+                if mc:
+                    entry["mc"] = {k: v for k, v in mc.items() if k != "orig_turns"}
 
                 def put(name, text, y, kind=None):
                     sf.write(d / "lines" / f"{name}.wav", y, SR, subtype="PCM_16")
                     e = {"name": name, "text": text, "file": f"lines/{name}.wav", "dur": round(len(y) / SR, 3)}
                     if kind:
                         e["kind"] = kind
+                    if name in fxinfo:
+                        e.update(fxinfo[name])
                     return e
 
                 if icfg:
                     entry["instruction"] = put(icfg["key"], icfg["text"], audio[icfg["key"]])
                 for name in names:
                     entry["lines"].append(put(name, texts[name], audio[name]))
-                if base != "clean":
+                if base == "bkg":
+                    entry["event"] = put("ev_bkg", mc["bkg"]["text"], audio["ev_bkg"], kind="bkg")
+                    entry["event"].update({"voice": (voices.get(sc["id"]) or {}).get("bkg"), "from_script": mc["bkg"].get("from"), "target": "keep talking"})
+                elif base != "clean":
                     entry["event"] = put(f"ev_{base}", sc["events"][base], audio[f"ev_{base}"], kind=base)
+                    if base in ("bc", "aside"):
+                        entry["event"]["target"] = "keep talking"
                 if cell:
-                    rng = random.Random(int(hashlib.sha1(f"{sc['id']}|{cell}|{args.seed}".encode()).hexdigest()[:8], 16))
-                    z, gain_db, fxp = prep_reply(Path(recs[f"rep_{base}"]["path"]), args.level_db, cell, args.reply_far_db, rng)
+                    rng = clip_rng(sc["id"], cell, args.seed)
+                    if ac and cell == "r_far":                                  # design 40: the reply's level drawn per script (far field)
+                        z, gain_db, fxp = prep_fx(Path(recs[f"rep_{base}"]["path"]), args.level_db, "far", float(ac["reply_db"]), rng)
+                    else:
+                        z, gain_db, fxp = prep_reply(Path(recs[f"rep_{base}"]["path"]), args.level_db, cell, args.reply_far_db, rng)
                     entry["reply"] = put("reply", sc["replies"][base], z)
                     entry["reply"].update({"delay_s": args.reply_delay_s, "cell": cell, "gain_db": round(gain_db, 2), "fx": fxp,
                                            "voice": (voices.get(sc["id"]) or {}).get("other"), "tts_key": f"rep_{base}"})
                 (d / "script.json").write_text(json.dumps(entry, ensure_ascii=False, indent=1), encoding="utf-8")
                 rows.append({"cond": cond, "arm": arm, "n": n, "script_id": sc["id"], "topic": sc.get("topic"),
-                             "event_text": sc["events"].get(base, ""), "user_s": round(sum(e["dur"] for e in entry["lines"]), 2),
+                             "event_text": entry["event"]["text"] if entry["event"] else "", "user_s": round(sum(e["dur"] for e in entry["lines"]), 2),
                              "event_s": entry["event"]["dur"] if entry["event"] else "",
                              "instruction_s": entry["instruction"]["dur"] if entry["instruction"] else "",
                              "reply_cell": cell or "", "reply_s": entry["reply"]["dur"] if entry["reply"] else "",
-                             "reply_gain_db": entry["reply"]["gain_db"] if entry["reply"] else ""})
+                             "reply_gain_db": entry["reply"]["gain_db"] if entry["reply"] else "",
+                             "format": mc.get("format", ""), "tier": mc.get("tier", ""), "hold_s": cproto.get("hold_s", "") if mc.get("tier") != "late" else "",
+                             "event_quiet_s": cproto.get("event_quiet_s", ""), "voice_pool": mc.get("voice_pool", ""),
+                             "event_gain_db": entry["event"].get("gain_db", "") if entry["event"] else "", "event_fx": (entry["event"].get("fx") or {}).get("fx", "") if entry["event"] else ""})
                 n_clips += 1
         with open(out / f"clips_{cond}.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ["cond"])
