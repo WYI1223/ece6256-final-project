@@ -2,7 +2,9 @@
 """Training samples from the branching scripts ("trees", design/dialogue_test.md sections 41 / 41.5; synth/scripts/gen_context_trees.py).
 
 A tree = a shared prefix + six leaves; training takes the leaves of "kept_pairs" (both leaves of a pair, the user's last line word
-for word the same, only the context says who it is for). Every user / other-person line gets a decision tag ("me" when the assistant
+for word the same, only the context says who it is for). Design 41.6: the first --first trees in file order (default 400), a tree with
+an empty kept_pairs is skipped whole; TTS and recordings only for the kept pairs' leaves (ack for every used tree; asst_ans when own or
+handoff is kept, its context = L1, or L5 when own is not kept; asst_re_own / asst_re_note / asst_re_open when own / note / handoff is kept). Every user / other-person line gets a decision tag ("me" when the assistant
 takes the floor right after it, "other" otherwise) at the frame after the line's end, strictly (41.5: no moving; not PAD = error).
 The user's and the other person's lines are TTS (tts_events.py --dialogue: the user's voice and one other voice per tree); what the
 assistant says is voiced by Moshi itself (pace/scripts/decline_generate.py: forced text, free audio, Whisper filter), once per tree
@@ -46,7 +48,29 @@ from render_dialogue import clip_rng, prep_fx, prep_line  # noqa: E402
 
 RECS = {0: ["ack"], 1: ["asst_ans"], 2: ["asst_re_own", "asst_re_note", "asst_re_open"]}
 REC_CONTEXT = {"ack": ("prefix", 0), "asst_ans": ("L1", 0), "asst_re_own": ("L1", 2), "asst_re_note": ("L3", 2), "asst_re_open": ("L6", 3)}
+REC_NEEDS = {"ack": ("own", "note", "handoff"), "asst_ans": ("own", "handoff"), "asst_re_own": ("own",), "asst_re_note": ("note",), "asst_re_open": ("handoff",)}
 TOKEN = {"me": 1019, "other": 850}
+
+
+def kept_pairs(tree: dict) -> list:
+    return [p for p in (tree.get("kept_pairs") or []) if p in (tree.get("pairs") or {})]
+
+
+def needed_recs(tree: dict) -> list:
+    kp = set(kept_pairs(tree))
+    return [r for r, needs in REC_NEEDS.items() if kp & set(needs)]
+
+
+def ctx_leaf(tree: dict, rec: str) -> str:
+    """The leaf whose lines give the recording's context (41.6): asst_ans is shared by L1 and L5; L5 stands in when own is not kept."""
+    leaf = REC_CONTEXT[rec][0]
+    if rec == "asst_ans" and "own" not in kept_pairs(tree):
+        leaf = "L5"
+    return leaf
+
+
+def kept_leaves(tree: dict) -> list:
+    return sorted({leaf for p in kept_pairs(tree) for leaf in tree["pairs"][p]})
 
 
 def frames_ceil(n_samples: int) -> int:
@@ -195,9 +219,12 @@ class Builder:
 def mode_tts(a, trees):
     out = Path(a.work) / "tts_scripts.jsonl"
     rows = []
+    n_skipped = 0
     for t in trees:
+        if not kept_pairs(t):
+            n_skipped += 1; continue
         lines, replies = {}, {}
-        for leaf in ["prefix"] + sorted(t["leaves"]):
+        for leaf in ["prefix"] + kept_leaves(t):
             its = [dict(it, key=f"p_{i}") for i, it in enumerate(t["prefix"])] if leaf == "prefix" else [dict(it, key=f"{leaf}_{i}") for i, it in enumerate(t["leaves"][leaf])]
             for it in its:
                 if it["who"] == "user":
@@ -206,10 +233,14 @@ def mode_tts(a, trees):
                     replies[it["key"]] = it["text"]
         rows.append({"id": t["id"], "topic": t.get("topic"), "third_party": t.get("third_party"), "lines": lines, "replies": replies, "turns": [], "question": "", "events": {}})
     out.parent.mkdir(parents=True, exist_ok=True)
-    meta = {"_meta": {"source": a.trees, "first": a.first, "n_trees": len(rows), "note": "tts_events.py --dialogue rows: 'lines' in the user's voice, 'replies' in the other voice (keys = <leaf>_<i>, p_<i>)"}}
-    out.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in [meta] + rows) + "\n", encoding="utf-8")
+    pairs = Counter(p for t in trees for p in kept_pairs(t))
+    recs = Counter(r for t in trees for r in needed_recs(t))
     n_l = sum(len(r["lines"]) for r in rows); n_r = sum(len(r["replies"]) for r in rows)
-    print(f"{out}: {len(rows)} trees, {n_l} user lines, {n_r} other-person lines")
+    meta = {"_meta": {"source": a.trees, "first": a.first, "n_trees": len(rows), "trees_without_kept_pairs": n_skipped, "kept_pairs": dict(pairs), "recordings_needed": dict(recs),
+                      "user_lines": n_l, "other_lines": n_r, "note": "tts_events.py --dialogue rows: 'lines' in the user's voice, 'replies' in the other voice (keys = <leaf>_<i>, p_<i>); only the kept pairs' leaves (design 41.6)"}}
+    out.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in [meta] + rows) + "\n", encoding="utf-8")
+    print(f"{out}: {len(rows)} trees used ({n_skipped} of the first {len(trees)} have no kept pair), pairs {dict(pairs)} = {sum(pairs.values())}, "
+          f"{n_l} user lines, {n_r} other-person lines, recordings needed {dict(recs)} = {sum(recs.values())}")
 
 
 def mode_contexts(a, trees):
@@ -220,7 +251,9 @@ def mode_contexts(a, trees):
     lst, tab, stats = [], [], Counter()
     for t in trees:
         for rec in RECS[k]:
-            leaf, idx = REC_CONTEXT[rec]
+            if rec not in needed_recs(t):
+                continue
+            leaf = ctx_leaf(t, rec)
             items = items_of(t, leaf) if leaf != "prefix" else [dict(it, key=f"p_{i}") for i, it in enumerate(t["prefix"])]
             # the context ends with the line that precedes this recording: find the item index of the recording
             j = next(i for i, it in enumerate(items) if it.get("rec") == rec)
@@ -259,10 +292,10 @@ def mode_assemble(a, trees):
         spm = loaders.CheckpointInfo.from_hf_repo(a.hf_repo).get_text_tokenizer()
         inter = Interleaver(spm, FPS, PAD, 0, -1, keep_main_only=True, device="cpu")
     rows = {"me": [], "other": []}
-    stats, bad_pad = Counter(), []
+    stats, bad_pad, by_leaf, trees_used = Counter(), [], Counter(), set()
     max_frames = int(a.max_s * FPS)
     for t in trees:
-        kept = t.get("kept_pairs") or []
+        kept = kept_pairs(t)
         for pname in kept:
             leaves = t["pairs"][pname]
             built = {}
@@ -304,10 +337,12 @@ def mode_assemble(a, trees):
                 rows[label].append({"path": str((D / "data_stereo" / f"{cid}.wav").resolve()), "duration": round(len(u) / SR, 3), "pair_id": f"{t['id']}_{pname}", "kind": f"tree_{label}",
                                     "script_id": t["id"], "n": t["id"], "arm": leaf, "reply_cell": "", "tree_pair": pname, "trimmed": int(js["tree"]["cut_at_max"])})
                 stats[f"written {label} ({pname})"] += 1
+                by_leaf[leaf] += 1; trees_used.add(t["id"])
     for label, rs in rows.items():
         (D / f"train_tree_{label}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rs), encoding="utf-8")
     (D / "train_tree.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows["me"] + rows["other"]), encoding="utf-8")
-    summary = {"design": "design/dialogue_test.md section 41.5", "trees": len(trees), "stats": dict(stats), "rows": {k: len(v) for k, v in rows.items()},
+    summary = {"design": "design/dialogue_test.md sections 41.5 / 41.6", "trees": len(trees), "trees_with_kept_pairs": sum(bool(kept_pairs(t)) for t in trees), "trees_written": len(trees_used),
+               "kept_pairs": dict(Counter(p for t in trees for p in kept_pairs(t))), "stats": dict(stats), "rows": {k: len(v) for k, v in rows.items()}, "leaves_written": dict(sorted(by_leaf.items())),
                "tag_not_pad": bad_pad[:50], "n_tag_not_pad": len(bad_pad), "recordings": dict(Counter(("ok" if r["ok"] else "rejected") for r in B.recs.values()))}
     (D / "tree_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))
@@ -320,7 +355,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["tts", "contexts", "assemble"])
     ap.add_argument("--trees", required=True, help="context_trees_v1_kept.jsonl")
-    ap.add_argument("--first", type=int, default=200, help="the first N trees by id (0 = all)")
+    ap.add_argument("--first", type=int, default=400, help="the first N trees in file order (design 41.6: 400; 0 = all)")
     ap.add_argument("--work", required=True)
     ap.add_argument("--tts", default=None, help="TTS dir with manifest.jsonl (contexts / assemble)")
     ap.add_argument("--stage", type=int, default=0)

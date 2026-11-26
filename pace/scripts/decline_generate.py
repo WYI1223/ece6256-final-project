@@ -145,6 +145,8 @@ def main():
     ap.add_argument("--config_path", default=None)
     ap.add_argument("--finetune_dir", required=True)
     ap.add_argument("--tag_other", type=int, default=850)
+    ap.add_argument("--trim_head", type=int, default=0, help="1 (design 41.2 / 41.6, the tree recordings): when the transcript has exactly one extra word before the sentence's first word, "
+                    "drop that word (trimmed_head_s = its end, or the first word's start - 0.1 s if earlier), score the rest; the sample consumer cuts the audio there")
     ap.add_argument("--floor_frames", type=int, default=25, help="forced quiet frames after the tag frame (2 s)")
     ap.add_argument("--pace", type=int, default=3, help="frames per text piece (3 = about 4 pieces / s, near Moshi's own rate)")
     ap.add_argument("--expand_contractions", type=int, default=1, help="1: write out can't / don't / I'm ... before forcing")
@@ -337,6 +339,12 @@ def main():
             k = run["k"]
             words, _, dur = al.words(out / f"{meta['id']}.k{k}.wav", merge_gap=1.0)
             hyp = norm_words(" ".join(w["text"] for w in words))
+            trimmed_head_s, dropped_head = 0.0, None
+            if args.trim_head and len(words) >= 2 and len(ref) >= 1 and hyp and hyp[0] != ref[0] and len(norm_words(words[0]["text"])) <= 1 and norm_words(words[1]["text"])[:1] == ref[:1]:
+                dropped_head = words[0]["text"]
+                trimmed_head_s = round(max(0.0, min(float(words[0]["timestamp"][1]), float(words[1]["timestamp"][0]) - 0.1)), 3)
+                words = words[1:]
+                hyp = norm_words(" ".join(w["text"] for w in words))
             e = wer(ref, hyp)
             with np.load(out / f"{meta['id']}.k{k}.npz") as z:
                 pcm = np.asarray(z["pcm"], np.float32)
@@ -354,7 +362,8 @@ def main():
                  "first_word_ok": bool(hyp) and bool(ref) and hyp[0] == ref[0],
                  "n_words_match": len(hyp) == len(ref),
                  "floor_db": round(floor_db, 1), "tail_max_db": round(tail_max, 1), "tail_quiet": bool(tail_max <= floor_db + 6) if tail_max == tail_max else False,
-                 "quiet_from_s": round(quiet_from / FPS, 2), "decay_after_last_word_s": decay_s}
+                 "quiet_from_s": round(quiet_from / FPS, 2), "decay_after_last_word_s": decay_s,
+                 "trimmed_head_s": trimmed_head_s, "dropped_head_word": dropped_head}
             if al_ref is not None:
                 wr, _, _ = al_ref.words(out / f"{meta['id']}.k{k}.wav", merge_gap=1.0)
                 c["asr_ref_model"] = args.asr_model_ref
@@ -387,6 +396,8 @@ def main():
         wers.append(best["wer"])
         if best["speech_start_s"] is not None:
             onsets.append(best["speech_start_s"] - (meta["piece_frames_rel"][0] / FPS))
+        if best.get("dropped_head_word"):
+            stats["head word dropped (--trim_head)"] += 1
         print(f"[asr] {meta['id']}: k{best['k']} wer {best['wer']} | {meta['sentence']} | {best['asr_text']} | {meta['verdict']}", flush=True)
     log.close()
     summary = {"design": "design/dialogue_test.md section 32.1", "list": args.list, "table": args.table, "n_requested": args.n, "seed": args.seed,
@@ -394,7 +405,7 @@ def main():
                "wer": {"median": round(float(np.median(wers)), 3), "p90": round(float(np.percentile(wers, 90)), 3)} if wers else {},
                "first_word_onset_minus_first_piece_s": {"median": round(float(np.median(onsets)), 3), "min": round(float(np.min(onsets)), 3), "max": round(float(np.max(onsets)), 3),
                                                         "share_before_piece": round(float(np.mean(np.array(onsets) < 0)), 3)} if onsets else {},
-               "k": args.k, "head_floor_frames": args.head_floor_frames,
+               "k": args.k, "head_floor_frames": args.head_floor_frames, "trim_head": args.trim_head,
                "settings": {"floor_frames": args.floor_frames, "pace": args.pace, "expand_contractions": args.expand_contractions, "asr_model": args.asr_model, "asr_model_ref": args.asr_model_ref, "tail_frames": args.tail_frames, "free_tail_frames": args.free_tail_frames, "asr_model": args.asr_model, "sample_seed": args.sample_seed},
                "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
