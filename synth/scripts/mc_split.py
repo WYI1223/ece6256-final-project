@@ -71,9 +71,13 @@ def main():
     stats = Counter()
     for split, lst in (("dev", dev), ("train", train)):
         by_pool = {"bsd": [], "libri": []}
+        # the tier is a seeded permutation of a balanced list, drawn from its own stream so it is independent of the format (a rotation
+        # with the same period as the format would align the two; found on the first dev evaluations, 11/25) and leaves the other draws as they were
+        tiers = [TIERS[i % 3] for i in range(len(lst))]
+        random.Random(a.seed * 1000 + (1 if split == "dev" else 2)).shuffle(tiers)
         for i, sc in enumerate(lst):
             fmt = FORMATS[i % 3]
-            tier = TIERS[(i + 1) % 3]
+            tier = tiers[i]
             pool = "bsd" if i % 2 == 0 else "libri"
             r = dict(sc)
             orig = list(sc["turns"])

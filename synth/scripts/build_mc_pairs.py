@@ -59,7 +59,7 @@ def main():
     MC, LI, DP, D = Path(a.mc), Path(a.listen), Path(a.dpo), Path(a.dst).resolve()
     (D / "data_stereo").mkdir(parents=True, exist_ok=True)
     mc_rows = rows_of(MC / "train.jsonl")
-    listen_rows = rows_of(LI / "train_int.jsonl") + rows_of(LI / "train_st.jsonl")
+    listen_rows = rows_of(LI / "train.jsonl")       # every rearranged sample (int, st_*, and the keep kinds bc / bkg / aside)
     listen_by = {(r["pair_id"], r["kind"]): r for r in listen_rows}
     int_listen = {r["pair_id"]: r for r in listen_rows if r["kind"] == "int"}
     stats, out, problems = Counter(), [], []

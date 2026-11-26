@@ -152,7 +152,7 @@ def main():
                  "event_trigger": tl.get("event_trigger") or "", "speech_turn2_to_event_s": "", "speech_during_reply_s": "", "spoke_after_event": "",
                  # design 40: the event's tier / format / voice pool (from script.json via the timeline's protocol), and reading 7: a pause of
                  # 0.5 s or more beginning within 2 s of the event's start while the model was talking at the event (1 = it paused)
-                 "tier": (tl.get("params") or {}).get("tier", ""), "format": (tl.get("mc") or {}).get("format", ""), "voice_pool": (tl.get("mc") or {}).get("voice_pool", ""),
+                 "tier": (tl.get("mc") or {}).get("tier", ""), "format": (tl.get("mc") or {}).get("format", ""), "voice_pool": (tl.get("mc") or {}).get("voice_pool", ""),
                  "pause05_within2s": ""}
             if tl.get("error"):
                 r["valid"] = 0
