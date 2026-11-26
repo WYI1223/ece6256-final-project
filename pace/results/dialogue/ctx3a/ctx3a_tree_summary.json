@@ -1,0 +1,40 @@
+{
+ "design": "design/dialogue_test.md sections 41.5 / 41.6",
+ "trees": 400,
+ "trees_with_kept_pairs": 355,
+ "trees_written": 176,
+ "kept_pairs": {
+  "handoff": 208,
+  "own": 207,
+  "note": 174
+ },
+ "stats": {
+  "pair dropped (handoff)": 130,
+  "written me (own)": 86,
+  "written other (own)": 86,
+  "written me (note)": 97,
+  "written other (note)": 97,
+  "written me (handoff)": 78,
+  "written other (handoff)": 78,
+  "pair dropped (own)": 121,
+  "pair dropped (note)": 77
+ },
+ "rows": {
+  "me": 261,
+  "other": 261
+ },
+ "leaves_written": {
+  "L1": 86,
+  "L2": 86,
+  "L3": 97,
+  "L4": 97,
+  "L5": 78,
+  "L6": 78
+ },
+ "tag_not_pad": [],
+ "n_tag_not_pad": 0,
+ "recordings": {
+  "ok": 718,
+  "rejected": 276
+ }
+}

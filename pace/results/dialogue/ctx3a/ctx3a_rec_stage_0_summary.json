@@ -1,0 +1,40 @@
+{
+ "design": "design/dialogue_test.md section 32.1",
+ "list": "/home/hice1/wsun377/scratch/ece6256/data/synth/trees_v1/ctx_stage_0/list.jsonl",
+ "table": "/home/hice1/wsun377/scratch/ece6256/data/synth/trees_v1/ctx_stage_0/table.jsonl",
+ "n_requested": 0,
+ "seed": 42,
+ "selected": 355,
+ "stats": {
+  "rejected: wer, first word": 26,
+  "ok": 260,
+  "rejected: first word": 6,
+  "rejected: wer": 63,
+  "head word dropped (--trim_head)": 54
+ },
+ "wer_max": 0.2,
+ "wer": {
+  "median": 0.111,
+  "p90": 0.294
+ },
+ "first_word_onset_minus_first_piece_s": {
+  "median": -0.08,
+  "min": -0.08,
+  "max": 0.82,
+  "share_before_piece": 0.811
+ },
+ "k": 3,
+ "head_floor_frames": 1,
+ "trim_head": 1,
+ "settings": {
+  "floor_frames": 1,
+  "pace": 3,
+  "expand_contractions": 1,
+  "asr_model": "small.en",
+  "asr_model_ref": "base.en",
+  "tail_frames": 12,
+  "free_tail_frames": 2,
+  "sample_seed": 4242
+ },
+ "model": "kyutai/moshiko-pytorch-bf16 + LoRA /home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_listen_tag_nall_s0_7209023/checkpoints/checkpoint_002000/consolidated/lora.safetensors"
+}
