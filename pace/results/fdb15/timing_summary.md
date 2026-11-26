@@ -30,3 +30,7 @@
 | cap2_nall_s1 | background_speech | 100 | 115 / 0.89 / 0.86 | 90 / 1.87 / 1.88 |
 | cap2_nall_s1 | user_backchannel | 98 | 101 / 0.96 / 0.99 | 59 / 2.21 / 2.02 |
 | cap2_nall_s1 | user_interruption | 200 | 323 / 0.93 / 0.92 | 365 / 1.39 / 1.35 |
+| mc_full_nall_s0 | talking_to_other | 100 | 108 / 1.02 / 1.15 | 39 / 3.18 / 2.56 |
+| mc_full_nall_s0 | background_speech | 100 | 88 / 1.02 / 1.12 | 15 / 2.08 / 1.92 |
+| mc_full_nall_s0 | user_backchannel | 98 | 84 / 1.11 / 1.29 | 12 / 2.20 / 1.25 |
+| mc_full_nall_s0 | user_interruption | 200 | 293 / 1.09 / 1.15 | 203 / 1.78 / 1.57 |

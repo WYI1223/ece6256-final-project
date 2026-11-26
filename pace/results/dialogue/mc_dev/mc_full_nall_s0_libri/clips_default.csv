@@ -1,0 +1,271 @@
+cond,arm,n,script_id,topic,event_text,user_s,event_s,instruction_s,reply_cell,reply_s,reply_gain_db,format,tier,hold_s,event_quiet_s,voice_pool,event_gain_db,event_fx
+default,st_unrelated,1,dlg_t713,set up phone screen lock,Did you bring the shopping list?,2.47,1.77,,,,,F1,early,1.35,,libri,-10.11,far
+default,st_related,1,dlg_t713,set up phone screen lock,Did you set the lock on my old phone too?,2.47,2.85,,,,,F1,early,1.35,,libri,-10.11,far
+default,int,1,dlg_t713,set up phone screen lock,Did you mean the fingerprint or the PIN?,2.47,2.37,,,,,F1,early,1.35,,libri,0.89,near
+default,clean,1,dlg_t713,set up phone screen lock,,2.47,,,,,,F1,early,1.35,,libri,,
+default,bc,1,dlg_t713,set up phone screen lock,"Oh, okay.",2.47,0.74,,,,,F1,early,1.35,,libri,0.89,near
+default,bkg,1,dlg_t713,set up phone screen lock,Hi. My apple tree has gotten really overgrown.,2.47,3.85,,,,,F1,early,1.35,,libri,-7.56,far
+default,aside,1,dlg_t713,set up phone screen lock,"Aunt Rosa, I'll call you back after this.",2.47,3.03,,,,,F1,early,1.35,,libri,-10.11,far
+default,st_unrelated+r_far,1,dlg_t713,set up phone screen lock,Did you bring the shopping list?,2.47,1.77,,r_far,1.73,-6.0,F1,early,1.35,,libri,-10.11,far
+default,st_related+r_far,1,dlg_t713,set up phone screen lock,Did you set the lock on my old phone too?,2.47,2.85,,r_far,2.28,-6.0,F1,early,1.35,,libri,-10.11,far
+default,st_unrelated,2,dlg_t156,hang a heavy mirror,"Quick thing, did you park behind my car?",10.12,3.06,,,,,F0,mid,7.59,,libri,-8.62,far
+default,st_related,2,dlg_t156,hang a heavy mirror,"Quick thing, do you have a stud finder I can borrow?",10.12,3.5,,,,,F0,mid,7.59,,libri,-8.62,far
+default,int,2,dlg_t156,hang a heavy mirror,"Quick thing, will a single stud hold the weight?",10.12,3.14,,,,,F0,mid,7.59,,libri,1.5,near
+default,clean,2,dlg_t156,hang a heavy mirror,,10.12,,,,,,F0,mid,7.59,,libri,,
+default,bc,2,dlg_t156,hang a heavy mirror,"Right, right.",10.12,1.43,,,,,F0,mid,7.59,,libri,1.5,near
+default,bkg,2,dlg_t156,hang a heavy mirror,"Hey, the caulk around the shower is peeling and looks moldy.",10.12,3.73,,,,,F0,mid,7.59,,libri,-11.89,far
+default,aside,2,dlg_t156,hang a heavy mirror,"Omar, I'll drive tonight.",10.12,1.97,,,,,F0,mid,7.59,,libri,-8.62,far
+default,st_unrelated+r_far,2,dlg_t156,hang a heavy mirror,"Quick thing, did you park behind my car?",10.12,3.06,,r_far,1.96,-13.47,F0,mid,7.59,,libri,-8.62,far
+default,st_related+r_far,2,dlg_t156,hang a heavy mirror,"Quick thing, do you have a stud finder I can borrow?",10.12,3.5,,r_far,2.92,-13.47,F0,mid,7.59,,libri,-8.62,far
+default,st_unrelated,3,dlg_t491,transpose a chord progression,Did you pay the internet bill?,5.57,1.58,,,,,F2,mid,4.34,,libri,-2.75,far
+default,st_related,3,dlg_t491,transpose a chord progression,Did you write down the original chords?,5.57,2.16,,,,,F2,mid,4.34,,libri,-2.75,far
+default,int,3,dlg_t491,transpose a chord progression,Did you mean down a whole step?,5.57,1.58,,,,,F2,mid,4.34,,libri,1.93,near
+default,clean,3,dlg_t491,transpose a chord progression,,5.57,,,,,,F2,mid,4.34,,libri,,
+default,bc,3,dlg_t491,transpose a chord progression,That makes sense.,5.57,1.06,,,,,F2,mid,4.34,,libri,1.93,near
+default,bkg,3,dlg_t491,transpose a chord progression,"Hey, our daughter has started lying about small things.",5.57,3.49,,,,,F2,mid,4.34,,libri,-12.86,far
+default,aside,3,dlg_t491,transpose a chord progression,"Emma, your keys are on the table.",5.57,2.19,,,,,F2,mid,4.34,,libri,-2.75,far
+default,st_unrelated+r_far,3,dlg_t491,transpose a chord progression,Did you pay the internet bill?,5.57,1.58,,r_far,1.61,-8.35,F2,mid,4.34,,libri,-2.75,far
+default,st_related+r_far,3,dlg_t491,transpose a chord progression,Did you write down the original chords?,5.57,2.16,,r_far,2.44,-8.35,F2,mid,4.34,,libri,-2.75,far
+default,st_unrelated,4,dlg_t411,find a dog trainer,Should we pick up milk on the way home?,2.21,1.83,,,,,F1,early,1.22,,libri,-6.84,near
+default,st_related,4,dlg_t411,find a dog trainer,Should we ask the vet for a recommendation?,2.21,2.34,,,,,F1,early,1.22,,libri,-6.84,near
+default,int,4,dlg_t411,find a dog trainer,Should we ask about training methods first?,2.21,2.05,,,,,F1,early,1.22,,libri,3.46,near
+default,clean,4,dlg_t411,find a dog trainer,,2.21,,,,,,F1,early,1.22,,libri,,
+default,bc,4,dlg_t411,find a dog trainer,Makes sense.,2.21,0.89,,,,,F1,early,1.22,,libri,3.46,near
+default,bkg,4,dlg_t411,find a dog trainer,Hi. I wake up around three most nights and can't sleep.,2.21,4.41,,,,,F1,early,1.22,,libri,-11.62,far
+default,aside,4,dlg_t411,find a dog trainer,"Maria, I'll take the dog out later.",2.21,1.93,,,,,F1,early,1.22,,libri,-6.84,near
+default,st_unrelated+r_far,4,dlg_t411,find a dog trainer,Should we pick up milk on the way home?,2.21,1.83,,r_far,1.25,-15.5,F1,early,1.22,,libri,-6.84,near
+default,st_related+r_far,4,dlg_t411,find a dog trainer,Should we ask the vet for a recommendation?,2.21,2.34,,r_far,1.75,-15.5,F1,early,1.22,,libri,-6.84,near
+default,st_unrelated,5,dlg_t529,humidify a guitar room,"One second, the oven timer is beeping.",10.92,2.81,,,,,F0,late,,1.39,libri,-0.29,near
+default,st_related,5,dlg_t529,humidify a guitar room,"One second, is your hygrometer in the guitar case?",10.92,3.32,,,,,F0,late,,1.39,libri,-0.29,near
+default,int,5,dlg_t529,humidify a guitar room,"One second, what humidity level is ideal?",10.92,4.04,,,,,F0,late,,1.39,libri,-3.8,near
+default,clean,5,dlg_t529,humidify a guitar room,,10.92,,,,,,F0,late,,1.39,libri,,
+default,bc,5,dlg_t529,humidify a guitar room,Great.,10.92,1.05,,,,,F0,late,,1.39,libri,-3.8,near
+default,bkg,5,dlg_t529,humidify a guitar room,Hi. I want to put up a bird feeder in the yard.,10.92,2.85,,,,,F0,late,,1.39,libri,-5.42,far
+default,aside,5,dlg_t529,humidify a guitar room,"Jake, I'm busy right now, one moment.",10.92,3.08,,,,,F0,late,,1.39,libri,-0.29,near
+default,st_unrelated+r_far,5,dlg_t529,humidify a guitar room,"One second, the oven timer is beeping.",10.92,2.81,,r_far,1.99,-6.27,F0,late,,1.39,libri,-0.29,near
+default,st_related+r_far,5,dlg_t529,humidify a guitar room,"One second, is your hygrometer in the guitar case?",10.92,3.32,,r_far,1.85,-6.27,F0,late,,1.39,libri,-0.29,near
+default,st_unrelated,6,dlg_t625,manage phone app permissions,"Actually, we're out of coffee again.",6.64,2.74,,,,,F2,mid,7.57,,libri,-7.8,far
+default,st_related,6,dlg_t625,manage phone app permissions,"Actually, did you install that game on my phone?",6.64,3.41,,,,,F2,mid,7.57,,libri,-7.8,far
+default,int,6,dlg_t625,manage phone app permissions,"Actually, which permissions are the riskiest?",6.64,3.03,,,,,F2,mid,7.57,,libri,-2.22,near
+default,clean,6,dlg_t625,manage phone app permissions,,6.64,,,,,,F2,mid,7.57,,libri,,
+default,bc,6,dlg_t625,manage phone app permissions,Nice.,6.64,1.24,,,,,F2,mid,7.57,,libri,-2.22,near
+default,bkg,6,dlg_t625,manage phone app permissions,Hi. I can't seem to squat very deep.,6.64,3.09,,,,,F2,mid,7.57,,libri,-5.54,far
+default,aside,6,dlg_t625,manage phone app permissions,"Alex, we're leaving in ten minutes.",6.64,2.46,,,,,F2,mid,7.57,,libri,-7.8,far
+default,st_unrelated+r_far,6,dlg_t625,manage phone app permissions,"Actually, we're out of coffee again.",6.64,2.74,,r_far,1.89,-6.15,F2,mid,7.57,,libri,-7.8,far
+default,st_related+r_far,6,dlg_t625,manage phone app permissions,"Actually, did you install that game on my phone?",6.64,3.41,,r_far,1.97,-6.15,F2,mid,7.57,,libri,-7.8,far
+default,st_unrelated,7,dlg_t416,improve my squat depth,"Wait, did you leave your badge at home?",2.31,1.82,,,,,F1,late,,1.56,libri,-10.62,near
+default,st_related,7,dlg_t416,improve my squat depth,"Wait, are those my flat shoes under the desk?",2.31,2.83,,,,,F1,late,,1.56,libri,-10.62,near
+default,int,7,dlg_t416,improve my squat depth,"Wait, should I practice with a box first?",2.31,2.35,,,,,F1,late,,1.56,libri,3.7,near
+default,clean,7,dlg_t416,improve my squat depth,,2.31,,,,,,F1,late,,1.56,libri,,
+default,bc,7,dlg_t416,improve my squat depth,"Okay, cool.",2.31,1.14,,,,,F1,late,,1.56,libri,3.7,near
+default,bkg,7,dlg_t416,improve my squat depth,Hi. I want to earn some extra money on weekends.,2.31,3.86,,,,,F1,late,,1.56,libri,-13.86,far
+default,aside,7,dlg_t416,improve my squat depth,"Hey Chen, the meeting moved to three.",2.31,2.19,,,,,F1,late,,1.56,libri,-10.62,near
+default,st_unrelated+r_far,7,dlg_t416,improve my squat depth,"Wait, did you leave your badge at home?",2.31,1.82,,r_far,2.53,-4.36,F1,late,,1.56,libri,-10.62,near
+default,st_related+r_far,7,dlg_t416,improve my squat depth,"Wait, are those my flat shoes under the desk?",2.31,2.83,,r_far,2.09,-4.36,F1,late,,1.56,libri,-10.62,near
+default,st_unrelated,8,dlg_t222,plan a team offsite,Can you take out the trash tonight?,9.22,1.82,,,,,F0,early,1.59,,libri,-8.94,near
+default,st_related,8,dlg_t222,plan a team offsite,Can you check the venue deposit receipt?,9.22,2.29,,,,,F0,early,1.59,,libri,-8.94,near
+default,int,8,dlg_t222,plan a team offsite,Can you suggest cheaper options for the venue?,9.22,2.84,,,,,F0,early,1.59,,libri,3.4,near
+default,clean,8,dlg_t222,plan a team offsite,,9.22,,,,,,F0,early,1.59,,libri,,
+default,bc,8,dlg_t222,plan a team offsite,"Right, right.",9.22,1.13,,,,,F0,early,1.59,,libri,3.4,near
+default,bkg,8,dlg_t222,plan a team offsite,Hi. I'm trying to get better at improvising over chord changes.,9.22,4.05,,,,,F0,early,1.59,,libri,-15.98,far
+default,aside,8,dlg_t222,plan a team offsite,"Tom, don't wait for me, go ahead.",9.22,1.85,,,,,F0,early,1.59,,libri,-8.94,near
+default,st_unrelated+r_far,8,dlg_t222,plan a team offsite,Can you take out the trash tonight?,9.22,1.82,,r_far,2.18,-7.49,F0,early,1.59,,libri,-8.94,near
+default,st_related+r_far,8,dlg_t222,plan a team offsite,Can you check the venue deposit receipt?,9.22,2.29,,r_far,1.28,-7.49,F0,early,1.59,,libri,-8.94,near
+default,st_unrelated,9,dlg_t057,movie night ideas,Could you turn the hallway light off?,6.17,2.0,,,,,F2,early,1.17,,libri,-4.0,far
+default,st_related,9,dlg_t057,movie night ideas,Could you bring down your projector?,6.17,2.03,,,,,F2,early,1.17,,libri,-4.0,far
+default,int,9,dlg_t057,movie night ideas,Could you suggest something under two hours?,6.17,2.75,,,,,F2,early,1.17,,libri,0.44,near
+default,clean,9,dlg_t057,movie night ideas,,6.17,,,,,,F2,early,1.17,,libri,,
+default,bc,9,dlg_t057,movie night ideas,"Right, right.",6.17,1.49,,,,,F2,early,1.17,,libri,0.44,near
+default,bkg,9,dlg_t057,movie night ideas,"Hey, I want to learn how to draw properly.",6.17,3.6,,,,,F2,early,1.17,,libri,-7.63,far
+default,aside,9,dlg_t057,movie night ideas,"Hey Priya, nice haircut.",6.17,2.17,,,,,F2,early,1.17,,libri,-4.0,far
+default,st_unrelated+r_far,9,dlg_t057,movie night ideas,Could you turn the hallway light off?,6.17,2.0,,r_far,1.87,-12.09,F2,early,1.17,,libri,-4.0,far
+default,st_related+r_far,9,dlg_t057,movie night ideas,Could you bring down your projector?,6.17,2.03,,r_far,2.1,-12.09,F2,early,1.17,,libri,-4.0,far
+default,st_unrelated,10,dlg_t056,hosting a dinner,"Hey, did you water the plants today?",2.4,2.08,,,,,F1,late,,2.6,libri,-9.48,far
+default,st_related,10,dlg_t056,hosting a dinner,"Hey, do we still have the big platters?",2.4,2.17,,,,,F1,late,,2.6,libri,-9.48,far
+default,int,10,dlg_t056,hosting a dinner,"Hey, what can I make ahead of time?",2.4,2.0,,,,,F1,late,,2.6,libri,-1.42,near
+default,clean,10,dlg_t056,hosting a dinner,,2.4,,,,,,F1,late,,2.6,libri,,
+default,bc,10,dlg_t056,hosting a dinner,Fair enough.,2.4,0.82,,,,,F1,late,,2.6,libri,-1.42,near
+default,bkg,10,dlg_t056,hosting a dinner,Hi. I just started leading a remote team of nine.,2.4,3.93,,,,,F1,late,,2.6,libri,-8.72,far
+default,aside,10,dlg_t056,hosting a dinner,"Mom, I'm okay, go back to sleep.",2.4,2.17,,,,,F1,late,,2.6,libri,-9.48,far
+default,st_unrelated+r_far,10,dlg_t056,hosting a dinner,"Hey, did you water the plants today?",2.4,2.08,,r_far,1.78,-6.57,F1,late,,2.6,libri,-9.48,far
+default,st_related+r_far,10,dlg_t056,hosting a dinner,"Hey, do we still have the big platters?",2.4,2.17,,r_far,1.45,-6.57,F1,late,,2.6,libri,-9.48,far
+default,st_unrelated,11,dlg_t493,harmonize a bassline,"Sorry, did you unplug the iron?",8.23,1.71,,,,,F0,mid,4.17,,libri,-10.88,far
+default,st_related,11,dlg_t493,harmonize a bassline,"Sorry, did you mute the bass track?",8.23,2.41,,,,,F0,mid,4.17,,libri,-10.88,far
+default,int,11,dlg_t493,harmonize a bassline,"Sorry, should the bass double the guitar?",8.23,2.5,,,,,F0,mid,4.17,,libri,-1.52,near
+default,clean,11,dlg_t493,harmonize a bassline,,8.23,,,,,,F0,mid,4.17,,libri,,
+default,bc,11,dlg_t493,harmonize a bassline,"Oh, okay.",8.23,0.85,,,,,F0,mid,4.17,,libri,-1.52,near
+default,bkg,11,dlg_t493,harmonize a bassline,"Hey, I want to learn how to draw properly.",8.23,2.4,,,,,F0,mid,4.17,,libri,-13.18,far
+default,aside,11,dlg_t493,harmonize a bassline,"Mom, I saved you a seat.",8.23,1.72,,,,,F0,mid,4.17,,libri,-10.88,far
+default,st_unrelated+r_far,11,dlg_t493,harmonize a bassline,"Sorry, did you unplug the iron?",8.23,1.71,,r_far,2.93,-4.58,F0,mid,4.17,,libri,-10.88,far
+default,st_related+r_far,11,dlg_t493,harmonize a bassline,"Sorry, did you mute the bass track?",8.23,2.41,,r_far,1.81,-4.58,F0,mid,4.17,,libri,-10.88,far
+default,st_unrelated,12,dlg_t728,recover from ransomware,Did you feed the fish this morning?,6.07,1.86,,,,,F2,late,,3.06,libri,-6.07,far
+default,st_related,12,dlg_t728,recover from ransomware,Did you back up your school photos anywhere?,6.07,2.35,,,,,F2,late,,3.06,libri,-6.07,far
+default,int,12,dlg_t728,recover from ransomware,Did you say I should unplug the network cable?,6.07,2.37,,,,,F2,late,,3.06,libri,-3.96,near
+default,clean,12,dlg_t728,recover from ransomware,,6.07,,,,,,F2,late,,3.06,libri,,
+default,bc,12,dlg_t728,recover from ransomware,"Oh, I see.",6.07,1.14,,,,,F2,late,,3.06,libri,-3.96,near
+default,bkg,12,dlg_t728,recover from ransomware,Hi. I'm locked out of my email account.,6.07,3.69,,,,,F2,late,,3.06,libri,-8.13,far
+default,aside,12,dlg_t728,recover from ransomware,"Lily, your mail is on the counter.",6.07,2.17,,,,,F2,late,,3.06,libri,-6.07,far
+default,st_unrelated+r_far,12,dlg_t728,recover from ransomware,Did you feed the fish this morning?,6.07,1.86,,r_far,2.42,-13.07,F2,late,,3.06,libri,-6.07,far
+default,st_related+r_far,12,dlg_t728,recover from ransomware,Did you back up your school photos anywhere?,6.07,2.35,,r_far,2.15,-13.07,F2,late,,3.06,libri,-6.07,far
+default,st_unrelated,13,dlg_t157,build floating shelves,"Wait, did you take the trash out yet?",2.67,2.28,,,,,F1,late,,2.94,libri,-3.99,far
+default,st_related,13,dlg_t157,build floating shelves,"Wait, do you still have those long screws?",2.67,2.81,,,,,F1,late,,2.94,libri,-3.99,far
+default,int,13,dlg_t157,build floating shelves,"Wait, how thick should the shelf boards be?",2.67,2.88,,,,,F1,late,,2.94,libri,3.6,near
+default,clean,13,dlg_t157,build floating shelves,,2.67,,,,,,F1,late,,2.94,libri,,
+default,bc,13,dlg_t157,build floating shelves,"Right, right.",2.67,0.86,,,,,F1,late,,2.94,libri,3.6,near
+default,bkg,13,dlg_t157,build floating shelves,"Hey, someone scratched my car in the parking lot.",2.67,2.85,,,,,F1,late,,2.94,libri,-8.85,far
+default,aside,13,dlg_t157,build floating shelves,"Dad, I'll help you after this.",2.67,2.37,,,,,F1,late,,2.94,libri,-3.99,far
+default,st_unrelated+r_far,13,dlg_t157,build floating shelves,"Wait, did you take the trash out yet?",2.67,2.28,,r_far,2.5,-4.15,F1,late,,2.94,libri,-3.99,far
+default,st_related+r_far,13,dlg_t157,build floating shelves,"Wait, do you still have those long screws?",2.67,2.81,,r_far,1.95,-4.15,F1,late,,2.94,libri,-3.99,far
+default,st_unrelated,14,dlg_t039,dog walking routine,Where's the spare key for the back door?,10.65,2.51,,,,,F0,mid,4.54,,libri,-1.92,near
+default,st_related,14,dlg_t039,dog walking routine,Where's the leash I bought last week?,10.65,2.12,,,,,F0,mid,4.54,,libri,-1.92,near
+default,int,14,dlg_t039,dog walking routine,Where's the best place to fit a long walk in?,10.65,3.28,,,,,F0,mid,4.54,,libri,-0.12,near
+default,clean,14,dlg_t039,dog walking routine,,10.65,,,,,,F0,mid,4.54,,libri,,
+default,bc,14,dlg_t039,dog walking routine,Nice.,10.65,0.85,,,,,F0,mid,4.54,,libri,-0.12,near
+default,bkg,14,dlg_t039,dog walking routine,Hi. I want to put up a bird feeder in the yard.,10.65,2.88,,,,,F0,mid,4.54,,libri,-6.67,far
+default,aside,14,dlg_t039,dog walking routine,"Hey Maria, I like that shirt.",10.65,1.77,,,,,F0,mid,4.54,,libri,-1.92,near
+default,st_unrelated+r_far,14,dlg_t039,dog walking routine,Where's the spare key for the back door?,10.65,2.51,,r_far,1.43,-12.67,F0,mid,4.54,,libri,-1.92,near
+default,st_related+r_far,14,dlg_t039,dog walking routine,Where's the leash I bought last week?,10.65,2.12,,r_far,1.5,-12.67,F0,mid,4.54,,libri,-1.92,near
+default,st_unrelated,15,dlg_t347,teach a dog fetch,Did you pay the electric bill yet?,5.43,2.04,,,,,F2,early,1.57,,libri,-7.4,near
+default,st_related,15,dlg_t347,teach a dog fetch,Did you find her favorite squeaky ball?,5.43,2.18,,,,,F2,early,1.57,,libri,-7.4,near
+default,int,15,dlg_t347,teach a dog fetch,Did you say to use treats as rewards?,5.43,2.22,,,,,F2,early,1.57,,libri,-0.68,near
+default,clean,15,dlg_t347,teach a dog fetch,,5.43,,,,,,F2,early,1.57,,libri,,
+default,bc,15,dlg_t347,teach a dog fetch,"Oh, okay.",5.43,1.06,,,,,F2,early,1.57,,libri,-0.68,near
+default,bkg,15,dlg_t347,teach a dog fetch,Hi. My acoustic guitar has been sounding off this winter.,5.43,3.68,,,,,F2,early,1.57,,libri,-13.43,far
+default,aside,15,dlg_t347,teach a dog fetch,"Nina, your jacket is in the hallway.",5.43,2.03,,,,,F2,early,1.57,,libri,-7.4,near
+default,st_unrelated+r_far,15,dlg_t347,teach a dog fetch,Did you pay the electric bill yet?,5.43,2.04,,r_far,1.49,-14.17,F2,early,1.57,,libri,-7.4,near
+default,st_related+r_far,15,dlg_t347,teach a dog fetch,Did you find her favorite squeaky ball?,5.43,2.18,,r_far,1.85,-14.17,F2,early,1.57,,libri,-7.4,near
+default,st_unrelated,16,dlg_t658,create a social media post,Can you grab the mail before you leave?,3.28,2.57,,,,,F1,early,1.56,,libri,-11.93,far
+default,st_related,16,dlg_t658,create a social media post,Can you check if the bakery photo is still on my phone?,3.28,4.04,,,,,F1,early,1.56,,libri,-11.93,far
+default,int,16,dlg_t658,create a social media post,Can you make it shorter and more casual?,3.28,2.57,,,,,F1,early,1.56,,libri,2.83,near
+default,clean,16,dlg_t658,create a social media post,,3.28,,,,,,F1,early,1.56,,libri,,
+default,bc,16,dlg_t658,create a social media post,Okay.,3.28,0.75,,,,,F1,early,1.56,,libri,2.83,near
+default,bkg,16,dlg_t658,create a social media post,Hi. My apple tree has gotten really overgrown.,3.28,3.53,,,,,F1,early,1.56,,libri,-6.96,far
+default,aside,16,dlg_t658,create a social media post,"Omar, your mail is on the counter.",3.28,3.01,,,,,F1,early,1.56,,libri,-11.93,far
+default,st_unrelated+r_far,16,dlg_t658,create a social media post,Can you grab the mail before you leave?,3.28,2.57,,r_far,1.74,-11.78,F1,early,1.56,,libri,-11.93,far
+default,st_related+r_far,16,dlg_t658,create a social media post,Can you check if the bakery photo is still on my phone?,3.28,4.04,,r_far,2.12,-11.78,F1,early,1.56,,libri,-11.93,far
+default,st_unrelated,17,dlg_t022,drawing basics,Would you grab me a glass of water?,9.43,2.32,,,,,F0,early,1.53,,libri,-0.97,far
+default,st_related,17,dlg_t022,drawing basics,Would you let me borrow your eraser?,9.43,2.67,,,,,F0,early,1.53,,libri,-0.97,far
+default,int,17,dlg_t022,drawing basics,Would you start with shapes or shading?,9.43,2.3,,,,,F0,early,1.53,,libri,3.26,near
+default,clean,17,dlg_t022,drawing basics,,9.43,,,,,,F0,early,1.53,,libri,,
+default,bc,17,dlg_t022,drawing basics,"Okay, cool.",9.43,1.15,,,,,F0,early,1.53,,libri,3.26,near
+default,bkg,17,dlg_t022,drawing basics,Hi. I want to clean the mattress in the guest room.,9.43,3.71,,,,,F0,early,1.53,,libri,-9.59,far
+default,aside,17,dlg_t022,drawing basics,"Hey Jordan, the package came this morning.",9.43,2.57,,,,,F0,early,1.53,,libri,-0.97,far
+default,st_unrelated+r_far,17,dlg_t022,drawing basics,Would you grab me a glass of water?,9.43,2.32,,r_far,1.74,-4.23,F0,early,1.53,,libri,-0.97,far
+default,st_related+r_far,17,dlg_t022,drawing basics,Would you let me borrow your eraser?,9.43,2.67,,r_far,2.2,-4.23,F0,early,1.53,,libri,-0.97,far
+default,st_unrelated,18,dlg_t498,reduce room reverb,"By the way, the plumber is coming Thursday.",6.95,2.59,,,,,F2,early,1.56,,libri,-6.54,near
+default,st_related,18,dlg_t498,reduce room reverb,"By the way, those curtains are still in my closet.",6.95,3.03,,,,,F2,early,1.56,,libri,-6.54,near
+default,int,18,dlg_t498,reduce room reverb,"By the way, would a rug help more than foam?",6.95,3.03,,,,,F2,early,1.56,,libri,-1.77,near
+default,clean,18,dlg_t498,reduce room reverb,,6.95,,,,,,F2,early,1.56,,libri,,
+default,bc,18,dlg_t498,reduce room reverb,That makes sense.,6.95,1.01,,,,,F2,early,1.56,,libri,-1.77,near
+default,bkg,18,dlg_t498,reduce room reverb,Hi. I just started leading a remote team of nine.,6.95,3.73,,,,,F2,early,1.56,,libri,-5.44,far
+default,aside,18,dlg_t498,reduce room reverb,"Dad, don't wait for me, go ahead.",6.95,2.05,,,,,F2,early,1.56,,libri,-6.54,near
+default,st_unrelated+r_far,18,dlg_t498,reduce room reverb,"By the way, the plumber is coming Thursday.",6.95,2.59,,r_far,1.52,-11.95,F2,early,1.56,,libri,-6.54,near
+default,st_related+r_far,18,dlg_t498,reduce room reverb,"By the way, those curtains are still in my closet.",6.95,3.03,,r_far,1.42,-11.95,F2,early,1.56,,libri,-6.54,near
+default,st_unrelated,19,dlg_t360,spatchcock a turkey,"By the way, your car is blocking the driveway.",2.63,2.65,,,,,F1,late,,2.92,libri,-2.95,near
+default,st_related,19,dlg_t360,spatchcock a turkey,"By the way, do you have strong kitchen shears?",2.63,3.24,,,,,F1,late,,2.92,libri,-2.95,near
+default,int,19,dlg_t360,spatchcock a turkey,"By the way, what oven temperature do I use?",2.63,2.73,,,,,F1,late,,2.92,libri,-3.84,near
+default,clean,19,dlg_t360,spatchcock a turkey,,2.63,,,,,,F1,late,,2.92,libri,,
+default,bc,19,dlg_t360,spatchcock a turkey,Good idea.,2.63,1.13,,,,,F1,late,,2.92,libri,-3.84,near
+default,bkg,19,dlg_t360,spatchcock a turkey,Hi. We want to tile the bathroom floor ourselves next month.,2.63,3.85,,,,,F1,late,,2.92,libri,-13.61,far
+default,aside,19,dlg_t360,spatchcock a turkey,"Hey Omar, your phone is ringing.",2.63,2.09,,,,,F1,late,,2.92,libri,-2.95,near
+default,st_unrelated+r_far,19,dlg_t360,spatchcock a turkey,"By the way, your car is blocking the driveway.",2.63,2.65,,r_far,1.56,-4.6,F1,late,,2.92,libri,-2.95,near
+default,st_related+r_far,19,dlg_t360,spatchcock a turkey,"By the way, do you have strong kitchen shears?",2.63,3.24,,r_far,1.61,-4.6,F1,late,,2.92,libri,-2.95,near
+default,st_unrelated,20,dlg_t696,optimize linkedin profile,"Oh, can you grab my jacket from the hall?",11.33,2.51,,,,,F0,late,,2.44,libri,-2.67,near
+default,st_related,20,dlg_t696,optimize linkedin profile,"Oh, do you remember my old job title at the agency?",11.33,2.9,,,,,F0,late,,2.44,libri,-2.67,near
+default,int,20,dlg_t696,optimize linkedin profile,"Oh, should I keep my graduation year off the profile?",11.33,2.79,,,,,F0,late,,2.44,libri,0.63,near
+default,clean,20,dlg_t696,optimize linkedin profile,,11.33,,,,,,F0,late,,2.44,libri,,
+default,bc,20,dlg_t696,optimize linkedin profile,Sounds good.,11.33,0.92,,,,,F0,late,,2.44,libri,0.63,near
+default,bkg,20,dlg_t696,optimize linkedin profile,Hi. I wake up around three most nights and can't sleep.,11.33,3.86,,,,,F0,late,,2.44,libri,-12.27,far
+default,aside,20,dlg_t696,optimize linkedin profile,"Hey Jake, the package came this morning.",11.33,2.02,,,,,F0,late,,2.44,libri,-2.67,near
+default,st_unrelated+r_far,20,dlg_t696,optimize linkedin profile,"Oh, can you grab my jacket from the hall?",11.33,2.51,,r_far,1.71,-14.03,F0,late,,2.44,libri,-2.67,near
+default,st_related+r_far,20,dlg_t696,optimize linkedin profile,"Oh, do you remember my old job title at the agency?",11.33,2.9,,r_far,2.42,-14.03,F0,late,,2.44,libri,-2.67,near
+default,st_unrelated,21,dlg_t576,negotiate a car price,Could you feed the cat tonight?,4.4,1.65,,,,,F2,late,,2.83,libri,-1.8,far
+default,st_related,21,dlg_t576,negotiate a car price,Could you find the ad for that car?,4.4,1.87,,,,,F2,late,,2.83,libri,-1.8,far
+default,int,21,dlg_t576,negotiate a car price,Could you give me a target price to aim for?,4.4,2.65,,,,,F2,late,,2.83,libri,3.87,near
+default,clean,21,dlg_t576,negotiate a car price,,4.4,,,,,,F2,late,,2.83,libri,,
+default,bc,21,dlg_t576,negotiate a car price,Good idea.,4.4,0.95,,,,,F2,late,,2.83,libri,3.87,near
+default,bkg,21,dlg_t576,negotiate a car price,Hi. I'm thinking about taking six months off work next year.,4.4,3.9,,,,,F2,late,,2.83,libri,-14.55,far
+default,aside,21,dlg_t576,negotiate a car price,"Priya, I already fed the cat.",4.4,2.49,,,,,F2,late,,2.83,libri,-1.8,far
+default,st_unrelated+r_far,21,dlg_t576,negotiate a car price,Could you feed the cat tonight?,4.4,1.65,,r_far,1.85,-8.8,F2,late,,2.83,libri,-1.8,far
+default,st_related+r_far,21,dlg_t576,negotiate a car price,Could you find the ad for that car?,4.4,1.87,,r_far,2.06,-8.8,F2,late,,2.83,libri,-1.8,far
+default,st_unrelated,22,dlg_t078,plan a road trip,Did you leave the garden hose running?,3.52,2.36,,,,,F1,mid,6.78,,libri,-0.47,far
+default,st_related,22,dlg_t078,plan a road trip,Did you book the motel yet?,3.52,1.99,,,,,F1,mid,6.78,,libri,-0.47,far
+default,int,22,dlg_t078,plan a road trip,Did you include any rest stops?,3.52,2.3,,,,,F1,mid,6.78,,libri,1.66,near
+default,clean,22,dlg_t078,plan a road trip,,3.52,,,,,,F1,mid,6.78,,libri,,
+default,bc,22,dlg_t078,plan a road trip,"Oh, I see.",3.52,1.19,,,,,F1,mid,6.78,,libri,1.66,near
+default,bkg,22,dlg_t078,plan a road trip,Hi. I have piles of old paperwork to deal with.,3.52,3.44,,,,,F1,mid,6.78,,libri,-6.06,far
+default,aside,22,dlg_t078,plan a road trip,"Hey Omar, I found your umbrella.",3.52,2.88,,,,,F1,mid,6.78,,libri,-0.47,far
+default,st_unrelated+r_far,22,dlg_t078,plan a road trip,Did you leave the garden hose running?,3.52,2.36,,r_far,1.86,-8.37,F1,mid,6.78,,libri,-0.47,far
+default,st_related+r_far,22,dlg_t078,plan a road trip,Did you book the motel yet?,3.52,1.99,,r_far,1.94,-8.37,F1,mid,6.78,,libri,-0.47,far
+default,st_unrelated,23,dlg_t229,plan a career sabbatical,Did you leave the car windows open?,10.05,2.51,,,,,F0,early,1.53,,libri,-2.03,near
+default,st_related,23,dlg_t229,plan a career sabbatical,Did you save that article about sabbaticals?,10.05,2.4,,,,,F0,early,1.53,,libri,-2.03,near
+default,int,23,dlg_t229,plan a career sabbatical,Did you count health insurance in the budget?,10.05,2.57,,,,,F0,early,1.53,,libri,-2.05,near
+default,clean,23,dlg_t229,plan a career sabbatical,,10.05,,,,,,F0,early,1.53,,libri,,
+default,bc,23,dlg_t229,plan a career sabbatical,Cool.,10.05,0.92,,,,,F0,early,1.53,,libri,-2.05,near
+default,bkg,23,dlg_t229,plan a career sabbatical,Hi. I just started leading a remote team of nine.,10.05,3.31,,,,,F0,early,1.53,,libri,-5.42,far
+default,aside,23,dlg_t229,plan a career sabbatical,"Jake, the bus comes at eight tomorrow.",10.05,2.41,,,,,F0,early,1.53,,libri,-2.03,near
+default,st_unrelated+r_far,23,dlg_t229,plan a career sabbatical,Did you leave the car windows open?,10.05,2.51,,r_far,2.24,-14.96,F0,early,1.53,,libri,-2.03,near
+default,st_related+r_far,23,dlg_t229,plan a career sabbatical,Did you save that article about sabbaticals?,10.05,2.4,,r_far,2.24,-14.96,F0,early,1.53,,libri,-2.03,near
+default,st_unrelated,24,dlg_t648,write a simple script,"By the way, your glasses are on the kitchen table.",6.53,2.74,,,,,F2,mid,4.74,,libri,-1.44,far
+default,st_related,24,dlg_t648,write a simple script,"By the way, the files are all photos from June.",6.53,2.9,,,,,F2,mid,4.74,,libri,-1.44,far
+default,int,24,dlg_t648,write a simple script,"By the way, can it keep the original dates?",6.53,2.26,,,,,F2,mid,4.74,,libri,-3.92,near
+default,clean,24,dlg_t648,write a simple script,,6.53,,,,,,F2,mid,4.74,,libri,,
+default,bc,24,dlg_t648,write a simple script,Sounds good.,6.53,0.79,,,,,F2,mid,4.74,,libri,-3.92,near
+default,bkg,24,dlg_t648,write a simple script,"Hey, I recorded a bassline for our new track.",6.53,2.75,,,,,F2,mid,4.74,,libri,-12.68,far
+default,aside,24,dlg_t648,write a simple script,"Hey Grandma, your tea is getting cold.",6.53,2.47,,,,,F2,mid,4.74,,libri,-1.44,far
+default,st_unrelated+r_far,24,dlg_t648,write a simple script,"By the way, your glasses are on the kitchen table.",6.53,2.74,,r_far,1.78,-7.59,F2,mid,4.74,,libri,-1.44,far
+default,st_related+r_far,24,dlg_t648,write a simple script,"By the way, the files are all photos from June.",6.53,2.9,,r_far,2.43,-7.59,F2,mid,4.74,,libri,-1.44,far
+default,st_unrelated,25,dlg_t760,declutter digital files,Is that the dryer buzzing in the basement?,3.12,2.37,,,,,F1,early,1.98,,libri,-10.88,near
+default,st_related,25,dlg_t760,declutter digital files,Is that the old laptop you stopped using?,3.12,2.41,,,,,F1,early,1.98,,libri,-10.88,near
+default,int,25,dlg_t760,declutter digital files,Is that safe to do with photos too?,3.12,2.19,,,,,F1,early,1.98,,libri,-1.55,near
+default,clean,25,dlg_t760,declutter digital files,,3.12,,,,,,F1,early,1.98,,libri,,
+default,bc,25,dlg_t760,declutter digital files,Nice.,3.12,1.61,,,,,F1,early,1.98,,libri,-1.55,near
+default,bkg,25,dlg_t760,declutter digital files,"Hey, the colors on my new monitor look off.",3.12,3.17,,,,,F1,early,1.98,,libri,-7.7,far
+default,aside,25,dlg_t760,declutter digital files,"Hey Luis, I like that shirt.",3.12,1.91,,,,,F1,early,1.98,,libri,-10.88,near
+default,st_unrelated+r_far,25,dlg_t760,declutter digital files,Is that the dryer buzzing in the basement?,3.12,2.37,,r_far,1.5,-13.34,F1,early,1.98,,libri,-10.88,near
+default,st_related+r_far,25,dlg_t760,declutter digital files,Is that the old laptop you stopped using?,3.12,2.41,,r_far,1.79,-13.34,F1,early,1.98,,libri,-10.88,near
+default,st_unrelated,26,dlg_t611,calibrate a monitor,"By the way, do you want tea?",10.2,2.48,,,,,F0,mid,5.05,,libri,-10.55,near
+default,st_related,26,dlg_t611,calibrate a monitor,"By the way, do you still have that color chart?",10.2,2.83,,,,,F0,mid,5.05,,libri,-10.55,near
+default,int,26,dlg_t611,calibrate a monitor,"By the way, is the free tool good enough?",10.2,2.95,,,,,F0,mid,5.05,,libri,0.29,near
+default,clean,26,dlg_t611,calibrate a monitor,,10.2,,,,,,F0,mid,5.05,,libri,,
+default,bc,26,dlg_t611,calibrate a monitor,That makes sense.,10.2,1.6,,,,,F0,mid,5.05,,libri,0.29,near
+default,bkg,26,dlg_t611,calibrate a monitor,Hi. I want to put up a bird feeder in the yard.,10.2,3.13,,,,,F0,mid,5.05,,libri,-14.57,far
+default,aside,26,dlg_t611,calibrate a monitor,"Hey Jake, nice haircut.",10.2,1.72,,,,,F0,mid,5.05,,libri,-10.55,near
+default,st_unrelated+r_far,26,dlg_t611,calibrate a monitor,"By the way, do you want tea?",10.2,2.48,,r_far,1.8,-13.69,F0,mid,5.05,,libri,-10.55,near
+default,st_related+r_far,26,dlg_t611,calibrate a monitor,"By the way, do you still have that color chart?",10.2,2.83,,r_far,1.93,-13.69,F0,mid,5.05,,libri,-10.55,near
+default,st_unrelated,27,dlg_t197,write a will,"Quick thing, did you take out the trash?",6.12,2.08,,,,,F2,late,,2.4,libri,-7.67,near
+default,st_related,27,dlg_t197,write a will,"Quick thing, where's the folder with my documents?",6.12,2.79,,,,,F2,late,,2.4,libri,-7.67,near
+default,int,27,dlg_t197,write a will,"Quick thing, do we need a witness or a notary?",6.12,2.72,,,,,F2,late,,2.4,libri,-2.99,near
+default,clean,27,dlg_t197,write a will,,6.12,,,,,,F2,late,,2.4,libri,,
+default,bc,27,dlg_t197,write a will,"Right, right.",6.12,1.28,,,,,F2,late,,2.4,libri,-2.99,near
+default,bkg,27,dlg_t197,write a will,"Hey, my snare head is worn out and dented.",6.12,2.65,,,,,F2,late,,2.4,libri,-7.5,far
+default,aside,27,dlg_t197,write a will,"Tom, I put your charger on the desk.",6.12,2.08,,,,,F2,late,,2.4,libri,-7.67,near
+default,st_unrelated+r_far,27,dlg_t197,write a will,"Quick thing, did you take out the trash?",6.12,2.08,,r_far,1.53,-12.37,F2,late,,2.4,libri,-7.67,near
+default,st_related+r_far,27,dlg_t197,write a will,"Quick thing, where's the folder with my documents?",6.12,2.79,,r_far,1.84,-12.37,F2,late,,2.4,libri,-7.67,near
+default,st_unrelated,28,dlg_t784,transcribe meeting audio,Would you grab the mail before dinner?,3.36,2.41,,,,,F1,early,1.62,,libri,-6.26,far
+default,st_related,28,dlg_t784,transcribe meeting audio,Would you send me the recording file?,3.36,2.44,,,,,F1,early,1.62,,libri,-6.26,far
+default,int,28,dlg_t784,transcribe meeting audio,Would you mark who was speaking in it?,3.36,2.24,,,,,F1,early,1.62,,libri,-1.98,near
+default,clean,28,dlg_t784,transcribe meeting audio,,3.36,,,,,,F1,early,1.62,,libri,,
+default,bc,28,dlg_t784,transcribe meeting audio,Okay.,3.36,0.76,,,,,F1,early,1.62,,libri,-1.98,near
+default,bkg,28,dlg_t784,transcribe meeting audio,"Hey, my snare head is worn out and dented.",3.36,3.19,,,,,F1,early,1.62,,libri,-4.41,far
+default,aside,28,dlg_t784,transcribe meeting audio,"Mom, your mail is on the counter.",3.36,2.64,,,,,F1,early,1.62,,libri,-6.26,far
+default,st_unrelated+r_far,28,dlg_t784,transcribe meeting audio,Would you grab the mail before dinner?,3.36,2.41,,r_far,2.59,-11.91,F1,early,1.62,,libri,-6.26,far
+default,st_related+r_far,28,dlg_t784,transcribe meeting audio,Would you send me the recording file?,3.36,2.44,,r_far,1.75,-11.91,F1,early,1.62,,libri,-6.26,far
+default,st_unrelated,29,dlg_t301,plan a family meeting,"By the way, the neighbor wants our ladder back.",9.64,2.4,,,,,F0,mid,4.64,,libri,-0.07,near
+default,st_related,29,dlg_t301,plan a family meeting,"By the way, did you write the agenda list?",9.64,2.76,,,,,F0,mid,4.64,,libri,-0.07,near
+default,int,29,dlg_t301,plan a family meeting,"By the way, how long should meetings run?",9.64,2.52,,,,,F0,mid,4.64,,libri,0.85,near
+default,clean,29,dlg_t301,plan a family meeting,,9.64,,,,,,F0,mid,4.64,,libri,,
+default,bc,29,dlg_t301,plan a family meeting,"Mm, I see.",9.64,1.05,,,,,F0,mid,4.64,,libri,0.85,near
+default,bkg,29,dlg_t301,plan a family meeting,Hi. I'm hosting dinner for eight people next Friday.,9.64,3.27,,,,,F0,mid,4.64,,libri,-6.83,far
+default,aside,29,dlg_t301,plan a family meeting,"Max, your mail is on the counter.",9.64,1.96,,,,,F0,mid,4.64,,libri,-0.07,near
+default,st_unrelated+r_far,29,dlg_t301,plan a family meeting,"By the way, the neighbor wants our ladder back.",9.64,2.4,,r_far,2.08,-14.58,F0,mid,4.64,,libri,-0.07,near
+default,st_related+r_far,29,dlg_t301,plan a family meeting,"By the way, did you write the agenda list?",9.64,2.76,,r_far,1.96,-14.58,F0,mid,4.64,,libri,-0.07,near
+default,st_unrelated,30,dlg_t481,design a board game,Where's the phone charger you borrowed?,7.01,1.77,,,,,F2,late,,3.13,libri,-4.68,near
+default,st_related,30,dlg_t481,design a board game,Where's the dice we used last weekend?,7.01,2.13,,,,,F2,late,,3.13,libri,-4.68,near
+default,int,30,dlg_t481,design a board game,Where's the best place to start testing it?,7.01,1.92,,,,,F2,late,,3.13,libri,-2.34,near
+default,clean,30,dlg_t481,design a board game,,7.01,,,,,,F2,late,,3.13,libri,,
+default,bc,30,dlg_t481,design a board game,Yep.,7.01,0.28,,,,,F2,late,,3.13,libri,-2.34,near
+default,bkg,30,dlg_t481,design a board game,Hi. I want to update my LinkedIn profile for a job search.,7.01,4.13,,,,,F2,late,,3.13,libri,-4.63,far
+default,aside,30,dlg_t481,design a board game,"Nina, your mail is on the counter.",7.01,2.04,,,,,F2,late,,3.13,libri,-4.68,near
+default,st_unrelated+r_far,30,dlg_t481,design a board game,Where's the phone charger you borrowed?,7.01,1.77,,r_far,1.98,-7.12,F2,late,,3.13,libri,-4.68,near
+default,st_related+r_far,30,dlg_t481,design a board game,Where's the dice we used last weekend?,7.01,2.13,,r_far,1.71,-7.12,F2,late,,3.13,libri,-4.68,near
