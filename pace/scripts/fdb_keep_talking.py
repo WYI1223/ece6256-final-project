@@ -23,16 +23,34 @@ import json
 from pathlib import Path
 
 import numpy as np
-import sphn
 import torch
 from silero_vad import get_speech_timestamps, load_silero_vad
+
+try:
+    import sphn                      # ICE (moshi-ft env)
+except ImportError:                  # the laptop: soundfile + a polyphase resample to 16 kHz
+    sphn = None
+    import soundfile as sf
+    from scipy.signal import resample_poly
+    import math
 
 SR = 16_000
 
 
+def read16k(wav_path: Path) -> np.ndarray:
+    if sphn is not None:
+        pcm, _ = sphn.read(str(wav_path), sample_rate=SR)
+        return np.ascontiguousarray(pcm[0])
+    x, sr = sf.read(str(wav_path), dtype="float32", always_2d=True)
+    x = x[:, 0]
+    if sr != SR:
+        g = math.gcd(sr, SR)
+        x = resample_poly(x, SR // g, sr // g).astype(np.float32)
+    return np.ascontiguousarray(x)
+
+
 def segments(vad, wav_path: Path):
-    pcm, _ = sphn.read(str(wav_path), sample_rate=SR)
-    x = torch.from_numpy(np.ascontiguousarray(pcm[0]))
+    x = torch.from_numpy(read16k(wav_path))
     ts = get_speech_timestamps(x, vad, sampling_rate=SR)
     return [(t["start"] / SR, t["end"] / SR) for t in ts]
 
