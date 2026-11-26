@@ -150,7 +150,8 @@ for src in sys.argv[1].split(","):
             js = json.load(open(os.path.splitext(json.loads(line)["path"])[0] + ".json"))
             m += "tag" in js
             c += "tag" not in js and "clean" in js and js.get("event") is None
-print(f"== tag frames in the alignment json: {m} of {n} samples ({c} no-event samples without a tag)", file=sys.stderr)
+            c += "tag" not in js and js.get("target") == "keep" and "dpo" in js   # design 40.6: keep-talking preferred samples carry no tag (window start in "dpo")
+print(f"== tag frames in the alignment json: {m} of {n} samples ({c} no-event / keep samples without a tag)", file=sys.stderr)
 sys.exit(0 if m + c == n and (m or c) else 3)  # a source of no-event samples alone (28.2 reference pass) is fine
 PY
 fi

@@ -162,7 +162,11 @@ def main():
     ap.add_argument("--finetune_dir", default=None, help="with --check: the trainer's text stream around the tag (needs the tokenizer)")
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
     ap.add_argument("--limit", type=int, default=0, help="first N scripts only (tests)")
+    ap.add_argument("--extra_st_kinds", nargs="*", default=[], help="design 40: more event kinds rearranged like side-talk (bc bkg aside; their listen version is the rejected sample of the keep pairs)")
     args = ap.parse_args()
+    for k in args.extra_st_kinds:
+        if k not in ST_ORDER:
+            ST_ORDER.append(k)
     src, dst = Path(args.src), Path(args.dst)
     (dst / "data_stereo").mkdir(parents=True, exist_ok=True)
 

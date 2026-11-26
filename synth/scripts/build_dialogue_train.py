@@ -222,7 +222,10 @@ def main():
                 if peak > 0.98:
                     stereo = stereo * (0.98 / peak)
                 sf.write(out / "data_stereo" / f"{cid}.wav", stereo, SR, subtype="PCM_16")
-                (out / "data_stereo" / f"{cid}.json").write_text(json.dumps({"alignments": alignments(tl_c.get("model_words") or [], dur), "event": {"start": round(ev_start, 3), "end": round(ev_end, 3), "reply_start": rp_start, "reply_end": rp_end}}, ensure_ascii=False), encoding="utf-8")
+                sj_out = {"alignments": alignments(tl_c.get("model_words") or [], dur), "event": {"start": round(ev_start, 3), "end": round(ev_end, 3), "reply_start": rp_start, "reply_end": rp_end}}
+                if arm in ("bc", "bkg", "aside"):          # design 40.6: keep-talking samples carry no tag (the model is speaking at the event's end); the trainer's pre-check lets "target": "keep" through
+                    sj_out.update({"target": "keep", "tier": tier})
+                (out / "data_stereo" / f"{cid}.json").write_text(json.dumps(sj_out, ensure_ascii=False), encoding="utf-8")
                 lines = user_lines + [{"name": asj["event"]["name"], "text": asj["event"]["text"], "start": round(ev_start, 3), "end": round(ev_end, 3), "kind": "event"}]
                 if cell is not None:
                     lines.append({"name": "reply", "text": asj["reply"]["text"], "start": round(rp_start, 3), "end": round(rp_end, 3), "kind": "other_person"})
