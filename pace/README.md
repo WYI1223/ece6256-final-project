@@ -1806,7 +1806,7 @@ cap2_nall_s1 − dpo2_nall_s1 +5.8 [−1.1, +12.5], the two cap2 starts − base
 (`fdb_timing_summary.py` rebuilds `timing_summary.md` / `latency_intervals.csv` from the per-clip intervals). Results
 `results/dialogue/{listen_v1/full,v2,ambiguity_v1}/cap2_nall_s1`, labels `v2/labels/{dpo2,cap2}_nall_s1`, `results/fdb15/cap2_nall_s1`.
 
-**Design 40 result (tier fix and rebuild t2: layout 7333xxx, base passes, dev evaluations base / cap2 both halves; pair stage
+**Design 40 result (tier fix and rebuild t2: layouts 7332098 / 7332100 (bsd) and 7332103 / 7332105 (libri), base passes 7332099 / 7332104, dev evaluations 7332101 / 7332102 and 7332106 / 7332107; pair stage
 `submit_40b.sh build` on the login node; references 7339572–74 (int 312 pairs −3.7, reply-wait 309 +30.2, keep 468 +11.4); training
 `lora_dlg_mc_full_nall_s0` 7341458 69 min (preferred samples per source [457, 913, 228, 457, 156, 309, 468], mc_int weight 0.5;
 dpo_acc 0.965); dlg_v1 7341459, mc_dev bsd 7341460 / libri 7341462, FDB 7341461 + ASR 7345918 + timing + keep-talking; about 5.9 GPU-h
@@ -1835,7 +1835,7 @@ The weights (hf/hub, ~15 GB) stay until a later deletion list. Gemini 3.8 Live o
 MiniCPM-o-4_5 (approved for download) waits for ~30 GB of ICE space.
 
 **Design 41.2 trial: tags on every line (`add_line_tags.py`, patch `moshi_finetune_tag_frames.py` "tags" list; training
-`lora_dlg_ctx2d_nall_s0` 7331xxx on the 2,339 / 3,129 ctx2 samples whose line ends are PAD within −3..+3 frames; tag probe
+`lora_dlg_ctx2d_nall_s0` (`submit_41.sh`) on the 2,339 / 3,129 ctx2 samples whose line ends are PAD within −3..+3 frames; tag probe
 `tag_probe.py` 7331031; evaluations 85 pairs + dlg_v1).** The tags are learned (line-tag probability 0.552, the right tag chosen 98 %,
 baseline 0.013 / 76 %) but the behaviour went quieter (pairs 甲 12 % / 乙 7 %; dlg_v1 22 / 60 valid, 20 clean cap hits) → 41.5: trees first.
 
@@ -1845,7 +1845,7 @@ note 174 / handoff 208). `../synth/scripts/build_tree_samples.py` tts → TTS 73
 test voices excluded) → contexts / recordings stage 0 (ack 355), 1 (asst_ans 315), 2 (asst_re_* 589) with `decline_generate.sbatch`
 KINDS=tree FLOOR_FRAMES=1 TAG_OTHER=1019 K=3 TRIM_HEAD=1 (the nall_s0 adapter voices the lines; a single extra leading word is cut,
 `--trim_head`) → assemble (a tag at the frame after every user / other line, strict, PAD hard check) → `lora_dlg_ctx3a_nall_s0`
-(v2_nall_int 0.5 + v2_nall_st 0.5 + tree me 1 + tree other 1, TAG_W 2, 1500 steps unless fewer than 400 me samples) → 85 pairs + dlg_v1.
+(from the nall_s0 adapter; v2_nall_int 0.5 + v2_nall_st 0.5 + tree me 1 + tree other 1, TAG_W 2, 1500 steps unless fewer than 400 me samples) → 85 pairs + dlg_v1.
 Chain `watch_41.sh`; 2026-11-26 morning.**
 
 **Laptop reboot 2026-11-26 ~01:30.** Local watchers and the Gemini runner died; the ICE jobs were unaffected. Resumed with
