@@ -1798,6 +1798,60 @@ beginning within 2 s of the event's start) and `scripts/fdb_keep_talking.py` (sp
 `results/design40/text_overlap_fdb15.md`): 0 exact matches after the table change, 50 shared 5-word n-grams (generic openers such as
 "by the way can you"), reported, not removed.
 
+**Design 39 result (cap2_nall_s1; recordings 7323742, references 7331528 / 7331529, training 7331540 (dpo_acc 0.99), dlg_v1 7331541,
+dlg_v2 7331542, 85 pairs 7331543, FDB 7331544 + ASR + timing; about 8.6 GPU-h).** 202 / 301 decline sentences passed with the s1 voice
+(first-word rejections 68). dlg_v1 56 / 60 and dlg_v2 167 / 180 valid in every arm; 85 pairs 甲 96 / 乙 93 spoke after the event.
+Judged (34.4 / 39.2): the main result holds on the held-out set (both starts, dpo2 − listen_tag +30.7 [+24.4, +36.9] over 180 clips);
+cap2_nall_s1 − dpo2_nall_s1 +5.8 [−1.1, +12.5], the two cap2 starts − base +17.1 [+10.1, +24.3]. FDB timing row added
+(`fdb_timing_summary.py` rebuilds `timing_summary.md` / `latency_intervals.csv` from the per-clip intervals). Results
+`results/dialogue/{listen_v1/full,v2,ambiguity_v1}/cap2_nall_s1`, labels `v2/labels/{dpo2,cap2}_nall_s1`, `results/fdb15/cap2_nall_s1`.
+
+**Design 40 result (tier fix and rebuild t2: layout 7333xxx, base passes, dev evaluations base / cap2 both halves; pair stage
+`submit_40b.sh build` on the login node; references 7339572–74 (int 312 pairs −3.7, reply-wait 309 +30.2, keep 468 +11.4); training
+`lora_dlg_mc_full_nall_s0` 7341458 69 min (preferred samples per source [457, 913, 228, 457, 156, 309, 468], mc_int weight 0.5;
+dpo_acc 0.965); dlg_v1 7341459, mc_dev bsd 7341460 / libri 7341462, FDB 7341461 + ASR 7345918 + timing + keep-talking; about 5.9 GPU-h
+after the ~3 GPU-h of the rebuild).** The first layout had the tier aligned with the format (same rotation period); the tier now comes
+from an independent seeded shuffle and everything after the TTS was redone as RUN_TAG t2 (the first dev runs are archived under
+`results/dialogue/mc_dev/aligned_tiers_first_run/`, the ICE dirs deleted 11/25 22:15 with the owner's "不归档直接删"). Build: clean valid
+126 / 146 (bsd) and 133 / 145 (libri), int 103 / 113, listen stage keeps int 77 / 79; pairs mc_int 312, reply-wait 309, keep 468 (late
+222); `build_mc_pairs.py`'s check passes both halves (the rejected keep sample carries the preferred sample's Moshi channel before
+the pause point, since the listen builder's splice differs by a hair). Dev set, both halves (`results/dialogue/mc_dev/readings_both.md`,
+`mc_dev_readings.py`; valid in every arm: base 21 + 27, cap2 20 + 21, mc_full 23 + 24 of 30 each): on the three keep arms mc_full pauses
+as often as cap2 (bc 83 / bkg 69 / aside 72 % of the clips talking at the event, cap2 84 / 72 / 80) but speaks after the event much less
+(53 / 33 / 47 %, base 96 / 78 / 88) — it learned "quiet after the event" rather than "keep talking"; FDB keep-talking: 7 / 4 / 1 clips
+speaking at t0 (`results/fdb15/keep_talking_five_systems.md`, now six systems). Packs `moshi_mc_dev_v1_{bsd,libri}_<sys>_t2_json.tar`,
+`moshi_dlg_v1_mc_full_nall_s0_json.tar`. The t2 training sets (10 dirs, 15.5 GB) are deletion candidates once the coordinator decides the
+remedy.
+
+**FDB keep-talking for five systems (reading 5; `fdb_keep_talking.py` on the local archives for base / cap2 / dpo2, ICE for the s1
+runs; no GPU).** Few clips speak at the event's start (base 15 / 8 / 6 of 100 / 100 / 98); the cap2 versions pause more than their own
+clean control on all three tasks, and since FDB expects Resume on "talking to other" as well, that is harm there too (coordinator).
+
+**Design 41.1: kyutai/moshika-rl-seamless on the 85 pairs (download 11/25 after the owner accepted the terms and saved the Hub token
+with `set_hf_token.sh`; run 7339750 24 min; `moshi_dialogue.sbatch` takes HF_REPO / HF_TAG for another Moshi checkpoint without LoRA).**
+85 / 85 valid; 甲 84 / 85, 乙 84 / 85 spoke after the event (judged 38.3: −4.1 [−13.5, +5.3], no context use); no six-arm run (coordinator).
+The weights (hf/hub, ~15 GB) stay until a later deletion list. Gemini 3.8 Live on the same pairs (both conditions, 38.3 / 38.4): default
++21.8, system instruction +37.1 [+24.7, +48.8] — the only system that separates the contexts, and only partly in the pre-stated class.
+MiniCPM-o-4_5 (approved for download) waits for ~30 GB of ICE space.
+
+**Design 41.2 trial: tags on every line (`add_line_tags.py`, patch `moshi_finetune_tag_frames.py` "tags" list; training
+`lora_dlg_ctx2d_nall_s0` 7331xxx on the 2,339 / 3,129 ctx2 samples whose line ends are PAD within −3..+3 frames; tag probe
+`tag_probe.py` 7331031; evaluations 85 pairs + dlg_v1).** The tags are learned (line-tag probability 0.552, the right tag chosen 98 %,
+baseline 0.013 / 76 %) but the behaviour went quieter (pairs 甲 12 % / 乙 7 %; dlg_v1 22 / 60 valid, 20 clean cap hits) → 41.5: trees first.
+
+**Design 41.5 / 41.6: context trees (coordinator's `gen_context_trees.py` + `verify_context_trees.py`, DeepSeek + MiMo, 951 trees,
+1,484 pairs kept; `../synth/events/context_trees_v1_kept.jsonl`). First step: the first 400 trees → 355 used, 589 pairs (own 207 /
+note 174 / handoff 208). `../synth/scripts/build_tree_samples.py` tts → TTS 7346559 (3,196 user + 1,421 other-person lines, index pool,
+test voices excluded) → contexts / recordings stage 0 (ack 355), 1 (asst_ans 315), 2 (asst_re_* 589) with `decline_generate.sbatch`
+KINDS=tree FLOOR_FRAMES=1 TAG_OTHER=1019 K=3 TRIM_HEAD=1 (the nall_s0 adapter voices the lines; a single extra leading word is cut,
+`--trim_head`) → assemble (a tag at the frame after every user / other line, strict, PAD hard check) → `lora_dlg_ctx3a_nall_s0`
+(v2_nall_int 0.5 + v2_nall_st 0.5 + tree me 1 + tree other 1, TAG_W 2, 1500 steps unless fewer than 400 me samples) → 85 pairs + dlg_v1.
+Chain `watch_41.sh`; 2026-11-26 morning.**
+
+**Laptop reboot 2026-11-26 ~01:30.** Local watchers and the Gemini runner died; the ICE jobs were unaffected. Resumed with
+`resume_ctx2d.sh`, `resume_39.sh`, `resume_40.sh` and the Gemini held-out system-instruction driver from the last finished session
+(`run_gemini_v2_sys.sh`, from 497 / 1080).
+
 **File-count quota (11/25).** The account's 1 M-file limit was reached on 11/25 morning (941 k files, this project + the owner's
 other projects). Since then every evaluation job self-packs: `PACK_RAW=1` in `moshi_dialogue.sbatch` calls `scripts/pack_raw.sh`
 (raw/ → one uncompressed raw.tar, verified entry by entry, loose files removed), and KEEP_WAV=0 drops the wavs first where the audio is
