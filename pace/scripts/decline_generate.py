@@ -145,6 +145,8 @@ def main():
     ap.add_argument("--config_path", default=None)
     ap.add_argument("--finetune_dir", required=True)
     ap.add_argument("--tag_other", type=int, default=850)
+    ap.add_argument("--retry_failed", type=int, default=0, help="1 (design 41.7): a sentence whose json says ok = false and has fewer than --k takes gets the missing takes "
+                    "(seeds continue), then its ASR check is redone over all takes; passed sentences are left alone")
     ap.add_argument("--trim_head", type=int, default=0, help="1 (design 41.2 / 41.6, the tree recordings): when the transcript has exactly one extra word before the sentence's first word, "
                     "drop that word (trimmed_head_s = its end, or the first word's start - 0.1 s if earlier), score the rest; the sample consumer cuts the audio there")
     ap.add_argument("--floor_frames", type=int, default=25, help="forced quiet frames after the tag frame (2 s)")
@@ -218,8 +220,12 @@ def main():
     for r in sel:
         p = Path(r["path"])
         sid = f"{set_of(r['path'])}_{p.stem}"
+        existing = json.loads((out / f"{sid}.json").read_text(encoding="utf-8")) if (out / f"{sid}.json").exists() else None
+        k_from = 0
         if (out / f"{sid}.npz").exists() and not args.overwrite:
-            continue
+            if not (args.retry_failed and existing and "asr" in existing and not existing.get("ok") and len(existing.get("runs", [])) < args.k):
+                continue
+            k_from = len(existing["runs"])                      # design 41.7: more takes for a failed sentence
         sentence_table = table[(r["script_id"], r["kind"])]
         sentence = expand(sentence_table) if args.expand_contractions else sentence_table
         x = read_wav(p)
@@ -290,9 +296,9 @@ def main():
             for i in range(s0):                                     # the prefix and the wait, once
                 feed(i, False)
             info = snap.take()
-            runs = []
-            for k in range(args.k):
-                if k:
+            runs = list(existing["runs"]) if k_from else []
+            for k in range(k_from, args.k):
+                if k > k_from:
                     snap.restore()
                 seed_all(args.sample_seed * 100 + k)
                 toks, pcm = [], []
@@ -310,6 +316,8 @@ def main():
                 "region_frame": s0, "piece_frames_rel": [f - s0 for f in piece_frames], "pace": args.pace, "tail_frames": args.tail_frames,
                 "free_audio_frames": t_floor - s0, "head_floor_frames": args.head_floor_frames, "floor_db_sample": round(floor_db_sample, 1), "forced_missing": forcer.missing, "runs": runs,
                 "snapshot_mb": info.get("mb"), "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else "")}
+        if k_from:
+            meta["retry_pending"] = True; meta["retried_from_k"] = k_from; meta["first_pass_verdict"] = existing.get("verdict")
         (out / f"{sid}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         done += 1
         print(f"[{done}/{len(sel)}] {sid}: tag {cut}, {len(pieces)} pieces, {args.k} recordings of {total - s0} frames, {time.time() - ts:.1f} s | {sentence}", flush=True)
@@ -329,7 +337,7 @@ def main():
         if jp.name in ("summary.json",) or ".k" in jp.name:
             continue
         meta = json.loads(jp.read_text(encoding="utf-8"))
-        if "asr" in meta and not args.overwrite:
+        if "asr" in meta and not args.overwrite and not meta.get("retry_pending"):
             stats[meta["verdict"]] += 1
             wers.append(meta["wer"])
             continue
@@ -388,6 +396,10 @@ def main():
             reasons.append("tail not quiet")
         meta["ok"] = not reasons
         meta["verdict"] = "ok" if meta["ok"] else "rejected: " + ", ".join(reasons)
+        if meta.pop("retry_pending", None):
+            stats["retried with more takes"] += 1
+            if meta["ok"]:
+                stats["retry passed"] += 1
         shutil.copyfile(out / f"{meta['id']}.k{best['k']}.wav", out / f"{meta['id']}.wav")
         shutil.copyfile(out / f"{meta['id']}.k{best['k']}.npz", out / f"{meta['id']}.npz")
         jp.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
