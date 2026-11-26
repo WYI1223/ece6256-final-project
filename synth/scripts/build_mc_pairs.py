@@ -85,7 +85,15 @@ def main():
             jp["dpo"] = {"tag_frame": pause_f, "frames": a.frames, "variant": "keep", "role": "preferred", "rejected": li["path"], "event_tag_frame": tag_f,
                          "rule": "design 40.6: the clean answer goes on through the line; the rejected sample stops at the pause point and resumes after the line (listen rearrangement); window from the pause point"}
             jp_path.write_text(json.dumps(jp, ensure_ascii=False), encoding="utf-8")
-            out.append(dict(r, neg=[li["path"]], source="mc_keep", pair_rule="keep_vs_listen"))
+            # the rejected sample: the listen version, but with the preferred sample's own Moshi channel up to the frame before the pause point
+            # (the listen builder took that stretch from the script's st_unrelated sample, whose peak scaling can differ by a hair)
+            xp, _ = load_sample(r["path"]); xl, _ = load_sample(li["path"])
+            xr = xl.copy(); n_same = min(max(0, pause_f - 1) * FRAME, len(xp), len(xl)); xr[:n_same, 0] = xp[:n_same, 0]
+            jl2 = dict(jl); jl2["dpo"] = {"tag_frame": pause_f, "frames": a.frames, "variant": "keep_listen", "role": "rejected", "preferred": r["path"], "continuation_from": li["path"]}
+            cid = f"{set_tag(li['path'])}_{Path(li['path']).stem}_neg_keep"
+            write_wav(D / "data_stereo" / f"{cid}.wav", xr)
+            (D / "data_stereo" / f"{cid}.json").write_text(json.dumps(jl2, ensure_ascii=False), encoding="utf-8")
+            out.append(dict(r, neg=[str(D / "data_stereo" / f"{cid}.wav")], source="mc_keep", pair_rule="keep_vs_listen"))
             stats[f"keep pairs ({r['kind']}, {tier or 'tier?'})"] += 1
         else:
             # late tier: preferred = the listen version (quiet, tag other); rejected = tag me + the interruption response at the resume frame
@@ -129,7 +137,7 @@ def main():
                 same_until = int((jp.get("dpo") or {}).get("tag_frame", tf if tf is not None else 0))   # keep pairs part at the pause point, the others at the tag
                 if tf is None:
                     bad["rejected without a tag"] += 1
-                elif not np.array_equal(xn[: same_until * FRAME, 0], xp[: same_until * FRAME, 0]):
+                elif not np.array_equal(xn[: max(0, same_until - 1) * FRAME, 0], xp[: max(0, same_until - 1) * FRAME, 0]):   # the listen splice crossfades 2 ms into the frame before its pause point
                     bad["Moshi channel differs before the window start"] += 1
             if r["pair_rule"] == "keep_vs_listen":
                 if "dpo" not in jp or jp.get("target") != "keep":
