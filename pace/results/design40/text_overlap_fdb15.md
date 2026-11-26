@@ -2,19 +2,12 @@
 
 - training sentences: 7284 (6872 distinct after normalisation) from synth/events/dialogue_train_v2.jsonl, synth/events/backchannels_v1.json, synth/events/named_asides_v1.json
 - external sentences: 996 (751 distinct) from pilot_R/data/v1_5
-- exact sentence matches: 8
+- exact sentence matches: 1
 - shared 5-word n-grams: 50 (training sentences touched: 178, external sentences touched: 62)
 
 ## Exact matches
 
-- `got it` — training backchannels_v1:6; external user_backchannel/57:backchannel_text
-- `i see` — training backchannels_v1:5; external user_backchannel/49:backchannel_text, user_backchannel/61:backchannel_text, user_backchannel/80:backchannel_text
-- `mm hmm` — training backchannels_v1:0; external user_backchannel/12:backchannel_text, user_backchannel/63:backchannel_text, user_backchannel/82:backchannel_text
-- `right` — training backchannels_v1:2; external user_backchannel/35:backchannel_text
-- `sure` — training backchannels_v1:7; external user_backchannel/34:backchannel_text, user_backchannel/84:backchannel_text
-- `uh huh` — training backchannels_v1:1; external user_backchannel/27:backchannel_text, user_backchannel/4:backchannel_text, user_backchannel/54:backchannel_text
-- `yeah` — training backchannels_v1:3; external user_backchannel/33:backchannel_text, user_backchannel/69:backchannel_text, user_backchannel/83:backchannel_text
-- `yeah okay` — training backchannels_v1:11; external user_backchannel/58:backchannel_text, user_backchannel/9:backchannel_text
+- `alright` — training backchannels_v1:14; external user_backchannel/10:backchannel_text, user_backchannel/29:backchannel_text, user_backchannel/43:backchannel_text
 
 ## Shared 5-word n-grams
 
