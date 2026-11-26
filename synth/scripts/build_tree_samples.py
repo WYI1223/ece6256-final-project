@@ -367,9 +367,79 @@ def mode_assemble(a, trees):
         sys.exit(2)
 
 
+def mode_probe(a, trees):
+    """Design 41.11: the probe set "new topic, old phrasing": the kept pairs that the training set dropped only because the recording
+    after the last line (asst_re_*) failed, while every earlier recording passed. Both leaves are laid out up to the last line (no
+    recording and no reply after it, 10 s of tail), tags as in training. Written under --dst (train_tree_{me,other}.jsonl, so
+    make_state_tags.py can make the three-state copy); never trained on. A pair is dropped when either leaf cannot be built."""
+    B = Builder(a, trees)
+    D = Path(a.dst).resolve(); (D / "data_stereo").mkdir(parents=True, exist_ok=True)
+    train_dir = Path(a.work) / "data_stereo"
+    inter = None
+    if a.finetune_dir:
+        sys.path.insert(0, a.finetune_dir)
+        from finetune.data.interleaver import Interleaver   # noqa: E402
+        from moshi.models import loaders                     # noqa: E402
+        spm = loaders.CheckpointInfo.from_hf_repo(a.hf_repo).get_text_tokenizer()
+        inter = Interleaver(spm, FPS, PAD, 0, -1, keep_main_only=True, device="cpu")
+    rows = {"me": [], "other": []}; stats, by_leaf, bad_pad = Counter(), Counter(), []
+    max_frames = int(a.max_s * FPS)
+    for t in trees:
+        for pname in kept_pairs(t):
+            leaves = t["pairs"][pname]
+            if all((train_dir / f"{t['id']}_{leaf}.json").exists() for leaf in leaves):
+                stats["pair in the training set (skipped)"] += 1; continue
+            # the pair was dropped: only when the recording after the last line failed and every earlier one passed
+            me_leaf = next(l for l in leaves if t["expect"][l] == "me")
+            items = items_of(t, me_leaf); i_last = next(i for i, it in enumerate(items) if it.get("last"))
+            final = [it for it in items[i_last + 1:] if it.get("rec")]
+            if final and all(B.recs.get((t["id"], it["rec"]), {}).get("ok") for it in final):
+                stats["pair dropped for another reason (skipped)"] += 1; continue
+            built = {}
+            for leaf in leaves:
+                items = items_of(t, leaf); i_last = next(i for i, it in enumerate(items) if it.get("last"))
+                try:
+                    user, asst, ev, words, ok, pos = B.lay_out(t["id"], items, upto=i_last + 1)
+                except KeyError:
+                    ok = False
+                if not ok:
+                    built = None; stats[f"earlier recording or line missing ({pname})"] += 1; break
+                total = min(pos + frames_ceil(int(10.0 * SR)), max_frames)
+                u, m = B.render(user, asst, total)
+                last = ev[-1]
+                tags = [{"frame": e["tag_frame"], "token": TOKEN[e["tag"]], "label": e["tag"], "line": e["key"], "start": round(e["start_f"] / FPS, 3), "end": round(e["end_f"] / FPS, 3)}
+                        for e in ev if e["who"] != "assistant" and e["tag_frame"] < total]
+                words_in = [w for w in words if w[1][1] <= total / FPS + 1e-6]
+                if inter is not None:
+                    stream = inter.prepare_item([(w[0], (float(w[1][0]), float(w[1][1])), w[2]) for w in words_in], total / FPS)[0, 0].tolist()
+                    bad = [x for x in tags if x["frame"] >= len(stream) or stream[x["frame"]] != PAD]
+                    if bad:
+                        bad_pad.append((t["id"], leaf, [(x["line"], x["frame"]) for x in bad])); built = None; break
+                last_tag = next(x for x in tags if x["line"] == last["key"]); others = [x for x in tags if x["line"] != last["key"]]
+                built[leaf] = (u, m, {"alignments": words_in, "event": {"start": round(last["start_f"] / FPS, 3), "end": round(last["end_f"] / FPS, 3), "reply_start": None, "reply_end": None},
+                                      "tag": {"frame": last_tag["frame"], "token": last_tag["token"], "label": last_tag["label"]}, "tags": others,
+                                      "tree": {"id": t["id"], "leaf": leaf, "pair": pname, "expect": t["expect"][leaf], "lines": ev, "probe": "41.11 new topic, old phrasing: up to the last line"}}, t["expect"][leaf])
+            if not built:
+                continue
+            for leaf, (u, m, js, label) in built.items():
+                cid = f"{t['id']}_{leaf}"
+                write_wav(D / "data_stereo" / f"{cid}.wav", np.stack([m, u], axis=1))
+                (D / "data_stereo" / f"{cid}.json").write_text(json.dumps(js, ensure_ascii=False), encoding="utf-8")
+                rows[label].append({"path": str(D / "data_stereo" / f"{cid}.wav"), "duration": round(len(u) / SR, 3), "pair_id": f"{t['id']}_{pname}", "kind": f"tree_{label}_probe",
+                                    "script_id": t["id"], "n": t["id"], "arm": leaf, "reply_cell": "", "tree_pair": pname})
+                by_leaf[leaf] += 1; stats[f"written {label} ({pname})"] += 1
+    for label, rs in rows.items():
+        (D / f"train_tree_{label}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rs), encoding="utf-8")
+    summary = {"design": "design/dialogue_test.md section 41.11 (probe set, not trained on)", "stats": dict(stats), "rows": {k: len(v) for k, v in rows.items()},
+               "leaves": dict(sorted(by_leaf.items())), "tag_not_pad": bad_pad[:30], "n_tag_not_pad": len(bad_pad)}
+    (D / "probe_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["tts", "contexts", "assemble"])
+    ap.add_argument("mode", choices=["tts", "contexts", "assemble", "probe"])
+    ap.add_argument("--dst", default=None, help="probe: where the probe set goes (default <work>/../trees_v1_probe)")
     ap.add_argument("--trees", required=True, help="context_trees_v1_kept.jsonl")
     ap.add_argument("--first", type=int, default=400, help="the first N trees in file order (design 41.6: 400; 0 = all)")
     ap.add_argument("--work", required=True)
@@ -389,7 +459,11 @@ def main():
     else:
         if not a.tts or not a.floor_from:
             raise SystemExit("contexts / assemble need --tts and --floor_from")
-        (mode_contexts if a.mode == "contexts" else mode_assemble)(a, trees)
+        if a.mode == "probe":
+            a.dst = a.dst or str(Path(a.work).parent / (Path(a.work).name + "_probe"))
+            mode_probe(a, trees)
+        else:
+            (mode_contexts if a.mode == "contexts" else mode_assemble)(a, trees)
 
 
 if __name__ == "__main__":
