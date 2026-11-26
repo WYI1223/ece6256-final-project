@@ -2,12 +2,8 @@
 
 - training sentences: 7284 (6872 distinct after normalisation) from synth/events/dialogue_train_v2.jsonl, synth/events/backchannels_v1.json, synth/events/named_asides_v1.json
 - external sentences: 996 (751 distinct) from pilot_R/data/v1_5
-- exact sentence matches: 1
+- exact sentence matches: 0
 - shared 5-word n-grams: 50 (training sentences touched: 178, external sentences touched: 62)
-
-## Exact matches
-
-- `alright` — training backchannels_v1:14; external user_backchannel/10:backchannel_text, user_backchannel/29:backchannel_text, user_backchannel/43:backchannel_text
 
 ## Shared 5-word n-grams
 
