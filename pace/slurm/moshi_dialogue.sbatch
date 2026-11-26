@@ -134,9 +134,13 @@ HOLD_ARGS=""
 [ -n "${MAX_WAIT:-}" ] && HOLD_ARGS="$HOLD_ARGS --max_wait_s $MAX_WAIT"   # e.g. a layout whose script.json still says 12
 LORA=${LORA:-}
 LORA_ARGS=""
+if [ -n "${HF_REPO:-}" ]; then                            # another Moshi-architecture checkpoint from the HF cache (design 41.1: kyutai/moshika-rl-seamless), base weights, no LoRA
+  LORA_ARGS="--hf_repo $HF_REPO"
+  SUFFIX="${SUFFIX}_${HF_TAG:-$(basename "$HF_REPO" | tr '-' '_')}"
+fi
 if [ -n "$LORA" ]; then
   [ -f "$LORA/lora.safetensors" ] && [ -f "$LORA/config.json" ] || { echo "LORA=$LORA has no lora.safetensors + config.json" >&2; exit 1; }
-  LORA_ARGS="--lora_weight $LORA/lora.safetensors --config_path $LORA/config.json"
+  LORA_ARGS="$LORA_ARGS --lora_weight $LORA/lora.safetensors --config_path $LORA/config.json"
   SUFFIX="${SUFFIX}_lora_${LORA_TAG:-$(basename "$(dirname "$(dirname "$(dirname "$LORA")")")")}"   # run name: runs/moshi_<SET>_<cond>_lora_<TAG>
 fi
 PC_CONDS=""
