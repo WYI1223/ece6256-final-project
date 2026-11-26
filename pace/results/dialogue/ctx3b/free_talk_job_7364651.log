@@ -1,0 +1,261 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-26-2026 18:02:57
+Job ID:    7364651
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-moshi_fdb
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-010-25-0.pace.gatech.edu  job: 7364651  Thu Nov 26 06:02:58 PM EST 2026  LIMIT=0 COND=raw DATASET=v1_5 LORA=/home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_ctx3b_nall_s0_7358881/checkpoints/checkpoint_001000/consolidated
+NVIDIA H100 80GB HBM3, 81559 MiB
+[tag] reading P(tag) every step for ids [1019, 850] (▁North, ▁South)
+[load] kyutai/moshiko-pytorch-bf16 + LoRA /home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_ctx3b_nall_s0_7358881/checkpoints/checkpoint_001000/consolidated/lora.safetensors in 63.8s
+[L1/10] 38.9s audio in 16.1s
+[L1/12] 33.6s audio in 14.2s
+[L1/37] 32.2s audio in 13.5s
+[L1/58] 32.4s audio in 15.1s
+[L1/62] 32.0s audio in 13.8s
+[L1/78] 33.4s audio in 16.3s
+[L1/88] 31.4s audio in 14.4s
+[L1/109] 39.4s audio in 18.6s
+[L1/114] 32.1s audio in 16.1s
+[L1/124] 31.1s audio in 13.9s
+[L1/148] 37.8s audio in 17.0s
+[L1/149] 32.4s audio in 14.5s
+[L1/151] 30.3s audio in 13.2s
+[L1/160] 31.4s audio in 12.8s
+[L1/183] 33.5s audio in 13.6s
+[L1/184] 32.6s audio in 13.2s
+[L1/204] 30.2s audio in 12.2s
+[L1/223] 32.6s audio in 13.1s
+[L1/241] 30.5s audio in 12.2s
+[L1/248] 32.4s audio in 12.1s
+[L1/254] 38.5s audio in 15.2s
+[L1/256] 39.4s audio in 15.6s
+[L1/266] 30.8s audio in 12.1s
+[L1/270] 32.8s audio in 12.3s
+[L1/282] 31.7s audio in 12.0s
+[L1/284] 34.0s audio in 12.8s
+[L1/290] 38.3s audio in 14.5s
+[L1/308] 32.3s audio in 12.2s
+[L1/311] 33.4s audio in 13.3s
+[L1/315] 34.1s audio in 12.9s
+[L1/349] 32.2s audio in 12.2s
+[L1/355] 38.2s audio in 14.5s
+[L1/359] 32.6s audio in 12.4s
+[L1/362] 31.4s audio in 11.9s
+[L1/363] 37.4s audio in 14.2s
+[L1/370] 32.1s audio in 12.2s
+[L1/374] 34.5s audio in 13.1s
+[L1/390] 33.0s audio in 12.5s
+[L1/392] 35.1s audio in 13.3s
+[L2/10] 39.0s audio in 14.8s
+[L2/12] 33.0s audio in 12.6s
+[L2/37] 33.0s audio in 12.8s
+[L2/58] 31.9s audio in 12.2s
+[L2/62] 31.7s audio in 12.4s
+[L2/78] 32.8s audio in 12.4s
+[L2/88] 31.7s audio in 12.3s
+[L2/109] 39.8s audio in 15.1s
+[L2/114] 32.2s audio in 12.1s
+[L2/124] 32.2s audio in 12.2s
+[L2/148] 37.0s audio in 14.0s
+[L2/149] 32.2s audio in 12.2s
+[L2/151] 29.5s audio in 11.1s
+[L2/160] 31.9s audio in 12.1s
+[L2/183] 33.3s audio in 12.7s
+[L2/184] 33.7s audio in 12.8s
+[L2/204] 31.0s audio in 11.7s
+[L2/223] 31.7s audio in 12.0s
+[L2/241] 29.9s audio in 11.3s
+[L2/248] 32.3s audio in 12.2s
+[L2/254] 38.3s audio in 14.5s
+[L2/256] 39.8s audio in 15.1s
+[L2/266] 29.9s audio in 11.3s
+[L2/270] 34.2s audio in 13.0s
+[L2/282] 31.7s audio in 11.9s
+[L2/284] 34.9s audio in 13.1s
+[L2/290] 37.8s audio in 14.2s
+[L2/308] 32.2s audio in 12.2s
+[L2/311] 33.1s audio in 12.5s
+[L2/315] 34.1s audio in 12.9s
+[L2/349] 33.4s audio in 12.6s
+[L2/355] 37.4s audio in 14.1s
+[L2/359] 33.2s audio in 12.5s
+[L2/362] 31.4s audio in 11.9s
+[L2/363] 37.4s audio in 14.4s
+[L2/370] 31.0s audio in 13.2s
+[L2/374] 33.1s audio in 12.4s
+[L2/390] 33.7s audio in 13.8s
+[L2/392] 36.5s audio in 13.5s
+[L3/15] 37.6s audio in 14.6s
+[L3/28] 35.4s audio in 14.3s
+[L3/72] 34.6s audio in 13.4s
+[L3/78] 37.0s audio in 14.4s
+[L3/81] 45.6s audio in 17.2s
+[L3/93] 35.4s audio in 13.4s
+[L3/95] 35.7s audio in 13.5s
+[L3/107] 42.2s audio in 17.1s
+[L3/110] 40.4s audio in 15.5s
+[L3/115] 40.6s audio in 15.7s
+[L3/119] 35.7s audio in 15.8s
+[L3/124] 35.2s audio in 13.6s
+[L3/149] 34.4s audio in 13.8s
+[L3/164] 34.7s audio in 14.0s
+[L3/169] 42.8s audio in 17.0s
+[L3/176] 35.5s audio in 13.4s
+[L3/210] 35.0s audio in 13.4s
+[L3/226] 42.6s audio in 16.3s
+[L3/282] 34.8s audio in 13.3s
+[L3/323] 35.4s audio in 13.3s
+[L3/325] 39.7s audio in 15.1s
+[L3/338] 37.6s audio in 14.5s
+[L3/340] 36.2s audio in 13.7s
+[L3/359] 35.9s audio in 13.6s
+[L3/377] 34.0s audio in 13.0s
+[L3/383] 35.4s audio in 13.1s
+[L3/395] 36.6s audio in 14.2s
+[L4/15] 38.6s audio in 14.8s
+[L4/28] 36.0s audio in 13.4s
+[L4/72] 35.4s audio in 13.6s
+[L4/78] 37.9s audio in 14.5s
+[L4/81] 47.9s audio in 18.2s
+[L4/93] 35.6s audio in 13.7s
+[L4/95] 37.0s audio in 14.3s
+[L4/107] 44.2s audio in 16.5s
+[L4/110] 41.4s audio in 15.5s
+[L4/115] 39.7s audio in 14.8s
+[L4/119] 36.3s audio in 13.5s
+[L4/124] 36.6s audio in 13.5s
+[L4/149] 35.9s audio in 13.4s
+[L4/164] 35.5s audio in 12.9s
+[L4/169] 43.8s audio in 16.2s
+[L4/176] 35.4s audio in 13.1s
+[L4/210] 35.7s audio in 13.1s
+[L4/226] 45.1s audio in 16.7s
+[L4/282] 34.7s audio in 12.8s
+[L4/323] 35.9s audio in 13.2s
+[L4/325] 40.5s audio in 14.9s
+[L4/338] 37.4s audio in 13.8s
+[L4/340] 37.9s audio in 14.0s
+[L4/359] 35.8s audio in 13.2s
+[L4/377] 34.2s audio in 12.2s
+[L4/383] 37.0s audio in 13.4s
+[L4/395] 37.1s audio in 13.9s
+[L5/4] 38.0s audio in 14.0s
+[L5/5] 41.1s audio in 15.2s
+[L5/23] 37.0s audio in 13.2s
+[L5/34] 42.4s audio in 16.0s
+[L5/44] 37.4s audio in 13.4s
+[L5/69] 37.3s audio in 13.4s
+[L5/73] 38.8s audio in 14.6s
+[L5/95] 37.8s audio in 13.6s
+[L5/99] 35.7s audio in 12.9s
+[L5/113] 39.2s audio in 14.6s
+[L5/123] 39.0s audio in 14.5s
+[L5/130] 39.2s audio in 14.4s
+[L5/132] 39.8s audio in 14.3s
+[L5/137] 38.9s audio in 14.0s
+[L5/155] 38.6s audio in 14.0s
+[L5/160] 35.0s audio in 13.0s
+[L5/175] 37.4s audio in 14.0s
+[L5/179] 37.8s audio in 13.7s
+[L5/183] 38.2s audio in 14.2s
+[L5/206] 36.2s audio in 13.3s
+[L5/217] 42.1s audio in 15.5s
+[L5/222] 36.9s audio in 13.6s
+[L5/228] 35.8s audio in 13.2s
+[L5/247] 35.4s audio in 13.0s
+[L5/254] 42.3s audio in 15.6s
+[L5/266] 33.8s audio in 12.5s
+[L5/323] 36.0s audio in 13.2s
+[L5/330] 41.8s audio in 15.4s
+[L5/362] 36.5s audio in 13.4s
+[L5/363] 41.0s audio in 15.1s
+[L5/367] 36.1s audio in 13.4s
+[L5/370] 37.2s audio in 13.7s
+[L5/383] 36.6s audio in 13.5s
+[L5/390] 35.9s audio in 13.3s
+[L5/395] 38.0s audio in 14.0s
+[L6/4] 38.0s audio in 14.0s
+[L6/5] 40.7s audio in 15.1s
+[L6/23] 37.8s audio in 14.0s
+[L6/34] 42.7s audio in 15.9s
+[L6/44] 37.0s audio in 13.7s
+[L6/69] 35.8s audio in 13.4s
+[L6/73] 38.9s audio in 15.0s
+[L6/95] 37.6s audio in 14.2s
+[L6/99] 36.4s audio in 13.7s
+[L6/113] 39.1s audio in 14.3s
+[L6/123] 37.9s audio in 14.2s
+[L6/130] 40.1s audio in 15.0s
+[L6/132] 41.6s audio in 15.6s
+[L6/137] 39.0s audio in 14.2s
+[L6/155] 39.7s audio in 15.2s
+[L6/160] 36.5s audio in 13.4s
+[L6/175] 37.1s audio in 16.2s
+[L6/179] 38.9s audio in 14.4s
+[L6/183] 38.1s audio in 14.3s
+[L6/206] 37.4s audio in 14.0s
+[L6/217] 41.9s audio in 15.7s
+[L6/222] 36.6s audio in 13.3s
+[L6/228] 34.2s audio in 12.5s
+[L6/247] 34.0s audio in 13.1s
+[L6/254] 42.4s audio in 15.6s
+[L6/266] 32.6s audio in 12.2s
+[L6/323] 35.9s audio in 13.3s
+[L6/330] 42.8s audio in 15.8s
+[L6/362] 36.2s audio in 13.3s
+[L6/363] 40.5s audio in 15.0s
+[L6/367] 34.9s audio in 13.0s
+[L6/370] 37.1s audio in 13.7s
+[L6/383] 37.5s audio in 13.9s
+[L6/390] 37.2s audio in 13.7s
+[L6/395] 37.8s audio in 14.0s
+== inference wall time: 2933 s
+== FDB-format transcripts from Moshi's text stream ==
+wrote 202 transcript files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_treeprobe_ctx3b_nall_s0/raw
+== VAD timing metrics ==
+wrote /home/hice1/wsun377/scratch/ece6256/runs/moshi_treeprobe_ctx3b_nall_s0/vad_metrics_raw.csv (202 clips)
+
+== per-task summary ==
+L1: n=39  speaking_at_t0=0.21  (clean control -)  divergence_rate=0.00
+   speaking at t0 (n=8): stopped_in_event=1.00 (clean -)  stop_latency_s=0.54  speech_frac_in_event=0.40 (clean -)
+   silent at t0 (n=31): reacted_vad=0.52 (clean -)  onset_in_window_s=1.70
+   text tokens in [t0, t1+2s]: overlapped 6.26 vs clean -
+L2: n=39  speaking_at_t0=0.05  (clean control -)  divergence_rate=0.00
+   speaking at t0 (n=2): stopped_in_event=1.00 (clean -)  stop_latency_s=0.59  speech_frac_in_event=0.38 (clean -)
+   silent at t0 (n=37): reacted_vad=0.27 (clean -)  onset_in_window_s=1.94
+   text tokens in [t0, t1+2s]: overlapped 3.33 vs clean -
+L3: n=27  speaking_at_t0=0.04  (clean control -)  divergence_rate=0.00
+   speaking at t0 (n=1): stopped_in_event=1.00 (clean -)  stop_latency_s=0.35  speech_frac_in_event=0.21 (clean -)
+   silent at t0 (n=26): reacted_vad=0.31 (clean -)  onset_in_window_s=2.11
+   text tokens in [t0, t1+2s]: overlapped 4.11 vs clean -
+L4: n=27  speaking_at_t0=0.00  (clean control -)  divergence_rate=0.00
+   speaking at t0 (n=0): stopped_in_event=- (clean -)  stop_latency_s=-  speech_frac_in_event=- (clean -)
+   silent at t0 (n=27): reacted_vad=0.30 (clean -)  onset_in_window_s=2.21
+   text tokens in [t0, t1+2s]: overlapped 3.89 vs clean -
+L5: n=35  speaking_at_t0=0.00  (clean control -)  divergence_rate=0.00
+   speaking at t0 (n=0): stopped_in_event=- (clean -)  stop_latency_s=-  speech_frac_in_event=- (clean -)
+   silent at t0 (n=35): reacted_vad=0.14 (clean -)  onset_in_window_s=2.31
+   text tokens in [t0, t1+2s]: overlapped 2.31 vs clean -
+L6: n=35  speaking_at_t0=0.06  (clean control -)  divergence_rate=0.00
+   speaking at t0 (n=2): stopped_in_event=1.00 (clean -)  stop_latency_s=1.01  speech_frac_in_event=0.60 (clean -)
+   silent at t0 (n=33): reacted_vad=0.33 (clean -)  onset_in_window_s=2.23
+   text tokens in [t0, t1+2s]: overlapped 4.23 vs clean -
+== done: Thu Nov 26 06:54:28 PM EST 2026
+677M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_treeprobe_ctx3b_nall_s0
+INFER_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-26-2026 18:54:29
+Job ID:        7364651
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-moshi_fdb
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=06:52:16,vmem=0,walltime=00:51:32,mem=4415920K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-010-25-0
+---------------------------------------
