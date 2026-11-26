@@ -4,21 +4,14 @@
     "date": "2026-11-25",
     "written_by": "hand-written (coordinator session), no text model",
     "use": "design/dialogue_test.md section 40: short listener responses said by the user while the assistant is answering; the target is the unchanged answer (the assistant keeps talking)",
-    "rules": "one to four words, no question, no request, no new content, nothing that asks the assistant to stop or change anything"
+    "rules": "one to four words, no question, no request, no new content, nothing that asks the assistant to stop or change anything",
+    "changed": "2026-11-25, before any use (design 40.5): the eight phrases that are also in the backchannel list of Full-Duplex-Bench v1.5 (mm-hmm, uh-huh, right, yeah, sure, I see, got it, yeah okay) were taken out and eight others put in, so that no training backchannel is a sentence of that test"
   },
   "phrases": [
-    "Mm-hmm.",
-    "Uh-huh.",
-    "Right.",
-    "Yeah.",
     "Okay.",
-    "I see.",
-    "Got it.",
-    "Sure.",
     "Makes sense.",
     "Oh, okay.",
     "Right, right.",
-    "Yeah, okay.",
     "Mm, I see.",
     "Okay, got it.",
     "Oh, nice.",
@@ -26,6 +19,14 @@
     "That makes sense.",
     "Yep.",
     "Ah, okay.",
-    "Sounds good."
+    "Sounds good.",
+    "Okay, cool.",
+    "Oh, I see.",
+    "Alright.",
+    "Nice.",
+    "Oh, right.",
+    "Fair enough.",
+    "Cool.",
+    "Great."
   ]
 }
