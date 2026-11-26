@@ -72,6 +72,24 @@ patch(root / "finetune" / "data" / "interleaver.py", [
      '                            print(f"tag: token {tid} at frame {k} ({k / self.mimi.frame_rate:.2f} s) of {path}", flush=True)\n'
      '            codes = torch.cat([text_tokens, audio_tokens], dim=1)\n',
      "ECE 6256 decision tag: one PAD frame"),
+    # design 41.2: more tags in the same sample ("tags": [{frame, token}, ...], synth/scripts/add_line_tags.py: one after every user /
+    # other line); each is applied like "tag" (PAD frame only, counted otherwise); the builder has already checked PAD, so a not_pad
+    # here is reported in the stats and the log
+    ('                            print(f"tag: token {tid} at frame {k} ({k / self.mimi.frame_rate:.2f} s) of {path}", flush=True)\n'
+     '            codes = torch.cat([text_tokens, audio_tokens], dim=1)\n',
+     '                            print(f"tag: token {tid} at frame {k} ({k / self.mimi.frame_rate:.2f} s) of {path}", flush=True)\n'
+     '                for tg2 in (data.get("tags") or []):  # ECE 6256 design 41.2: tags on every line\n'
+     '                    k2, tid2 = int(tg2["frame"]), int(tg2["token"])\n'
+     '                    if not (0 <= k2 < this_num_audio_frames):\n'
+     '                        self.tag_stats["out_of_range"] += 1\n'
+     '                    elif int(text_tokens[0, 0, k2]) != self.interleaver.text_padding:\n'
+     '                        self.tag_stats["not_pad"] += 1\n'
+     '                        print(f"tag (line): frame {k2} of {path} is not PAD ({int(text_tokens[0, 0, k2])}), no tag", flush=True)\n'
+     '                    else:\n'
+     '                        text_tokens[0, 0, k2] = tid2\n'
+     '                        self.tag_stats["applied"] += 1\n'
+     '            codes = torch.cat([text_tokens, audio_tokens], dim=1)\n',
+     "ECE 6256 design 41.2: tags on every line"),
     ('    def event_frame_weights(self, event, start_sec: float) -> torch.Tensor:\n',
      '    def event_frame_weights(self, event, start_sec: float, window=None) -> torch.Tensor:\n',
      "start_sec: float, window=None"),
