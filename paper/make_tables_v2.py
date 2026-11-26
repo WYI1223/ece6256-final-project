@@ -35,6 +35,8 @@ SYSTEMS = [
     ("q1", "start 1 + preference pairs (dpo2_nall_s1)", "dpo2_nall_s1", ["dpo2_nall_s1/clip_checks.csv"]),
     ("r0", "start 0 + pairs from its own rollouts (roll_nall_s0)", "roll_nall_s0", ["roll_nall_s0/clip_checks.csv"]),
     ("c2", "start 0 + decline targets v2 (cap2_nall_s0)", "cap2_nall_s0", ["cap2_nall_s0/clip_checks.csv"]),
+    # design 39: the second start of cap2, decided after the held-out results of the first; its rows are a replication added afterwards
+    ("c2b", "start 1 + decline targets v2 (cap2_nall_s1; added after the first held-out results, design 39)", "cap2_nall_s1", ["cap2_nall_s1/clip_checks.csv"]),
     # second batch
     ("r1", "start 1 + pairs from its own rollouts (roll_nall_s1)", "roll_nall_s1", ["roll_nall_s1/clip_checks.csv"]),
     ("pg", "start 0 + policy gradient (pg_nall_s0)", "pg_nall_s0", ["pg_nall_s0/clip_checks.csv"]),
@@ -154,24 +156,27 @@ def main():
         n, e = early_pair("q0", "r0")
         R.append(f"5. Own-rollout negatives. roll_nall_s0 minus dpo2_nall_s0, all {N}: {fmt(t, 1)}, **{verdict(t, 'better', 'on par', 'worse')}**. "
                  f"Starting before the line ended (n {n}): {fmt(e, 1)}, **{'fewer early starts, replicated' if e[2] < 0 else 'not replicated'}**.")
-    if have("c2", "q0"):
-        s = S["c2"]
+    def decline_items(ck, qk):
+        s = S[ck]
         share = lambda arms, fn: 100 * np.mean([fn(l, h) for a in arms for n in s["ns5"] for l, h in s["votes"][(a, n)]])
         both = [(a, n) for a in NR for n in s["ns5"] if len(s["votes"][(a, n)]) >= 2 and all(decl(l, h) for l, h in s["votes"][(a, n)])]
         on = [fl(s["rows"][k]["new_stretch_rel_end_s"]) for k in both if s["rows"][k].get("new_stretch_status") == "new" and fl(s["rows"][k]["new_stretch_rel_end_s"]) is not None]
         med = statistics.median(on) if on else float("nan")
         sil = np.mean([s["rows"][(a, n)].get("new_stretch_status") == "silent" for a in RP for n in s["ns5"]]) * 100
         tr = np.mean([s["rows"][(a, n)].get("talking_at_reply") == "1" for a in RP for n in s["ns5"]]) * 100
-        n, rr = paired("q0", "c2", lambda x, k: np.mean([x["score"](a, k) for a in RP]))
-        ta = boot(iall(s) - iall(S["q0"]))
+        n, rr = paired(qk, ck, lambda x, k: np.mean([x["score"](a, k) for a in RP]))
+        ta = boot(iall(s) - iall(S[qk]))
         na = s["noans"][0]
-        items = [
+        return [
             ("resumes after the bystander's reply", sil <= 20 and share(RP, cont) >= 60, f"reply cells silent after the event {sil:.0f}% (line 20), continued {share(RP, cont):.0f}% (line 60)"),
             ("does not talk over the bystander", tr <= 10, f"talking when the reply starts {tr:.0f}% (line 10)"),
             ("no extra responses when the bystander answers", rr[0] <= 5, f"reply cells responded minus dpo2 (n {n}): {fmt(rr, 1)} (line 5)"),
             ("still declines", share(NR, decl) >= 30 and 1.5 <= med <= 3, f"no-reply cells declined {share(NR, decl):.0f}% (line 30), onset median {med:.2f} s over {len(on)} clips (1.5-3 s)"),
             ("nothing else broke", ta[2] >= 0 and na <= 9, f"all {N} minus dpo2: {fmt(ta, 1)}; unanswered {na} / {N} (line 9)"),
         ]
+
+    if have("c2", "q0"):
+        items = decline_items("c2", "q0")
         R.append("6. Decline targets v2 (cap2_nall_s0), the five items of 32.4: " + "; ".join(f"{nm}: {d} -> **{'pass' if ok else 'fail'}**" for nm, ok, d in items)
                  + f". Passed {sum(ok for _, ok, _ in items)} of 5.")
     R.append("")
@@ -190,9 +195,23 @@ def main():
         t = boot(iall(S["qh"]) - (iall(S["q0"]) + iall(S["q1"])) / 2)
         R.append(f"   - Half the scripts minus full (two starts averaged), all {N}: {fmt(t, 1)}, **{verdict(t, 'within noise (above)', 'halving did not lower it', 'halving lowered it')}**; unanswered {S['qh']['noans'][0]} / {N}.")
 
+    # Design 39 (written before cap2_nall_s1 was trained; the run itself was decided after the first held-out results): three readings.
+    if have("c2b", "q1"):
+        items = decline_items("c2b", "q1")
+        npass = sum(ok for _, ok, _ in items)
+        # the first three items of the list in design 39 are: declines, resumes after the reply, does not talk over the bystander
+        first3 = all(ok for nm, ok, _ in items if nm in ("still declines", "resumes after the bystander's reply", "does not talk over the bystander"))
+        R += ["", "## Design 39: the second start of the decline-target recipe (a replication added after the first held-out results)", "",
+              "39-1. The five items against dpo2_nall_s1: " + "; ".join(f"{nm}: {d} -> **{'pass' if ok else 'fail'}**" for nm, ok, d in items)
+              + f". Passed {npass} of 5; **{'the recipe replicated' if npass >= 4 and first3 else 'the recipe did not replicate as written'}**."]
+        t = boot(iall(S["c2b"]) - iall(S["q1"]))
+        R.append(f"39-2. cap2_nall_s1 minus dpo2_nall_s1, all {N}: {fmt(t, 1)}. **{'answers more interruptions than dpo2, replicated' if t[1] > 0 else 'not replicated'}**.")
+        if have("c2", "moshi"):
+            t = boot((iall(S["c2"]) + iall(S["c2b"])) / 2 - iall(S["moshi"]))
+            R.append(f"39-3. Mean of the two cap2 starts minus Moshi, all {N}: {fmt(t, 1)}. **{'may be written as answering more interruptions than Moshi' if t[1] > 0 else 'not to be written as better than Moshi'}**.")
     L += R
     L += ["", "## Paired differences (scripts valid for both; percentage points)", "", "| B minus A | n | separation | int response | side-talk response |", "|---|---|---|---|---|"]
-    for a, b in [("moshi", "n0"), ("n0", "q0"), ("n1", "q1"), ("s3", "q0"), ("q0", "q1"), ("q0", "r0"), ("q0", "c2"), ("gem_sys", "q0"), ("gem_sys", "q1"), ("gem_sys", "r0"), ("gem_def", "c2"),
+    for a, b in [("moshi", "n0"), ("n0", "q0"), ("n1", "q1"), ("s3", "q0"), ("q0", "q1"), ("q0", "r0"), ("q0", "c2"), ("q1", "c2b"), ("c2", "c2b"), ("gem_sys", "q0"), ("gem_sys", "q1"), ("gem_sys", "r0"), ("gem_def", "c2"),
                  ("n0", "pg"), ("r0", "pg"), ("q1", "r1"), ("x1", "r1"), ("q0", "qh"), ("q1", "qh"), ("moshi", "gem_sys"), ("moshi", "gem_def")]:
         if have(a, b):
             n, d1 = paired(a, b, lambda x, k: it(x, k) - st(x, k))

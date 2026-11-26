@@ -2,7 +2,6 @@
 
 A = the context makes the last line one for the assistant; B = the same line, the context makes it one for the other person. Judges' mean vote that the system responded to the line; paired bootstrap over pairs.
 
-Note: gemini_live38_sys, behavior.deepseek.1.csv has 157 of 170 labels; this row is not final.
 ## All 85 pairs
 
 | system | pairs | judges | A responded | B responded | A − B | reading 1 | reading 2 |
