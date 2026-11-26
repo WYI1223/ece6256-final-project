@@ -1846,7 +1846,14 @@ test voices excluded) → contexts / recordings stage 0 (ack 355), 1 (asst_ans 3
 KINDS=tree FLOOR_FRAMES=1 TAG_OTHER=1019 K=3 TRIM_HEAD=1 (the nall_s0 adapter voices the lines; a single extra leading word is cut,
 `--trim_head`) → assemble (a tag at the frame after every user / other line, strict, PAD hard check) → `lora_dlg_ctx3a_nall_s0`
 (from the nall_s0 adapter; v2_nall_int 0.5 + v2_nall_st 0.5 + tree me 1 + tree other 1, TAG_W 2, 1500 steps unless fewer than 400 me samples) → 85 pairs + dlg_v1.
-Chain `watch_41.sh`; 2026-11-26 morning.**
+Chain `watch_41.sh`; 2026-11-26 morning.** Run: TTS 2 h 11 min (4,617 lines); recordings 718 / 994 passed (ack 260 / 355, asst_ans 175 / 231,
+re_own 86 / 126, re_note 97 / 135, re_open 100 / 147; 118 saved by the head-word trim; rejections almost all WER or first word),
+so 261 of the 589 pairs survived (own 86 / note 97 / handoff 78; a later line needs the earlier recordings of its tree); assemble: 261 me
++ 261 other samples, every line tag on PAD. Training 7353931 (INIT_LORA nall_s0, 1000 steps, 42 min; last 200 steps tag_p_correct 0.831,
+text_loss_win 0.308). A stale copy of the watcher (the laptop-side stop did not kill the Git Bash process) duplicated the three recording
+jobs (7349730 / 7350661 / 7351544, same output dir, files verified consistent), a second training 7353932 with the old script (no
+INIT_LORA: from base) and a second pair of evaluations writing into the same run dirs; all four evaluations cancelled, the planned ones
+resubmitted as RUN_TAG r2 (7355814 pairs, 7355815 dlg_v1). About 2.7 + 0.7 GPU-h wasted.
 
 **Laptop reboot 2026-11-26 ~01:30.** Local watchers and the Gemini runner died; the ICE jobs were unaffected. Resumed with
 `resume_ctx2d.sh`, `resume_39.sh`, `resume_40.sh` and the Gemini held-out system-instruction driver from the last finished session
