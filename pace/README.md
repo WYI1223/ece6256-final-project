@@ -1703,6 +1703,108 @@ lists `configs/roll_v1_s1/`). Reference pass on the s1 start: lp_pos − lp_neg 
 `logprob_probe_roll_nall_s1.json`, `listen_v1/full/roll_nall_s1/`, `ambiguity_v0/roll_nall_s1/`, packs `moshi_dlg_v1_roll_nall_s1_json.tar`,
 `moshi_ambig_v0_roll_nall_s1_json.tar`. The sampling jobs waited for room in the shared submit queue (~52 jobs per user).
 
+**Held-out set of 180 scripts (design 34 / 34.1; TTS of 1,440 lines + layout + base 7312284 3 h 50 min on 2026-11-25 06:12–10:02; adapters
+7317230 / 7317231 / 7317232 (listen_tag_nall_s0 / s1, sft3_nall_s0, KEEP_WAV=0) 3 h 10 / 3 h 08 / 3 h 04, 7317545 / 7317546 / 7317547
+(dpo2_nall_s0, roll_nall_s0, cap2_nall_s0, KEEP_WAV=1) 3 h 01 / 3 h 03 / 2 h 59, all on node 011-23-0 10:22–14:33; second batch 7323337
+roll_nall_s1 3 h 08, 7323338 pg_nall_s0 3 h 00, 7323339 dpo2_n400_s0 3 h 00 (010-30-0, 16:37–20:07), 7323362 dpo2_nall_s1 (18:12–),
+7323373 sft2_nall_s1 cancelled before it started on the 11/25 priority order (resubmit command in `gate_jobs.txt`); about 33 GPU-h so
+far).** The owner's "测试集只有 60 段？会不会太少了" → the coordinator's design 34: 180 new scripts (`../synth/events/dialogue_v2_test.jsonl`,
+ids dlg_u001–u180, written by the text model with the v1 test and the training scripts excluded), the same six arms and protocol as the
+60-script set, voices from the index pool with the v1 test voices excluded by reference (`data/synth/tts_dialogue_v2/dialogue_voices.json`,
+`data/synth/dlg_v2/`, tar `dlg_v2.tar` md5 9abb63ae… in the local archive `data_dialogue_v2/`). `submit_34.sh` runs one adapter per job
+(`runs/moshi_dlg_v2_default_tag_lora_<tag>`); from the second batch on `KEEP_WAV=0 PACK_RAW=1` (the file-count quota, below). Base:
+151 / 180 valid in every arm, 4 unanswered; the 29 invalid scripts: 18 not talking at the event, 7 talking through the question, 10 clean
+speech under 1 s (overlapping). Adapters (valid in every arm / unanswered of 180): listen_tag_nall_s0 135 / 38, s1 143 / 30, sft3_nall_s0
+148 / 18, dpo2_nall_s0 167 / 1, roll_nall_s0 172 / 1, cap2_nall_s0 169 / 0. Judged (coordinator, 34.2 / 34.3): dpo2_nall_s0 74%
+interruptions answered, separation +69.8, 1 unanswered; cap2 87 [82, 91], cap2 minus dpo2 +12.8; roll minus dpo2 −6.9. Files:
+`results/dialogue/v2/{base,<tag>}/{checks.md,clip_checks.csv,clips_default.csv,job_*.log}`, labels `v2/labels/`; packs
+`moshi_dlg_v2_json.tar` (base), `moshi_dlg_v2_<tag>_json.tar` (the raw.tar of a PACK_RAW job is the json pack). The second batch's
+labels wait for the wrap-up (priority order of 11/25).
+
+**Gemini 3.8 Live on the held-out set and on the pairs (design 34.1 / 37; `gemini/scripts/gemini_dialogue_run.py`, local, free tier).**
+The runner got an "ambiguity" mode (the event after the previous speaker is done and the model has been quiet 0.6 s, cap 12 s, no-reply
+at 5 s), a 60 s backoff after the free tier's APIError 1011 (a rate limit, not billing; the stop regex is billing / permission words only),
+`--parallel` 2 (two runners at once in the first hours tripped the rate limit for hours), attempt archiving (`timeline_first_attempt.json`,
+`timeline_attempt<k>.json`) and the rerun rule in `run.json`: a finished clip is redone whole only when its session recorded no input
+transcription (the server did not take the audio); a silent output with the input transcribed is a result and is kept. 40 pairs ×
+3 contexts × 2 conditions (`gemini/runs/ambig_v0_live38/{default,sys}`; pack `gemini_ambig_v0_live38_json.tar` ce8dae85…; checks
+`results/dialogue/ambiguity_v0/gemini_live38_{default,sys}/`): judged default 99 / 91 / 91, +7.5; sys 91 / 86 / 79, +5.0 (the bystander's
+line 2 answered 17 / 40 default, 2 / 40 sys). Held-out set, default condition: 1080 sessions finished (177 / 180 valid in every arm;
+reruns: int 4 after an error + 4 for no input transcription, st_related 13 + 17, the other arms 0; `results/dialogue/v2/gemini_live38_default/`,
+pack `gemini_dlg_v2_live38_default_json.tar` 4c9f37db…); the system-instruction condition was stopped at about 457 / 1080 on the 11/25
+priority order and resumes after the 85 pairs (`run_gemini_v2_sys.sh`).
+
+**Full-Duplex-Bench v1.5, six systems under the official pipeline (the owner's "在 full duplex bench v1.5 上我们能拿到百分之多少的分数呢？";
+inference 7314602 base, 7314603 listen_tag_nall_s0, 7314604 dpo2_nall_s0, 7314605 dpo2_nall_s1, 7314606 roll_nall_s0, 7314607
+cap2_nall_s0, 1 h 00–1 h 06 each, 011-23-0, 08:08–10:30; a first six 7314282–87 failed at once because `--tag_ids` was refused outside
+`--dialogue`, runner patched, smoke 7314468; Parakeet ASR 7316332 18 min + 7317723 21 min; about 7 GPU-h).** `slurm/moshi_fdb_infer.sbatch`
+(TAG_IDS passthrough) runs `run_moshi_offline.py` over the four scenarios with the tag readings (`tag.json`, `clean_tag.json`), then the
+official steps: Parakeet (nvidia/parakeet-tdt-0.6b-v2 via NeMo, `slurm/fdb_asr.sbatch`, `module load ffmpeg/7.1` for torchcodec; the text
+stream copies are kept as `*.textstream.json`), GPT-4o behaviour labels (`eval_behavior.py`, gpt-4o-2024-08-06, seed 1, one pass; the owner's
+"可以跑", about $3 per system) and `get_timing.py` (silero VAD stop / response latency); the prosody step was not run. The distributed
+`user_backchannel.zip` holds 98 clips (ids 1–98, 98 `metadata.json` inside the zip), the paper says 99: the missing clip is absent from the
+release, so every run has 498 clips. Base matches the paper's Table 2 within 8 points (`results/fdb15/base_vs_paper_table2.md`). Adapters:
+mostly silent on FDB (Unknown up), dpo2 keeps interruption Respond .49, cap2 the only one without harm (coordinator's 37.8). Labels for
+dpo2_nall_s1 and roll_nall_s0 were once run on the text-stream transcripts before Parakeet had finished (set aside as
+`*.premature_textstream.*`, about $6); `fdb_label_guarded.sh` now refuses to label until 498 `output.json` + `.textstream.json` exist; the
+relabel waits for the owner (11/25: not now). Timing for all six (`results/fdb15/timing_summary.md`, `latency_intervals.csv`), VAD proxies
+(`vad_proxies_six_systems.md`), per-clip `latency_intervals.json` / `tag.json` under `results/fdb15/<tag>/<scenario>/<id>/`
+(git-ignored per-clip json: `pace/results/fdb15/*/*/`). The OpenAI key expired mid-way (401) and the owner installed a new one
+(`configs/openai.env`, mode 600).
+
+**85 ambiguity pairs (design 38; base 7320222 44 min incl. TTS of ~425 lines + layout, 010-30-0 12:42; adapters 7322154 dpo2_nall_s0
+(audio kept) 29 min, 7322155 cap2 28 min, 7322156 ctx 29 min, 7322157 ctx2 28 min, 7322158 dpo3 26 min, 7322168 listen_tag_nall_s0 30 min,
+7321702 dpo2_nall_s1 27 min, 7321704 roll_nall_s0 27 min; six first submissions 7321700 / 01 / 05–08 died in 2 min on node 011-28-0
+(CUDA unavailable) and were resubmitted pinned to 010-30-0; about 4.5 GPU-h).** The owner's "既然只剩下 10 对或 20 对，那应该去重新设计呀，
+至少凑一凑凑齐了" → design 38: 85 pairs (`../synth/events/ambiguity_v1_scripts.jsonl`), two arms ctx_me / ctx_other, the ambiguity
+scheduler, `data/synth/ambig_v1/` (tar b3e0868c… in `data_ambig_v1/`). All nine Moshi systems 85 / 85 valid in both arms. Spoke after
+the event, 甲 / 乙: base 96 / 85, listen_tag_nall_s0 60 / 53, dpo2_nall_s0 88 / 79, dpo2_nall_s1 79 / 62, roll_nall_s0 91 / 89, cap2
+98 / 94, ctx 36 / 20, ctx2 35 / 20, dpo3 28 / 19. Judged (coordinator, 38.2, two judges × 170 clips per system): no system separates the
+two contexts (dpo2 甲 − 乙 +6.5 [−4.1, +17.1] and +11.8 [−1.2, +24.1]; the pair-trained versions are silent). 38.1 notes the
+`no_reply_turn2` cases (the follow-up reading presumes line 2 was answered). Files: `results/dialogue/ambiguity_v1/{base,<tag>}/`,
+labels `ambiguity_v1/labels/<tag>/`, tables `../paper/tables_ambig_v1.md` (`make_tables_ambig_v1.py`); packs
+`moshi_ambig_v1_<tag>_json.tar`. Gemini's two conditions on these pairs run first in the 11/25 order (`run_gemini_pairs_v1.sh`, 170
+sessions each; checks to `ambiguity_v1/gemini_live38_{default,sys}/`).
+
+**cap2 from the second start (design 39; `submit_39.sh`, chain `watch_39.sh`; decline recordings regenerated with the nall_s1 adapter
+7323742 (301 sentences, K = 5, Whisper WER ≤ 0.2; the s0 recordings were voiced by s0, option b), then two reference passes, training
+`lora_dlg_cap2_nall` seed 1 (int : reply-wait : decline(s1) : noans 1:1:1:1, 1000 steps), then dlg_v1 six arms, dlg_v2 six arms, ambig_v1
+two arms and FDB inference + Parakeet + timing, no GPT-4o).** Running on 2026-11-25 evening; the s0 run's numbers for reference: 301
+sentences × 5 takes in 3985 s GPU + 350 s Whisper, 228 / 301 passed (≤ 8 words 24 / 31, 9–12 words 192 / 252, 13–16 words 12 / 18);
+63 of the 73 rejections were "first word" (a word spoken before the sentence).
+
+**Multi-condition training data (design 40 / 40.5 / 40.6, mc_full only; `submit_40.sh`, `submit_40b.sh`, chain `watch_40.sh`; TTS
+7329700 train / 7329701 dev, layout 7329715 / 7329717, base passes 7329716, dev evaluations 7329718 base / 7329719 cap2_nall_s0;
+2026-11-25 20:10–).** The owner's "我们如果只在我们自己的测试上有效果，这相当于自己给自己评分，没太有说服力". `../synth/scripts/mc_split.py`
+takes the 351 scripts of `dialogue_train_v2.jsonl` that never entered a training set or a test (`../synth/events/dialogue_train_v2_used.json`
+lists the 457 used ones; p-index = 1-based line in `dialogue_train_v1.jsonl` / `dialogue_train_v2_new.jsonl`), seed 42: 60 mc_dev + 291
+mc_train; per script a format (F0 two turns / F1 question only / F2 one turn), an event tier (early: hold 1–2 s after the answer onset;
+mid: 4–8 s, capped offline at the answer's length − 1 s; late: the event once the model has been quiet done_silence 1.2 s + 0–2 s after
+its answer, a new scheduler path `event_quiet_s`), a voice pool (Behavior-SD index voices or LibriSpeech test-clean readers, halves in
+separate files `mc_{dev,train}_v1_{bsd,libri}.jsonl`; the libri half waits for the owner's OK to download test-clean, about 346 MB),
+the events bc (a backchannel from `backchannels_v1.json`, 20 phrases, the 8 that matched FDB's `backchannel_text` replaced), aside (a named
+aside to the third party, `named_asides_v1.json`, 40 lines) and bkg (another script's first opener read by a third voice, far field), and
+per-script acoustics (lines to the other person near or far and 0–12 dB below the user's level, reply and background far and 4–16 dB
+below, the user's own lines ±4 dB). `render_dialogue.py` lays out nine arms (st_unrelated, st_related, int, clean, bc, bkg, aside,
+st_unrelated+r_far, st_related+r_far) with the per-clip protocol; `build_dialogue_train.py` assembles every non-interruption sample
+offline from the clean pass (so only clean + int are run live per script); the pair stage (40.6): int pairs (variants a / b), reply-wait
+targets of the +r_far cells (the no-reply side-talk cells are not trained: the new scripts have no "say you cannot" line), keep pairs
+for bc / bkg / aside (early / mid: the untagged keep sample preferred, its listen rearrangement rejected, DPO window start in the json's
+"dpo"; late: the quiet listen version preferred, tag me + the interruption response rejected; `build_mc_pairs.py`), then three
+reference passes, the merge with cap2's table and `lora_dlg_mc_full_nall` seed 0 (cap2's four sources + mc_int + mc_st_reply + mc_keep,
+1:1:1:1:1:1:1, 1000 steps). Readings 6–9 need two new quantities: `pause05_within2s` in `dialogue_checks.py` (a pause of 0.5 s or more
+beginning within 2 s of the event's start) and `scripts/fdb_keep_talking.py` (speaking at t0 and still at t0 + 1 s, unmerged Silero;
+`vad_metrics.py` untouched). Text overlap of every training sentence with FDB v1.5's official text (`scripts/text_overlap_external.py`,
+`results/design40/text_overlap_fdb15.md`): 0 exact matches after the table change, 50 shared 5-word n-grams (generic openers such as
+"by the way can you"), reported, not removed.
+
+**File-count quota (11/25).** The account's 1 M-file limit was reached on 11/25 morning (941 k files, this project + the owner's
+other projects). Since then every evaluation job self-packs: `PACK_RAW=1` in `moshi_dialogue.sbatch` calls `scripts/pack_raw.sh`
+(raw/ → one uncompressed raw.tar, verified entry by entry, loose files removed), and KEEP_WAV=0 drops the wavs first where the audio is
+not needed; the json pack pulled to the local archive is that raw.tar. Deletions and restores on ICE go through the disk session with
+the owner's words (restores on 11/25 evening: envs/chatterbox + its models, `train_dlg_decline_v1`, `train_ctx_v1` / `v2`, the
+listen_tag_nall_s0 and cap2_nall_s0 adapters, for designs 40 / 41).
+
 **Review round 1 follow-ups (18:25–; `../paper/reviews/round1/`, Overall 2 / 2 / 2).** Two shared points need GPU. (a) The
 original-timing control on the same scripts: the rearranged set dropped 80 of the 249 scripts, so +29 → +51 confounds the
 rearrangement with the selection. `data/synth/train_dlg_v1_orig169/` lists the 169 interruption + 676 side-talk samples of
