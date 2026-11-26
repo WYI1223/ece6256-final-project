@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--trees", default=None, help="context_trees_v1_kept.jsonl, to check the leaf structure (default: <work>/../../../synth/events/...)")
     ap.add_argument("--token_next", type=int, default=1443, help='"▁East" (0 occurrences in the training alignments and the test scripts)')
     a = ap.parse_args()
-    W, D = Path(a.work), Path(a.dst)
+    W, D = Path(a.work), Path(a.dst).resolve()      # absolute: the trainer pre-check tests the list paths from another cwd
     (D / "data_stereo").mkdir(parents=True, exist_ok=True)
     trees = {}
     tp = Path(a.trees) if a.trees else Path(__file__).resolve().parents[1] / "events" / "context_trees_v1_kept.jsonl"
