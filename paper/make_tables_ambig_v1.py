@@ -22,7 +22,8 @@ from make_tables import boot, fmt  # noqa: E402  (same bootstrap: over pairs, se
 
 REPO = Path(__file__).resolve().parents[1]
 LAB = REPO / "pace" / "results" / "dialogue" / "ambiguity_v1" / "labels"
-SYSTEMS = [("Moshi", "base"), ("Gemini 3.8 Live, default", "gemini_live38_default"), ("Gemini 3.8 Live, system instruction", "gemini_live38_sys"),
+SYSTEMS = [("Moshi", "base"), ("Moshika-RL-Seamless (Kyutai's reinforcement-trained Moshi; added 11/26 after its release was found)", "moshika_rl_seamless"),
+           ("Gemini 3.8 Live, default", "gemini_live38_default"), ("Gemini 3.8 Live, system instruction", "gemini_live38_sys"),
            ("stage one, start 0 (listen_tag_nall_s0)", "listen_tag_nall_s0"), ("start 0 + preference pairs (dpo2_nall_s0)", "dpo2_nall_s0"),
            ("start 1 + preference pairs (dpo2_nall_s1)", "dpo2_nall_s1"), ("start 0 + pairs from its own rollouts (roll_nall_s0)", "roll_nall_s0"),
            ("start 0 + decline targets v2 (cap2_nall_s0)", "cap2_nall_s0"), ("stage one with context pairs (ctx_nall_s0)", "ctx_nall_s0"),
@@ -41,18 +42,24 @@ def main():
          "Judges' mean vote that the system responded to the line; paired bootstrap over pairs.", ""]
     R, missing, rows = [], [], {}
     for name, d in SYSTEMS:
-        v = defaultdict(list)
+        v, nj = defaultdict(list), 0
         for f in sorted((LAB / d).glob("behavior.*.csv")):
+            got = 0
             for r in csv.DictReader(open(f, encoding="utf-8")):
                 if r.get("label"):
                     v[(r["arm"], r["n"])].append(r["label"] == "RESPOND")
+                    got += 1
+            # A judge file that stopped part-way (for example when the account ran out) is said so; the row then mixes one and two votes.
+            if 0 < got < 2 * N:
+                L.append(f"Note: {d}, {f.name} has {got} of {2 * N} labels; this row is not final.")
+            nj += got > 0
         ns = [n for n in kind if ("ctx_me", n) in v and ("ctx_other", n) in v]
         if not ns:
             missing.append(d)
             continue
         if len(ns) < N:
             L.append(f"Note: {d} has labels for {len(ns)} of {N} pairs.")
-        rows[d] = (name, {n: (np.mean(v[("ctx_me", n)]), np.mean(v[("ctx_other", n)])) for n in ns}, len(list((LAB / d).glob("behavior.*.csv"))))
+        rows[d] = (name, {n: (np.mean(v[("ctx_me", n)]), np.mean(v[("ctx_other", n)])) for n in ns}, nj)
 
     def stat(pv, k=None):
         ns = [n for n in pv if k is None or kind[n] == k]

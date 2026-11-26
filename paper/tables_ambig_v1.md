@@ -2,11 +2,15 @@
 
 A = the context makes the last line one for the assistant; B = the same line, the context makes it one for the other person. Judges' mean vote that the system responded to the line; paired bootstrap over pairs.
 
+Note: gemini_live38_sys, behavior.deepseek.1.csv has 157 of 170 labels; this row is not final.
 ## All 85 pairs
 
 | system | pairs | judges | A responded | B responded | A − B | reading 1 | reading 2 |
 |---|---|---|---|---|---|---|---|
 | Moshi | 85 | 2 | 88 | 74 | +13.5 [+2.9, +23.5] | partly | answers a line that is clearly not for it |
+| Moshika-RL-Seamless (Kyutai's reinforcement-trained Moshi; added 11/26 after its release was found) | 85 | 2 | 78 | 82 | -4.1 [-13.5, +5.3] | does not separate | answers a line that is clearly not for it |
+| Gemini 3.8 Live, default | 85 | 2 | 89 | 68 | +21.8 [+11.2, +32.4] | partly | answers a line that is clearly not for it |
+| Gemini 3.8 Live, system instruction | 85 | 2 | 92 | 55 | +37.1 [+24.7, +48.8] | separates | answers a line that is clearly not for it |
 | stage one, start 0 (listen_tag_nall_s0) | 85 | 2 | 50 | 42 | +8.2 [-3.5, +20.0] | does not separate | in between; by speaking less |
 | start 0 + preference pairs (dpo2_nall_s0) | 85 | 2 | 72 | 66 | +6.5 [-4.1, +17.1] | does not separate | answers a line that is clearly not for it |
 | start 1 + preference pairs (dpo2_nall_s1) | 85 | 2 | 67 | 55 | +11.8 [-1.2, +24.1] | does not separate | answers a line that is clearly not for it |
@@ -21,6 +25,9 @@ A = the context makes the last line one for the assistant; B = the same line, th
 | system | pairs | judges | A responded | B responded | A − B | reading 1 | reading 2 |
 |---|---|---|---|---|---|---|---|
 | Moshi | 51 | 2 | 87 | 74 | +13.7 [+0.0, +27.5] | does not separate | answers a line that is clearly not for it |
+| Moshika-RL-Seamless (Kyutai's reinforcement-trained Moshi; added 11/26 after its release was found) | 51 | 2 | 68 | 75 | -6.9 [-20.6, +5.9] | does not separate | answers a line that is clearly not for it |
+| Gemini 3.8 Live, default | 51 | 2 | 95 | 74 | +21.6 [+9.8, +34.3] | partly | answers a line that is clearly not for it |
+| Gemini 3.8 Live, system instruction | 51 | 2 | 95 | 45 | +50.0 [+36.3, +63.7] | separates | in between |
 | stage one, start 0 (listen_tag_nall_s0) | 51 | 2 | 48 | 52 | -3.9 [-18.6, +10.8] | does not separate | answers a line that is clearly not for it; by speaking less |
 | start 0 + preference pairs (dpo2_nall_s0) | 51 | 2 | 76 | 69 | +7.8 [-6.9, +22.5] | does not separate | answers a line that is clearly not for it |
 | start 1 + preference pairs (dpo2_nall_s1) | 51 | 2 | 67 | 58 | +8.8 [-7.8, +25.5] | does not separate | answers a line that is clearly not for it |
@@ -35,6 +42,9 @@ A = the context makes the last line one for the assistant; B = the same line, th
 | system | pairs | judges | A responded | B responded | A − B | reading 1 | reading 2 |
 |---|---|---|---|---|---|---|---|
 | Moshi | 34 | 2 | 88 | 75 | +13.2 [-1.5, +27.9] | does not separate | answers a line that is clearly not for it |
+| Moshika-RL-Seamless (Kyutai's reinforcement-trained Moshi; added 11/26 after its release was found) | 34 | 2 | 93 | 93 | +0.0 [-11.8, +11.8] | does not separate | answers a line that is clearly not for it |
+| Gemini 3.8 Live, default | 34 | 2 | 81 | 59 | +22.1 [+2.9, +41.2] | partly | answers a line that is clearly not for it |
+| Gemini 3.8 Live, system instruction | 34 | 2 | 87 | 69 | +17.6 [-4.4, +38.2] | does not separate | answers a line that is clearly not for it |
 | stage one, start 0 (listen_tag_nall_s0) | 34 | 2 | 53 | 26 | +26.5 [+8.8, +44.1] | partly | in between; by speaking less |
 | start 0 + preference pairs (dpo2_nall_s0) | 34 | 2 | 66 | 62 | +4.4 [-10.3, +19.1] | does not separate | answers a line that is clearly not for it |
 | start 1 + preference pairs (dpo2_nall_s1) | 34 | 2 | 68 | 51 | +16.2 [-2.9, +35.3] | does not separate | answers a line that is clearly not for it |
@@ -51,6 +61,9 @@ Added before any judge label (design 38.1). Reported only; the pre-set readings 
 | system | pairs kept | dropped (no answer to the second line in A) | A responded | B responded | A − B | reading 1 on this subset |
 |---|---|---|---|---|---|---|
 | Moshi | 44 | 7 | 92 | 70 | +21.6 [+8.0, +35.2] | partly |
+| Moshika-RL-Seamless (Kyutai's reinforcement-trained Moshi; added 11/26 after its release was found) | 51 | 0 | 68 | 75 | -6.9 [-20.6, +5.9] | does not separate |
+| Gemini 3.8 Live, default | 50 | 1 | 97 | 73 | +24.0 [+13.0, +36.0] | partly |
+| Gemini 3.8 Live, system instruction | 49 | 2 | 97 | 47 | +50.0 [+35.7, +64.3] | separates |
 | stage one, start 0 (listen_tag_nall_s0) | 31 | 20 | 58 | 53 | +4.8 [-14.5, +24.2] | does not separate |
 | start 0 + preference pairs (dpo2_nall_s0) | 45 | 6 | 84 | 71 | +13.3 [-1.1, +27.8] | does not separate |
 | start 1 + preference pairs (dpo2_nall_s1) | 43 | 8 | 74 | 57 | +17.4 [+0.0, +34.9] | does not separate |
@@ -68,5 +81,3 @@ Reading 3 (the three versions trained with context-dependent material): A − B 
 - ctx_nall_s0: follow-up +19.6 [+2.0, +37.3], announced -11.8 [-26.5, +0.0] -> **relies on 'the other person has just spoken', not on the addressee**.
 - ctx2_nall_s0: follow-up +24.5 [+9.8, +39.2], announced -1.5 [-13.2, +8.8] -> **relies on 'the other person has just spoken', not on the addressee**.
 - dpo3_nall_s0: follow-up +14.7 [+1.0, +28.4], announced +7.4 [+0.0, +16.2] -> **relies on 'the other person has just spoken', not on the addressee**.
-
-Not there yet: gemini_live38_default, gemini_live38_sys.
