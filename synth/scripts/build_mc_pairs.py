@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 import sys
 from collections import Counter
@@ -77,9 +78,12 @@ def main():
             jp = json.loads(jp_path.read_text(encoding="utf-8"))
             jl = json.loads(Path(li["path"]).with_suffix(".json").read_text(encoding="utf-8"))
             tag_f = int(jl["tag"]["frame"])
+            # the two samples part at the listen version's pause point (event start + 0.4 s, before the tag frame): the DPO window starts
+            # there, so it covers "keeps talking" against "stops" (the trainer reads the window start from the preferred sample's "dpo")
+            pause_f = int(math.ceil(float(jl["listen"]["pause_point_s"]) * FPS - 1e-9))
             jp["target"] = "keep"
-            jp["dpo"] = {"tag_frame": tag_f, "frames": a.frames, "variant": "keep", "role": "preferred", "rejected": li["path"],
-                         "rule": "design 40.6: the clean answer goes on through the line; the rejected sample stops and resumes (listen rearrangement)"}
+            jp["dpo"] = {"tag_frame": pause_f, "frames": a.frames, "variant": "keep", "role": "preferred", "rejected": li["path"], "event_tag_frame": tag_f,
+                         "rule": "design 40.6: the clean answer goes on through the line; the rejected sample stops at the pause point and resumes after the line (listen rearrangement); window from the pause point"}
             jp_path.write_text(json.dumps(jp, ensure_ascii=False), encoding="utf-8")
             out.append(dict(r, neg=[li["path"]], source="mc_keep", pair_rule="keep_vs_listen"))
             stats[f"keep pairs ({r['kind']}, {tier or 'tier?'})"] += 1
@@ -122,10 +126,11 @@ def main():
                 elif not np.array_equal(xn[:, 1], xp[:, 1]):
                     bad["user channel differs"] += 1
                 tf = (jn.get("tag") or {}).get("frame")
+                same_until = int((jp.get("dpo") or {}).get("tag_frame", tf if tf is not None else 0))   # keep pairs part at the pause point, the others at the tag
                 if tf is None:
                     bad["rejected without a tag"] += 1
-                elif not np.array_equal(xn[: tf * FRAME, 0], xp[: tf * FRAME, 0]):
-                    bad["Moshi channel differs before the tag frame"] += 1
+                elif not np.array_equal(xn[: same_until * FRAME, 0], xp[: same_until * FRAME, 0]):
+                    bad["Moshi channel differs before the window start"] += 1
             if r["pair_rule"] == "keep_vs_listen":
                 if "dpo" not in jp or jp.get("target") != "keep":
                     bad["preferred keep sample without dpo / target"] += 1

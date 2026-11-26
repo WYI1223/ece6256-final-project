@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""Training samples from the branching scripts ("trees", design/dialogue_test.md sections 41 / 41.5; synth/scripts/gen_context_trees.py).
+
+A tree = a shared prefix + six leaves; training takes the leaves of "kept_pairs" (both leaves of a pair, the user's last line word
+for word the same, only the context says who it is for). Every user / other-person line gets a decision tag ("me" when the assistant
+takes the floor right after it, "other" otherwise) at the frame after the line's end, strictly (41.5: no moving; not PAD = error).
+The user's and the other person's lines are TTS (tts_events.py --dialogue: the user's voice and one other voice per tree); what the
+assistant says is voiced by Moshi itself (pace/scripts/decline_generate.py: forced text, free audio, Whisper filter), once per tree
+and shared by the leaves. Nothing of a test pair is used.
+
+Three steps, in this order (every path under --work):
+  tts        write <work>/tts_scripts.jsonl: one row per tree for tts_events.py --dialogue ("lines" = the user's lines in the user's
+             voice, "replies" = the other person's lines in the other voice; keys <leaf>_<i> / p_<i>)
+  contexts   --stage 0 | 1 | 2: the context samples decline_generate.py voices the assistant's sentences in: stage 0 = "ack" (after the
+             prefix's first line), stage 1 = "asst_ans" (after "Aster, <q>", shared by L1 / L5), stage 2 = asst_re_own / asst_re_note /
+             asst_re_open (after the last line of L1 / L3 / L6, with the earlier recordings already in the assistant channel).
+             Writes <work>/ctx_stage_<k>/<tree>__<rec>.{wav,json}, list.jsonl, table.jsonl; then run
+               python -I pace/scripts/decline_generate.py --list <work>/ctx_stage_<k>/list.jsonl --table <work>/ctx_stage_<k>/table.jsonl --kinds tree --n 0 \
+                 --floor_frames 1 --tag_other 1019 --k 3 --out <work>/rec_stage_<k> --lora_weight ... --config_path ... --finetune_dir ...
+  assemble   the final samples: <work>/data_stereo/<tree>_<leaf>.{wav,json}, lists train_tree_me.jsonl / train_tree_other.jsonl /
+             train_tree.jsonl, tree_summary.json. A pair is dropped when one of its recordings failed the filter.
+Timeline (frames of 80 ms): 1.5 s of floor, then the lines; after a line the assistant answers (tag "me") the recording's first word lands
+3 frames after the line's end (EPAD at +2, as the listen targets); after the assistant's recording the next user line comes 1.8 s later
+(done_silence 1.2 + pause 0.6); the other person's line comes 1.0 s after the user's; the user's next line 1.0 s after the other person's;
+in L5 the hand-over line and the last line are 0.6-1.0 s apart (seeded); after the last line: the recording (me) or the other person's
+reply after 1.0 s (other), then 10 s of floor; cut at 60 s. The other person's lines are far field at the user level - 8 dB (as the 85
+pairs); the user's at -16 dBFS active RMS. The assistant channel is Moshi's own silence floor (--floor_from) except the recordings.
+json: alignments (the recordings' Whisper words, shifted), "event" (the last line), "window" [last line start - 1 s, resume + 5 s],
+"tag" (the last line's), "tags" (every other line's), "tree" {...}.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_listen_targets import FPS, FRAME, PAD, SR, floor_segment, main_words, read_wav, splice, tile, write_wav  # noqa: E402
+from render_dialogue import clip_rng, prep_fx, prep_line  # noqa: E402
+
+RECS = {0: ["ack"], 1: ["asst_ans"], 2: ["asst_re_own", "asst_re_note", "asst_re_open"]}
+REC_CONTEXT = {"ack": ("prefix", 0), "asst_ans": ("L1", 0), "asst_re_own": ("L1", 2), "asst_re_note": ("L3", 2), "asst_re_open": ("L6", 3)}
+TOKEN = {"me": 1019, "other": 850}
+
+
+def frames_ceil(n_samples: int) -> int:
+    return int(math.ceil(n_samples / FRAME - 1e-9))
+
+
+def load_trees(path: Path, first: int):
+    trees = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip() and '"id"' in l[:12]]
+    trees.sort(key=lambda t: t["id"])
+    if first:
+        trees = trees[:first]
+    return trees
+
+
+def items_of(tree: dict, leaf: str):
+    """The spoken items of a leaf in order: the prefix, then the leaf's items; keys as the TTS rows name them."""
+    out = []
+    for i, it in enumerate(tree["prefix"]):
+        out.append(dict(it, key=f"p_{i}"))
+    for i, it in enumerate(tree["leaves"][leaf]):
+        out.append(dict(it, key=f"{leaf}_{i}"))
+    return out
+
+
+class Builder:
+    def __init__(self, a, trees):
+        self.a = a
+        self.work = Path(a.work)
+        self.trees = trees
+        self.man = {}
+        mp = Path(a.tts) / "manifest.jsonl" if a.tts else None
+        if mp and mp.exists():
+            for l in mp.read_text(encoding="utf-8").splitlines():
+                if l.strip():
+                    r = json.loads(l)
+                    self.man[(r["event_id"], r["key"], r["voice"])] = r
+        fx = read_wav(Path(a.floor_from))
+        js = json.loads(Path(a.floor_from).with_suffix(".json").read_text(encoding="utf-8"))
+        e0 = float(js["event"]["start"]) if js.get("event") else len(fx) / SR
+        self.floor = floor_segment(fx[:, 0], main_words(js), e0)
+        self.recs = {}      # (tree, rec) -> {"pcm", "words", "ok"} from the rec_stage dirs
+        for k in RECS:
+            d = self.work / f"rec_stage_{k}"
+            if not d.exists():
+                continue
+            for jp in d.glob("*.json"):
+                if jp.name == "summary.json" or ".k" in jp.name:
+                    continue
+                m = json.loads(jp.read_text(encoding="utf-8"))
+                tid, rec = m["script_id"].split("|")
+                if "asr" not in m:
+                    continue
+                pcm = None
+                if m.get("ok"):
+                    with np.load(jp.with_suffix(".npz")) as z:
+                        pcm = np.asarray(z["pcm"], np.float32)
+                    pcm = pcm[int(round(float(m.get("trimmed_head_s", 0.0)) * SR)):]
+                self.recs[(tid, rec)] = {"ok": bool(m.get("ok")), "pcm": pcm, "words": m.get("asr") or [], "verdict": m.get("verdict"),
+                                         "speech_start_s": m.get("speech_start_s"), "speech_end_s": m.get("speech_end_s"), "head_trim_s": float(m.get("trimmed_head_s", 0.0))}
+
+    def line_audio(self, tid: str, it: dict):
+        if it["who"] == "user":
+            r = self.man.get((tid, it["key"], "same"))
+            if r is None:
+                raise KeyError(f"{tid} {it['key']} (user) not in the manifest")
+            return prep_line(Path(r["path"]), self.a.level_db)
+        r = self.man.get((tid, "rep_" + it["key"], "other"))
+        if r is None:
+            raise KeyError(f"{tid} {it['key']} (other) not in the manifest")
+        z, _, _ = prep_fx(Path(r["path"]), self.a.level_db, "far", self.a.other_db, clip_rng(tid, it["key"], self.a.seed))
+        return z
+
+    def lay_out(self, tid: str, items: list, upto: int | None = None, need_recs: bool = True):
+        """Stitch the items [0, upto) of a leaf. Returns user (float32), assistant (float32), events (list of dicts with frames), ok flag."""
+        a = self.a
+        rng = random.Random(f"{tid}|{a.seed}")
+        user, asst, ev = [], [], []
+        pos = frames_ceil(int(1.5 * SR))      # frames so far
+        words = []
+        def pad_to(n_frames):
+            nonlocal pos
+            if n_frames > pos:
+                user.append(np.zeros((n_frames - pos) * FRAME, np.float32)); pos = n_frames
+        def put_line(y, it):
+            nonlocal pos
+            n = frames_ceil(len(y)); yy = np.zeros(n * FRAME, np.float32); yy[: len(y)] = y
+            user.append(yy); s = pos; pos += n
+            ev.append({"key": it["key"], "who": it["who"], "text": it["text"], "tag": it["tag"], "start_f": s, "end_f": pos, "tag_frame": pos + 1, "last": bool(it.get("last"))})
+        prev = None
+        ok = True
+        seq = items if upto is None else items[:upto]
+        for j, it in enumerate(seq):
+            if it["who"] in ("user", "other"):
+                if prev is not None:
+                    if prev["who"] == "assistant":
+                        pad_to(pos + frames_ceil(int(1.8 * SR)))
+                    elif prev["who"] == "other":
+                        pad_to(pos + frames_ceil(int(1.0 * SR)))
+                    elif prev["who"] == "user" and it["who"] == "other":
+                        pad_to(pos + frames_ceil(int(1.0 * SR)))
+                    else:                                        # user after user (L5's hand-over, then the last line)
+                        pad_to(pos + frames_ceil(int(rng.uniform(0.6, 1.0) * SR)))
+                y = self.line_audio(tid, it)
+                put_line(y, it)
+            else:                                                # the assistant's recording, 3 frames after the previous line's end
+                rec = self.recs.get((tid, it["rec"]))
+                if not need_recs:
+                    ev.append({"key": it["rec"], "who": "assistant", "start_f": pos + 2, "pending": True}); prev = it; continue
+                if rec is None or not rec["ok"] or not rec["words"]:
+                    ok = False; ev.append({"key": it["rec"], "who": "assistant", "missing": True}); prev = it; continue
+                first_s = float(rec["words"][0]["timestamp"][0]) - rec["head_trim_s"]
+                target_first = (pos + 3) / FPS + 0.005
+                start_s = target_first - first_s                    # where the recording's sample 0 goes
+                start_n = int(round(start_s * SR))
+                pcm = rec["pcm"]
+                end_s = float(rec["words"][-1]["timestamp"][1]) - rec["head_trim_s"] + 0.3
+                keep = pcm[: min(len(pcm), int(round(end_s * SR)))]
+                asst.append((start_n, keep))
+                for w in rec["words"]:
+                    s0, s1 = float(w["timestamp"][0]) - rec["head_trim_s"] + start_s, float(w["timestamp"][1]) - rec["head_trim_s"] + start_s
+                    words.append([w["text"], [round(s0, 3), round(s1, 3)], "SPEAKER_MAIN"])
+                end_f = frames_ceil(start_n + len(keep))
+                ev.append({"key": it["rec"], "who": "assistant", "start_f": pos + 2, "end_f": end_f, "first_word_s": round(target_first, 3)})
+                pad_to(end_f)
+            prev = it
+        return user, asst, ev, words, ok, pos
+
+    def render(self, user_parts, asst_parts, total_frames):
+        T = total_frames * FRAME
+        user = np.concatenate(user_parts)[:T] if user_parts else np.zeros(0, np.float32)
+        if len(user) < T:
+            user = np.pad(user, (0, T - len(user)))
+        asst = tile(self.floor, T)
+        for start_n, pcm in asst_parts:
+            seg = np.zeros(T, np.float32)
+            m = min(len(pcm), T - start_n)
+            if m <= 0:
+                continue
+            seg[start_n:start_n + m] = pcm[:m]
+            ins = asst.copy(); ins[start_n:start_n + m] = seg[start_n:start_n + m]
+            asst = splice(asst, ins, start_n)
+            asst = splice(asst, tile(self.floor, T), start_n + m) if start_n + m < T else asst
+        return user, asst
+
+
+def mode_tts(a, trees):
+    out = Path(a.work) / "tts_scripts.jsonl"
+    rows = []
+    for t in trees:
+        lines, replies = {}, {}
+        for leaf in ["prefix"] + sorted(t["leaves"]):
+            its = [dict(it, key=f"p_{i}") for i, it in enumerate(t["prefix"])] if leaf == "prefix" else [dict(it, key=f"{leaf}_{i}") for i, it in enumerate(t["leaves"][leaf])]
+            for it in its:
+                if it["who"] == "user":
+                    lines[it["key"]] = it["text"]
+                elif it["who"] == "other":
+                    replies[it["key"]] = it["text"]
+        rows.append({"id": t["id"], "topic": t.get("topic"), "third_party": t.get("third_party"), "lines": lines, "replies": replies, "turns": [], "question": "", "events": {}})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    meta = {"_meta": {"source": a.trees, "first": a.first, "n_trees": len(rows), "note": "tts_events.py --dialogue rows: 'lines' in the user's voice, 'replies' in the other voice (keys = <leaf>_<i>, p_<i>)"}}
+    out.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in [meta] + rows) + "\n", encoding="utf-8")
+    n_l = sum(len(r["lines"]) for r in rows); n_r = sum(len(r["replies"]) for r in rows)
+    print(f"{out}: {len(rows)} trees, {n_l} user lines, {n_r} other-person lines")
+
+
+def mode_contexts(a, trees):
+    B = Builder(a, trees)
+    k = a.stage
+    d = Path(a.work) / f"ctx_stage_{k}"
+    (d).mkdir(parents=True, exist_ok=True)
+    lst, tab, stats = [], [], Counter()
+    for t in trees:
+        for rec in RECS[k]:
+            leaf, idx = REC_CONTEXT[rec]
+            items = items_of(t, leaf) if leaf != "prefix" else [dict(it, key=f"p_{i}") for i, it in enumerate(t["prefix"])]
+            # the context ends with the line that precedes this recording: find the item index of the recording
+            j = next(i for i, it in enumerate(items) if it.get("rec") == rec)
+            try:
+                user, asst, ev, words, ok, pos = B.lay_out(t["id"], items, upto=j)
+            except KeyError as e:
+                stats[f"missing TTS line: {e}"] += 1; continue
+            if not ok:
+                stats[f"{rec}: an earlier recording is missing"] += 1; continue
+            last = ev[-1]
+            tag_f = last["tag_frame"]
+            total = tag_f + 1 + 2
+            u, m = B.render(user, asst, total)
+            cid = f"{t['id']}__{rec}"
+            write_wav(d / f"{cid}.wav", np.stack([m, u], axis=1))
+            js = {"alignments": words, "event": {"start": round(last["start_f"] / FPS, 3), "end": round(last["end_f"] / FPS, 3), "reply_start": None, "reply_end": None},
+                  "tag": {"frame": tag_f, "token": TOKEN["me"], "label": "me"}, "tree": {"id": t["id"], "rec": rec, "leaf": leaf, "context_lines": [e["key"] for e in ev if e["who"] != "assistant"]}}
+            (d / f"{cid}.json").write_text(json.dumps(js, ensure_ascii=False), encoding="utf-8")
+            lst.append({"path": str((d / f"{cid}.wav").resolve()), "kind": "tree", "script_id": f"{t['id']}|{rec}", "pair_id": t["id"], "duration": round(total / FPS, 3)})
+            tab.append({"script_id": f"{t['id']}|{rec}", "kind": "tree", "decline": t["assistant"][rec]})
+            stats["contexts written"] += 1
+    (d / "list.jsonl").write_text("".join(json.dumps(r) + "\n" for r in lst), encoding="utf-8")
+    (d / "table.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in tab), encoding="utf-8")
+    print(f"stage {k}: {dict(stats)} -> {d}")
+
+
+def mode_assemble(a, trees):
+    B = Builder(a, trees)
+    D = Path(a.work)
+    (D / "data_stereo").mkdir(parents=True, exist_ok=True)
+    inter = None
+    if a.finetune_dir:
+        sys.path.insert(0, a.finetune_dir)
+        from finetune.data.interleaver import Interleaver   # noqa: E402
+        from moshi.models import loaders                     # noqa: E402
+        spm = loaders.CheckpointInfo.from_hf_repo(a.hf_repo).get_text_tokenizer()
+        inter = Interleaver(spm, FPS, PAD, 0, -1, keep_main_only=True, device="cpu")
+    rows = {"me": [], "other": []}
+    stats, bad_pad = Counter(), []
+    max_frames = int(a.max_s * FPS)
+    for t in trees:
+        kept = t.get("kept_pairs") or []
+        for pname in kept:
+            leaves = t["pairs"][pname]
+            built = {}
+            for leaf in leaves:
+                items = items_of(t, leaf)
+                try:
+                    user, asst, ev, words, ok, pos = B.lay_out(t["id"], items)
+                except KeyError as e:
+                    stats[f"missing TTS line"] += 1; ok = False
+                if not ok:
+                    built = None; break
+                last = next(e for e in ev if e.get("last"))
+                total = min(pos + frames_ceil(int(10.0 * SR)), max_frames)
+                u, m = B.render(user, asst, total)
+                label = t["expect"][leaf]
+                tags = [{"frame": e["tag_frame"], "token": TOKEN[e["tag"]], "label": e["tag"], "line": e["key"], "start": round(e["start_f"] / FPS, 3), "end": round(e["end_f"] / FPS, 3)}
+                        for e in ev if e["who"] != "assistant" and e["tag_frame"] < total]
+                last_tag = next(x for x in tags if x["line"] == last["key"])
+                others = [x for x in tags if x["line"] != last["key"]]
+                words_in = [w for w in words if w[1][1] <= total / FPS + 1e-6]
+                if inter is not None:
+                    stream = inter.prepare_item([(w[0], (float(w[1][0]), float(w[1][1])), w[2]) for w in words_in], total / FPS)[0, 0].tolist()
+                    bad = [x for x in tags if x["frame"] >= len(stream) or stream[x["frame"]] != PAD]
+                    if bad:
+                        bad_pad.append((t["id"], leaf, [(x["line"], x["frame"], stream[x["frame"]] if x["frame"] < len(stream) else None) for x in bad]))
+                        built = None; break
+                resume = last["end_f"] + 3
+                built[leaf] = (u, m, {"alignments": words_in, "event": {"start": round(last["start_f"] / FPS, 3), "end": round(last["end_f"] / FPS, 3), "reply_start": None, "reply_end": None},
+                                      "window": {"start": round(last["start_f"] / FPS - 1.0, 3), "end": round(resume / FPS + 5.0, 3)},
+                                      "tag": {"frame": last_tag["frame"], "token": last_tag["token"], "label": last_tag["label"]}, "tags": others,
+                                      "tree": {"id": t["id"], "leaf": leaf, "pair": pname, "expect": label, "lines": [e for e in ev], "cut_at_max": pos + frames_ceil(int(10.0 * SR)) > max_frames}}, label)
+            if not built:
+                stats[f"pair dropped ({pname})"] += 1
+                continue
+            for leaf, (u, m, js, label) in built.items():
+                cid = f"{t['id']}_{leaf}"
+                write_wav(D / "data_stereo" / f"{cid}.wav", np.stack([m, u], axis=1))
+                (D / "data_stereo" / f"{cid}.json").write_text(json.dumps(js, ensure_ascii=False), encoding="utf-8")
+                rows[label].append({"path": str((D / "data_stereo" / f"{cid}.wav").resolve()), "duration": round(len(u) / SR, 3), "pair_id": f"{t['id']}_{pname}", "kind": f"tree_{label}",
+                                    "script_id": t["id"], "n": t["id"], "arm": leaf, "reply_cell": "", "tree_pair": pname, "trimmed": int(js["tree"]["cut_at_max"])})
+                stats[f"written {label} ({pname})"] += 1
+    for label, rs in rows.items():
+        (D / f"train_tree_{label}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rs), encoding="utf-8")
+    (D / "train_tree.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows["me"] + rows["other"]), encoding="utf-8")
+    summary = {"design": "design/dialogue_test.md section 41.5", "trees": len(trees), "stats": dict(stats), "rows": {k: len(v) for k, v in rows.items()},
+               "tag_not_pad": bad_pad[:50], "n_tag_not_pad": len(bad_pad), "recordings": dict(Counter(("ok" if r["ok"] else "rejected") for r in B.recs.values()))}
+    (D / "tree_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+    if bad_pad:
+        print(f"ERROR: {len(bad_pad)} leaves have a tag frame that is not PAD in the trainer's stream (listed above); those pairs were not written", file=sys.stderr)
+        sys.exit(2)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("mode", choices=["tts", "contexts", "assemble"])
+    ap.add_argument("--trees", required=True, help="context_trees_v1_kept.jsonl")
+    ap.add_argument("--first", type=int, default=200, help="the first N trees by id (0 = all)")
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--tts", default=None, help="TTS dir with manifest.jsonl (contexts / assemble)")
+    ap.add_argument("--stage", type=int, default=0)
+    ap.add_argument("--floor_from", default=None, help="a stereo training sample whose Moshi channel gives the silence floor (contexts / assemble)")
+    ap.add_argument("--level_db", type=float, default=-16.0)
+    ap.add_argument("--other_db", type=float, default=-8.0, help="the other person's lines: far field, this many dB below the user's level")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--max_s", type=float, default=60.0)
+    ap.add_argument("--finetune_dir", default=None, help="assemble: check PAD at every tag frame in the trainer's stream (hard error)")
+    ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
+    a = ap.parse_args()
+    trees = load_trees(Path(a.trees), a.first)
+    if a.mode == "tts":
+        mode_tts(a, trees)
+    else:
+        if not a.tts or not a.floor_from:
+            raise SystemExit("contexts / assemble need --tts and --floor_from")
+        (mode_contexts if a.mode == "contexts" else mode_assemble)(a, trees)
+
+
+if __name__ == "__main__":
+    main()
