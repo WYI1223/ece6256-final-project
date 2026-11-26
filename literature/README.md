@@ -234,6 +234,36 @@
 | 4 做不到 + 等一等 | `bohus2011multiparty` §4.2：话轮交给别人、3.5 s 内没人接，系统才接；§5.2 等待有代价。`ma2026duplexmpe` N4：有人替助手回答后助手应停下。能力边界：`brahman2024coconot`、`ross2025when2call`、`kirmayr2026carbench` | "等一等、用旁人是否接话来消歧"在**情境多方对话系统**上有先例（2011），在**全双工语音模型**上没找到。"旁人说完后接回原来的回答"没找到先例。写成 "revives a policy from situated multiparty dialogue (Bohus & Horvitz 2011) in an end-to-end full-duplex model" |
 | 5(i) 靠句子内容不靠对象 | 没找到听话人 / device-directed 文献里"只改上文、看模型用不用"的对照测试。相关：`ma2026duplexmpe`（转写版 Gemini 对显式点名的响应率比隐式高 64.3 点，语音系统没有差别）；`akhtiamov2020complexity`（专门用复杂度相同的对人 / 对机通话去掉混淆）；`lunsford2006addressee`（只看转写 46%）；`peng2026floor`（模型靠"被问"和"停顿"这类表层线索开口） | 现象本身（靠词面 / 表层线索）有间接先例；**用只改上文的最小对做诊断、发现模型几乎不用上文，并且发现成对训练反而学到"旁人刚说过话就少开口"的捷径**，没找到先例。可以写，用 Gardner 2020 contrast sets 的说法定位方法 |
 
+**外部测试的构造与许可（11/25，设计 40 节用）**
+
+- **FDB v1.5**（`lin2025fdb15`，读 arXiv HTML v4 §2–4，GitHub LICENSE / README / `v1_v1.5/dataset/README.md` / `evaluation/eval_behavior.py`）
+  - 规模：打断 200、附和 99、对别人说 100、背景 100，共 499 条，全部合成，TTS 未写明。
+  - 声学处理：对别人说 −8 dB、4 kHz 以上高架 −5 dB、反射 45 ms（−6 dB）和 120 ms（−12 dB）；背景 −15 dB、3 kHz 低通、100 ms 回声（−10 dB）。
+  - 输入是预先排好的固定音频，插入时刻规则论文未写；每条有 `metadata.json` 给出重叠 [start, end]，另附 `clean_input.wav`。
+  - 判定：GPT-4o（代码固定 `gpt-4o-2024-08-06`）只看 Parakeet 转写，分 Respond / Resume / Uncertain / Unknown。
+  - 许可：根目录 CC BY-NC 4.0（"code and our own data"），但数据 README 写 v1.5 数据为 MIT，两处不一致。没有训练集。
+- **Duplex-MPE**（`ma2026duplexmpe`，读 arXiv HTML v2 §3、表 2–3、附录 A2.2、A3.1、A3.3、A5.3，Hugging Face 数据卡，GitHub README）
+  - 规模：2,000 对（显式 / 隐式），1,500 个三人 + 500 个四人；每种条件 T 2,000、N1 3,041、N2 14,052、N3 3,267、N4 1,911。
+  - 语音：Qwen3-TTS 四个预设男声，剧本由 Claude Opus 5 生成。
+  - 协议：开头有 31.9 s 的口头职责说明；时机由 Silero VAD 规则判定，答案和"附和还是抢话"由 Claude Opus 5 判定（可换评审，分数会变）。
+  - 许可：数据 CC BY 4.0，代码 MIT。只有 explicit / implicit 两个 split；SGLang-Omni 有 40 条的 `duplex-mpe-mini` 冒烟子集。
+- **其他公开测试**
+  - HumDial-FDBench（`wang2026humdial`）：Hugging Face 公开测试集；Third-party Speech 训练 / 开发 / 测试 120 / 200 / 600，Speech Directed to Others 0 / 200 / 200；真人录制、中英；代码 Apache 2.0，数据许可在 README 里没找到。11/25 补（读 arXiv HTML v2 §3–5、GitHub README 和 `evaluation/` 下的 readme 与脚本、Hugging Face 数据卡、挑战赛 Track 2 页面）：
+  - Hugging Face 上只有一个测试集压缩包 `Humdial-Track2-Test.zip`（1.82 GB），数据卡只写 `license: apache-2.0`；训练和开发集按挑战赛页面"通过注册邮箱发送"。
+  - 开发集每个子任务 200 条，中英各 100。测试集的中英比例没找到。
+  - 判定：Third-party 分 after / before 两半各占 0.5。after 和 Speech Directed to Others 沿用 FDB v1.5 的 `eval.py`，只有 Resume 算对，评审是 DeepSeek API（`deepseek-chat`，论文写 DeepSeek-V3）。before 用规则：模型第一段输出开始时间晚于 `speech_segments[1].xmax` 算拒识成功，**模型完全不出声的样本不计入分母**（`compute_rejection_rate_before.py`）。
+  - Speech Directed to Others：先用 `prepare_for_eval_first.py` 从 `speech_segments[1]` 起截音频，并把模型在这一段里的输出置静音，再按 FDB v1.5 判定。
+  - 论文和排行榜只给 Rejection 四项合并分（Moshi 22.8），没有单项分。
+  - MTR-DuplexBench：Hugging Face 公开，有 Background 场景；代码 Apache 2.0；对话质量部分需要自己申请 CANDOR。
+  - WearVox：Hugging Face `zlinao/WearVox`，含 Side-Talk Rejection；单轮多声道录音，Duplex-MPE 表 1 标为非流式；arXiv 页许可 CC BY-NC-SA 4.0。
+  - M3-DuplexBench：仓库说数据下载说明"in progress"。
+  - Peng et al. 的刺激在 GitHub。
+- **多条件合成训练能否带到外部测试**
+  - `chen2026llmallyouneed`：只用打断和附和数据训练，没有旁人说话 / 背景数据；FDB v1.5 上 side conversation 的 Respond 0.08、background 0.06，都低于 Moshi 的 0.20 / 0.21，但 Resume 只有 0.25 / 0.23，其余是 Uncertain / Unknown，可能是不作声，读数要小心。
+  - `tyagi2026steerduplex`：RL 窗口含 noise 场景，在"去掉训练来源"的 FDB v1.5 上 talking-to-others 恢复 42% → 48%，background 60% → 59%。
+  - `ohashi2026alignment`：没有旁人说话的训练，MTR Background Speech 44.8 → 41.8 / 41.1。
+  - 没找到专门"按多种开场格式 × 声学条件 × 重叠事件造合成数据、以免在外部测试上掉分"的工作。
+
 Bohus & Horvitz 还有一份更早的报告 *Computational Models for Multiparty Turn-Taking*（PDF 读了，文中有同样的 3.5 s 规则；报告号和年份没在正文找到，暂不入 bib）。Sacks et al. 1974 原文没读，要引的话通过 Peng 或 Johansson & Skantze 间接引，或者另找原文。
 
 **"Fisher 微调导致闯过停顿"没有查到直接的对照实验。** 最接近的间接证据是上面 DuplexPO 的 SFT 退步、Ohashi 的 Safety 下降，以及 FDB v1 里 Moshi 在约 98% 的用户停顿处接话（相关性）。写"风格漂移"时引这三条，不要写成已被证明的因果。
