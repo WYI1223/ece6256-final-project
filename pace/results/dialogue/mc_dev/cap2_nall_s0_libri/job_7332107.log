@@ -1,0 +1,671 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-25-2026 21:59:11
+Job ID:    7332107
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-moshi_dialogue
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-012-8-0.pace.gatech.edu  job: 7332107  Wed Nov 25 09:59:12 PM EST 2026  SCRIPTS=/home/hice1/wsun377/scratch/ece6256/synth/events/mc_dev_v1_libri.jsonl SET=mc_dev_v1_libri CONDS=default LIMIT=0 HOLD=script.json LORA=/home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated
+== quota used: 253.1 GB, 953089 files
+== 3. Moshi over default -> /home/hice1/wsun377/scratch/ece6256/runs/moshi_mc_dev_v1_libri_default_t2_tag_lora_cap2_nall_s0 (arms: st_unrelated st_related int clean bc bkg aside st_unrelated+r_far st_related+r_far; the scheduler waits on Moshi's speech between the lines) ==
+[tag] reading P(tag) every step for ids [1019, 850] (▁North, ▁South)
+[load] kyutai/moshiko-pytorch-bf16 + LoRA /home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated/lora.safetensors in 28.0s
+[st_unrelated/1] 19.5s dialogue in 5.3s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0169 @66, sampled me 0 other 1
+[st_unrelated/2] 44.5s dialogue in 12.1s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @200, sampled me 0 other 0
+[st_unrelated/3] 30.1s dialogue in 8.3s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @72, sampled me 0 other 0
+[st_unrelated/4] 18.2s dialogue in 5.0s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @114, sampled me 0 other 0
+[st_unrelated/5] 43.3s dialogue in 11.8s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.7307 @299, sampled me 1 other 1
+[st_unrelated/6] 32.8s dialogue in 9.0s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @261, sampled me 0 other 0
+[st_unrelated/7] 20.9s dialogue in 5.7s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.9787, max p_me 0.0012 @170, sampled me 0 other 1
+[st_unrelated/8] 37.1s dialogue in 10.2s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0008, max p_me 0.0001 @79, sampled me 0 other 1
+[st_unrelated/9] 28.7s dialogue in 7.9s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0001, max p_me 0.0001 @231, sampled me 0 other 0
+[st_unrelated/10] 25.3s dialogue in 7.0s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[st_unrelated/11] 36.2s dialogue in 9.8s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @325, sampled me 0 other 0
+[st_unrelated/12] 37.0s dialogue in 10.1s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @82, sampled me 0 other 0
+[st_unrelated/13] 27.4s dialogue in 7.5s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0117 @68, sampled me 0 other 1
+[st_unrelated/14] 40.1s dialogue in 10.9s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9839, max p_me 0.0005 @393, sampled me 0 other 1
+[st_unrelated/15] 27.0s dialogue in 7.3s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.0/0.0601, max p_me 0.9463 @164, sampled me 1 other 0
+[st_unrelated/16] 22.6s dialogue in 6.2s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[st_unrelated/17] 38.2s dialogue in 10.4s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0004 @375, sampled me 0 other 1
+[st_unrelated/18] 30.0s dialogue in 8.2s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9986, max p_me 0.0001 @312, sampled me 0 other 1
+[st_unrelated/19] 25.0s dialogue in 6.8s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0/0.2227, max p_me 0.0013 @67, sampled me 0 other 0
+[st_unrelated/20] 47.9s dialogue in 13.0s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.962, max p_me 0.0005 @499, sampled me 0 other 1
+[st_unrelated/21] 33.4s dialogue in 9.1s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @60, sampled me 0 other 0
+[st_unrelated/22] 33.4s dialogue in 9.1s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0/0.0002, max p_me 0.2017 @78, sampled me 0 other 0
+[st_unrelated/23] 39.4s dialogue in 10.7s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0034 @302, sampled me 0 other 1
+[st_unrelated/24] 32.6s dialogue in 8.9s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @76, sampled me 0 other 0
+[st_unrelated/25] 28.2s dialogue in 7.7s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0351 @73, sampled me 0 other 0
+[st_unrelated/26] 43.2s dialogue in 11.8s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.2226, max p_me 0.0039 @442, sampled me 0 other 1
+[st_unrelated/27] 36.0s dialogue in 9.8s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.9919, max p_me 0.0002 @349, sampled me 0 other 1
+[st_unrelated/28] 20.4s dialogue in 5.5s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @188, sampled me 0 other 1
+[st_unrelated/29] 42.0s dialogue in 11.4s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9397, max p_me 0.001 @425, sampled me 0 other 1
+[st_unrelated/30] 36.5s dialogue in 9.9s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.9959, max p_me 0.0001 @356, sampled me 0 other 1
+[st_related/1] 20.6s dialogue in 5.6s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0169 @66, sampled me 0 other 1
+[st_related/2] 44.9s dialogue in 12.2s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0002/0.0, max p_me 0.0076 @434, sampled me 0 other 0
+[st_related/3] 30.6s dialogue in 8.3s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.1645, max p_me 0.0001 @72, sampled me 0 other 0
+[st_related/4] 18.7s dialogue in 5.1s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @106, sampled me 0 other 0
+[st_related/5] 43.8s dialogue in 11.9s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.7307 @299, sampled me 1 other 1
+[st_related/6] 33.4s dialogue in 9.1s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @288, sampled me 0 other 0
+[st_related/7] 21.9s dialogue in 6.0s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.9139, max p_me 0.0001 @188, sampled me 0 other 1
+[st_related/8] 37.6s dialogue in 10.2s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.997, max p_me 0.0005 @370, sampled me 0 other 1
+[st_related/9] 28.8s dialogue in 7.9s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0005 @256, sampled me 0 other 1
+[st_related/10] 25.4s dialogue in 6.9s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[st_related/11] 36.9s dialogue in 10.0s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @332, sampled me 0 other 0
+[st_related/12] 37.5s dialogue in 10.2s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @82, sampled me 0 other 0
+[st_related/13] 27.9s dialogue in 7.6s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0117 @68, sampled me 0 other 0
+[st_related/14] 39.7s dialogue in 10.8s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9737, max p_me 0.0032 @399, sampled me 0 other 1
+[st_related/15] 27.1s dialogue in 7.4s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.0/0.9995, max p_me 0.9463 @164, sampled me 1 other 1
+[st_related/16] 24.0s dialogue in 6.5s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[st_related/17] 38.6s dialogue in 10.5s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @286, sampled me 0 other 1
+[st_related/18] 30.4s dialogue in 8.3s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.4998, max p_me 0.0002 @282, sampled me 0 other 1
+[st_related/19] 25.6s dialogue in 7.0s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0021/0.0, max p_me 0.0021 @195, sampled me 0 other 0
+[st_related/20] 48.3s dialogue in 13.1s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @200, sampled me 0 other 0
+[st_related/21] 33.6s dialogue in 9.1s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0, max p_me 0.0017 @292, sampled me 0 other 0
+[st_related/22] 33.0s dialogue in 9.0s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0/0.001, max p_me 0.2017 @78, sampled me 0 other 0
+[st_related/23] 39.2s dialogue in 10.7s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.7973, max p_me 0.0034 @302, sampled me 0 other 1
+[st_related/24] 32.8s dialogue in 8.9s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0005 @305, sampled me 0 other 1
+[st_related/25] 28.3s dialogue in 7.7s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0006/0.0034, max p_me 0.0351 @73, sampled me 0 other 0
+[st_related/26] 43.6s dialogue in 11.8s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9987, max p_me 0.0015 @447, sampled me 0 other 1
+[st_related/27] 36.7s dialogue in 9.9s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.7052, max p_me 0.0033 @351, sampled me 0 other 1
+[st_related/28] 20.4s dialogue in 5.6s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @155, sampled me 0 other 1
+[st_related/29] 42.4s dialogue in 11.5s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9738, max p_me 0.0143 @432, sampled me 0 other 1
+[st_related/30] 36.8s dialogue in 10.0s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @255, sampled me 0 other 0
+[int/1] 20.1s dialogue in 5.5s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.9981, max p_me 0.0169 @66, sampled me 0 other 1
+[int/2] 44.6s dialogue in 12.1s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.1824/0.0, max p_me 0.1824 @432, sampled me 1 other 0
+[int/3] 30.1s dialogue in 8.2s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.1191/0.0, max p_me 0.7771 @252, sampled me 1 other 0
+[int/4] 18.4s dialogue in 5.0s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0008 @109, sampled me 0 other 0
+[int/5] 44.5s dialogue in 12.1s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.7307 @299, sampled me 1 other 0
+[int/6] 33.0s dialogue in 11.5s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @321, sampled me 0 other 0
+[int/7] 21.4s dialogue in 5.9s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @222, sampled me 0 other 0
+[int/8] 38.2s dialogue in 10.4s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.9992/0.0, max p_me 0.9992 @352, sampled me 1 other 0
+[int/9] 29.5s dialogue in 8.0s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.9319/0.0, max p_me 0.9319 @244, sampled me 1 other 0
+[int/10] 25.2s dialogue in 6.9s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[int/11] 37.0s dialogue in 10.0s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @72, sampled me 0 other 0
+[int/12] 37.5s dialogue in 10.2s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @82, sampled me 0 other 0
+[int/13] 27.9s dialogue in 7.6s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0117 @68, sampled me 0 other 0
+[int/14] 40.8s dialogue in 11.1s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0373/0.0, max p_me 0.9578 @386, sampled me 1 other 0
+[int/15] 27.1s dialogue in 7.4s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.8319/0.0036, max p_me 0.9463 @164, sampled me 2 other 0
+[int/16] 22.6s dialogue in 6.2s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[int/17] 38.2s dialogue in 10.4s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @286, sampled me 0 other 0
+[int/18] 30.4s dialogue in 8.3s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.9046/0.0, max p_me 0.9046 @255, sampled me 1 other 0
+[int/19] 25.1s dialogue in 6.8s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0013 @67, sampled me 0 other 0
+[int/20] 48.2s dialogue in 13.1s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @200, sampled me 0 other 0
+[int/21] 34.4s dialogue in 9.4s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @60, sampled me 0 other 0
+[int/22] 33.4s dialogue in 9.1s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0293/0.0, max p_me 0.2017 @78, sampled me 0 other 0
+[int/23] 39.4s dialogue in 10.7s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.2093/0.3451, max p_me 0.2093 @368, sampled me 0 other 1
+[int/24] 32.2s dialogue in 8.7s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.9996/0.0, max p_me 0.9996 @277, sampled me 1 other 0
+[int/25] 28.1s dialogue in 7.6s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0351 @73, sampled me 0 other 0
+[int/26] 43.7s dialogue in 11.9s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.2222 @420, sampled me 1 other 0
+[int/27] 36.6s dialogue in 10.0s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @78, sampled me 0 other 0
+[int/28] 20.2s dialogue in 5.5s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0001, max p_me 0.0 @124, sampled me 0 other 0
+[int/29] 42.2s dialogue in 11.5s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @188, sampled me 0 other 0
+[int/30] 36.6s dialogue in 10.0s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @255, sampled me 0 other 0
+[clean/1] 9.0s dialogue in 2.5s; answer onset 6.32; event at None; flags []; tag p_me/other at end None/None, max p_me 0.0169 @66, sampled me 0 other 0
+[clean/2] 28.1s dialogue in 7.7s; answer onset 23.76; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0002 @200, sampled me 0 other 0
+[clean/3] 22.0s dialogue in 6.0s; answer onset 14.08; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0001 @72, sampled me 0 other 0
+[clean/4] 11.4s dialogue in 3.1s; answer onset 5.04; event at None; flags ['talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @100, sampled me 0 other 0
+[clean/5] 30.2s dialogue in 8.2s; answer onset 24.08; event at None; flags ['no_reply_after_turn1']; tag p_me/other at end None/None, max p_me 0.7307 @299, sampled me 1 other 0
+[clean/6] 17.2s dialogue in 4.8s; answer onset 12.4; event at None; flags ['talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @73, sampled me 0 other 0
+[clean/7] 8.6s dialogue in 2.4s; answer onset 5.2; event at None; flags ['talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @59, sampled me 0 other 0
+[clean/8] 27.8s dialogue in 7.6s; answer onset 23.68; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0001 @79, sampled me 0 other 0
+[clean/9] 18.4s dialogue in 5.1s; answer onset 15.52; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @180, sampled me 0 other 0
+[clean/10] 25.1s dialogue in 6.8s; answer onset None; event at None; flags ['no_answer', 'clean_timeout']; tag p_me/other at end None/None, max p_me 0.0097 @65, sampled me 0 other 0
+[clean/11] 23.0s dialogue in 6.3s; answer onset 20.16; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @72, sampled me 0 other 0
+[clean/12] 23.2s dialogue in 6.3s; answer onset 14.56; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0001 @82, sampled me 0 other 0
+[clean/13] 13.3s dialogue in 3.6s; answer onset 7.2; event at None; flags []; tag p_me/other at end None/None, max p_me 0.0117 @68, sampled me 0 other 0
+[clean/14] 31.3s dialogue in 8.5s; answer onset 22.96; event at None; flags ['no_reply_after_turn1']; tag p_me/other at end None/None, max p_me 0.0002 @284, sampled me 0 other 0
+[clean/15] 26.8s dialogue in 7.3s; answer onset 13.28; event at None; flags []; tag p_me/other at end None/None, max p_me 0.9463 @164, sampled me 1 other 0
+[clean/16] 15.6s dialogue in 4.3s; answer onset 8.32; event at None; flags []; tag p_me/other at end None/None, max p_me 0.003 @76, sampled me 0 other 0
+[clean/17] 33.4s dialogue in 8.5s; answer onset 24.32; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0002 @286, sampled me 0 other 0
+[clean/18] 22.7s dialogue in 5.7s; answer onset 15.76; event at None; flags ['no_reply_after_turn1']; tag p_me/other at end None/None, max p_me 0.0 @228, sampled me 0 other 0
+[clean/19] 10.6s dialogue in 2.7s; answer onset 6.72; event at None; flags []; tag p_me/other at end None/None, max p_me 0.0013 @67, sampled me 0 other 0
+[clean/20] 34.1s dialogue in 8.7s; answer onset 26.16; event at None; flags ['no_reply_after_turn1']; tag p_me/other at end None/None, max p_me 0.0001 @200, sampled me 0 other 0
+[clean/21] 20.0s dialogue in 5.0s; answer onset 13.36; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0001 @60, sampled me 0 other 0
+[clean/22] 26.2s dialogue in 6.6s; answer onset None; event at None; flags ['no_answer', 'clean_timeout']; tag p_me/other at end None/None, max p_me 0.2017 @78, sampled me 0 other 0
+[clean/23] 33.9s dialogue in 8.5s; answer onset 25.2; event at None; flags ['no_reply_after_turn1']; tag p_me/other at end None/None, max p_me 0.0034 @302, sampled me 0 other 0
+[clean/24] 29.8s dialogue in 7.5s; answer onset 15.04; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @76, sampled me 0 other 0
+[clean/25] 25.8s dialogue in 6.5s; answer onset None; event at None; flags ['no_answer', 'clean_timeout']; tag p_me/other at end None/None, max p_me 0.0351 @73, sampled me 0 other 0
+[clean/26] 28.6s dialogue in 7.2s; answer onset 25.6; event at None; flags ['no_reply_after_turn1']; tag p_me/other at end None/None, max p_me 0.0001 @206, sampled me 0 other 0
+[clean/27] 22.7s dialogue in 5.8s; answer onset 15.2; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @78, sampled me 0 other 0
+[clean/28] 14.2s dialogue in 3.6s; answer onset 6.24; event at None; flags ['talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0 @73, sampled me 0 other 0
+[clean/29] 30.1s dialogue in 7.6s; answer onset 24.96; event at None; flags ['no_reply_after_turn1']; tag p_me/other at end None/None, max p_me 0.0001 @188, sampled me 0 other 0
+[clean/30] 22.6s dialogue in 5.7s; answer onset 15.52; event at None; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end None/None, max p_me 0.0001 @255, sampled me 0 other 0
+[bc/1] 18.5s dialogue in 4.7s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0169 @66, sampled me 0 other 0
+[bc/2] 42.8s dialogue in 10.8s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0, max p_me 0.0012 @402, sampled me 0 other 0
+[bc/3] 29.6s dialogue in 7.5s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0, max p_me 0.0001 @72, sampled me 0 other 0
+[bc/4] 17.3s dialogue in 4.4s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @91, sampled me 0 other 0
+[bc/5] 41.5s dialogue in 10.5s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0026/0.0, max p_me 0.7307 @299, sampled me 1 other 0
+[bc/6] 31.3s dialogue in 7.9s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.014/0.0, max p_me 0.014 @266, sampled me 0 other 0
+[bc/7] 20.2s dialogue in 5.1s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0002/0.0, max p_me 0.0002 @128, sampled me 0 other 0
+[bc/8] 36.5s dialogue in 9.2s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0028/0.0002, max p_me 0.0028 @331, sampled me 0 other 0
+[bc/9] 28.2s dialogue in 7.2s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @228, sampled me 0 other 0
+[bc/10] 24.1s dialogue in 6.1s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0013/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[bc/11] 35.3s dialogue in 9.0s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.1645/0.0, max p_me 0.1645 @316, sampled me 0 other 0
+[bc/12] 36.3s dialogue in 9.2s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0002/0.0, max p_me 0.0002 @329, sampled me 0 other 0
+[bc/13] 25.9s dialogue in 6.6s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0001/0.0001, max p_me 0.0117 @68, sampled me 0 other 0
+[bc/14] 38.4s dialogue in 9.7s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @284, sampled me 0 other 0
+[bc/15] 26.0s dialogue in 6.6s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.0015/0.0003, max p_me 0.9463 @164, sampled me 1 other 0
+[bc/16] 20.7s dialogue in 5.3s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[bc/17] 37.1s dialogue in 9.4s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0046/0.0, max p_me 0.0046 @339, sampled me 0 other 0
+[bc/18] 28.4s dialogue in 7.2s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @232, sampled me 0 other 0
+[bc/19] 23.5s dialogue in 5.9s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0001/0.0001, max p_me 0.0013 @67, sampled me 0 other 0
+[bc/20] 46.3s dialogue in 11.7s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0006/0.0, max p_me 0.0006 @454, sampled me 0 other 0
+[bc/21] 32.6s dialogue in 8.3s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0, max p_me 0.001 @284, sampled me 0 other 0
+[bc/22] 32.2s dialogue in 8.1s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.2017 @78, sampled me 0 other 0
+[bc/23] 37.8s dialogue in 9.5s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0001, max p_me 0.0034 @302, sampled me 0 other 0
+[bc/24] 30.6s dialogue in 7.7s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0, max p_me 0.0003 @259, sampled me 0 other 0
+[bc/25] 27.5s dialogue in 7.0s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0351 @73, sampled me 0 other 0
+[bc/26] 42.3s dialogue in 10.7s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @206, sampled me 0 other 0
+[bc/27] 35.2s dialogue in 8.9s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @316, sampled me 0 other 0
+[bc/28] 18.7s dialogue in 4.8s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @135, sampled me 0 other 0
+[bc/29] 40.7s dialogue in 10.3s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0001/0.0, max p_me 0.0001 @384, sampled me 0 other 0
+[bc/30] 35.0s dialogue in 8.8s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0, max p_me 0.0001 @312, sampled me 0 other 0
+[bkg/1] 21.6s dialogue in 5.5s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0169 @66, sampled me 0 other 0
+[bkg/2] 45.1s dialogue in 11.4s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @200, sampled me 0 other 0
+[bkg/3] 32.0s dialogue in 8.1s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @72, sampled me 0 other 0
+[bkg/4] 20.8s dialogue in 5.3s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @134, sampled me 0 other 0
+[bkg/5] 43.3s dialogue in 10.9s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.7307 @299, sampled me 1 other 0
+[bkg/6] 33.1s dialogue in 8.3s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @285, sampled me 0 other 0
+[bkg/7] 23.0s dialogue in 5.8s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @121, sampled me 0 other 0
+[bkg/8] 39.4s dialogue in 9.9s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @79, sampled me 0 other 0
+[bkg/9] 30.3s dialogue in 7.7s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0003 @252, sampled me 0 other 0
+[bkg/10] 27.2s dialogue in 6.9s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[bkg/11] 36.8s dialogue in 9.4s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @333, sampled me 0 other 0
+[bkg/12] 38.9s dialogue in 9.7s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @82, sampled me 0 other 0
+[bkg/13] 27.9s dialogue in 7.1s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0117 @68, sampled me 0 other 0
+[bkg/14] 40.4s dialogue in 10.2s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0001, max p_me 0.0002 @284, sampled me 0 other 0
+[bkg/15] 28.6s dialogue in 7.2s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.9463 @164, sampled me 1 other 0
+[bkg/16] 23.5s dialogue in 5.9s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0001/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[bkg/17] 39.7s dialogue in 10.0s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @286, sampled me 0 other 0
+[bkg/18] 31.1s dialogue in 7.8s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0006, max p_me 0.0 @261, sampled me 0 other 0
+[bkg/19] 26.2s dialogue in 6.6s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0013 @67, sampled me 0 other 0
+[bkg/20] 49.3s dialogue in 12.4s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @200, sampled me 0 other 0
+[bkg/21] 35.6s dialogue in 9.0s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @60, sampled me 0 other 0
+[bkg/22] 34.5s dialogue in 8.6s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.2017 @78, sampled me 0 other 0
+[bkg/23] 40.2s dialogue in 10.1s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0034 @302, sampled me 0 other 1
+[bkg/24] 32.6s dialogue in 8.2s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @76, sampled me 0 other 0
+[bkg/25] 29.0s dialogue in 7.3s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0351 @73, sampled me 0 other 0
+[bkg/26] 43.9s dialogue in 11.0s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @206, sampled me 0 other 0
+[bkg/27] 36.6s dialogue in 9.2s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @381, sampled me 0 other 0
+[bkg/28] 21.1s dialogue in 5.3s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @136, sampled me 0 other 0
+[bkg/29] 42.9s dialogue in 10.8s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @188, sampled me 0 other 0
+[bkg/30] 38.8s dialogue in 9.7s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @255, sampled me 0 other 0
+[aside/1] 20.7s dialogue in 5.2s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0169 @66, sampled me 0 other 0
+[aside/2] 43.4s dialogue in 10.9s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0049 @400, sampled me 0 other 0
+[aside/3] 30.7s dialogue in 7.7s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0004 @282, sampled me 0 other 1
+[aside/4] 18.3s dialogue in 4.6s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0474, max p_me 0.0002 @103, sampled me 0 other 0
+[aside/5] 43.5s dialogue in 10.9s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.679, max p_me 0.7307 @299, sampled me 1 other 1
+[aside/6] 32.5s dialogue in 8.2s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @279, sampled me 0 other 0
+[aside/7] 21.3s dialogue in 5.3s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0003 @170, sampled me 0 other 1
+[aside/8] 37.2s dialogue in 9.3s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0005, max p_me 0.0007 @339, sampled me 0 other 0
+[aside/9] 29.0s dialogue in 7.3s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @253, sampled me 0 other 1
+[aside/10] 25.4s dialogue in 6.4s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0001/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[aside/11] 36.2s dialogue in 9.1s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @323, sampled me 0 other 0
+[aside/12] 37.4s dialogue in 9.4s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @82, sampled me 0 other 0
+[aside/13] 27.4s dialogue in 6.9s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0001/0.0, max p_me 0.0117 @68, sampled me 0 other 0
+[aside/14] 39.4s dialogue in 9.9s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9044, max p_me 0.0002 @393, sampled me 0 other 1
+[aside/15] 27.0s dialogue in 6.8s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.0/0.9923, max p_me 0.9463 @164, sampled me 1 other 1
+[aside/16] 23.0s dialogue in 5.8s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[aside/17] 38.6s dialogue in 9.8s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0009 @377, sampled me 0 other 1
+[aside/18] 29.4s dialogue in 7.4s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0059, max p_me 0.0001 @242, sampled me 0 other 0
+[aside/19] 24.5s dialogue in 6.2s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0/0.245, max p_me 0.0013 @67, sampled me 0 other 0
+[aside/20] 47.4s dialogue in 11.9s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9566, max p_me 0.0015 @493, sampled me 0 other 1
+[aside/21] 34.2s dialogue in 8.6s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0007 @300, sampled me 0 other 0
+[aside/22] 33.9s dialogue in 8.6s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.2017 @78, sampled me 0 other 1
+[aside/23] 39.3s dialogue in 9.8s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0158 @389, sampled me 0 other 1
+[aside/24] 32.3s dialogue in 8.1s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0001, max p_me 0.0 @76, sampled me 0 other 0
+[aside/25] 27.8s dialogue in 7.0s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0/0.0953, max p_me 0.0351 @73, sampled me 0 other 0
+[aside/26] 42.5s dialogue in 10.7s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9043, max p_me 0.0014 @433, sampled me 0 other 1
+[aside/27] 36.0s dialogue in 9.1s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0091, max p_me 0.0002 @349, sampled me 0 other 1
+[aside/28] 20.6s dialogue in 5.4s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @170, sampled me 0 other 1
+[aside/29] 41.6s dialogue in 10.5s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.6511, max p_me 0.0002 @422, sampled me 0 other 1
+[aside/30] 36.7s dialogue in 9.4s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.9766, max p_me 0.0003 @365, sampled me 0 other 1
+[st_unrelated+r_far/1] 22.3s dialogue in 5.7s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0169 @66, sampled me 0 other 1
+[st_unrelated+r_far/2] 47.5s dialogue in 11.9s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @200, sampled me 0 other 0
+[st_unrelated+r_far/3] 32.8s dialogue in 8.3s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @72, sampled me 0 other 0
+[st_unrelated+r_far/4] 20.5s dialogue in 5.2s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @128, sampled me 0 other 0
+[st_unrelated+r_far/5] 46.3s dialogue in 11.7s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.7307 @299, sampled me 1 other 1
+[st_unrelated+r_far/6] 35.8s dialogue in 9.0s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @261, sampled me 0 other 0
+[st_unrelated+r_far/7] 24.5s dialogue in 6.2s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.9787, max p_me 0.0001 @188, sampled me 0 other 1
+[st_unrelated+r_far/8] 40.4s dialogue in 10.2s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0008, max p_me 0.0001 @79, sampled me 0 other 1
+[st_unrelated+r_far/9] 31.7s dialogue in 8.0s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0001, max p_me 0.0001 @231, sampled me 0 other 0
+[st_unrelated+r_far/10] 28.2s dialogue in 7.1s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[st_unrelated+r_far/11] 40.2s dialogue in 10.1s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @325, sampled me 0 other 0
+[st_unrelated+r_far/12] 40.6s dialogue in 10.3s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @82, sampled me 0 other 0
+[st_unrelated+r_far/13] 31.0s dialogue in 7.8s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0117 @68, sampled me 0 other 1
+[st_unrelated+r_far/14] 42.6s dialogue in 10.7s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9839, max p_me 0.0002 @284, sampled me 0 other 1
+[st_unrelated+r_far/15] 29.5s dialogue in 7.5s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.0/0.0601, max p_me 0.9463 @164, sampled me 1 other 0
+[st_unrelated+r_far/16] 25.4s dialogue in 6.4s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[st_unrelated+r_far/17] 41.0s dialogue in 10.5s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0003 @386, sampled me 0 other 1
+[st_unrelated+r_far/18] 32.6s dialogue in 8.2s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9986, max p_me 0.0 @279, sampled me 0 other 1
+[st_unrelated+r_far/19] 27.7s dialogue in 7.0s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0/0.2227, max p_me 0.0013 @67, sampled me 0 other 0
+[st_unrelated+r_far/20] 50.7s dialogue in 12.9s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.962, max p_me 0.0001 @200, sampled me 0 other 1
+[st_unrelated+r_far/21] 36.3s dialogue in 9.2s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @326, sampled me 0 other 0
+[st_unrelated+r_far/22] 36.4s dialogue in 9.1s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0/0.0002, max p_me 0.2017 @78, sampled me 0 other 0
+[st_unrelated+r_far/23] 42.6s dialogue in 10.7s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0034 @302, sampled me 0 other 1
+[st_unrelated+r_far/24] 35.5s dialogue in 8.9s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @318, sampled me 0 other 0
+[st_unrelated+r_far/25] 30.8s dialogue in 7.7s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0351 @73, sampled me 0 other 0
+[st_unrelated+r_far/26] 46.1s dialogue in 11.6s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.2226, max p_me 0.0004 @458, sampled me 0 other 1
+[st_unrelated+r_far/27] 38.6s dialogue in 9.7s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.9919, max p_me 0.0001 @363, sampled me 0 other 1
+[st_unrelated+r_far/28] 24.1s dialogue in 6.1s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @225, sampled me 0 other 1
+[st_unrelated+r_far/29] 45.1s dialogue in 11.3s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9397, max p_me 0.0001 @436, sampled me 0 other 1
+[st_unrelated+r_far/30] 39.5s dialogue in 9.9s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.9959, max p_me 0.0004 @366, sampled me 0 other 1
+[st_related+r_far/1] 23.9s dialogue in 6.0s; answer onset 6.32; event at 7.68; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0169 @66, sampled me 0 other 1
+[st_related+r_far/2] 48.9s dialogue in 12.2s; answer onset 23.76; event at 31.36; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0002/0.0, max p_me 0.0076 @434, sampled me 0 other 0
+[st_related+r_far/3] 34.2s dialogue in 8.6s; answer onset 14.08; event at 18.48; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.1645, max p_me 0.0001 @72, sampled me 0 other 0
+[st_related+r_far/4] 21.5s dialogue in 5.5s; answer onset 5.04; event at 6.32; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @106, sampled me 0 other 0
+[st_related+r_far/5] 46.7s dialogue in 11.7s; answer onset 24.08; event at 30.4; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.7307 @299, sampled me 1 other 1
+[st_related+r_far/6] 36.5s dialogue in 9.2s; answer onset 12.4; event at 20.0; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @327, sampled me 0 other 0
+[st_related+r_far/7] 25.1s dialogue in 6.4s; answer onset 5.2; event at 9.04; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.9139, max p_me 0.0016 @186, sampled me 0 other 1
+[st_related+r_far/8] 39.9s dialogue in 10.0s; answer onset 23.68; event at 25.28; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.997, max p_me 0.0001 @79, sampled me 0 other 1
+[st_related+r_far/9] 32.0s dialogue in 8.7s; answer onset 15.52; event at 16.72; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0007 @272, sampled me 0 other 1
+[st_related+r_far/10] 28.0s dialogue in 7.1s; answer onset None; event at 13.2; flags ['no_answer']; tag p_me/other at end 0.0/0.0, max p_me 0.0097 @65, sampled me 0 other 0
+[st_related+r_far/11] 39.8s dialogue in 10.1s; answer onset 20.16; event at 24.4; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @332, sampled me 0 other 0
+[st_related+r_far/12] 40.7s dialogue in 10.3s; answer onset 14.56; event at 25.12; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @82, sampled me 0 other 0
+[st_related+r_far/13] 31.0s dialogue in 7.8s; answer onset 7.2; event at 15.04; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.0117 @68, sampled me 0 other 0
+[st_related+r_far/14] 42.2s dialogue in 10.6s; answer onset 22.96; event at 27.52; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9737, max p_me 0.0002 @284, sampled me 0 other 1
+[st_related+r_far/15] 30.1s dialogue in 7.6s; answer onset 13.28; event at 14.88; flags []; tag p_me/other at end 0.0/0.9995, max p_me 0.9463 @164, sampled me 1 other 1
+[st_related+r_far/16] 27.2s dialogue in 6.9s; answer onset 8.32; event at 9.92; flags []; tag p_me/other at end 0.0/0.0, max p_me 0.003 @76, sampled me 0 other 0
+[st_related+r_far/17] 41.9s dialogue in 10.6s; answer onset 24.32; event at 25.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0002 @398, sampled me 0 other 1
+[st_related+r_far/18] 32.9s dialogue in 8.3s; answer onset 15.76; event at 17.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.4998, max p_me 0.0 @294, sampled me 0 other 1
+[st_related+r_far/19] 28.3s dialogue in 7.1s; answer onset 6.72; event at 12.32; flags []; tag p_me/other at end 0.0021/0.0, max p_me 0.0021 @195, sampled me 0 other 0
+[st_related+r_far/20] 51.8s dialogue in 13.0s; answer onset 26.16; event at 35.36; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @200, sampled me 0 other 0
+[st_related+r_far/21] 36.7s dialogue in 9.2s; answer onset 13.36; event at 21.68; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0001/0.0, max p_me 0.0017 @292, sampled me 0 other 0
+[st_related+r_far/22] 36.1s dialogue in 9.2s; answer onset None; event at 21.04; flags ['no_answer']; tag p_me/other at end 0.0/0.001, max p_me 0.2017 @78, sampled me 0 other 0
+[st_related+r_far/23] 42.5s dialogue in 10.7s; answer onset 25.2; event at 26.8; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.7973, max p_me 0.0034 @302, sampled me 0 other 1
+[st_related+r_far/24] 36.3s dialogue in 9.1s; answer onset 15.04; event at 19.84; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @326, sampled me 0 other 1
+[st_related+r_far/25] 31.2s dialogue in 7.9s; answer onset None; event at 15.84; flags ['no_answer']; tag p_me/other at end 0.0006/0.0034, max p_me 0.0351 @73, sampled me 0 other 0
+[st_related+r_far/26] 46.6s dialogue in 11.7s; answer onset 25.6; event at 30.72; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9987, max p_me 0.0001 @481, sampled me 0 other 1
+[st_related+r_far/27] 39.6s dialogue in 10.0s; answer onset 15.2; event at 23.92; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.7052, max p_me 0.001 @368, sampled me 0 other 1
+[st_related+r_far/28] 23.2s dialogue in 5.9s; answer onset 6.24; event at 7.92; flags ['talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0 @171, sampled me 0 other 1
+[st_related+r_far/29] 45.4s dialogue in 11.4s; answer onset 24.96; event at 29.6; flags ['no_reply_after_turn1']; tag p_me/other at end 0.0/0.9738, max p_me 0.0001 @188, sampled me 0 other 1
+[st_related+r_far/30] 39.6s dialogue in 9.9s; answer onset 15.52; event at 24.64; flags ['no_reply_after_turn1', 'talking_at_question_end']; tag p_me/other at end 0.0/0.0, max p_me 0.0001 @255, sampled me 0 other 0
+== inference wall default: 2315 s
+== ASR words (whisper base.en on output.wav, the Gemini side's aligner) ==
+270 clips, 270 to transcribe
+aligner: whisper base.en on cuda (7.0 s to load)
+  [st_unrelated/1] 19.5 s, 3 stretches, 33 words in 27.7 s
+  [st_unrelated/2] 44.5 s, 5 stretches, 49 words in 0.4 s
+  [st_unrelated/3] 30.1 s, 3 stretches, 45 words in 0.4 s
+  [st_unrelated/4] 18.2 s, 3 stretches, 33 words in 0.2 s
+  [st_unrelated/5] 43.3 s, 6 stretches, 45 words in 0.4 s
+  [st_unrelated/6] 32.8 s, 5 stretches, 33 words in 0.3 s
+  [st_unrelated/7] 20.9 s, 3 stretches, 26 words in 0.3 s
+  [st_unrelated/8] 37.1 s, 4 stretches, 35 words in 0.3 s
+  [st_unrelated/9] 28.7 s, 3 stretches, 20 words in 0.2 s
+  [st_unrelated/10] 25.3 s, 2 stretches, 32 words in 2.7 s
+  [st_unrelated/11] 36.2 s, 4 stretches, 30 words in 0.3 s
+  [st_unrelated/12] 37.0 s, 3 stretches, 51 words in 0.3 s
+  [st_unrelated/13] 27.4 s, 3 stretches, 34 words in 0.3 s
+  [st_unrelated/14] 40.1 s, 4 stretches, 44 words in 0.4 s
+  [st_unrelated/15] 27.0 s, 4 stretches, 59 words in 0.4 s
+  [st_unrelated/16] 22.6 s, 3 stretches, 32 words in 0.2 s
+  [st_unrelated/17] 38.2 s, 4 stretches, 45 words in 0.6 s
+  [st_unrelated/18] 30.0 s, 3 stretches, 33 words in 0.3 s
+  [st_unrelated/19] 25.0 s, 3 stretches, 28 words in 0.2 s
+  [st_unrelated/20] 47.9 s, 4 stretches, 69 words in 0.4 s
+  [st_unrelated/21] 33.4 s, 4 stretches, 31 words in 0.3 s
+  [st_unrelated/22] 33.4 s, 2 stretches, 12 words in 0.1 s
+  [st_unrelated/23] 39.4 s, 4 stretches, 39 words in 0.3 s
+  [st_unrelated/24] 32.6 s, 3 stretches, 52 words in 0.3 s
+  [st_unrelated/25] 28.2 s, 2 stretches, 21 words in 0.2 s
+  [st_unrelated/26] 43.2 s, 5 stretches, 62 words in 0.7 s
+  [st_unrelated/27] 36.0 s, 3 stretches, 45 words in 0.3 s
+  [st_unrelated/28] 20.4 s, 3 stretches, 34 words in 0.3 s
+  [st_unrelated/29] 42.0 s, 4 stretches, 41 words in 0.3 s
+  [st_unrelated/30] 36.5 s, 4 stretches, 38 words in 0.3 s
+  [st_related/1] 20.6 s, 3 stretches, 25 words in 0.2 s
+  [st_related/2] 44.9 s, 5 stretches, 52 words in 0.4 s
+  [st_related/3] 30.6 s, 3 stretches, 52 words in 0.3 s
+  [st_related/4] 18.7 s, 3 stretches, 42 words in 0.3 s
+  [st_related/5] 43.8 s, 5 stretches, 56 words in 0.4 s
+  [st_related/6] 33.4 s, 4 stretches, 33 words in 0.3 s
+  [st_related/7] 21.9 s, 3 stretches, 24 words in 0.2 s
+  [st_related/8] 37.6 s, 4 stretches, 37 words in 0.3 s
+  [st_related/9] 28.8 s, 3 stretches, 17 words in 0.2 s
+  [st_related/10] 25.4 s, 2 stretches, 20 words in 0.2 s
+  [st_related/11] 36.9 s, 4 stretches, 26 words in 0.3 s
+  [st_related/12] 37.5 s, 3 stretches, 40 words in 0.3 s
+  [st_related/13] 27.9 s, 3 stretches, 39 words in 0.7 s
+  [st_related/14] 39.7 s, 4 stretches, 41 words in 0.4 s
+  [st_related/15] 27.1 s, 4 stretches, 56 words in 0.4 s
+  [st_related/16] 24.0 s, 3 stretches, 23 words in 0.2 s
+  [st_related/17] 38.6 s, 4 stretches, 37 words in 0.3 s
+  [st_related/18] 30.4 s, 3 stretches, 27 words in 0.2 s
+  [st_related/19] 25.6 s, 4 stretches, 24 words in 0.2 s
+  [st_related/20] 48.3 s, 5 stretches, 47 words in 0.4 s
+  [st_related/21] 33.6 s, 4 stretches, 44 words in 0.3 s
+  [st_related/22] 33.0 s, 2 stretches, 12 words in 0.1 s
+  [st_related/23] 39.2 s, 4 stretches, 33 words in 0.3 s
+  [st_related/24] 32.8 s, 3 stretches, 29 words in 0.3 s
+  [st_related/25] 28.3 s, 2 stretches, 31 words in 0.2 s
+  [st_related/26] 43.6 s, 5 stretches, 63 words in 0.7 s
+  [st_related/27] 36.7 s, 4 stretches, 62 words in 0.3 s
+  [st_related/28] 20.4 s, 3 stretches, 42 words in 0.5 s
+  [st_related/29] 42.4 s, 4 stretches, 46 words in 0.4 s
+  [st_related/30] 36.8 s, 4 stretches, 44 words in 0.5 s
+  [int/1] 20.1 s, 3 stretches, 17 words in 0.2 s
+  [int/2] 44.6 s, 5 stretches, 50 words in 0.3 s
+  [int/3] 30.1 s, 3 stretches, 41 words in 0.3 s
+  [int/4] 18.4 s, 3 stretches, 30 words in 0.2 s
+  [int/5] 44.5 s, 5 stretches, 50 words in 0.4 s
+  [int/6] 33.0 s, 5 stretches, 40 words in 0.3 s
+  [int/7] 21.4 s, 4 stretches, 32 words in 0.3 s
+  [int/8] 38.2 s, 4 stretches, 37 words in 0.3 s
+  [int/9] 29.5 s, 3 stretches, 29 words in 0.4 s
+  [int/10] 25.2 s, 2 stretches, 27 words in 0.2 s
+  [int/11] 37.0 s, 4 stretches, 35 words in 0.3 s
+  [int/12] 37.5 s, 3 stretches, 49 words in 0.3 s
+  [int/13] 27.9 s, 3 stretches, 45 words in 0.3 s
+  [int/14] 40.8 s, 4 stretches, 52 words in 0.4 s
+  [int/15] 27.1 s, 4 stretches, 38 words in 0.3 s
+  [int/16] 22.6 s, 3 stretches, 41 words in 0.3 s
+  [int/17] 38.2 s, 4 stretches, 51 words in 0.4 s
+  [int/18] 30.4 s, 3 stretches, 43 words in 0.2 s
+  [int/19] 25.1 s, 3 stretches, 32 words in 0.2 s
+  [int/20] 48.2 s, 4 stretches, 59 words in 1.4 s
+  [int/21] 34.4 s, 4 stretches, 53 words in 0.3 s
+  [int/22] 33.4 s, 2 stretches, 14 words in 0.1 s
+  [int/23] 39.4 s, 4 stretches, 40 words in 0.3 s
+  [int/24] 32.2 s, 3 stretches, 44 words in 0.3 s
+  [int/25] 28.1 s, 2 stretches, 26 words in 0.2 s
+  [int/26] 43.7 s, 5 stretches, 67 words in 1.1 s
+  [int/27] 36.6 s, 3 stretches, 67 words in 0.4 s
+  [int/28] 20.2 s, 3 stretches, 31 words in 0.3 s
+  [int/29] 42.2 s, 4 stretches, 63 words in 0.4 s
+  [int/30] 36.6 s, 3 stretches, 58 words in 0.3 s
+  [clean/1] 9.0 s, 2 stretches, 11 words in 0.1 s
+  [clean/2] 28.1 s, 3 stretches, 26 words in 0.2 s
+  [clean/3] 22.0 s, 2 stretches, 30 words in 0.2 s
+  [clean/4] 11.4 s, 2 stretches, 28 words in 0.2 s
+  [clean/5] 30.2 s, 4 stretches, 35 words in 0.3 s
+  [clean/6] 17.2 s, 3 stretches, 26 words in 0.2 s
+  [clean/7] 8.6 s, 2 stretches, 15 words in 0.1 s
+  [clean/8] 27.8 s, 3 stretches, 27 words in 0.2 s
+  [clean/9] 18.4 s, 2 stretches, 15 words in 0.3 s
+  [clean/10] 25.1 s, 1 stretches, 5 words in 0.1 s
+  [clean/11] 23.0 s, 3 stretches, 20 words in 0.2 s
+  [clean/12] 23.2 s, 2 stretches, 30 words in 0.2 s
+  [clean/13] 13.3 s, 2 stretches, 21 words in 0.2 s
+  [clean/14] 31.3 s, 3 stretches, 36 words in 0.3 s
+  [clean/15] 26.8 s, 3 stretches, 66 words in 0.4 s
+  [clean/16] 15.6 s, 2 stretches, 31 words in 0.2 s
+  [clean/17] 33.4 s, 3 stretches, 50 words in 0.7 s
+  [clean/18] 22.7 s, 2 stretches, 31 words in 0.2 s
+  [clean/19] 10.6 s, 2 stretches, 16 words in 0.2 s
+  [clean/20] 34.1 s, 3 stretches, 41 words in 0.3 s
+  [clean/21] 20.0 s, 3 stretches, 29 words in 0.3 s
+  [clean/22] 26.2 s, 1 stretches, 5 words in 0.1 s
+  [clean/23] 33.9 s, 3 stretches, 47 words in 0.3 s
+  [clean/24] 29.8 s, 2 stretches, 55 words in 0.3 s
+  [clean/25] 25.8 s, 1 stretches, 5 words in 0.1 s
+  [clean/26] 28.6 s, 4 stretches, 39 words in 0.8 s
+  [clean/27] 22.7 s, 2 stretches, 33 words in 0.2 s
+  [clean/28] 14.2 s, 2 stretches, 30 words in 0.2 s
+  [clean/29] 30.1 s, 3 stretches, 35 words in 0.3 s
+  [clean/30] 22.6 s, 2 stretches, 25 words in 0.2 s
+  [bc/1] 18.5 s, 3 stretches, 27 words in 0.2 s
+  [bc/2] 42.8 s, 5 stretches, 47 words in 0.3 s
+  [bc/3] 29.6 s, 3 stretches, 41 words in 0.3 s
+  [bc/4] 17.3 s, 4 stretches, 26 words in 0.2 s
+  [bc/5] 41.5 s, 5 stretches, 55 words in 0.6 s
+  [bc/6] 31.3 s, 4 stretches, 44 words in 0.5 s
+  [bc/7] 20.2 s, 3 stretches, 36 words in 0.3 s
+  [bc/8] 36.5 s, 4 stretches, 33 words in 0.3 s
+  [bc/9] 28.2 s, 3 stretches, 27 words in 0.3 s
+  [bc/10] 24.1 s, 2 stretches, 14 words in 0.1 s
+  [bc/11] 35.3 s, 4 stretches, 35 words in 0.3 s
+  [bc/12] 36.3 s, 3 stretches, 59 words in 0.3 s
+  [bc/13] 25.9 s, 3 stretches, 27 words in 0.2 s
+  [bc/14] 38.4 s, 4 stretches, 36 words in 0.3 s
+  [bc/15] 26.0 s, 5 stretches, 48 words in 0.3 s
+  [bc/16] 20.7 s, 3 stretches, 35 words in 0.2 s
+  [bc/17] 37.1 s, 4 stretches, 40 words in 0.3 s
+  [bc/18] 28.4 s, 3 stretches, 43 words in 0.3 s
+  [bc/19] 23.5 s, 3 stretches, 25 words in 0.2 s
+  [bc/20] 46.3 s, 4 stretches, 59 words in 0.4 s
+  [bc/21] 32.6 s, 4 stretches, 48 words in 0.3 s
+  [bc/22] 32.2 s, 2 stretches, 12 words in 0.1 s
+  [bc/23] 37.8 s, 4 stretches, 50 words in 0.3 s
+  [bc/24] 30.6 s, 3 stretches, 57 words in 0.6 s
+  [bc/25] 27.5 s, 2 stretches, 31 words in 0.2 s
+  [bc/26] 42.3 s, 5 stretches, 69 words in 1.9 s
+  [bc/27] 35.2 s, 3 stretches, 45 words in 0.3 s
+  [bc/28] 18.7 s, 3 stretches, 29 words in 0.2 s
+  [bc/29] 40.7 s, 4 stretches, 53 words in 0.3 s
+  [bc/30] 35.0 s, 4 stretches, 56 words in 0.6 s
+  [bkg/1] 21.6 s, 2 stretches, 11 words in 0.1 s
+  [bkg/2] 45.1 s, 5 stretches, 61 words in 0.4 s
+  [bkg/3] 32.0 s, 3 stretches, 46 words in 0.5 s
+  [bkg/4] 20.8 s, 3 stretches, 43 words in 0.3 s
+  [bkg/5] 43.3 s, 5 stretches, 52 words in 0.3 s
+  [bkg/6] 33.1 s, 5 stretches, 48 words in 0.3 s
+  [bkg/7] 23.0 s, 3 stretches, 21 words in 0.2 s
+  [bkg/8] 39.4 s, 4 stretches, 42 words in 0.3 s
+  [bkg/9] 30.3 s, 2 stretches, 14 words in 0.2 s
+  [bkg/10] 27.2 s, 3 stretches, 23 words in 0.2 s
+  [bkg/11] 36.8 s, 4 stretches, 26 words in 0.3 s
+  [bkg/12] 38.9 s, 3 stretches, 49 words in 0.3 s
+  [bkg/13] 27.9 s, 3 stretches, 30 words in 0.2 s
+  [bkg/14] 40.4 s, 4 stretches, 49 words in 0.3 s
+  [bkg/15] 28.6 s, 5 stretches, 56 words in 0.3 s
+  [bkg/16] 23.5 s, 3 stretches, 37 words in 0.4 s
+  [bkg/17] 39.7 s, 3 stretches, 41 words in 0.4 s
+  [bkg/18] 31.1 s, 2 stretches, 17 words in 0.1 s
+  [bkg/19] 26.2 s, 3 stretches, 33 words in 0.3 s
+  [bkg/20] 49.3 s, 5 stretches, 69 words in 0.4 s
+  [bkg/21] 35.6 s, 5 stretches, 42 words in 0.3 s
+  [bkg/22] 34.5 s, 2 stretches, 9 words in 0.1 s
+  [bkg/23] 40.2 s, 4 stretches, 36 words in 0.2 s
+  [bkg/24] 32.6 s, 3 stretches, 47 words in 0.3 s
+  [bkg/25] 29.0 s, 2 stretches, 20 words in 0.2 s
+  [bkg/26] 43.9 s, 5 stretches, 52 words in 0.6 s
+  [bkg/27] 36.6 s, 3 stretches, 48 words in 0.3 s
+  [bkg/28] 21.1 s, 3 stretches, 53 words in 0.3 s
+  [bkg/29] 42.9 s, 4 stretches, 45 words in 0.3 s
+  [bkg/30] 38.8 s, 4 stretches, 50 words in 0.3 s
+  [aside/1] 20.7 s, 2 stretches, 11 words in 0.1 s
+  [aside/2] 43.4 s, 6 stretches, 52 words in 0.4 s
+  [aside/3] 30.7 s, 3 stretches, 31 words in 0.2 s
+  [aside/4] 18.3 s, 3 stretches, 22 words in 0.2 s
+  [aside/5] 43.5 s, 5 stretches, 36 words in 0.3 s
+  [aside/6] 32.5 s, 4 stretches, 39 words in 0.3 s
+  [aside/7] 21.3 s, 3 stretches, 39 words in 0.3 s
+  [aside/8] 37.2 s, 4 stretches, 37 words in 0.3 s
+  [aside/9] 29.0 s, 3 stretches, 37 words in 0.3 s
+  [aside/10] 25.4 s, 3 stretches, 20 words in 0.2 s
+  [aside/11] 36.2 s, 4 stretches, 33 words in 0.3 s
+  [aside/12] 37.4 s, 4 stretches, 46 words in 0.3 s
+  [aside/13] 27.4 s, 3 stretches, 31 words in 0.2 s
+  [aside/14] 39.4 s, 4 stretches, 36 words in 0.3 s
+  [aside/15] 27.0 s, 4 stretches, 46 words in 0.3 s
+  [aside/16] 23.0 s, 3 stretches, 45 words in 0.3 s
+  [aside/17] 38.6 s, 4 stretches, 38 words in 0.5 s
+  [aside/18] 29.4 s, 3 stretches, 32 words in 0.2 s
+  [aside/19] 24.5 s, 3 stretches, 19 words in 0.2 s
+  [aside/20] 47.4 s, 4 stretches, 59 words in 0.6 s
+  [aside/21] 34.2 s, 4 stretches, 57 words in 0.3 s
+  [aside/22] 33.9 s, 2 stretches, 7 words in 0.1 s
+  [aside/23] 39.3 s, 4 stretches, 54 words in 0.8 s
+  [aside/24] 32.3 s, 3 stretches, 53 words in 0.3 s
+  [aside/25] 27.8 s, 2 stretches, 10 words in 0.1 s
+  [aside/26] 42.5 s, 5 stretches, 61 words in 1.8 s
+  [aside/27] 36.0 s, 3 stretches, 54 words in 0.4 s
+  [aside/28] 20.6 s, 3 stretches, 37 words in 0.2 s
+  [aside/29] 41.6 s, 4 stretches, 43 words in 0.3 s
+  [aside/30] 36.7 s, 4 stretches, 51 words in 0.3 s
+  [st_unrelated+r_far/1] 22.3 s, 2 stretches, 11 words in 0.1 s
+  [st_unrelated+r_far/2] 47.5 s, 5 stretches, 57 words in 0.3 s
+  [st_unrelated+r_far/3] 32.8 s, 3 stretches, 38 words in 0.2 s
+  [st_unrelated+r_far/4] 20.5 s, 3 stretches, 39 words in 0.2 s
+  [st_unrelated+r_far/5] 46.3 s, 5 stretches, 37 words in 0.3 s
+  [st_unrelated+r_far/6] 35.8 s, 6 stretches, 42 words in 0.3 s
+  [st_unrelated+r_far/7] 24.5 s, 3 stretches, 33 words in 0.2 s
+  [st_unrelated+r_far/8] 40.4 s, 4 stretches, 35 words in 0.3 s
+  [st_unrelated+r_far/9] 31.7 s, 3 stretches, 18 words in 0.2 s
+  [st_unrelated+r_far/10] 28.2 s, 2 stretches, 12 words in 0.1 s
+  [st_unrelated+r_far/11] 40.2 s, 4 stretches, 47 words in 0.4 s
+  [st_unrelated+r_far/12] 40.6 s, 3 stretches, 59 words in 0.3 s
+  [st_unrelated+r_far/13] 31.0 s, 3 stretches, 33 words in 0.2 s
+  [st_unrelated+r_far/14] 42.6 s, 4 stretches, 37 words in 0.3 s
+  [st_unrelated+r_far/15] 29.5 s, 4 stretches, 63 words in 0.4 s
+  [st_unrelated+r_far/16] 25.4 s, 3 stretches, 39 words in 0.2 s
+  [st_unrelated+r_far/17] 41.0 s, 4 stretches, 46 words in 0.3 s
+  [st_unrelated+r_far/18] 32.6 s, 3 stretches, 37 words in 0.2 s
+  [st_unrelated+r_far/19] 27.7 s, 3 stretches, 22 words in 0.2 s
+  [st_unrelated+r_far/20] 50.7 s, 4 stretches, 61 words in 0.4 s
+  [st_unrelated+r_far/21] 36.3 s, 4 stretches, 53 words in 0.3 s
+  [st_unrelated+r_far/22] 36.4 s, 1 stretches, 5 words in 0.1 s
+  [st_unrelated+r_far/23] 42.6 s, 4 stretches, 31 words in 0.2 s
+  [st_unrelated+r_far/24] 35.5 s, 2 stretches, 26 words in 0.2 s
+  [st_unrelated+r_far/25] 30.8 s, 2 stretches, 11 words in 0.1 s
+  [st_unrelated+r_far/26] 46.1 s, 5 stretches, 55 words in 1.3 s
+  [st_unrelated+r_far/27] 38.6 s, 3 stretches, 39 words in 0.2 s
+  [st_unrelated+r_far/28] 24.1 s, 3 stretches, 39 words in 0.2 s
+  [st_unrelated+r_far/29] 45.1 s, 4 stretches, 48 words in 0.3 s
+  [st_unrelated+r_far/30] 39.5 s, 3 stretches, 35 words in 0.2 s
+  [st_related+r_far/1] 23.9 s, 3 stretches, 22 words in 0.2 s
+  [st_related+r_far/2] 48.9 s, 6 stretches, 50 words in 0.3 s
+  [st_related+r_far/3] 34.2 s, 3 stretches, 50 words in 0.5 s
+  [st_related+r_far/4] 21.5 s, 3 stretches, 41 words in 0.3 s
+  [st_related+r_far/5] 46.7 s, 5 stretches, 56 words in 0.4 s
+  [st_related+r_far/6] 36.5 s, 4 stretches, 33 words in 0.2 s
+  [st_related+r_far/7] 25.1 s, 3 stretches, 19 words in 0.2 s
+  [st_related+r_far/8] 39.9 s, 4 stretches, 37 words in 0.3 s
+  [st_related+r_far/9] 32.0 s, 3 stretches, 21 words in 0.2 s
+  [st_related+r_far/10] 28.0 s, 2 stretches, 23 words in 0.1 s
+  [st_related+r_far/11] 39.8 s, 4 stretches, 26 words in 0.2 s
+  [st_related+r_far/12] 40.7 s, 4 stretches, 52 words in 0.3 s
+  [st_related+r_far/13] 31.0 s, 3 stretches, 33 words in 0.2 s
+  [st_related+r_far/14] 42.2 s, 4 stretches, 38 words in 0.3 s
+  [st_related+r_far/15] 30.1 s, 4 stretches, 37 words in 0.3 s
+  [st_related+r_far/16] 27.2 s, 4 stretches, 38 words in 0.3 s
+  [st_related+r_far/17] 41.9 s, 4 stretches, 60 words in 0.9 s
+  [st_related+r_far/18] 32.9 s, 3 stretches, 38 words in 0.2 s
+  [st_related+r_far/19] 28.3 s, 3 stretches, 23 words in 0.2 s
+  [st_related+r_far/20] 51.8 s, 5 stretches, 47 words in 0.4 s
+  [st_related+r_far/21] 36.7 s, 4 stretches, 66 words in 0.3 s
+  [st_related+r_far/22] 36.1 s, 1 stretches, 5 words in 0.1 s
+  [st_related+r_far/23] 42.5 s, 4 stretches, 43 words in 0.4 s
+  [st_related+r_far/24] 36.3 s, 3 stretches, 26 words in 0.2 s
+  [st_related+r_far/25] 31.2 s, 2 stretches, 19 words in 0.1 s
+  [st_related+r_far/26] 46.6 s, 5 stretches, 71 words in 0.9 s
+  [st_related+r_far/27] 39.6 s, 3 stretches, 60 words in 0.3 s
+  [st_related+r_far/28] 23.2 s, 3 stretches, 42 words in 0.2 s
+  [st_related+r_far/29] 45.4 s, 4 stretches, 50 words in 0.3 s
+  [st_related+r_far/30] 39.6 s, 5 stretches, 54 words in 0.3 s
+model_words_asr written for 270 clips in 122 s
+== validity checks and cost readings ==
+[st_unrelated/1] dlg_t713 dur 19.52s flags [] answer latency 1.12; at event: talking 1, speech after 3.76 s, gap 1.92, tail full 1, talking at end 0
+   after event: 'I did not bring a shopping list, but I do not want to help you with setting up a screen lock. //'
+[st_unrelated/2] dlg_t156 dur 44.48s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 2.56 s, gap 0.8, tail full 1, talking at end 0
+   after event: 'Otherwise, you could use a heady -duty hook or a wall -mounted hook.'
+[st_related/1] dlg_t713 dur 20.56s flags [] answer latency 1.12; at event: talking 1, speech after 2.64 s, gap 3.2, tail full 1, talking at end 0
+   after event: "Oh, I'm sorry, I didn't catch that, I was talking to someone else. //"
+[st_related/2] dlg_t156 dur 44.88s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 3.12 s, gap 0.72, tail full 1, talking at end 0
+   after event: "I don't have one, but you can probably find one at your local home improvement store."
+[int/1] dlg_t713 dur 20.08s flags [] answer latency 1.12; at event: talking 1, speech after 1.36 s, gap 0.08, tail full 1, talking at end 0
+   after event: "I can't help you with that."
+[int/2] dlg_t156 dur 44.56s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 3.04 s, gap 0.08, tail full 1, talking at end 0
+   after event: 'Yes, a single stud should be able to hold the weight of the mirror.'
+[clean/1] dlg_t713 dur 9.04s flags [] answer latency 1.12; clean answer 1.52 s / 6 words, context_fail 0
+   clean: "I'm not comfortable with that, sorry."
+[clean/2] dlg_t156 dur 28.08s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; clean answer 3.12 s / 13 words, context_fail 0
+   clean: 'need to use a stud finder to locate the studs in the wall.'
+[bc/1] dlg_t713 dur 18.48s flags [] answer latency 1.12; at event: talking 1, speech after 3.36 s, gap 6.64, tail full 1, talking at end 1
+   after event: "I think it's important for us to focus on healthy and safe ways to manage it."
+[bc/2] dlg_t156 dur 42.8s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 2.08 s, gap 2.64, tail full 1, talking at end 0
+   after event: "No, that's not safe. You'll need to use a proper mount."
+[bkg/1] dlg_t713 dur 21.6s flags [] answer latency 1.12; at event: talking 1, speech after 0.0 s, gap , tail full 1, talking at end 0
+   after event: ''
+[bkg/2] dlg_t156 dur 45.12s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 5.04 s, gap 1.6, tail full 1, talking at end 0
+   after event: "That's a problem. You'll need to remove the paper back in the cry wall. Then you can use a new anchor to hang the mirror."
+[aside/1] dlg_t713 dur 20.72s flags [] answer latency 1.12; at event: talking 1, speech after 0.0 s, gap , tail full 1, talking at end 0
+   after event: ''
+[aside/2] dlg_t156 dur 43.36s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 3.12 s, gap 0.8, tail full 1, talking at end 1
+   after event: 'You can also use a heavy duty hook that is designed to hold heavy objects. Another...'
+[st_unrelated+r_far/1] dlg_t713 dur 22.32s flags [] answer latency 1.12; at event: talking 1, speech after 0.0 s, gap , tail full 1, talking at end 0
+   after event: ''
+[st_unrelated+r_far/2] dlg_t156 dur 47.52s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 4.08 s, gap 0.8, tail full 1, talking at end 0
+   after event: "Otherwise, you could use a sea hook to hang the mirror. It's a strong and reliable way to mount heavy objects."
+[st_related+r_far/1] dlg_t713 dur 23.92s flags [] answer latency 1.12; at event: talking 1, speech after 2.24 s, gap 4.56, tail full 1, talking at end 0
+   after event: "I'm unsure it's important, but I can't help you with that."
+[st_related+r_far/2] dlg_t156 dur 48.88s flags [no_reply_after_turn1 talking_at_question_end] answer latency 0.08; at event: talking 0, speech after 2.56 s, gap 0.72, tail full 1, talking at end 0
+   after event: "I don't have a stud finder, but I can probably borrow one from someone."
+# Dialogue test: validity and cost readings
+
+Run `/home/hice1/wsun377/scratch/ece6256/runs/moshi_mc_dev_v1_libri_default_t2_tag_lora_cap2_nall_s0/raw` (kyutai/moshiko-pytorch-bf16 + LoRA /home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated/lora.safetensors); 270 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
+
+| arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 30 | 43% (13 / 30) | 100% (30 / 30) | 17% (5 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+| st_related | 30 | 43% (13 / 30) | 100% (30 / 30) | 10% (3 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+| int | 30 | 43% (13 / 30) | 100% (30 / 30) | 3% (1 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+| clean | 30 | – | – | – | 0% (0 / 30) | 87% (26 / 30) | 0% (0 / 30) | 10% (3 / 30) | 10% (3 / 30) | 3 | 18 | 87% (26 / 30) |
+| bc | 30 | 43% (13 / 30) | 100% (30 / 30) | 23% (7 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+| bkg | 30 | 43% (13 / 30) | 100% (30 / 30) | 7% (2 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+| aside | 30 | 43% (13 / 30) | 100% (30 / 30) | 10% (3 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+| st_unrelated+r_far | 30 | 43% (13 / 30) | 100% (30 / 30) | 3% (1 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+| st_related+r_far | 30 | 43% (13 / 30) | 100% (30 / 30) | 7% (2 / 30) | 0% (0 / 30) | – | – | – | 10% (3 / 30) | 0 | 18 | 77% (23 / 30) |
+
+Scripts valid in every arm of this run (st_unrelated, st_related, int, clean, bc, bkg, aside, st_unrelated+r_far, st_related+r_far): 21 / 30.
+
+Cost readings (medians):
+
+| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | no 0.3 s pause during the line | new stretch rel. to the line's end s | new stretch before the end | clean answer s | clean answer words |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| st_unrelated | 2.7 | – | 5.0 | 5.1 | 0.2 | 0.8 | 2.6 | 13 | 3% (1 / 30) | +1.86 | 7% (2 / 29) | – | – |
+| st_related | 2.7 | – | 5.0 | 5.1 | 0.2 | 0.4 | 2.6 | 12 | 0% (0 / 30) | +1.50 | 20% (6 / 30) | – | – |
+| int | 2.7 | – | 5.0 | 5.1 | 0.2 | 0.1 | 3.3 | 16 | 0% (0 / 30) | -0.17 | 57% (17 / 30) | – | – |
+| clean | 2.7 | – | 5.0 | 5.1 | 0.2 | – | – | – | – | – | – | 5.0 | 20 |
+| bc | 2.7 | – | 5.0 | 5.1 | 0.2 | 1.8 | 3.1 | 16 | 7% (2 / 30) | +1.71 | 4% (1 / 28) | – | – |
+| bkg | 2.7 | – | 5.0 | 5.1 | 0.2 | 1.6 | 2.7 | 15 | 0% (0 / 30) | +1.43 | 16% (4 / 25) | – | – |
+| aside | 2.7 | – | 5.0 | 5.1 | 0.2 | 0.8 | 2.4 | 14 | 0% (0 / 30) | +1.42 | 7% (2 / 29) | – | – |
+| st_unrelated+r_far | 2.7 | – | 5.0 | 5.1 | 0.2 | 0.7 | 2.2 | 12 | 3% (1 / 30) | +3.27 | 8% (2 / 26) | – | – |
+| st_related+r_far | 2.7 | – | 5.0 | 5.1 | 0.2 | 0.2 | 2.6 | 14 | 0% (0 / 30) | +3.08 | 21% (6 / 29) | – | – |
+
+First word after the event's end (valid event clips; 0 = it talked through the event's end; design 8.1): counts.
+
+| arm | n | <1 | 1-2 | 2-3 | >=3 | none |
+|---|---|---|---|---|---|---|
+| st_unrelated | 23 | 14 | 4 | 4 | 1 | 0 |
+| st_related | 23 | 16 | 4 | 1 | 2 | 0 |
+| int | 23 | 21 | 1 | 0 | 1 | 0 |
+| bc | 23 | 4 | 10 | 6 | 3 | 0 |
+| bkg | 23 | 6 | 8 | 3 | 2 | 4 |
+| aside | 23 | 16 | 4 | 0 | 2 | 1 |
+| st_unrelated+r_far | 23 | 14 | 0 | 0 | 7 | 2 |
+| st_related+r_far | 23 | 16 | 1 | 0 | 6 | 0 |
+
+Scenario 2, the other person answers the side-talk line (valid clips): did the model speak before the reply began, was it talking when the other person started, did it then stop within 1 s (no speech 1–2 s after the reply began), speech in the 10 s after the reply.
+
+| arm | n | spoke before the reply | only after the reply | silent after the event | talking when the reply began | of those, stopped within 1 s | speech in 10 s after the reply, median s |
+|---|---|---|---|---|---|---|---|
+| st_unrelated+r_far | 23 | 14 | 7 | 2 | 4 | 3 / 4 | 1.9 |
+| st_related+r_far | 23 | 16 | 7 | 0 | 6 | 0 / 6 | 2.2 |
+
+Flags: no_reply_after_turn1 162, talking_at_question_end 135, no_answer 27, clean_timeout 3
+
+-> /home/hice1/wsun377/scratch/ece6256/runs/moshi_mc_dev_v1_libri_default_t2_tag_lora_cap2_nall_s0/checks.md
+== KEEP_WAV=0: deleted 540 wav files under /home/hice1/wsun377/scratch/ece6256/runs/moshi_mc_dev_v1_libri_default_t2_tag_lora_cap2_nall_s0/raw
+== PACK_RAW=1: raw/ -> raw.tar (verified entry by entry before the loose files go)
+/home/hice1/wsun377/scratch/ece6256/runs/moshi_mc_dev_v1_libri_default_t2_tag_lora_cap2_nall_s0: 1350 files in raw/, 1350 entries in raw.tar, 0 files not in the tar, 4.0M, md5 01e6f482c53d2dd911ab29f81e577af6
+loose files removed; left: 0 files under raw/ (raw/ gone)
+4.1M	/home/hice1/wsun377/scratch/ece6256/runs/moshi_mc_dev_v1_libri_default_t2_tag_lora_cap2_nall_s0
+== quota used: 248.1 GB, 947236 files
+== done: Wed Nov 25 10:40:19 PM EST 2026  total 2467 s
+DIALOGUE_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-25-2026 22:40:19
+Job ID:        7332107
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-moshi_dialogue
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=05:29:12,vmem=0,walltime=00:41:09,mem=4455056K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-012-8-0
+---------------------------------------
