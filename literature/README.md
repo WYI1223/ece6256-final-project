@@ -264,6 +264,30 @@
   - `ohashi2026alignment`：没有旁人说话的训练，MTR Background Speech 44.8 → 41.8 / 41.1。
   - 没找到专门"按多种开场格式 × 声学条件 × 重叠事件造合成数据、以免在外部测试上掉分"的工作。
 
+**用户 11/25 的四个新思路有没有先例（11/25，设计 41 节用）**
+
+- **D 按上文决定答不答（训练侧）**：没找到端到端全双工模型上"只改上文"的训练并验证。最接近的几篇：
+  - `yu2025salmonn`：按和当前对话的相关性训练打断，端到端，但不是同句换上文。
+  - `wang2026multitalk`（NeurIPS 2026，读 §2.1–2.3、§3.2–3.3）：在 moshiko 上用 5.76 万小时合成多人数据训练，可控"addressee shifts"，用 LLM 评审打分；没有逐句"该不该答"标签。
+  - `bhagtani2026speakorsilent`（Interspeech 2026，读摘要、§1、§3、§5、附录 A）：文字 LLM 在 AMI / Friends / SPGI 真人对话上做 SFT 判断说或不说，四类 I1 / I2 / S1 / S2，最难的是 S2"提到了但不是对它说"，人工也只有 24–30%。
+  - `rudovic2024ddsd`、`kim2026sas`：用上下文的分类器。
+  - 只评测的：`ma2026duplexmpe`；Al-Ratrout et al. arXiv:2610.07732（文字 LLM 按说话人朝向答或不答；朝向冲突时两个模型 >85% 跟朝向走，读摘要）。
+- **B 大模型写多人剧本并标签**
+  - `wang2026multitalk` §2.1.2–2.1.3：两步生成；每段对话随机抽声音，原文说是为了打破"说话人与文字的相关"、防止认人走捷径。
+  - `ma2026duplexmpe` §3.2：Claude 写剧本、逐句标签；T 不放第一句、后面接对话，防"最后一句就答"。
+  - `oh2026jarvis`（读摘要、§4、§7、附录 D）：Qwen 生成、埋好事件、防泄题；"the agent"作为负例防止听到名字就触发；管线式，只评测。
+  - 没找到"逐句标对谁说 / 该不该答再训练语音模型"的工作。
+- **A 文字大模型当老师**
+  - `defossez2024moshi` §4.3：Moshi 自己的指令微调就是用微调过的 Helium 写人机对话脚本，再用多流 TTS 合成，超过 2 万小时；Moshi 固定一个演员声音，用户声音每条随机。
+  - `wu2025aligning` §4.2：Mistral Large 2 改写 / 补写 Moshi 的问题回复后用 TTS 合成，做 DPO。
+  - `chen2026llmallyouneed` §4.2：Stage 3 的回复由冻结 LLM 自己离线生成，KL 锚定上一阶段。
+  - `zhang2026lws`（arXiv:2606.07547，读摘要、§4–5.1）：强老师 LLM 按"每秒只能看到已听到的部分"合成逐秒文字流，学生是 MiniCPM 式全双工模型（Qwen3-8B）。
+  - `held2025diva`（ACL 2025，pp. 7876–7891，读摘要、§1）：非全双工；用文字 LLM 对转写的输出分布做跨模态上下文蒸馏，只用 CommonVoice，避免 SFT 遗忘。
+- **C 分支剧本**
+  - `du2024dflow`（读摘要和图 1 说明）：LLM 先生成决策树式任务计划，深度优先取出各条路径，每条路径再写成对话，3,886 条 flow、15 个领域。
+  - `zhan2023plansdg`（ALTA 2023，摘要）：从流程图路径合成排障对话。
+  - 语音 / 全双工上只有评测或 RL 里的 LLM 用户模拟器（`lin2025fdb2` 的分阶段考官、`wu2026charduplex` 的 FDGym、`kirmayr2026carbench`）；没找到"按分支剧本造全双工训练样本"的工作。
+
 Bohus & Horvitz 还有一份更早的报告 *Computational Models for Multiparty Turn-Taking*（PDF 读了，文中有同样的 3.5 s 规则；报告号和年份没在正文找到，暂不入 bib）。Sacks et al. 1974 原文没读，要引的话通过 Peng 或 Johansson & Skantze 间接引，或者另找原文。
 
 **"Fisher 微调导致闯过停顿"没有查到直接的对照实验。** 最接近的间接证据是上面 DuplexPO 的 SFT 退步、Ohashi 的 Safety 下降，以及 FDB v1 里 Moshi 在约 98% 的用户停顿处接话（相关性）。写"风格漂移"时引这三条，不要写成已被证明的因果。
