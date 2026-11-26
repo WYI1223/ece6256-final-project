@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
     ap.add_argument("--token_me", type=int, default=1019)
     ap.add_argument("--token_other", type=int, default=850)
+    ap.add_argument("--token_next", type=int, default=None, help="design 41.8: the third state tag (next_me)")
+    ap.add_argument("--group", default="list", help="row grouping: list (default) or leaf (the tree samples' json tree.leaf)")
     ap.add_argument("--duration_sec", type=float, default=60.0)
     a = ap.parse_args()
     sys.path.insert(0, a.finetune_dir)
@@ -77,11 +79,15 @@ def main():
             for tag_type, k, label, moved in frames:
                 if not (0 <= k < T):
                     continue
-                p_me, p_ot = float(lp_t[k, a.token_me].exp()), float(lp_t[k, a.token_other].exp())
-                p_c = p_me if label == "me" else p_ot
-                rows_out.append({"list": Path(lp).name, "path": r["path"], "kind": r.get("kind", ""), "tag_type": tag_type, "frame": k, "label": label,
-                                 "p_correct": round(p_c, 5), "p_me": round(p_me, 5), "p_other": round(p_ot, 5),
-                                 "chosen_ok": int((p_me > p_ot) == (label == "me")), "moved_frames": moved})
+                toks = {"me": a.token_me, "other": a.token_other}
+                if a.token_next is not None:
+                    toks["next_me"] = a.token_next
+                ps = {lab: float(lp_t[k, tid].exp()) for lab, tid in toks.items()}
+                p_c = ps.get(label, 0.0)
+                grp = Path(lp).name if a.group == "list" else str((js.get("tree") or {}).get("leaf", "?"))
+                rows_out.append({"list": grp, "path": r["path"], "kind": r.get("kind", ""), "tag_type": tag_type, "frame": k, "label": label,
+                                 "p_correct": round(p_c, 5), "p_me": round(ps["me"], 5), "p_other": round(ps["other"], 5), "p_next": round(ps.get("next_me", 0.0), 5),
+                                 "chosen_ok": int(max(ps, key=ps.get) == label), "moved_frames": moved})
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(str(out) + ".csv", "w", newline="", encoding="utf-8") as f:

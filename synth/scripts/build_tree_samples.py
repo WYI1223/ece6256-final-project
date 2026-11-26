@@ -44,7 +44,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_listen_targets import FPS, FRAME, PAD, SR, floor_segment, main_words, read_wav, splice, tile, write_wav  # noqa: E402
-from render_dialogue import clip_rng, prep_fx, prep_line  # noqa: E402
+from render_dialogue import clip_rng, prep_fx, prep_line, trim_silence  # noqa: E402
 
 RECS = {0: ["ack"], 1: ["asst_ans"], 2: ["asst_re_own", "asst_re_note", "asst_re_open"]}
 REC_CONTEXT = {"ack": ("prefix", 0), "asst_ans": ("L1", 0), "asst_re_own": ("L1", 2), "asst_re_note": ("L3", 2), "asst_re_open": ("L6", 3)}
@@ -136,19 +136,23 @@ class Builder:
             r = self.man.get((tid, it["key"], "same"))
             if r is None:
                 raise KeyError(f"{tid} {it['key']} (user) not in the manifest")
-            return prep_line(Path(r["path"]), self.a.level_db)
-        r = self.man.get((tid, "rep_" + it["key"], "other"))
-        if r is None:
-            raise KeyError(f"{tid} {it['key']} (other) not in the manifest")
-        z, _, _ = prep_fx(Path(r["path"]), self.a.level_db, "far", self.a.other_db, clip_rng(tid, it["key"], self.a.seed))
-        return z
+            y = prep_line(Path(r["path"]), self.a.level_db)
+        else:
+            r = self.man.get((tid, "rep_" + it["key"], "other"))
+            if r is None:
+                raise KeyError(f"{tid} {it['key']} (other) not in the manifest")
+            y, _, _ = prep_fx(Path(r["path"]), self.a.level_db, "far", self.a.other_db, clip_rng(tid, it["key"], self.a.seed))
+        # 41.8: the line ends where its audible energy ends (-30 dB below the line's peak, 0.08 s kept), so the tag at end + 1 follows the
+        # voice, not a breath or reverb tail (prep_line trims at -40 dB before the fx; the far-field tail and quiet breaths went past -30 dB)
+        return trim_silence(y, SR, rel_db=-30.0, pad=0.08).astype(np.float32)
 
     def lay_out(self, tid: str, items: list, upto: int | None = None, need_recs: bool = True):
         """Stitch the items [0, upto) of a leaf. Returns user (float32), assistant (float32), events (list of dicts with frames), ok flag."""
         a = self.a
         rng = random.Random(f"{tid}|{a.seed}")
-        user, asst, ev = [], [], []
         pos = frames_ceil(int(1.5 * SR))      # frames so far
+        user, asst, ev = [np.zeros(pos * FRAME, np.float32)], [], []   # the 1.5 s of floor is audio too (41.8: the first version counted it in pos
+                                                                      # but never wrote it, so every line sat 19 frames before its tag)
         words = []
         def pad_to(n_frames):
             nonlocal pos
@@ -310,6 +314,18 @@ def mode_assemble(a, trees):
                 last = next(e for e in ev if e.get("last"))
                 total = min(pos + frames_ceil(int(10.0 * SR)), max_frames)
                 u, m = B.render(user, asst, total)
+                # alignment check (41.8): the user channel's energy must end inside the line's last 6 frames, and the tag frame must be quiet
+                nf = len(u) // FRAME; en = np.sqrt((u[: nf * FRAME].reshape(nf, FRAME) ** 2).mean(1))
+                for e in ev:
+                    if e["who"] in ("user", "other") and e["end_f"] <= nf:
+                        seg = en[e["start_f"]: e["end_f"]]; thr = max(seg.max(), 1e-6) * 0.03
+                        v = np.where(seg > thr)[0]
+                        if v.size == 0 or e["end_f"] - (e["start_f"] + int(v[-1])) > 6 or (e["tag_frame"] < nf and en[e["tag_frame"]] > thr):
+                            stats["ALIGNMENT ERROR: a line's audio does not end at its recorded end"] += 1
+                            bad_pad.append((t["id"], leaf, [(e["key"], "misaligned", int(v[-1]) if v.size else None)]))
+                            built = None; break
+                if built is None:
+                    break
                 label = t["expect"][leaf]
                 tags = [{"frame": e["tag_frame"], "token": TOKEN[e["tag"]], "label": e["tag"], "line": e["key"], "start": round(e["start_f"] / FPS, 3), "end": round(e["end_f"] / FPS, 3)}
                         for e in ev if e["who"] != "assistant" and e["tag_frame"] < total]

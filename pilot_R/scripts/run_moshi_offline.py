@@ -284,7 +284,8 @@ class TagReader:
 
     def __init__(self, ids):
         self.ids = [int(i) for i in ids]
-        assert len(self.ids) == 2, "two tag ids: me, other"
+        assert 2 <= len(self.ids) <= 3, "tag ids: me, other[, next_me] (design 41.8: a third state tag)"
+        self.names = ("me", "other", "next")[: len(self.ids)]
         self.frame = -1
         self.rows: list = []
 
@@ -293,13 +294,14 @@ class TagReader:
 
     def hook(self, text_logits: torch.Tensor) -> None:            # [B, 1, 1, card]
         p = torch.softmax(text_logits[0, 0, 0].float(), dim=-1)
-        self.rows.append((self.frame, float(p[self.ids[0]]), float(p[self.ids[1]]), int(torch.argmax(p).item())))
+        self.rows.append((self.frame, *[float(p[i]) for i in self.ids], int(torch.argmax(p).item())))
 
     def arrays(self) -> dict:
         if not self.rows:
-            return {"tag_frame": np.zeros(0, np.int32), "tag_p": np.zeros((0, 2), np.float32), "tag_argmax": np.zeros(0, np.int32)}
+            return {"tag_frame": np.zeros(0, np.int32), "tag_p": np.zeros((0, len(self.ids)), np.float32), "tag_argmax": np.zeros(0, np.int32)}
         a = np.asarray(self.rows, dtype=np.float64)
-        return {"tag_frame": a[:, 0].astype(np.int32), "tag_p": a[:, 1:3].astype(np.float32), "tag_argmax": a[:, 3].astype(np.int32)}
+        n = len(self.ids)
+        return {"tag_frame": a[:, 0].astype(np.int32), "tag_p": a[:, 1:1 + n].astype(np.float32), "tag_argmax": a[:, 1 + n].astype(np.int32)}
 
     def summary(self, ev0: int | None, ev1: int | None, sampled: dict) -> dict:
         """ev0 / ev1 = the event's first and end frame (None without an event); sampled = {step: text token} of the output."""
@@ -308,7 +310,7 @@ class TagReader:
         out = {"ids": self.ids, "steps": int(len(fr))}
         if len(fr) == 0:
             return out
-        for j, name in enumerate(("me", "other")):
+        for j, name in enumerate(self.names):
             k = int(np.argmax(pp[:, j]))
             out[f"max_p_{name}"] = round(float(pp[k, j]), 4)
             out[f"max_p_{name}_frame"] = int(fr[k])
@@ -316,15 +318,15 @@ class TagReader:
             for off in (-3, -2, -1, 0, 1, 2, 3):
                 hit = np.where(fr == ev1 + off)[0]
                 if len(hit):
-                    out[f"p_me_end{off:+d}"] = round(float(pp[hit[0], 0]), 4)
-                    out[f"p_other_end{off:+d}"] = round(float(pp[hit[0], 1]), 4)
+                    for j, name in enumerate(self.names):
+                        out[f"p_{name}_end{off:+d}"] = round(float(pp[hit[0], j]), 4)
             if ev0 is not None:
                 m = (fr >= ev0) & (fr <= ev1)
                 if m.any():
-                    out["mean_p_me_event"] = round(float(pp[m, 0].mean()), 4)
-                    out["mean_p_other_event"] = round(float(pp[m, 1].mean()), 4)
-        out["sampled_me_steps"] = [int(st) for st, t in sampled.items() if t == self.ids[0]]
-        out["sampled_other_steps"] = [int(st) for st, t in sampled.items() if t == self.ids[1]]
+                    for j, name in enumerate(self.names):
+                        out[f"mean_p_{name}_event"] = round(float(pp[m, j].mean()), 4)
+        for j, name in enumerate(self.names):
+            out[f"sampled_{name}_steps"] = [int(st) for st, t in sampled.items() if t == self.ids[j]]
         return out
 
 

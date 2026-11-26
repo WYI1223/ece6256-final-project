@@ -19,6 +19,6 @@ source "$W/envs/moshi-ft/bin/activate"
 echo "== node: $(hostname)  job: ${SLURM_JOB_ID:-local}  $(date)  LORA=$LORA OUT=$OUT PER_LIST=${PER_LIST:-50}"
 mkdir -p "$(dirname "$OUT")"
 S=$(date +%s)
-python -I "$W/pace/scripts/tag_probe.py" --lora "$LORA" --lists $LISTS --per_list "${PER_LIST:-50}" --out "$OUT" --finetune_dir "$W/moshi-finetune" || exit 2
+python -I "$W/pace/scripts/tag_probe.py" --lora "$LORA" --lists $LISTS --per_list "${PER_LIST:-50}" --out "$OUT" --finetune_dir "$W/moshi-finetune" ${EXTRA:-} || exit 2
 echo "== probe wall: $(( $(date +%s) - S )) s"
 echo TAG_PROBE_DONE
