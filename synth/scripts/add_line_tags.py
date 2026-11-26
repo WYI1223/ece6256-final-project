@@ -55,7 +55,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lists", nargs="+", required=True)
     ap.add_argument("--dst", required=True)
-    ap.add_argument("--gap_s", type=float, default=0.4)
+    ap.add_argument("--gap_s", type=float, default=0.55, help="zero gaps shorter than this are inside a line (the waits between lines are 0.6 s + the model's turn)")
     ap.add_argument("--token_me", type=int, default=1019)
     ap.add_argument("--token_other", type=int, default=850)
     ap.add_argument("--check", action="store_true")
@@ -94,38 +94,57 @@ def main():
                 dropped.append((r["path"], f"{len(st)} lines"))
                 continue
             T = len(x) / SR
-            tags = []
-            for (s, e), label in zip(st, lab):
-                end_f = int(math.ceil(e / FRAME - 1e-9))
-                tags.append({"frame": end_f + 1, "token": a.token_me if label == "me" else a.token_other, "label": label,
-                             "line": {"start": round(s / SR, 3), "end": round(e / SR, 3)}})
-            if tags[-1]["frame"] != int(js["tag"]["frame"]):
-                stats["dropped: last line's tag frame differs from the json's tag"] += 1
-                dropped.append((r["path"], f"last tag {tags[-1]['frame']} vs json {js['tag']['frame']}"))
+            # the event line's index: the one whose end lands on the json's event end (the reply cells have the other person's reply after it)
+            ev_end = float(js["event"]["end"])
+            ev_i = min(range(len(st)), key=lambda i: abs(st[i][1] / SR - ev_end))
+            if abs(st[ev_i][1] / SR - ev_end) > 0.25 or ev_i not in (len(st) - 1, len(st) - 2):
+                stats["dropped: no line ends at the json's event end"] += 1
+                dropped.append((r["path"], f"event end {ev_end}, line ends {[round(e / SR, 2) for _, e in st]}"))
                 continue
-            if tags[-1]["token"] != int(js["tag"]["token"]):
-                stats["dropped: last line's label differs from the json's tag"] += 1
+            ev_tag_f = int(js["tag"]["frame"])
+            if (a.token_me if lab[ev_i] == "me" else a.token_other) != int(js["tag"]["token"]):
+                stats["dropped: the event line's label differs from the json's tag"] += 1
                 dropped.append((r["path"], "label mismatch at the event"))
                 continue
-            extra = tags[:-1]
+            stream = None
             if inter is not None:
                 stream = inter.prepare_item([(w[0], (float(w[1][0]), float(w[1][1])), w[2]) for w in js["alignments"]], T)[0, 0].tolist()
-                bad = [t for t in extra if t["frame"] >= len(stream) or stream[t["frame"]] != PAD]
-                if bad:
-                    stats["dropped: a line's tag frame is not PAD in the trainer's stream"] += 1
-                    dropped.append((r["path"], f"not PAD at frames {[t['frame'] for t in bad]} (stream {[stream[t['frame']] if t['frame'] < len(stream) else None for t in bad]})"))
-                    continue
+            tags, moved, bad = [], [], []
+            for i, ((s, e), label) in enumerate(zip(st, lab)):
+                if i == ev_i:
+                    continue                                  # the event's tag stays in "tag" (event end + 1, already checked by the builders)
+                end_f = int(math.ceil(e / FRAME - 1e-9))
+                k = end_f + 1
+                if stream is not None and not (k < len(stream) and stream[k] == PAD):
+                    # Moshi often starts speaking right after a user line (EPAD / a word at + 1): the tag moves to the nearest PAD frame,
+                    # forward first (+2, +3: still "right after the line"), then back into the line's last frames (0, -1, -2); none = drop
+                    cands = [c for c in (k + 1, k + 2, k - 1, k - 2, k - 3) if 0 <= c < len(stream) and stream[c] == PAD and c != ev_tag_f]
+                    if not cands:
+                        bad.append((k, stream[k] if k < len(stream) else None))
+                        continue
+                    moved.append(cands[0] - k)
+                    k = cands[0]
+                tags.append({"frame": k, "token": a.token_me if label == "me" else a.token_other, "label": label,
+                             "line": {"start": round(s / SR, 3), "end": round(e / SR, 3)}, "moved_frames": k - (end_f + 1)})
+            if bad:
+                stats["dropped: a line's tag frame is not PAD within -3..+3 frames"] += 1
+                dropped.append((r["path"], f"no PAD near frames {[k for k, _ in bad]} (stream {[v for _, v in bad]})"))
+                continue
+            for m in moved:
+                stats[f"line tag moved {m:+d} frames"] += 1
+            extra = tags
             js2 = dict(js)
             js2["tags"] = extra
-            js2["line_tags"] = {"design": "design/dialogue_test.md section 41.2", "rule": "one tag after every user / other line (frame = ceil(line end) + 1); the event's tag stays in 'tag'",
-                                "lines": len(tags), "labels": lab}
+            js2["line_tags"] = {"design": "design/dialogue_test.md section 41.2",
+                                "rule": "one tag after every user / other line: frame = ceil(line end) + 1, moved to the nearest PAD frame (+2, +3, 0, -1, -2) when Moshi's stream is not PAD there; the event's tag stays in 'tag'",
+                                "lines": len(st), "labels": lab, "event_line": ev_i}
             dst_wav = D / "data_stereo" / p.name
             if not dst_wav.exists():
                 os.symlink(p, dst_wav)
             (D / "data_stereo" / p.with_suffix(".json").name).write_text(json.dumps(js2, ensure_ascii=False), encoding="utf-8")
             out.append(dict(r, path=str(dst_wav)))
             stats[f"written {kind}"] += 1
-            n_tags[len(tags)] += 1
+            n_tags[len(tags) + 1] += 1
         name = Path(lp).name
         (D / name).write_text("".join(json.dumps(r) + "\n" for r in out), encoding="utf-8")
         per_list[name] = {"in": len(rows), "out": len(out)}
