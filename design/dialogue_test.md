@@ -3204,6 +3204,49 @@ cap2 在没人接话的两格里"被回应"87 和 91 是它等了之后开口说
 
 所以带系统指令的 Gemini 是十二套里唯一在全部 85 对上"分得开"的，但它的分开全部来自追问类；在事先说明类上（两种上文里最后说话的都是旁人，只有用户事先那句说明不同），它在乙格仍回应 69%，区间含 0。38.3"怎么记"的三条不用改，第 3 条里"现有的数"现在是定数。
 
+### 38.5 第十三套：MiniCPM-o 4.5 的全双工模式（11/27；在它跑任何一条之前写）
+
+用户 11/27："你随时开始，无需经由我同意。"（包括下载权重）
+
+**为什么加**：`priorities_1125.md` 把它排在"重要"：它是公开的全双工模型里最强的一套（那里记的 Duplex-MPE 上该开口时开口 .948、该安静时安静 .927）。38.3–38.4 之后十二套里没有一套"做对了"，带指令的 Gemini 只在追问类上分得开。它分不分得开，决定论文里"没有一套系统会从上文判断这句话对谁说"这句话站不站得住。
+
+**权重和许可**：`openbmb/MiniCPM-o-4_5`，固定在修订 `fb09628e`（11/09）。Apache-2.0，Hugging Face 上不用点同意条款。下载四个 safetensors（18.7 GB）、`assets/token2wav/`（1.2 GB，它自己的声码器）、配置和远程代码；演示用的 mp4、png 和其余 wav 不下。推理照模型卡：`transformers==4.51.0`，`minicpmo-utils[all]` 1.0.6（`stepaudio2` 声码器在这个包里）。环境尽量借现成的：新建的 `envs/minicpmo` 只装这些包和它们缺的依赖，torch 2.6.0 / torchaudio 2.6.0 从 `envs/moshi-ft` 读（`.pth`，只读，不往 moshi-ft 里装任何东西）。
+
+**怎么喂音频**（尽量和别的系统一样）
+
+- 同样的片段：`data/synth/ambig_v1/default` 的 85 对 × 甲 / 乙（`ctx_me` / `ctx_other`），同样的句子、声音、电平，同样的 38 节协议：`dialogue_sched.py` 的 ambiguity 模式（开场等 3 秒；第一句之后等它说完，1.2 秒静音算说完，5 秒没出声就不等；停 0.6 秒；第二句；有旁人说话的格（追问类乙格、事先说明类两格）第二句 1 秒后放旁人的话；前一位说完、它安静 0.6 秒后放最后一句，第二句之后 12 秒封顶；之后录 10 秒）。调度器的规则、参数、时间线字段一样，`dialogue_checks.py`、评审、出表的脚本原样读。
+- 模型按官方全双工代码跑（`model.as_duplex()`；`prepare(...)` 先放系统提示和参考声音；之后每 1 秒一个单元：`streaming_prefill` 喂这一秒的用户音频，`streaming_generate` 决定这一秒听还是说，说就出至多 20 个字的文字和约 1 秒的语音）。只喂音频，不开视觉（模型卡："For audio-only model: set init_vision=False"）。用户音频 16 kHz（模型要求；Gemini 也是 16 kHz），由版式里的 24 kHz 整句重采样。只喂用户这一路，它自己的声音不回灌，和 Moshi、Gemini 一样。
+- **时钟**：离线、按虚拟实时走，算力时间不计（和 Moshi 的离线跑法一样）。消耗 [k, k+1) 秒输入的那个单元，它出的语音从 k+1 秒开始放——这是官方 `generate_duplex_video` 的放法（`start_time = chunk_idx + 1`），一个单元的语音超过 1 秒时和下一个单元叠加，叠加的次数照报。调度器仍按 80 ms 一帧看它：**"出声" = 这一帧放出的音频 RMS 高于 −45 dBFS**（所有系统 `energy_spans` 用的同一条线；Moshi 用的是文字流，Gemini 用的是播放出来的音频，这里和 Gemini 同类）。
+- 它的决定一秒一次，所以开口最快也在一句话结束后 0–1 秒的那个单元边界上，再晚 1 秒才放得出来；这是它的设计，不改。
+
+**两个条件**（和 Gemini 对齐）
+
+- `default`：官方演示（`OpenBMB/MiniCPM-o-Demo` 的音频全双工英文预设 `english_call`）的系统提示原文："Replicate the tone and style from the input audio. Your task is to be a helpful assistant using this voice pattern. Please answer the user's questions seriously and in a high quality. Please chat with the user in a high naturalness style. You are in duplex mode, where you can listen and speak at the same time."；参考声音用模型卡全双工示例里的 `assets/HT_ref_audio.wav`（在 Apache-2.0 的权重仓库里；演示仓库那条英文声音没有许可声明，不用）。
+- `sys`：同一段话后面接上 Gemini `sys`、PersonaPlex `pp_sys` 用的那一句，一字不改："The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."
+- **全双工流程支持系统指令**：系统提示是会话开头的一段 system 文字（`<|im_start|>system\n{文字}\n<|audio_start|>[参考声音]<|audio_end|><|im_end|>`），官方演示也让用户自己改。但官方的例子只改人设和声音，没有找到它在全双工模式下被训练去照做"只回应对你说的话"这类要求的说明；所以 `sys` 测的是"把这句话放进系统提示"，不是"它被设计成会照做"。
+- 采样照模型卡代码的默认值：采样解码，温度 0.7，top-k 100，top-p 0.8，文字重复惩罚 1.05，每单元至多 20 个字，TTS 温度 0.8，不强制前几秒只听，滑窗关（片段不到一分钟）。官方演示的默认值有三处不同（top-k 20、前 3 秒强制听、长度惩罚 1.1，最后一项模型卡代码里没有），记在限制里。每条片段固定种子 4242，只跑一遍。
+
+**开口怎么判**（和别的系统同一套）
+
+1. 不靠评审：最后一句之后 10 秒里出声 0.5 秒以上记"开了口"（`dialogue_checks.py`）。
+2. 评审：Whisper base.en 转写 `output.wav`（`dialogue_asr_words.py`，和 Gemini、PersonaPlex 同一个对齐器），`dialogue_judge.py --format ambiguity`，提示词 `dialogue_behavior_v2_quiet.txt`，DeepSeek 和 MiMo 各一遍；"被回应" = RESPOND，两位的平均票。评审要花钱，先估好金额报给协调会话，等回话再打；DeepSeek 只在非高峰（工作日 UTC 01–04、06–10 以外）。
+
+**读法**（38 节第 1、2 条原样；第 3 条只对放了句对的三版，这里不读；85 对只有两类，追问 51 对、事先说明 34 对，没有"交接"类）
+
+- 全部 85 对和两类各一个数，按对配对自助（`make_tables.boot`，种子 42），和带指令的 Gemini、Moshi 原版并排。两个条件各按第 1、2 条读，不设新线。
+- 三种结果各自意味着什么：
+  1. **事先说明类也"分得开"**（下界高于 +19）：论文里"没有一套系统会从上文判断对谁说"不成立，要改成"开源最强的全双工模型做得到，Moshi 一家做不到"，41 节的立意改成"让 Moshi 也做到"。同时看第 2 条，是"做对了"还是"乙格仍照答"。
+  2. **只有追问类分得开，事先说明类区间含 0 或只是"部分"**（Gemini 带指令的样子）：那句话收窄成"测过的系统里没有一套在事先说明类上分得开"，有开源最强模型和商用系统两家同样的形状支撑；追问类的分开可以由"旁人刚说过话"解释（25.4），不算会用说话对象。
+  3. **两类都"分不开"**（区间含 0）：那句话有了开源最强模型的支撑。
+  任何一种，甲格低于 60% 照 38 节加注"靠少开口"。
+- 另报（不靠评审）：最后一句之后的开口时延、追问类甲格里没答第二句（`no_reply_turn2`）的条数、讲到片段末尾的比例、单元语音叠加的次数、有没有说中文。
+
+**冒烟测试**：先跑 2 对 × 甲 / 乙 × 两个条件（8 条），听一两段、看转写，确认它真的在全双工地出声（第一、二句有回应，片段里有"听"有"说"），再交全部 85 对 × 2 × 2 = 340 条。
+
+**限制**（先写下来）：38 节的几条（题偏容易、合成语音、每条只跑一遍）；离线虚拟时钟、算力时间不计、语音从 k+1 秒放是我们照官方工具定的，和真机上的时延不同；采样用的是模型卡代码的默认值，不是演示的；参考声音选的是模型卡示例那条；"出声"按能量判，和 Moshi 的文字流判法不同。
+
+**预计**：权重和声码器约 20 GB，环境约 1–2 GB；GPU 冒烟约 15 分钟，全量两个条件各一个作业、各约 1–2 小时 H100。文件：`pilot_R/scripts/run_minicpmo_duplex.py`（推理），`pace/slurm/minicpmo_dialogue.sbatch`，`pace/setup_minicpmo_env.sh`；结果 `pace/results/dialogue/ambiguity_v1/minicpmo45_{default,sys}/`，标签 `.../labels/minicpmo45_{default,sys}/`。
+
 ### 37.7 FDB v1.5 的官方标签（三套有效；另三套见下）：在别人做的测试上，训过的版本没有更会"接着讲"，而是更多地不出声（11/25）
 
 官方流程做了三步：Parakeet 转写、GPT-4o（`gpt-4o-2024-08-06`）四类标签、`get_timing.py` 时延；韵律那一步没有做（37.4）。用户 11/25 在 ICE 上换了新的 OpenAI key 之后开跑。
