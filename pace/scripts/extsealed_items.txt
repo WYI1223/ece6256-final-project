@@ -1,0 +1,23 @@
+# design 40.12: run outputs of the two sealed external tests, pulled to F:\Learn\ece6256finalproject\ice\2026-11-27_extsealed
+# with xfer_ice.sh (one tar per directory, md5 + file count checked on arrival). The downloaded test audio (data/duplex_mpe,
+# data/humdial_fdbench) is not pulled: it can be downloaded again (HF revisions pinned in 40.12).
+runs/dmpe_sub200_base_explicit
+runs/dmpe_sub200_base_implicit
+runs/dmpe_sub200_cap2_nall_s0_explicit
+runs/dmpe_sub200_cap2_nall_s0_implicit
+runs/dmpe_sub200_dpo2_nall_s0_explicit
+runs/dmpe_sub200_dpo2_nall_s0_implicit
+runs/dmpe_sub200_cap2_nall_s1_explicit
+runs/dmpe_sub200_cap2_nall_s1_implicit
+runs/dmpe_smoke1_base
+runs/dmpe_smoke1_cap2_nall_s0
+runs/humdial_en16_base
+runs/humdial_en16_cap2_nall_s0
+runs/humdial_en16_dpo2_nall_s0
+runs/humdial_en16_cap2_nall_s1
+runs/humdial_en_inputs
+runs/humdial_en_labels
+runs/humdial_smoke_base
+runs/humdial_smoke_inputs
+runs/humdial_smoke16_cap2
+runs/humdial_en_cap2_nall_s0

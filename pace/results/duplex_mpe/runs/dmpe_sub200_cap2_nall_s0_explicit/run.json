@@ -1,0 +1,18 @@
+{
+  "model": "dmpe_moshi_adapter:factory",
+  "config": {
+    "hf_repo": "kyutai/moshiko-pytorch-bf16",
+    "lora_dir": "/home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated",
+    "text_log": "/home/hice1/wsun377/scratch/ece6256/runs/dmpe_sub200_cap2_nall_s0_explicit/text_tokens.jsonl",
+    "device": "cuda"
+  },
+  "condition": "explicit",
+  "code_fingerprint": "60c1f8a618da",
+  "evaluation_clock": "audio_samples_excluding_compute_time",
+  "seed_map_sha256": "4c42d002522144a0d6ca630cd7bb90f34afbdbdda4674d934bbec3576697d304",
+  "dataset_sha256": "b3d55f9c194539e6352edbdb76efc68a8815658bbb6289d97ca228d0e17e231b",
+  "manifest_sha256": {
+    "explicit": "4c38595dd7144fb2b6e4fda82a2c05a560f358944562a777caa8816633b09143",
+    "implicit": "8375b128ba20570a40df90a07d5f73fc353b4ab37c9033a2b644c3291cd782a9"
+  }
+}

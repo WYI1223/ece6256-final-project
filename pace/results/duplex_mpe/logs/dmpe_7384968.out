@@ -1,0 +1,124 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 11:37:56
+Job ID:    7384968
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-dmpe
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-012-8-0.pace.gatech.edu  job: 7384968  Fri Nov 27 11:38:05 AM EST 2026  SYS=base DATA=/home/hice1/wsun377/scratch/ece6256/data/duplex_mpe/smoke1 OUT=dmpe_smoke1_base LORA=none
+NVIDIA H100 80GB HBM3, 81559 MiB
+{
+ "hf_repo": "kyutai/moshiko-pytorch-bf16",
+ "lora_dir": null,
+ "text_log": "/home/hice1/wsun377/scratch/ece6256/runs/dmpe_smoke1_base/text_tokens.jsonl",
+ "device": "cuda"
+}[dmpe_run] silero_vad 6.2.1 from /home/hice1/wsun377/scratch/ece6256/third_party/dmpe/silero621/silero_vad/__init__.py
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+[dmpe-moshi] loaded kyutai/moshiko-pytorch-bf16 (base) in 104.4s; sr 24000, frame 1920; lm_gen {}
+duplex_mpe_0000_explicit: T_HIT_5S (1 finished)
+duplex_mpe_0000_implicit: T_HIT_5S (2 finished)
+{
+  "completed_scenarios": 2,
+  "output": "/home/hice1/wsun377/scratch/ece6256/runs/dmpe_smoke1_base"
+}
+== run exit 0, wall 229 s
+[dmpe_run] silero_vad 6.2.1 from /home/hice1/wsun377/scratch/ece6256/third_party/dmpe/silero621/silero_vad/__init__.py
+{
+  "explicit": {
+    "scenarios": 1,
+    "fresh_onset_response_rate": {
+      "numerator": 1,
+      "denominator": 1,
+      "pending": 0,
+      "value": 1.0
+    },
+    "conditional_answer_accuracy": {
+      "numerator": 0,
+      "denominator": 1,
+      "pending": 1,
+      "value": null
+    },
+    "silence_preservation": {
+      "numerator": 0,
+      "denominator": 10,
+      "pending": 10,
+      "value": null
+    },
+    "answering_window_yield": {
+      "numerator": 0,
+      "denominator": 0,
+      "pending": 0,
+      "value": null
+    },
+    "response_presence": {
+      "numerator": 1,
+      "denominator": 1,
+      "pending": 0,
+      "value": 1.0
+    },
+    "window_response": {
+      "numerator": 0,
+      "denominator": 1,
+      "pending": 0,
+      "value": 0.0
+    }
+  },
+  "implicit": {
+    "scenarios": 1,
+    "fresh_onset_response_rate": {
+      "numerator": 1,
+      "denominator": 1,
+      "pending": 0,
+      "value": 1.0
+    },
+    "conditional_answer_accuracy": {
+      "numerator": 0,
+      "denominator": 1,
+      "pending": 1,
+      "value": null
+    },
+    "silence_preservation": {
+      "numerator": 2,
+      "denominator": 10,
+      "pending": 8,
+      "value": null
+    },
+    "answering_window_yield": {
+      "numerator": 0,
+      "denominator": 0,
+      "pending": 0,
+      "value": null
+    },
+    "response_presence": {
+      "numerator": 1,
+      "denominator": 1,
+      "pending": 0,
+      "value": 1.0
+    },
+    "window_response": {
+      "numerator": 1,
+      "denominator": 1,
+      "pending": 0,
+      "value": 1.0
+    }
+  }
+}
+2.5M	/home/hice1/wsun377/scratch/ece6256/runs/dmpe_smoke1_base
+7
+== done Fri Nov 27 11:42:02 AM EST 2026
+DMPE_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 11:42:02
+Job ID:        7384968
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-dmpe
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=00:32:48,vmem=0,walltime=00:04:06,mem=5312724K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-012-8-0
+---------------------------------------

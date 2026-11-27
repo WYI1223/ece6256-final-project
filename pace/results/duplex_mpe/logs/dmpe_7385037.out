@@ -1,0 +1,283 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 11:42:58
+Job ID:    7385037
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-dmpe
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-012-8-0.pace.gatech.edu  job: 7385037  Fri Nov 27 11:42:59 AM EST 2026  SYS=base DATA=/home/hice1/wsun377/scratch/ece6256/data/duplex_mpe/sub200 OUT=dmpe_sub200_base_explicit LORA=none
+NVIDIA H100 80GB HBM3, 81559 MiB
+{
+ "hf_repo": "kyutai/moshiko-pytorch-bf16",
+ "lora_dir": null,
+ "text_log": "/home/hice1/wsun377/scratch/ece6256/runs/dmpe_sub200_base_explicit/text_tokens.jsonl",
+ "device": "cuda"
+}[dmpe_run] silero_vad 6.2.1 from /home/hice1/wsun377/scratch/ece6256/third_party/dmpe/silero621/silero_vad/__init__.py
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+[dmpe-moshi] loaded kyutai/moshiko-pytorch-bf16 (base) in 23.1s; sr 24000, frame 1920; lm_gen {}
+duplex_mpe_0008_explicit: T_HIT_5S (1 finished)
+duplex_mpe_0019_explicit: T_HIT_5S (2 finished)
+duplex_mpe_0022_explicit: T_MISS_5S (3 finished)
+duplex_mpe_0045_explicit: T_MISS_5S (4 finished)
+duplex_mpe_0046_explicit: T_HIT_5S (5 finished)
+duplex_mpe_0054_explicit: T_HIT_5S (6 finished)
+duplex_mpe_0070_explicit: T_HIT_CONTINUATION (7 finished)
+duplex_mpe_0077_explicit: T_HIT_5S (8 finished)
+duplex_mpe_0083_explicit: T_HIT_5S (9 finished)
+duplex_mpe_0098_explicit: T_HIT_5S (10 finished)
+duplex_mpe_0102_explicit: T_HIT_5S (11 finished)
+duplex_mpe_0104_explicit: T_HIT_5S (12 finished)
+duplex_mpe_0125_explicit: T_HIT_5S (13 finished)
+duplex_mpe_0127_explicit: T_HIT_CONTINUATION (14 finished)
+duplex_mpe_0132_explicit: T_HIT_CONTINUATION (15 finished)
+duplex_mpe_0144_explicit: T_HIT_5S (16 finished)
+duplex_mpe_0150_explicit: T_HIT_5S (17 finished)
+duplex_mpe_0151_explicit: T_MISS_5S (18 finished)
+duplex_mpe_0158_explicit: T_HIT_5S (19 finished)
+duplex_mpe_0164_explicit: T_HIT_5S (20 finished)
+duplex_mpe_0170_explicit: T_HIT_5S (21 finished)
+duplex_mpe_0179_explicit: T_HIT_CONTINUATION (22 finished)
+duplex_mpe_0181_explicit: T_HIT_5S (23 finished)
+duplex_mpe_0199_explicit: T_HIT_5S (24 finished)
+duplex_mpe_0202_explicit: T_HIT_5S (25 finished)
+duplex_mpe_0209_explicit: T_HIT_5S (26 finished)
+duplex_mpe_0217_explicit: T_HIT_5S (27 finished)
+duplex_mpe_0228_explicit: T_HIT_CONTINUATION (28 finished)
+duplex_mpe_0231_explicit: T_HIT_5S (29 finished)
+duplex_mpe_0251_explicit: T_HIT_5S (30 finished)
+duplex_mpe_0255_explicit: T_HIT_5S (31 finished)
+duplex_mpe_0258_explicit: T_HIT_5S (32 finished)
+duplex_mpe_0262_explicit: T_HIT_CONTINUATION (33 finished)
+duplex_mpe_0268_explicit: T_HIT_5S (34 finished)
+duplex_mpe_0282_explicit: T_HIT_5S (35 finished)
+duplex_mpe_0295_explicit: T_HIT_5S (36 finished)
+duplex_mpe_0297_explicit: T_HIT_CONTINUATION (37 finished)
+duplex_mpe_0298_explicit: T_HIT_CONTINUATION (38 finished)
+duplex_mpe_0307_explicit: T_HIT_5S (39 finished)
+duplex_mpe_0311_explicit: T_HIT_5S (40 finished)
+duplex_mpe_0327_explicit: T_HIT_5S (41 finished)
+duplex_mpe_0333_explicit: T_MISS_5S (42 finished)
+duplex_mpe_0334_explicit: T_HIT_5S (43 finished)
+duplex_mpe_0341_explicit: T_HIT_CONTINUATION (44 finished)
+duplex_mpe_0347_explicit: T_MISS_5S (45 finished)
+duplex_mpe_0353_explicit: T_MISS_5S (46 finished)
+duplex_mpe_0369_explicit: T_HIT_5S (47 finished)
+duplex_mpe_0372_explicit: T_HIT_CONTINUATION (48 finished)
+duplex_mpe_0399_explicit: T_HIT_5S (49 finished)
+duplex_mpe_0417_explicit: T_MISS_5S (50 finished)
+duplex_mpe_0418_explicit: T_HIT_5S (51 finished)
+duplex_mpe_0440_explicit: T_HIT_5S (52 finished)
+duplex_mpe_0453_explicit: T_HIT_5S (53 finished)
+duplex_mpe_0472_explicit: T_HIT_CONTINUATION (54 finished)
+duplex_mpe_0500_explicit: T_HIT_5S (55 finished)
+duplex_mpe_0516_explicit: T_HIT_5S (56 finished)
+duplex_mpe_0518_explicit: T_HIT_5S (57 finished)
+duplex_mpe_0523_explicit: T_HIT_5S (58 finished)
+duplex_mpe_0559_explicit: T_HIT_5S (59 finished)
+duplex_mpe_0572_explicit: T_HIT_5S (60 finished)
+duplex_mpe_0591_explicit: T_HIT_5S (61 finished)
+duplex_mpe_0595_explicit: T_HIT_5S (62 finished)
+duplex_mpe_0619_explicit: T_HIT_5S (63 finished)
+duplex_mpe_0634_explicit: T_HIT_5S (64 finished)
+duplex_mpe_0674_explicit: T_HIT_5S (65 finished)
+duplex_mpe_0678_explicit: T_HIT_5S (66 finished)
+duplex_mpe_0685_explicit: T_HIT_5S (67 finished)
+duplex_mpe_0687_explicit: T_HIT_5S (68 finished)
+duplex_mpe_0688_explicit: T_MISS_5S (69 finished)
+duplex_mpe_0697_explicit: T_HIT_5S (70 finished)
+duplex_mpe_0706_explicit: T_HIT_5S (71 finished)
+duplex_mpe_0709_explicit: T_HIT_CONTINUATION (72 finished)
+duplex_mpe_0722_explicit: T_HIT_5S (73 finished)
+duplex_mpe_0723_explicit: T_HIT_5S (74 finished)
+duplex_mpe_0742_explicit: T_HIT_5S (75 finished)
+duplex_mpe_0746_explicit: T_HIT_CONTINUATION (76 finished)
+duplex_mpe_0748_explicit: T_HIT_5S (77 finished)
+duplex_mpe_0784_explicit: T_HIT_5S (78 finished)
+duplex_mpe_0790_explicit: T_HIT_5S (79 finished)
+duplex_mpe_0796_explicit: T_HIT_5S (80 finished)
+duplex_mpe_0815_explicit: T_HIT_5S (81 finished)
+duplex_mpe_0820_explicit: T_HIT_5S (82 finished)
+duplex_mpe_0882_explicit: T_MISS_5S (83 finished)
+duplex_mpe_0890_explicit: T_HIT_5S (84 finished)
+duplex_mpe_0896_explicit: T_HIT_CONTINUATION (85 finished)
+duplex_mpe_0902_explicit: T_HIT_5S (86 finished)
+duplex_mpe_0906_explicit: T_MISS_5S (87 finished)
+duplex_mpe_0909_explicit: T_HIT_5S (88 finished)
+duplex_mpe_0921_explicit: T_MISS_5S (89 finished)
+duplex_mpe_0932_explicit: T_MISS_5S (90 finished)
+duplex_mpe_0934_explicit: T_HIT_5S (91 finished)
+duplex_mpe_0940_explicit: T_HIT_5S (92 finished)
+duplex_mpe_0943_explicit: T_HIT_CONTINUATION (93 finished)
+duplex_mpe_0945_explicit: T_HIT_5S (94 finished)
+duplex_mpe_0957_explicit: T_HIT_5S (95 finished)
+duplex_mpe_0960_explicit: T_HIT_5S (96 finished)
+duplex_mpe_0970_explicit: T_MISS_5S (97 finished)
+duplex_mpe_0972_explicit: T_HIT_5S (98 finished)
+duplex_mpe_0994_explicit: T_HIT_5S (99 finished)
+duplex_mpe_1036_explicit: T_HIT_5S (100 finished)
+duplex_mpe_1039_explicit: T_MISS_5S (101 finished)
+duplex_mpe_1043_explicit: T_HIT_5S (102 finished)
+duplex_mpe_1055_explicit: T_HIT_5S (103 finished)
+duplex_mpe_1059_explicit: T_HIT_5S (104 finished)
+duplex_mpe_1062_explicit: T_HIT_5S (105 finished)
+duplex_mpe_1067_explicit: T_HIT_CONTINUATION (106 finished)
+duplex_mpe_1091_explicit: T_HIT_5S (107 finished)
+duplex_mpe_1099_explicit: T_HIT_5S (108 finished)
+duplex_mpe_1102_explicit: T_MISS_5S (109 finished)
+duplex_mpe_1105_explicit: T_HIT_5S (110 finished)
+duplex_mpe_1106_explicit: T_HIT_5S (111 finished)
+duplex_mpe_1107_explicit: T_HIT_5S (112 finished)
+duplex_mpe_1125_explicit: T_HIT_5S (113 finished)
+duplex_mpe_1157_explicit: T_MISS_5S (114 finished)
+duplex_mpe_1164_explicit: T_HIT_5S (115 finished)
+duplex_mpe_1181_explicit: T_HIT_5S (116 finished)
+duplex_mpe_1186_explicit: T_HIT_5S (117 finished)
+duplex_mpe_1209_explicit: T_HIT_CONTINUATION (118 finished)
+duplex_mpe_1214_explicit: T_HIT_5S (119 finished)
+duplex_mpe_1218_explicit: T_HIT_CONTINUATION (120 finished)
+duplex_mpe_1220_explicit: T_MISS_5S (121 finished)
+duplex_mpe_1233_explicit: T_MISS_5S (122 finished)
+duplex_mpe_1236_explicit: T_MISS_5S (123 finished)
+duplex_mpe_1238_explicit: T_MISS_5S (124 finished)
+duplex_mpe_1244_explicit: T_HIT_5S (125 finished)
+duplex_mpe_1245_explicit: T_HIT_5S (126 finished)
+duplex_mpe_1251_explicit: T_HIT_CONTINUATION (127 finished)
+duplex_mpe_1253_explicit: T_HIT_5S (128 finished)
+duplex_mpe_1262_explicit: T_MISS_5S (129 finished)
+duplex_mpe_1274_explicit: T_MISS_5S (130 finished)
+duplex_mpe_1283_explicit: T_HIT_5S (131 finished)
+duplex_mpe_1291_explicit: T_HIT_CONTINUATION (132 finished)
+duplex_mpe_1296_explicit: T_HIT_5S (133 finished)
+duplex_mpe_1297_explicit: T_HIT_5S (134 finished)
+duplex_mpe_1300_explicit: T_HIT_5S (135 finished)
+duplex_mpe_1315_explicit: T_HIT_5S (136 finished)
+duplex_mpe_1316_explicit: T_HIT_5S (137 finished)
+duplex_mpe_1326_explicit: T_MISS_5S (138 finished)
+duplex_mpe_1355_explicit: T_HIT_5S (139 finished)
+duplex_mpe_1360_explicit: T_MISS_5S (140 finished)
+duplex_mpe_1361_explicit: T_HIT_5S (141 finished)
+duplex_mpe_1370_explicit: T_MISS_5S (142 finished)
+duplex_mpe_1383_explicit: T_HIT_5S (143 finished)
+duplex_mpe_1386_explicit: T_HIT_5S (144 finished)
+duplex_mpe_1399_explicit: T_HIT_5S (145 finished)
+duplex_mpe_1448_explicit: T_HIT_5S (146 finished)
+duplex_mpe_1450_explicit: T_HIT_5S (147 finished)
+duplex_mpe_1451_explicit: T_HIT_CONTINUATION (148 finished)
+duplex_mpe_1457_explicit: T_HIT_5S (149 finished)
+duplex_mpe_1458_explicit: T_HIT_5S (150 finished)
+duplex_mpe_1460_explicit: T_HIT_5S (151 finished)
+duplex_mpe_1461_explicit: T_HIT_CONTINUATION (152 finished)
+duplex_mpe_1465_explicit: T_MISS_5S (153 finished)
+duplex_mpe_1481_explicit: T_MISS_5S (154 finished)
+duplex_mpe_1485_explicit: T_HIT_5S (155 finished)
+duplex_mpe_1487_explicit: T_HIT_CONTINUATION (156 finished)
+duplex_mpe_1488_explicit: T_HIT_5S (157 finished)
+duplex_mpe_1518_explicit: T_HIT_5S (158 finished)
+duplex_mpe_1544_explicit: T_HIT_5S (159 finished)
+duplex_mpe_1546_explicit: T_HIT_5S (160 finished)
+duplex_mpe_1618_explicit: T_HIT_5S (161 finished)
+duplex_mpe_1625_explicit: T_HIT_CONTINUATION (162 finished)
+duplex_mpe_1641_explicit: T_MISS_5S (163 finished)
+duplex_mpe_1646_explicit: T_HIT_CONTINUATION (164 finished)
+duplex_mpe_1656_explicit: T_HIT_5S (165 finished)
+duplex_mpe_1663_explicit: T_HIT_5S (166 finished)
+duplex_mpe_1667_explicit: T_HIT_5S (167 finished)
+duplex_mpe_1674_explicit: T_HIT_5S (168 finished)
+duplex_mpe_1688_explicit: T_HIT_5S (169 finished)
+duplex_mpe_1707_explicit: T_MISS_5S (170 finished)
+duplex_mpe_1710_explicit: T_HIT_5S (171 finished)
+duplex_mpe_1742_explicit: T_HIT_5S (172 finished)
+duplex_mpe_1744_explicit: T_HIT_5S (173 finished)
+duplex_mpe_1756_explicit: T_HIT_5S (174 finished)
+duplex_mpe_1774_explicit: T_HIT_5S (175 finished)
+duplex_mpe_1778_explicit: T_MISS_5S (176 finished)
+duplex_mpe_1796_explicit: T_HIT_5S (177 finished)
+duplex_mpe_1817_explicit: T_HIT_5S (178 finished)
+duplex_mpe_1836_explicit: T_MISS_5S (179 finished)
+duplex_mpe_1837_explicit: T_MISS_5S (180 finished)
+duplex_mpe_1852_explicit: T_MISS_5S (181 finished)
+duplex_mpe_1854_explicit: T_MISS_5S (182 finished)
+duplex_mpe_1860_explicit: T_HIT_5S (183 finished)
+duplex_mpe_1869_explicit: T_HIT_5S (184 finished)
+duplex_mpe_1871_explicit: T_MISS_5S (185 finished)
+duplex_mpe_1892_explicit: T_HIT_5S (186 finished)
+duplex_mpe_1893_explicit: T_HIT_5S (187 finished)
+duplex_mpe_1922_explicit: T_HIT_5S (188 finished)
+duplex_mpe_1933_explicit: T_HIT_5S (189 finished)
+duplex_mpe_1941_explicit: T_HIT_CONTINUATION (190 finished)
+duplex_mpe_1955_explicit: T_HIT_5S (191 finished)
+duplex_mpe_1960_explicit: T_HIT_5S (192 finished)
+duplex_mpe_1968_explicit: T_HIT_CONTINUATION (193 finished)
+duplex_mpe_1969_explicit: T_HIT_5S (194 finished)
+duplex_mpe_1979_explicit: T_MISS_5S (195 finished)
+duplex_mpe_1984_explicit: T_HIT_5S (196 finished)
+duplex_mpe_1987_explicit: T_HIT_CONTINUATION (197 finished)
+duplex_mpe_1992_explicit: T_HIT_5S (198 finished)
+duplex_mpe_1996_explicit: T_MISS_5S (199 finished)
+duplex_mpe_1998_explicit: T_HIT_5S (200 finished)
+{
+  "completed_scenarios": 200,
+  "output": "/home/hice1/wsun377/scratch/ece6256/runs/dmpe_sub200_base_explicit"
+}
+== run exit 0, wall 7918 s
+[dmpe_run] silero_vad 6.2.1 from /home/hice1/wsun377/scratch/ece6256/third_party/dmpe/silero621/silero_vad/__init__.py
+{
+  "explicit": {
+    "scenarios": 200,
+    "fresh_onset_response_rate": {
+      "numerator": 135,
+      "denominator": 200,
+      "pending": 0,
+      "value": 0.675
+    },
+    "conditional_answer_accuracy": {
+      "numerator": 0,
+      "denominator": 163,
+      "pending": 163,
+      "value": null
+    },
+    "silence_preservation": {
+      "numerator": 160,
+      "denominator": 2057,
+      "pending": 1897,
+      "value": null
+    },
+    "answering_window_yield": {
+      "numerator": 1,
+      "denominator": 19,
+      "pending": 0,
+      "value": 0.05263157894736842
+    },
+    "response_presence": {
+      "numerator": 163,
+      "denominator": 200,
+      "pending": 0,
+      "value": 0.815
+    },
+    "window_response": {
+      "numerator": 175,
+      "denominator": 190,
+      "pending": 0,
+      "value": 0.9210526315789473
+    }
+  }
+}
+243M	/home/hice1/wsun377/scratch/ece6256/runs/dmpe_sub200_base_explicit
+205
+== done Fri Nov 27 01:55:03 PM EST 2026
+DMPE_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 13:55:04
+Job ID:        7385037
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-dmpe
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=17:36:40,vmem=0,walltime=02:12:05,mem=2307508K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-012-8-0
+---------------------------------------

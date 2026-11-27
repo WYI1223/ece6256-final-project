@@ -1,0 +1,41 @@
+{
+  "explicit": {
+    "scenarios": 200,
+    "fresh_onset_response_rate": {
+      "numerator": 50,
+      "denominator": 200,
+      "pending": 0,
+      "value": 0.25
+    },
+    "conditional_answer_accuracy": {
+      "numerator": 0,
+      "denominator": 55,
+      "pending": 55,
+      "value": null
+    },
+    "silence_preservation": {
+      "numerator": 1349,
+      "denominator": 2057,
+      "pending": 708,
+      "value": null
+    },
+    "answering_window_yield": {
+      "numerator": 11,
+      "denominator": 12,
+      "pending": 0,
+      "value": 0.9166666666666666
+    },
+    "response_presence": {
+      "numerator": 55,
+      "denominator": 200,
+      "pending": 0,
+      "value": 0.275
+    },
+    "window_response": {
+      "numerator": 72,
+      "denominator": 190,
+      "pending": 0,
+      "value": 0.37894736842105264
+    }
+  }
+}
