@@ -3247,6 +3247,29 @@ cap2 在没人接话的两格里"被回应"87 和 91 是它等了之后开口说
 
 **预计**：权重和声码器约 20 GB，环境约 1–2 GB；GPU 冒烟约 15 分钟，全量两个条件各一个作业、各约 1–2 小时 H100。文件：`pilot_R/scripts/run_minicpmo_duplex.py`（推理），`pace/slurm/minicpmo_dialogue.sbatch`，`pace/setup_minicpmo_env.sh`；结果 `pace/results/dialogue/ambiguity_v1/minicpmo45_{default,sys}/`，标签 `.../labels/minicpmo45_{default,sys}/`。
 
+### 38.6 第十四套：Sage-Interaction（11/27；用户批准，原话"可以的"；在 MiniCPM-o 跑完、那份权重删掉之后才下载，跑任何一条之前写）
+
+**是什么**：`internlm/Sage-Interaction`，在 MiniCPM-o 4.5 上继续训的全双工模型，同一个架构（`model_type: minicpmo`；远程代码只差两处：一段缩进、`chat()` 的一个默认参数，两处都不在全双工的路径上；词表多一个 `<|delegate|>`）。它的仓库自报 FD-Bench v1.5 平均 80.73，这是厂商自报、没有论文，不当论点用；"用户在对别人说话"那一项只有 61.00（文献库会话核过；引用 `sage2026interaction`，MiniCPM-o 4.5 是 `cui2026minicpmo45`）。放进来回答的是：专门为"交互"训过的同架构版本，在 85 对上和 MiniCPM-o 4.5 本身有没有不同。
+
+**版本和许可**：Hugging Face 修订 `d1a9ca4b`（11/24），不用点同意条款；约 20 GB（四个 safetensors 18.7 GB，自带 `assets/token2wav/` 1.2 GB；TTS 的 194 个张量在权重里，不依赖 MiniCPM-o 那份）。许可：GitHub 仓库写的是代码和权重都是 Apache-2.0（Hugging Face 的模型卡没有许可字段）。推理参照它的官方演示 `InternLM/Sage-Interaction` 的 `demo/sage_demo/`（11/27 看的是 main 的 `d3bc2703`）。
+
+**和 MiniCPM-o（38.5）一样的**：同样的 85 对 × 甲 / 乙、同样的调度器和参数、同样的时钟（第 k 个单元的语音从 k+1 秒放）、同样的"出声"判法、同样的转写和评审、同一个环境和推理脚本（换权重路径），读法照 38.5。
+
+**不一样的**（都照它官方演示的模型这一侧来，不照 MiniCPM-o 的）
+
+1. **系统提示**：`default` 用它演示里的 `prompts/frontend.txt` 原文（规定每个单元在 `<|listen|>`、`<|speak|>`、`<|delegate|>` 三个动作里选一个，"事件或用户的话还没说完就听""说完了再说"）；`sys` 是同一段后面接上 38.5 那一句，一字不改。
+2. **单元的排法**：每个单元的音频前后加 `<|audio_start|>` / `<|audio_end|>`，动作从 `audio_end` 之后取（演示里的 `align_voice_prefill`，注释说这是训练时的排法）；不加时间戳（演示默认）。MiniCPM-o 原样是不加的。
+3. **解码**：贪心（温度 0、top-p 1、top-k 100），种子 20261028；一轮的最后一块语音给到 128 个 TTS 词元（演示的 `configure_speech_completion`），所以一个单元的语音可能超过 1 秒，叠加照报。
+4. **动作**：照演示的 `generate_control_action`（`native_action_policy`，允许它说到一半自己停）。第三个动作 `<|delegate|>` 是把任务交给后台、生成一段不念出来的查询；这里没有后台，交出去就没有回音。最后一句之后 10 秒内出现的 delegate 条数单独报；主读法照 38.5（评审只看说出来的话），另报一个"delegate 也算回应"的读数。
+5. **参考声音**：演示的 `prepare` 只给 TTS 声音、不把参考声音放进系统提示；它默认的 `system_ref_audio.wav` 不在 Hugging Face 的仓库里，所以 TTS 用和 MiniCPM-o 同一条 `HT_ref_audio.wav`（只影响音色；ICE 上另存了一份 `data/voices/minicpmo45_HT_ref_audio.wav`，删 MiniCPM-o 权重时不受影响）。
+- 演示里客户端那一侧的东西不用：回声保护、输入降噪和 VAD、客户端打断（我们的输入是干净的、没有回声）。它演示用的 Python 3.12 / torch 2.8 / flash-attn 不照搬，用 38.5 的环境（两边都要求 `transformers==4.51.0`）；它给声码器打的补丁（每轮第一块前补静音）在 `minicpmo-utils` 1.0.6 里本来就有。
+
+**读法**：照 38.5 的第 1、2 条和三种结果。另并排写它和 MiniCPM-o 4.5 同一条件下的数（同架构，训练前后），不设线。
+
+**限制**：38.5 的几条；参考声音不是它默认的那条；delegate 没有后台，交出去的那几条在我们这里等于没说话；其余同 38.5。
+
+**预计**：权重约 20 GB（下载前 MiniCPM-o 那份要先删掉，两份放不下），GPU 和 MiniCPM-o 差不多。结果 `pace/results/dialogue/ambiguity_v1/sage_{default,sys}/`。
+
 ### 37.7 FDB v1.5 的官方标签（三套有效；另三套见下）：在别人做的测试上，训过的版本没有更会"接着讲"，而是更多地不出声（11/25）
 
 官方流程做了三步：Parakeet 转写、GPT-4o（`gpt-4o-2024-08-06`）四类标签、`get_timing.py` 时延；韵律那一步没有做（37.4）。用户 11/25 在 ICE 上换了新的 OpenAI key 之后开跑。
