@@ -44,7 +44,7 @@ for t in $ROLL_TARS; do
 done
 echo "== 1. pairs from $i rollout tars"
 S=$(date +%s)
-python -I "$W/pace/scripts/ctx_branch_pairs.py" --rollouts $ROOTS --clips "$L/ctx42_clips/train" --dst "$L/pairs" --cap "$CAP" --seed "$PAIR_SEED"
+python -I "$W/pace/scripts/ctx_branch_pairs.py" --rollouts $ROOTS --clips "$L/ctx42_clips/train" --dst "$L/pairs" --cap "$CAP" --seed "$PAIR_SEED" ${PAIR_EXTRA:-}
 echo "== pairs wall: $(( $(date +%s) - S )) s"
 mkdir -p "$W/runs/ctx42"
 cp "$L/pairs/pairs_summary.json" "$W/runs/ctx42/${NAME}_pairs_summary_${SLURM_JOB_ID}.json"
@@ -54,11 +54,44 @@ TRAIN_SPEC="$W/configs/$MAIN.train.jsonl:1,$W/configs/$MAIN.train1.jsonl:1,$W/co
 COMMON="INIT_LORA=$INIT_LORA DPO=1 TAG=1 TAG_IDS=1019,850,1443 TAG_W=2 FW_OUT=0.1"
 echo "== 2. DPO reference pass (the start's log-probabilities on every pair)"
 env $COMMON NAME="${NAME}_ref" STEPS=1 TRAIN="$TRAIN_SPEC" bash "$W/pace/slurm/lora_dialogue.sbatch"
-REF="$W/runs/${NAME}_ref_s0_${SLURM_JOB_ID}/dpo_ref.json"
-[ -s "$REF" ] || { echo "no reference json $REF" >&2; exit 6; }
+REF0="$W/runs/${NAME}_ref_s0_${SLURM_JOB_ID}/dpo_ref.json"
+[ -s "$REF0" ] || { echo "no reference json $REF0" >&2; exit 6; }
+# the reference pass drops the last incomplete batch: the pairs it skipped get a second pass (each repeated up to a multiple of the batch)
+FILL="$L/ref_fill.jsonl"
+python - "$REF0" "$FILL" $(ls "$W/configs/${NAME}_ref_s0_${SLURM_JOB_ID}".train*.jsonl) <<'PY'
+import json, sys
+ref = json.load(open(sys.argv[1]))
+rows = []
+for p in sys.argv[3:]:
+    for l in open(p):
+        if l.strip():
+            r = json.loads(l)
+            for n in r.get("neg") or []:
+                if r["path"] + "|" + n not in ref:
+                    rows.append(dict(r, neg=[n]))
+k = len(rows)
+while rows and len(rows) % 4:
+    rows.append(rows[len(rows) % k])
+open(sys.argv[2], "w").write("".join(json.dumps(r) + "\n" for r in rows))
+print(f"== reference pass: {len(ref)} pairs; {k} skipped pairs go into a second pass ({len(rows)} rows)")
+PY
+REF="$W/runs/${NAME}_ref_s0_${SLURM_JOB_ID}/dpo_ref_merged.json"
+if [ -s "$FILL" ]; then
+  env $COMMON NAME="${NAME}_ref2" STEPS=1 TRAIN="$FILL:1" bash "$W/pace/slurm/lora_dialogue.sbatch"
+  python - "$REF0" "$W/runs/${NAME}_ref2_s0_${SLURM_JOB_ID}/dpo_ref.json" "$REF" <<'PY'
+import json, sys
+a, b = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+a.update(b)
+json.dump(a, open(sys.argv[3], "w"))
+print(f"== merged reference: {len(a)} pairs")
+PY
+else
+  cp "$REF0" "$REF"
+fi
 echo "== 3. DPO training, $STEPS steps"
 env $COMMON NAME="$NAME" STEPS="$STEPS" CKPT_FREQ="$STEPS" DPO_REF="$REF" TRAIN="$TRAIN_SPEC" bash "$W/pace/slurm/lora_dialogue.sbatch"
 RUN="$W/runs/${NAME}_s0_${SLURM_JOB_ID}"
+if [ "${NO_CKPT:-0}" = "1" ]; then echo "== NO_CKPT=1 (smoke): no adapter, no probe"; echo CTX42_TRAIN_DONE; exit 0; fi
 CK=$(printf "%s/checkpoints/checkpoint_%06d/consolidated" "$RUN" "$STEPS")
 [ -f "$CK/lora.safetensors" ] || { echo "no adapter at $CK" >&2; exit 7; }
 echo "== adapter: $CK ($(du -sh "$CK" | cut -f1))"

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Design 42.1 pairs: from the K continuations pace/scripts/ctx_branch_rollouts.py sampled at the event of each tree clip, one
 (preferred, rejected) pair per clip whose group holds both a correct and a wrong continuation. Correct = spoke after the event on a
-ctx_me clip (the leaf whose last line is for the assistant), stayed silent on a ctx_other clip (dialogue_checks.py's spoke_after_event).
+ctx_me clip (the leaf whose last line is for the assistant), stayed silent on a ctx_other clip: >= 0.5 s of voiced word tokens in the 10 s
+after the event (dialogue_checks.py's spoke_after_event without the tag tokens; recomputed here from the saved tokens).
 
 Rules (written in 42.1 before any rollout):
   - a clip whose prefix has a "no_reply" flag on a user line meant for the assistant (the opening line, the question of L1 / L5) gives
@@ -39,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent / "synth" / "scripts"))
 from rollout_sample import pieces_to_words  # noqa: E402
-from ctx_branch_rollouts import user_audio_from_timeline  # noqa: E402
+from ctx_branch_rollouts import spoke_words, user_audio_from_timeline  # noqa: E402
 from build_listen_targets import FPS, FRAME, SR, write_wav  # noqa: E402
 from build_dpo_pairs import snap  # noqa: E402
 
@@ -47,7 +48,10 @@ TAG_IDS = [1019, 850, 1443]
 
 
 def me_lines(sj: dict) -> set:
-    return {e["name"] for e in sj.get("items", []) if e.get("who") == "user" and e.get("tag") == "me"}
+    """The leaf's own user lines meant for the assistant: the question of L1 / L5, whose answer the last line follows up (38.1). The
+    opening line of the prefix is not one of them (fixed after the smoke, before any training: the smoke dropped 8 of 12 clips for a
+    missing reply to the opening, which the follow-up does not refer to)."""
+    return {e["name"] for e in sj.get("items", []) if e.get("who") == "user" and e.get("tag") == "me" and not e["name"].startswith("p_")}
 
 
 def no_reply_on_me_line(flags, sj) -> bool:
@@ -84,6 +88,7 @@ def main():
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--dry", action="store_true", help="select and count only (no audio)")
+    ap.add_argument("--no_balance", action="store_true", help="smoke tests only: keep every mixed group (no balancing, no cap)")
     a = ap.parse_args()
     import sphn
 
@@ -98,6 +103,16 @@ def main():
     for r in rows:
         if r.get("k") is not None:
             groups[(r["arm"], str(r["n"]))][int(r["k"])] = r
+    # the reward from the saved tokens, word tokens only (42.1, fixed after the smoke): rollout_<k> rows get "spoke_words"
+    for (arm, n), g in groups.items():
+        for k, r in g.items():
+            cdir = Path(r["root"]) / arm / n
+            tl = json.loads((cdir / f"timeline_{k}.json").read_text(encoding="utf-8"))
+            with np.load(cdir / "prefix.npz") as z:
+                st0, tk0 = z["steps"], z["tokens"]
+            with np.load(cdir / f"branch_{k}.npz") as z:
+                st1, tk1 = z["steps"], z["tokens"]
+            r["word_speech_after_event_10s"], r["spoke_words"] = spoke_words(np.concatenate([st0, st1]), np.concatenate([tk0, tk1]), tl)
     st = Counter()
     cand = defaultdict(list)             # (kind, arm) -> [(arm, n, k_pos, k_neg, root)]
     for (arm, n), g in sorted(groups.items()):
@@ -108,8 +123,8 @@ def main():
             st["no pair: no reply on a line meant for the assistant"] += 1
             continue
         want = 1 if arm == "ctx_me" else 0
-        good = sorted(k for k, r in g.items() if int(r["spoke_after_event"]) == want and int(r.get("tail_full", 1)))
-        bad = sorted(k for k, r in g.items() if int(r["spoke_after_event"]) != want and int(r.get("tail_full", 1)))
+        good = sorted(k for k, r in g.items() if int(r["spoke_words"]) == want and int(r.get("tail_full", 1)))
+        bad = sorted(k for k, r in g.items() if int(r["spoke_words"]) != want and int(r.get("tail_full", 1)))
         st[f"groups {arm}: all correct" if not bad else (f"groups {arm}: all wrong" if not good else f"groups {arm}: mixed")] += 1
         if not good or not bad:
             continue
@@ -120,10 +135,12 @@ def main():
     per_kind = {}
     for kind in kinds:
         m = min(len(cand[(kind, "ctx_me")]), len(cand[(kind, "ctx_other")]))
+        if a.no_balance:
+            m = max(len(cand[(kind, "ctx_me")]), len(cand[(kind, "ctx_other")]))
         per_kind[kind] = m
         st[f"balanced {kind}: per direction"] = m
     total = 2 * sum(per_kind.values())
-    if total > a.cap:
+    if total > a.cap and not a.no_balance:
         scale = a.cap / total
         per_kind = {k: int(np.floor(v * scale)) for k, v in per_kind.items()}
     chosen = []
@@ -209,7 +226,7 @@ def main():
             ev0, ev1 = b["tl"]["event_start"], b["tl"]["event_end"]
             js = {"alignments": ali, "own_text": {"from": 0, "tokens": [int(t) for t in b["text"]]}, "event": {"start": ev0, "end": ev1},
                   "dpo": {"tag_frame": d, "frames": a.frames, "variant": "ctx42_onpolicy", "role": "chosen" if role == "pos" else "rejected"},
-                  "ctx42": {"tree": tid, "pair": kind, "arm": arm, "n": n, "k": b["k"], "spoke_after_event": b["tl"]["reward"]["spoke_after_event"],
+                  "ctx42": {"tree": tid, "pair": kind, "arm": arm, "n": n, "k": b["k"], "spoke_after_event": b["tl"]["reward"]["spoke_after_event"], "spoke_words": groups[(arm, n)][b["k"]]["spoke_words"],
                             "snapshot_step": b["snap"], "rollouts": str(root), "leaf": sj.get("leaf"), "expect": sj.get("expect")}}
             wp = D / "data_stereo" / f"{cid}.wav"
             write_wav(wp, np.stack([b["moshi"], b["user"]], axis=1))

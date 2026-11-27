@@ -67,6 +67,40 @@ def load_sched(src: Path, sr: int, frame: int, sphn):
     return sj, DialogueScheduler(lines, event, sr=sr, frame=frame, reply=reply, mode=proto.get("mode", "ambiguity"), **common)
 
 
+def word_spans(steps, tokens, fs: float, merge_s: float = 0.3):
+    """The scheduler's voiced spans (dialogue_sched._spans: per step, merged across gaps <= merge_s) but from word tokens only: a step whose
+    returned text token is PAD / EPAD or one of the tag tokens is not voiced. 42.1 (fixed after the smoke, before any training): the
+    rollout reward must not count tag tokens as speech (the smoke showed runs of sampled tags such as "South South South")."""
+    flags = {}
+    for s_, row in zip(steps, tokens):
+        t = int(row[0])
+        flags[int(s_)] = flags.get(int(s_), False) or (t not in (0, 3) and t not in TAGS)
+    if not flags:
+        return []
+    n = max(flags) + 1
+    v = [flags.get(k, False) for k in range(n)]
+    spans, start, last = [], None, None
+    for k, on in enumerate(v):
+        if on:
+            if start is None:
+                start = k
+            elif (k - last - 1) * fs > merge_s:
+                spans.append([start, last + 1])
+                start = k
+            last = k
+    if start is not None:
+        spans.append([start, last + 1])
+    return [(a * fs, b * fs) for a, b in spans]
+
+
+def spoke_words(steps, tokens, tl: dict) -> tuple:
+    ev1 = tl.get("event_end")
+    if ev1 is None:
+        return None, None
+    sp = round(overlap(word_spans(steps, tokens, tl["frame_s"]), ev1, ev1 + 10.0), 2)
+    return sp, int(sp >= 0.5)
+
+
 def reward_row(tl: dict, toks: list) -> dict:
     """spoke_after_event as dialogue_checks.py computes it, plus the first sampled tag after the event end (content frames)."""
     spans = [tuple(x) for x in (tl.get("model_voiced_spans") or [])]
@@ -82,7 +116,9 @@ def reward_row(tl: dict, toks: list) -> dict:
                 first_tag = TAGS[int(row[0])]
                 break
     tail_full = bool(tl.get("finished"))
+    ws, wspoke = spoke_words([s_ for s_, _ in toks], [r for _, r in toks], tl)
     return {"speech_after_event_10s": sp, "spoke_after_event": int(sp is not None and sp >= 0.5), "first_tag_after_event": first_tag,
+            "word_speech_after_event_10s": ws, "spoke_words": wspoke,
             "tail_full": int(tail_full), "event_start": ev0, "event_end": ev1, "event_trigger": tl.get("event_trigger"),
             "flags": sorted(k for k, v in (tl.get("flags") or {}).items() if v is True)}
 

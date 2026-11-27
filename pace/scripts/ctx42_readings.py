@@ -13,15 +13,37 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+KEY = "spoke_words"   # 42.1 / 42.3 (fixed after the smoke, before any training): word tokens only, tags not counted as speech
 
 KINDS = ["own", "note", "handoff"]
 NAMES = {"own": "追问 (own)", "note": "事先说明 (note)", "handoff": "交接 (handoff)", "all": "全部"}
 
 
 def load(path):
-    return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    """rollouts.jsonl rows; "spoke_words" recomputed from the saved tokens where the row lacks it (runs started before the fix)."""
+    rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    root = Path(path).parent
+    need = [r for r in rows if "spoke_words" not in r]
+    if need:
+        from ctx_branch_rollouts import spoke_words
+        for r in need:
+            cdir = root / r["arm"] / str(r["n"])
+            k = r.get("k")
+            tl = json.loads((cdir / ("timeline.json" if k is None else f"timeline_{k}.json")).read_text(encoding="utf-8"))
+            with np.load(cdir / "prefix.npz") as z:
+                st, tk = z["steps"], z["tokens"]
+            if k is not None:
+                with np.load(cdir / f"branch_{k}.npz") as z:
+                    st, tk = np.concatenate([st, z["steps"]]), np.concatenate([tk, z["tokens"]])
+            r["word_speech_after_event_10s"], r["spoke_words"] = spoke_words(st, tk, tl)
+    return rows
 
 
 def boot(d, n_boot=10000, seed=42):
@@ -41,7 +63,7 @@ def probe_pairs(rows):
     out = {}
     for n, v in by.items():
         if "ctx_me" in v and "ctx_other" in v:
-            out[n] = {"kind": v["ctx_me"]["tree_pair"], "me": int(v["ctx_me"]["spoke_after_event"]), "other": int(v["ctx_other"]["spoke_after_event"])}
+            out[n] = {"kind": v["ctx_me"]["tree_pair"], "me": int(v["ctx_me"][KEY]), "other": int(v["ctx_other"][KEY])}
     return out
 
 
@@ -51,11 +73,14 @@ def main():
     ap.add_argument("--start", nargs="*", default=[], help="SYSTEM:START pairs for the change and the round rule")
     ap.add_argument("--gate", nargs="*", default=[])
     ap.add_argument("--md", default=None)
+    ap.add_argument("--key", default="spoke_words", choices=["spoke_words", "spoke_after_event"], help="spoke_after_event = with the tag tokens (reported only)")
     a = ap.parse_args()
+    global KEY
+    KEY = a.key
     L = []
     probes = {}
     if a.probe:
-        L += ["## Dev probe (probe 2, plain runs, spoke_after_event; paired bootstrap 10,000, seed 42)", "",
+        L += ["## Dev probe (probe 2, plain runs, " + KEY + "; paired bootstrap 10,000, seed 42)", "",
               "| system | kind | pairs | should answer spoke | should not spoke | difference [95%] |", "|---|---|---|---|---|---|"]
         for spec in a.probe:
             name, path = spec.split("=", 1)
@@ -99,7 +124,7 @@ def main():
             meta = {}
             for r in rows:
                 if r.get("k") is not None:
-                    g[(r["arm"], str(r["n"]))].append(int(r["spoke_after_event"]))
+                    g[(r["arm"], str(r["n"]))].append(int(r[KEY]))
                     meta[(r["arm"], str(r["n"]))] = r["tree_pair"]
             mixed = {k for k, v in g.items() if 0 < sum(v) < len(v)}
             sp = {arm: [x for k, v in g.items() if k[0] == arm for x in v] for arm in ("ctx_me", "ctx_other")}
