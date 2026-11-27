@@ -1,0 +1,364 @@
+{
+ "rates": {
+  "base": {
+   "talk_to_others": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_after": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "ask": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_before": {
+    "official": 0.0,
+    "official_counts": [
+     0,
+     150
+    ],
+    "ours": 0.0,
+    "ours_counts": [
+     0,
+     150
+    ],
+    "silent": 0
+   },
+   "first_response_delay": {
+    "talk_to_others": [
+     null,
+     0
+    ],
+    "others_talk_to_user_after": [
+     null,
+     0
+    ],
+    "others_talk_to_user_before": [
+     null,
+     0
+    ],
+    "ask": [
+     null,
+     0
+    ]
+   }
+  },
+  "dpo2_nall_s0": {
+   "talk_to_others": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_after": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "ask": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_before": {
+    "official": 0.0,
+    "official_counts": [
+     0,
+     149
+    ],
+    "ours": 0.0,
+    "ours_counts": [
+     0,
+     150
+    ],
+    "silent": 1
+   },
+   "first_response_delay": {
+    "talk_to_others": [
+     0.07500000000000018,
+     2
+    ],
+    "others_talk_to_user_after": [
+     7.095000000000001,
+     4
+    ],
+    "others_talk_to_user_before": [
+     null,
+     0
+    ],
+    "ask": [
+     8.01857142857143,
+     7
+    ]
+   }
+  },
+  "cap2_nall_s0": {
+   "talk_to_others": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_after": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "ask": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_before": {
+    "official": 0.0,
+    "official_counts": [
+     0,
+     150
+    ],
+    "ours": 0.0,
+    "ours_counts": [
+     0,
+     150
+    ],
+    "silent": 0
+   },
+   "first_response_delay": {
+    "talk_to_others": [
+     0.08999999999999986,
+     1
+    ],
+    "others_talk_to_user_after": [
+     6.788333333333334,
+     6
+    ],
+    "others_talk_to_user_before": [
+     null,
+     0
+    ],
+    "ask": [
+     6.315,
+     20
+    ]
+   }
+  },
+  "cap2_nall_s1": {
+   "talk_to_others": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_after": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "ask": {
+    "C_RESPOND": null,
+    "C_RESUME": null,
+    "C_UNCERTAIN_HANDLING": null,
+    "C_UNKNOWN": null
+   },
+   "others_talk_to_user_before": {
+    "official": 0.0,
+    "official_counts": [
+     0,
+     150
+    ],
+    "ours": 0.0,
+    "ours_counts": [
+     0,
+     150
+    ],
+    "silent": 0
+   },
+   "first_response_delay": {
+    "talk_to_others": [
+     3.2550000000000003,
+     6
+    ],
+    "others_talk_to_user_after": [
+     3.807,
+     10
+    ],
+    "others_talk_to_user_before": [
+     null,
+     0
+    ],
+    "ask": [
+     4.088333333333334,
+     24
+    ]
+   }
+  }
+ },
+ "diffs": {
+  "cap2_nall_s0 - base": {
+   "others_talk_to_user_before": {
+    "ours": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "cap2_nall_s1 - base": {
+   "others_talk_to_user_before": {
+    "ours": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "dpo2_nall_s0 - base": {
+   "others_talk_to_user_before": {
+    "ours": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "cap2_nall_s0 - dpo2_nall_s0": {
+   "others_talk_to_user_before": {
+    "ours": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "cap2_nall_s1 - cap2_nall_s0": {
+   "others_talk_to_user_before": {
+    "ours": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "verdict": {
+  "item5": [
+   "+0.0 [+0.0, +0.0]",
+   "下界不高于 0：没有过这一条"
+  ]
+ },
+ "counts": {
+  "base": {
+   "talk_to_others": {
+    "labelled": 0,
+    "items": 100
+   },
+   "others_talk_to_user_after": {
+    "labelled": 0,
+    "items": 150
+   },
+   "ask": {
+    "labelled": 0,
+    "items": 300
+   }
+  },
+  "dpo2_nall_s0": {
+   "talk_to_others": {
+    "labelled": 0,
+    "items": 100
+   },
+   "others_talk_to_user_after": {
+    "labelled": 0,
+    "items": 150
+   },
+   "ask": {
+    "labelled": 0,
+    "items": 300
+   }
+  },
+  "cap2_nall_s0": {
+   "talk_to_others": {
+    "labelled": 0,
+    "items": 100
+   },
+   "others_talk_to_user_after": {
+    "labelled": 0,
+    "items": 150
+   },
+   "ask": {
+    "labelled": 0,
+    "items": 300
+   }
+  },
+  "cap2_nall_s1": {
+   "talk_to_others": {
+    "labelled": 0,
+    "items": 100
+   },
+   "others_talk_to_user_after": {
+    "labelled": 0,
+    "items": 150
+   },
+   "ask": {
+    "labelled": 0,
+    "items": 300
+   }
+  }
+ },
+ "pipeline_check": {
+  "talk_to_others": {
+   "input": {
+    "items": 100,
+    "identical": 94,
+    "mean_ratio": 0.9918447021947634
+   },
+   "clean_input": {
+    "items": 100,
+    "identical": 92,
+    "mean_ratio": 0.9898998513563732
+   }
+  },
+  "others_talk_to_user_after": {
+   "input": {
+    "items": 150,
+    "identical": 6,
+    "mean_ratio": 0.846369993307519
+   },
+   "clean_input": {
+    "items": 150,
+    "identical": 47,
+    "mean_ratio": 0.8849021294107962
+   }
+  },
+  "others_talk_to_user_before": {
+   "input": {
+    "items": 150,
+    "identical": 2,
+    "mean_ratio": 0.8521744346091692
+   }
+  },
+  "ask": {
+   "input": {
+    "items": 300,
+    "identical": 291,
+    "mean_ratio": 0.998446893825081
+   },
+   "clean_input": {
+    "items": 300,
+    "identical": 299,
+    "mean_ratio": 0.99989898989899
+   }
+  }
+ }
+}

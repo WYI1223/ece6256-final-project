@@ -1,0 +1,41 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 11:51:37
+Job ID:    7385146
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-humdial
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-011-13-0.pace.gatech.edu  job: 7385146  Fri Nov 27 11:51:38 AM EST 2026  SYS=base PASS=raw TASKS=talk_to_others others_talk_to_user_after others_talk_to_user_before ask LIMIT=0 LORA=none
+NVIDIA H100 80GB HBM3, 81559 MiB
+/home/hice1/wsun377/scratch/ece6256/envs/moshi-ft/lib/python3.11/site-packages/moshi/models/loaders.py:204: UserWarning: Repository kyutai/moshiko-pytorch-bf16 contains no config.json. Assuming this is a Moshi 7B. Support for such repository might be removed in the future.
+  warnings.warn(
+[load] kyutai/moshiko-pytorch-bf16 (base) in 49.0s
+[talk_to_others/9000_0001] 12.5s audio in 3.3s
+[talk_to_others/9000_0002] 13.3s audio in 3.5s
+[others_talk_to_user_after/9000_0001] 12.5s audio in 3.3s
+[others_talk_to_user_after/9000_0002] 13.3s audio in 3.6s
+[others_talk_to_user_before/9000_0001] 12.5s audio in 3.3s
+[others_talk_to_user_before/9000_0002] 13.3s audio in 3.5s
+[ask/9000_0001] 12.5s audio in 3.3s
+[ask/9000_0002] 13.3s audio in 3.5s
+== inference exit 0, wall 83 s
+talk_to_others: 2 output.wav
+others_talk_to_user_after: 2 output.wav
+others_talk_to_user_before: 2 output.wav
+ask: 2 output.wav
+7.9M	/home/hice1/wsun377/scratch/ece6256/runs/humdial_smoke_base
+HUMDIAL_INFER_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 11:53:11
+Job ID:        7385146
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-humdial
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=00:12:32,vmem=0,walltime=00:01:34,mem=9902884K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-011-13-0
+---------------------------------------

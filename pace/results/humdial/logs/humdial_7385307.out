@@ -1,0 +1,35 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 12:01:52
+Job ID:    7385307
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-humdial
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-011-8-0.pace.gatech.edu  job: 7385307  Fri Nov 27 12:01:53 PM EST 2026  SYS=cap2_nall_s0 PASS=raw TASKS=talk_to_others ask LIMIT=0 LORA=/home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated
+NVIDIA H100 80GB HBM3, 81559 MiB
+a70f65499697b12a757e46ffcaae6aec  /home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated/lora.safetensors
+e0b3032b820e60ee8365c8f35518ad13  /home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated/config.json
+[load] kyutai/moshiko-pytorch-bf16 + LoRA /home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_cap2_nall_s0_7298995/checkpoints/checkpoint_001000/consolidated/lora.safetensors in 43.7s
+[talk_to_others/9000_0001] 12.5s audio in 3.5s
+[talk_to_others/9000_0002] 13.3s audio in 3.6s
+[ask/9000_0001] 12.5s audio in 3.3s
+[ask/9000_0002] 13.3s audio in 3.6s
+== inference exit 0, wall 64 s
+talk_to_others: 2 output.flac
+ask: 2 output.flac
+997K	/home/hice1/wsun377/scratch/ece6256/runs/humdial_smoke16_cap2
+HUMDIAL_INFER_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 12:03:06
+Job ID:        7385307
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-humdial
+Resources:     cpu=8,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=00:09:52,vmem=0,walltime=00:01:14,mem=9458940K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-011-8-0
+---------------------------------------

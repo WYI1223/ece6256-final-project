@@ -1,0 +1,46 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 12:03:07
+Job ID:    7385309
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-humdial_asr
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-011-8-0.pace.gatech.edu  job: 7385309  Fri Nov 27 12:03:08 PM EST 2026  INPUTS=0 RUNS=humdial_smoke16_cap2 LIMIT=0
+[NeMo I 2026-11-27 12:04:52 mixins:194] Tokenizer SentencePieceTokenizer initialized with 1024 tokens
+[NeMo I 2026-11-27 12:04:57 rnnt_models:226] Using RNNT Loss : tdt
+    Loss tdt_kwargs: {'fastemit_lambda': 0.0, 'clamp': -1.0, 'durations': [0, 1, 2, 3, 4], 'sigma': 0.02, 'omega': 0.1}
+[NeMo I 2026-11-27 12:04:57 rnnt_models:226] Using RNNT Loss : tdt
+    Loss tdt_kwargs: {'fastemit_lambda': 0.0, 'clamp': -1.0, 'durations': [0, 1, 2, 3, 4], 'sigma': 0.02, 'omega': 0.1}
+[NeMo I 2026-11-27 12:04:57 rnnt_models:226] Using RNNT Loss : tdt
+    Loss tdt_kwargs: {'fastemit_lambda': 0.0, 'clamp': -1.0, 'durations': [0, 1, 2, 3, 4], 'sigma': 0.02, 'omega': 0.1}
+[NeMo I 2026-11-27 12:04:59 save_restore_connector:287] Model EncDecRNNTBPEModel was successfully restored from /home/hice1/wsun377/scratch/ece6256/hf/hub/models--nvidia--parakeet-tdt-0.6b-v2/snapshots/c00e38779b028d48624b08ab3d9909952db43901/parakeet-tdt-0.6b-v2.nemo.
+[NeMo I 2026-11-27 12:04:59 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:04:59 rnnt_models:226] Using RNNT Loss : tdt
+    Loss tdt_kwargs: {'fastemit_lambda': 0.0, 'clamp': -1.0, 'durations': [0, 1, 2, 3, 4], 'sigma': 0.02, 'omega': 0.1}
+[NeMo I 2026-11-27 12:05:00 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:05:00 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:05:00 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:05:00 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:05:01 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+run humdial_smoke16_cap2 talk_to_others: 2 items, 6 transcripts in 2 s
+[NeMo I 2026-11-27 12:05:01 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:05:01 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:05:01 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+[NeMo I 2026-11-27 12:05:01 rnnt_models:296] Timestamps requested, setting decoding timestamps to True. Capture them in Hypothesis object,                         with output[0][idx].timestep['word'/'segment'/'char']
+run humdial_smoke16_cap2 ask: 2 items, 4 transcripts in 0 s
+HUMDIAL_ASR_DONE
+== exit 0, wall 116 s (stderr in logs/humdial_asr_7385309.err)
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 12:05:04
+Job ID:        7385309
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-humdial_asr
+Resources:     cpu=8,gres/gpu:h100=1,mem=48G,node=1
+Rsrc Used:     cput=00:15:36,vmem=0,walltime=00:01:57,mem=6755744K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-011-8-0
+---------------------------------------

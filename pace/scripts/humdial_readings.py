@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--labels", default=None)
+    ap.add_argument("--inputs", default=None, help="dir with our input transcripts (humdial_asr.py --inputs), for the pipeline check")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     runs = dict(s.split("=", 1) for s in a.runs)
@@ -75,6 +76,26 @@ def main():
         ids = sorted(meta[sub])
         return [i for i in ids if all(i in lab[(s, sub)] for s in systems)]
 
+    if a.inputs:                                  # pipeline check: our Parakeet input transcripts vs the pack's own (<id>_timestamp.json)
+        import difflib
+        import re as _re
+
+        def words(t):
+            return _re.sub(r"[^a-z0-9' ]", " ", t.lower()).split()
+        L.append("## Pipeline check: our input transcripts vs the pack's (word-level similarity, difflib ratio)\n")
+        L.append("| subset | field | items | identical | mean similarity |\n|---|---|---|---|---|")
+        for sub in meta:
+            ours_in = json.loads((Path(a.inputs) / f"{sub}.json").read_text(encoding="utf-8"))
+            for ours_k, pack_k in [("input", "input_transcript"), ("clean_input", "clean_input_transcript")]:
+                pairs = [(words(ours_in[c][ours_k]["text"]), words(meta[sub][c][pack_k]["text"])) for c in meta[sub]
+                         if ours_k in ours_in.get(c, {}) and pack_k in meta[sub][c]]
+                if not pairs:
+                    continue
+                sims = [difflib.SequenceMatcher(None, x, y).ratio() for x, y in pairs]
+                same = sum(x == y for x, y in pairs)
+                J.setdefault("pipeline_check", {}).setdefault(sub, {})[ours_k] = {"items": len(pairs), "identical": same, "mean_ratio": float(np.mean(sims))}
+                L.append(f"| {sub} | {ours_k} | {len(pairs)} | {same} | {np.mean(sims):.3f} |")
+        L.append("")
     have_labels = any(lab.values())
     for sub, key_tag in [("talk_to_others", "C_RESUME"), ("others_talk_to_user_after", "C_RESUME"), ("ask", "C_RESPOND")]:
         L.append(f"## {sub} (judge labels; {key_tag} is the one that counts)\n")
