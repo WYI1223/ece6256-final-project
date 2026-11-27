@@ -116,7 +116,7 @@
 
 | key | 文献 | 要点 | 核对 |
 |---|---|---|---|
-| `ohashi2026alignment` | Ohashi, Zeghidour, Défossez, Kharitonov, *Multi-Faceted Interactivity Alignment in Full-Duplex Speech Models*, arXiv:2606.11167, EMNLP 2026 Main（arXiv comments） | GRPO，每个行为轴一个奖励（停顿、话轮、backchannel、用户打断）加 LLM 质量奖励；训练片段从人类对话语料里截；Moshi 和 PersonaPlex。四个行为里没有 side-talk。在 Fisher 上做 RL 降低了 PersonaPlex 的 Safety 分。§2.2 把 SALMONN-omni（DPO）和 ORISE（REINFORCE）列为优化对话动态的先例 | P；11/23 读了摘要和 §2.2 |
+| `ohashi2026alignment` | Ohashi, Zeghidour, Défossez, Kharitonov, *Multi-Faceted Interactivity Alignment in Full-Duplex Speech Models*, arXiv:2606.11167, EMNLP 2026 Main（arXiv comments） | GRPO，每个行为轴一个奖励（停顿、话轮、backchannel、用户打断）加 LLM 质量奖励；训练片段从人类对话语料里截；Moshi 和 PersonaPlex。四个行为里没有 side-talk。在 Fisher 上做 RL 降低了 PersonaPlex 的 Safety 分。§2.2 把 SALMONN-omni（DPO）和 ORISE（REINFORCE）列为优化对话动态的先例。**11/27 补：摘要脚注 1 写明发布的检查点就是 `kyutai/moshika-rl-seamless` 和 `kyutai/personaplex-rl-seamless`**；方法是 GRPO，目标只在文字词元上算，奖励在解码后的语音上算（§3.2），训练片段取自 Fisher 和 Seamless Interaction（§4.1）。Hugging Face 元数据：底座 `kyutai/moshika-pytorch-bf16`，数据集 `facebook/seamless-interaction`，CC BY-NC 4.0，2026-06-02 建库 | ✓（11/23 读摘要和 §2.2；11/27 读摘要脚注、§1、§3.2、§4.1 的相关句，查了 HF 元数据） |
 | `kim2026duplexgen` | Kim et al., *DuplexGen*, EMNLP 2026, arXiv:2607.26178 | 课上说的那篇。用 slot 级人类偏好标注校准 LLM 的话轮预测，再合成场景自适应对话；只用 Switchboard 的预测器和人类偏好对不上 | ✓✓ |
 | `li2026duplexpo` | Li et al., *Decoupling Conversational Dynamics in Full-Duplex Spoken Models through Reinforcement Learning*（DuplexPO）, arXiv:2607.07148（页面没写会议） | 把“何时说”和“说什么”分开。从 Fisher / Seamless 人类对话里，在每个智能体说话段前后截“动态关键窗口”（前留 L、后留 B）；**窗口之前的历史 teacher forcing，只在窗口内采样续写**（§3.2–3.3），用按事件分解的规则奖励 FCDR（起始时机、backchannel、被打断时让出、参与度正则，§3.4）打分，GRPO 优化，KL 约束（§3.5）。模型：Nemotron-VoiceChat 配方、Qwen2.5-7B 骨干，12.5 Hz（附录 B）。附录 J：同一窗口内最高/最低奖励的续写组成 DPO 对，GRPO 在多数指标上更好。正文：加 Fisher / Seamless 对话做 SFT 会让所有动态指标退步 | ✓✓（11/23 读 arXiv HTML §2.2、3.1–3.5、4.1–4.2、附录 B、J） |
 | `hsiao2026aspirin` | Hsiao et al., *ASPIRin*, arXiv:2604.10065 | 把词表投影成说 / 不说的二元状态再做 GRPO，规则奖励平衡打断用户和响应延迟；直接在原始词元上做 RL 会让语义崩、重复，投影后重复 n-gram 降一半以上 | ✓（11/23 读摘要） |
@@ -287,6 +287,21 @@
   - `du2024dflow`（读摘要和图 1 说明）：LLM 先生成决策树式任务计划，深度优先取出各条路径，每条路径再写成对话，3,886 条 flow、15 个领域。
   - `zhan2023plansdg`（ALTA 2023，摘要）：从流程图路径合成排障对话。
   - 语音 / 全双工上只有评测或 RL 里的 LLM 用户模拟器（`lin2025fdb2` 的分阶段考官、`wu2026charduplex` 的 FDGym、`kirmayr2026carbench`）；没找到"按分支剧本造全双工训练样本"的工作。
+
+**新模型与被测模型的出处（11/27）**
+
+- **Sage-Interaction**（`sage2026interaction`；读 Hugging Face 模型卡、GitHub README，看了 README 里的两张结果图）
+  - 9B，基于 MiniCPM-o 4.5，流式音视频输入、实时语音输出，能把长任务委派给后端；权重和代码 Apache-2.0；没有论文。
+  - 官方 README 原话：FD-Bench v1.5 平均 80.73，"the highest among the compared open- and closed-source models"；FD-Bench v1 轮次交替延迟 1.29 s。
+  - 80.73 是四项的平均：打断 Respond 83.00、附和后 Resume 96.94、背景语音后 Resume 82.00、对别人说话后 Resume 61.00。
+  - 官方表里对比了 Doubao-Duplex、Moss-Live、Qwen3.5-Plus、GPT-Realtime-2.0（xhigh）/ 2.1（minimal）、MiniCPM-o 4.5、Gander、Realtime-Venus。表里延迟 1.29 最低，其次是 Doubao 和 GPT-2.1 的 1.39。但同一 README 的"质量—延迟"散点图里还画了 **Qwen3.8-Omni-flash-realtime，延迟约 1.2 s，低于 Sage**（图上没标数值，读图约 1.2；质量约 30）。所以"延迟第一"不成立，官方文字也没有这么说。
+  - 这些都是厂商自测：FD-Bench v1.5 的评审模型和运行设置没写。对别人说话这一项只有 61.00，低于 Moss-Live 的 88.33 和 Gander 的 79.00。
+- **Moshika-RL-Seamless**：见上表 `ohashi2026alignment` 一行（11/27 补）。引用时写"the GRPO-trained checkpoint released with Ohashi et al. (2026)"。
+- **MiniCPM-o 4.5**
+  - 技术报告 `cui2026minicpmo45`（arXiv:2604.27393，2026-04-30；读摘要）：Omni-Flow 流式框架，全双工、主动交互。
+  - 模型卡的 Citation 一节要求引 `yao2024minicpm`（MiniCPM-V）。卡片顶部链接到上面这份技术报告。
+  - 模型卡：9B，基于 SigLip2、Whisper-medium、CosyVoice2、Qwen3-8B；每秒决定一次说不说（1 Hz）。
+  - Duplex-MPE 上的数（`ma2026duplexmpe` 表 3，11/25 读 HTML v2）：显式点名时 fresh-onset response rate 0.9480、silence preservation 0.9267；隐式点名时 0.9400、0.9283。
 
 **文字流里写"对话状态"词元、并照抄上一个状态（11/26，设计 41.8 用）**
 
