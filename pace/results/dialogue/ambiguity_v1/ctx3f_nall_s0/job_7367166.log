@@ -1,0 +1,30 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-26-2026 20:58:42
+Job ID:    7367166
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-moshi_dialogue
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-011-28-0.pace.gatech.edu  job: 7367166  Thu Nov 26 08:58:43 PM EST 2026  SCRIPTS=/home/hice1/wsun377/scratch/ece6256/synth/events/ambiguity_v1_scripts.jsonl SET=ambig_v1 CONDS=default LIMIT=0 HOLD=script.json LORA=/home/hice1/wsun377/scratch/ece6256/runs/lora_dlg_ctx3f_nall_s0_7367165/checkpoints/checkpoint_001500/consolidated
+== quota used: 292.2 GB, 954090 files
+== CUDA not ready on atl1-1-03-011-28-0.pace.gatech.edu (try 1), waiting 20 s
+== CUDA not ready on atl1-1-03-011-28-0.pace.gatech.edu (try 2), waiting 20 s
+== CUDA not ready on atl1-1-03-011-28-0.pace.gatech.edu (try 3), waiting 20 s
+== CUDA not ready on atl1-1-03-011-28-0.pace.gatech.edu (try 4), waiting 20 s
+== CUDA not ready on atl1-1-03-011-28-0.pace.gatech.edu (try 5), waiting 20 s
+== CUDA not ready on atl1-1-03-011-28-0.pace.gatech.edu (try 6), waiting 20 s
+== CUDA unavailable on this node; giving up (resubmit elsewhere)
+---------------------------------------
+Begin Slurm Epilog: Nov-26-2026 21:02:04
+Job ID:        7367166
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-moshi_dialogue
+Resources:     cpu=4,gres/gpu:h100=1,mem=64G,node=1
+Rsrc Used:     cput=00:13:32,vmem=0,walltime=00:03:23,mem=509488K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-011-28-0
+---------------------------------------
