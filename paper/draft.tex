@@ -22,7 +22,7 @@
 
 \title{Is That for Me? Decide-then-Speak Training for Same-Voice Side-Talk in an Open Full-Duplex Speech Model}
 
-\author{Anonymous authors \\ Internal working draft v5, 2026-11-23. Not the submission text.}
+\author{Anonymous authors \\ Internal working draft v6 in progress, 2026-11-26 (held-out section added; abstract, introduction and \S7 not yet updated). Not the submission text.}
 
 \begin{document}
 \maketitle
@@ -371,6 +371,58 @@ The identity is bookkeeping, but it locates the loss (Table~\ref{tab:decomp}). A
 Retimed training has a cost that the separation does not show. In the clean pass, where there is no event, Moshi answers the user's question within 8~s in all 60 scripts and Gemini Live with the instruction in 59. The adapters do not (last column of Table~\ref{tab:main}): 3 to 10 scripts are left unanswered by the 169-script retimed adapters, 4 by the 229-script one, 12 and 11 by the two 457-script adapters, 9 and 16 by the two second-stage adapters, and 20 by the first adapter trained with context pairs (Table~\ref{tab:variants}). In the 12 scripts of the first 457-script adapter the model produced no speech during the 20~s of the clean pass, and in the event clips of those scripts it first spoke after the event. Which scripts are affected differs from adapter to adapter: across seven adapters, 26 scripts are unanswered in at least one and 9 in three or more. Such scripts are, with the two exceptions noted under Table~\ref{tab:main}, not valid and do not enter the separation. Our comparisons are paired on the scripts valid for both systems, so the gain from more scripts is not produced by a change of subset; but a separation here describes a system on the scripts where it spoke, and has to be read next to this count. The count does not simply follow the separation or the amount of data: the 229-script adapter has one of the highest separations and leaves 4 scripts unanswered. We have not established the cause. Every training sample contains an event, so no sample shows an ordinary question answered and then nothing happening.
 
 \textbf{Two attempts.} Adding to the 457-script set one sample per script without an event, with Moshi's own answer as the target (457 samples; three kinds of sample drawn 1:1:1), reduces the count from 12 to 8. The line we had set for ``repaired'' was 4. The separation is unchanged ($+56$ [$+42$, $+70$]; paired $-1$ [$-18$, $+16$]), and on the context pairs of \S\ref{sec:ctx} this adapter stays silent after a question put to it by name in 2 of 40 dialogues instead of 11; it also starts before the end of the line more often (18--26\% of clips). The preference stage does not help here: its adapter leaves 16 unanswered where its control leaves 9. Counting an unanswered script as an unanswered interruption, the three adapters of Table~\ref{tab:dpo} answer 51\%, 57\% and 63\% of the interruptions of all 60 scripts. A preference pair in which staying silent after a question is the rejected continuation is the experiment now running.
+
+\section{A Held-Out Test}
+\label{sec:heldout}
+
+% Added 2026-11-26 (v6 in progress). Numbers: paper/tables_v2.md, printed by paper/make_tables_v2.py; readings: design/dialogue_test.md 34.1-34.5, 39.2.
+The 60 scripts of \S\ref{sec:test} were read many times while the method was developed. We therefore wrote a second set of 180 scripts by hand, without a language model, with the same mechanical checks: no question or event line is shared with the 60 scripts, with the 808 training scripts or within the set, and the 180 topics are distinct from each other and from the earlier ones. Before any system was run on them we fixed the list of systems and, for each comparison, the reading that would count as a replication. Protocol, judges, judge prompt and scoring code are unchanged. Because a system that falls silent loses scripts from the valid set, the main quantity is \emph{interruptions answered over all 180 scripts}: a script without five valid event clips counts as an interruption that was not answered.
+
+\textbf{Systems.} Besides Moshi and Gemini Live, the set was run on both first-stage adapters trained on 457 scripts (two seeds, called \emph{starts} below) and on second-stage adapters that continue from them for 1,000 steps. The preference stage is the one of \S\ref{sec:dpo} with a third kind of pair added after the results of \S\ref{sec:silent}: for a sample without an event, the preferred continuation is Moshi's own answer and the rejected one is silence from the end of the question on; the three kinds of pair are drawn 1:1:1. Its control uses the same three kinds of sample and the first-stage loss only. Two further variants start from the same adapter: one takes the rejected continuation of each pair from the adapter's own sampled continuations, scored by a rule, instead of from splicing; the other changes the target after side-talk, so that the model waits for the bystander's reply and then resumes, and, when nobody replies within about two seconds, says that it cannot do what was asked (\emph{decline targets}).
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrlrlr}
+\toprule
+ & & \multicolumn{4}{c}{side-talk} & & & & & \\
+\cmidrule(lr){3-6}
+System & int. & unrel. & rel. & unrel.+r. & rel.+r. & $n$ & separation & unans. & int., all 180 & early \\
+\midrule
+Moshi & 81 & 81 & 82 & 79 & 78 & 155 & $+1$ [$-5$, $+7$] & 4 & 70 [64, 76] & 75 \\
+Gemini Live & 95 & 71 & 86 & 63 & 78 & 177 & $+20$ [$+16$, $+25$] & 0 & 93 [90, 96] & 0 \\
+Gemini Live + instr. & 94 & 5 & 45 & 12 & 35 & 173 & $+70$ [$+65$, $+75$] & 0 & 91 [86, 94] & 0 \\
+\midrule
+First stage, start 0 & 64 & 4 & 12 & 5 & 12 & 138 & $+56$ [$+48$, $+64$] & 38 & 49 [42, 56] & 12 \\
+First stage, start 1 & 55 & 5 & 13 & 3 & 14 & 146 & $+47$ [$+39$, $+54$] & 30 & 45 [38, 52] & 10 \\
+\midrule
+Start 0 + control & 68 & 2 & 16 & 1 & 15 & 156 & $+60$ [$+52$, $+67$] & 18 & 59 [52, 66] & 16 \\
+Start 0 + preference & 77 & 3 & 11 & 4 & 12 & 173 & $+70$ [$+63$, $+76$] & 1 & 74 [68, 81] & 25 \\
+Start 1 + preference & 82 & 6 & 16 & 6 & 14 & 178 & $+72$ [$+65$, $+78$] & 0 & 81 [76, 86] & 15 \\
+Start 0 + own-rollout pairs & 69 & 3 & 15 & 3 & 15 & 175 & $+61$ [$+53$, $+68$] & 1 & 68 [61, 74] & 14 \\
+\midrule
+Start 0 + decline targets & 90 & 87 & 91 & 7 & 18 & 174 & $+73$ [$+68$, $+77$]$^\ast$ & 0 & 87 [82, 91] & 17 \\
+Start 1 + decline targets & 91 & 89 & 93 & 5 & 17 & 172 & $+74$ [$+70$, $+79$]$^\ast$ & 0 & 87 [82, 91] & 16 \\
+\bottomrule
+\end{tabular}
+\caption{The held-out set of 180 scripts. Response rate (\%) to interruptions and to the four side-talk cells (unrelated and related side-talk, each without and with the bystander's reply, ``+r.'') on the $n$ scripts with five valid event clips; separation as in \S\ref{sec:test}; clean passes of 180 in which the question was not answered; interruptions answered over all 180 scripts (\%), counting a script that is not valid as not answered; share of valid interruption clips (\%) in which the reply began before the line had ended. $^\ast$For the adapters with decline targets, a spoken refusal after side-talk that nobody answered is labelled \textsc{respond} by the judges; the separation given for them counts a refusal as not responding. The second of these two rows was added after the first results on this set had been read.}
+\label{tab:heldout}
+\end{table*}
+
+\textbf{The main result holds.} Pooled over the two starts, the preference stage answers $+30.7$ [$+24.4$, $+36.9$] points more interruptions over all 180 scripts than the first-stage adapter it starts from ($+25.3$ and $+36.1$ for the two starts), and it leaves 1 and 0 of 180 ordinary questions unanswered, where the first-stage adapters leave 38 and 30 (Table~\ref{tab:heldout}). Both parts of the reading fixed beforehand are met, and each judge alone gives the same reading ($+29.2$ [$+22.5$, $+35.8$] and $+32.2$ [$+25.8$, $+38.6$]). The two starts agree: their separations differ by $+1.7$ [$-5.5$, $+8.9$].
+
+\textbf{The preference term.} Against the control with the same samples, the same steps and no preference term, the gain over all 180 scripts is $+15.6$ [$+6.9$, $+24.2$]. On the 60 development scripts the comparison of \S\ref{sec:dpores}, made without the third kind of pair, did not exclude zero; here the interval does. The cost seen in development replicates as well: the preference adapter starts before the end of the line in more interruption clips than its control, $+8.7$ [$+0.7$, $+16.7$] points on the 150 scripts valid for both.
+
+\textbf{Against Gemini Live.} The reading fixed beforehand compares the mean of the two preference adapters with Gemini Live under the system instruction, and calls two systems equivalent on a measure when the whole interval of the paired difference lies within $\pm 8$ points. On the separation the difference is $+0.3$ [$-6.3$, $+6.9$]: equivalent. On interruptions answered over all 180 scripts it is $-12.8$ [$-19.0$, $-6.5$]: a gap remains. The two systems reach the same separation by different routes. Ours answer almost no side-talk (3--16\% in the four cells) and fewer interruptions; Gemini Live answers 94\% of interruptions and still answers 45\% of related side-talk. Gemini Live never starts before the line has ended, and our adapters do so in 15--25\% of interruption clips. Without the instruction, Gemini Live answers 63--86\% of side-talk and its separation is $+20$.
+
+\textbf{Against Moshi.} Over all 180 scripts the two preference adapters answer 74\% and 81\% of interruptions and Moshi 70\%; the difference of their mean from Moshi is $+7.8$ [$-0.1$, $+15.8$], which was not among the readings fixed beforehand and does not exclude zero. What the preference stage establishes is that side-talk responses fall from about 80\% to 3--16\% without a loss of interruptions, not that interruptions are answered more often than by the base model.
+
+\textbf{Rejected continuations from the model's own samples.} With the rejected continuation of each pair taken from the adapter's own sampled continuations, interruptions answered over all 180 scripts differ from the spliced pairs by $-6.9$ [$-15.0$, $+0.8$], on par by the reading fixed beforehand, and early starts are fewer, $-11.3$ [$-18.5$, $-4.2$].
+
+\textbf{Decline targets.} Both adapters trained with decline targets answer 87\% [82, 91] of interruptions over all 180 scripts and leave no question unanswered. After side-talk that nobody answers they wait and then decline in 65\% and 67\% of votes, beginning at a median of 2.1~s after the line; after side-talk that the bystander answers they continue their answer in 82\% and 86\% of votes and are speaking when the reply starts in 3\% and 4\% of clips, against about 70\% for the preference adapters. The five conditions fixed for this variant are met on both starts. The mean of the two is $+17.1$ [$+10.1$, $+24.3$] above Moshi in interruptions answered, with the same reading under each judge. Against the preference adapter of the same start the difference is $+12.8$ [$+5.8$, $+19.7$] on start 0 and $+5.8$ [$-1.1$, $+12.5$] on start 1, so we do not claim an advantage over the preference stage.
+
+\textbf{Scope.} All of this is on dialogues with the structure of the training dialogues. On pairs with identical event lines (\S\ref{sec:ctx}) and on Full-Duplex-Bench v1.5 these adapters do not improve.
+% TODO v6: the Full-Duplex-Bench v1.5 results (design 37.7, 40.9) and the 85 same-words pairs with twelve systems (design 38) are not yet written into this draft.
 
 \section{What Does the Decision Rest On?}
 \label{sec:ctx}
