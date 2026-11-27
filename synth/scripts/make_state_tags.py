@@ -56,15 +56,17 @@ def main():
             if got != EXPECT[leaf]:
                 raise SystemExit(f"{tid} {leaf}: leaf structure differs from the rule's assumption: {got}")
             lines = js["tree"]["lines"]                      # the laid-out items in order (user / other lines with tag_frame, assistant recs)
+            def base_key(k):                     # a reworded line (design 41.15) carries the key <leaf>_<i>f; the state rule is by position
+                return k[:-1] if k.endswith("f") else k
             for i, e in enumerate(lines):
-                if e.get("who") in ("user", "other") and e["key"] in NEXT_ME_KEYS:
+                if e.get("who") in ("user", "other") and base_key(e["key"]) in NEXT_ME_KEYS:
                     nxt = lines[i + 1] if i + 1 < len(lines) else None
                     if nxt is None or nxt.get("who") == "assistant":
                         raise SystemExit(f"{tid} {leaf} {e['key']}: a next_me line is followed by an assistant recording")
             new_tags = []
             for tg in js.get("tags") or []:
                 tg = dict(tg)
-                if tg["line"] in NEXT_ME_KEYS:
+                if base_key(tg["line"]) in NEXT_ME_KEYS:
                     tg["label"], tg["token"], tg["state_rule"] = "next_me", a.token_next, "41.8"
                 new_tags.append(tg); labels[tg["label"]] += 1
             if js["tag"]["label"] not in ("me", "other"):

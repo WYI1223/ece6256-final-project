@@ -1,0 +1,54 @@
+{
+ "design": "design/dialogue_test.md sections 41.5 / 41.6",
+ "trees": 400,
+ "trees_with_kept_pairs": 355,
+ "trees_written": 217,
+ "kept_pairs": {
+  "handoff": 208,
+  "own": 207,
+  "note": 174
+ },
+ "stats": {
+  "pair dropped (handoff)": 110,
+  "written me (own)": 118,
+  "written other (own)": 118,
+  "written me (note)": 120,
+  "written other (note)": 120,
+  "written me (handoff)": 98,
+  "written other (handoff)": 98,
+  "ALIGNMENT ERROR: a line's audio does not end at its recorded end": 1,
+  "pair dropped (own)": 89,
+  "pair dropped (note)": 54,
+  "missing TTS line": 7
+ },
+ "rows": {
+  "me": 336,
+  "other": 336
+ },
+ "leaves_written": {
+  "L1": 118,
+  "L2": 118,
+  "L3": 120,
+  "L4": 120,
+  "L5": 98,
+  "L6": 98
+ },
+ "tag_not_pad": [
+  [
+   "tree_0007",
+   "L6",
+   [
+    [
+     "L6_0",
+     "misaligned",
+     33
+    ]
+   ]
+  ]
+ ],
+ "n_tag_not_pad": 1,
+ "recordings": {
+  "ok": 865,
+  "rejected": 211
+ }
+}

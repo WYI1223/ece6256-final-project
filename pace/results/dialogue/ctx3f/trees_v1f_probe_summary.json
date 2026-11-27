@@ -1,0 +1,30 @@
+{
+ "design": "design/dialogue_test.md section 41.11 (probe set, not trained on)",
+ "stats": {
+  "earlier recording or line missing (handoff)": 56,
+  "pair in the training set (skipped)": 341,
+  "written me (handoff)": 35,
+  "written other (handoff)": 35,
+  "written me (own)": 39,
+  "written other (own)": 39,
+  "earlier recording or line missing (own)": 50,
+  "written me (note)": 27,
+  "written other (note)": 27,
+  "pair dropped for another reason (skipped)": 16,
+  "earlier recording or line missing (note)": 25
+ },
+ "rows": {
+  "me": 101,
+  "other": 101
+ },
+ "leaves": {
+  "L1": 39,
+  "L2": 39,
+  "L3": 27,
+  "L4": 27,
+  "L5": 35,
+  "L6": 35
+ },
+ "tag_not_pad": [],
+ "n_tag_not_pad": 0
+}
