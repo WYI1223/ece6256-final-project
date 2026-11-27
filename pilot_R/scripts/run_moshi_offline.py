@@ -694,6 +694,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="max clips per task (0 = all)")
     ap.add_argument("--no_copy_inputs", action="store_true",
                     help="do not copy the input wav / json files into the output dirs (HumDial-FDBench, design 40.12: file quota)")
+    ap.add_argument("--out_format", default="wav", choices=["wav", "flac16"],
+                    help="FDB path: wav = float32 output.wav (default, unchanged); flac16 = 16-bit FLAC output.flac (HumDial-FDBench, "
+                         "design 40.12: disk quota; the official HumDial client also stores 16-bit audio)")
     ap.add_argument("--dump_hidden", default=None, help="dir for per-clip hidden-state npz files (see module docstring)")
     ap.add_argument("--dump_layers", default="16,24,out", help="transformer layer indices and/or 'out' (after out_norm)")
     ap.add_argument("--dump_window", default="-1,4", help="seconds relative to the event onset t0 (metadata timestamps[0])")
@@ -839,7 +842,7 @@ def main():
         n_layers = len(lm.transformer.layers)
         print(f"[dump] layers {list(hid.buf)} of {n_layers}, window [{w0:+.1f}, {w1:+.1f}] s around t0 -> {args.dump_hidden}", flush=True)
 
-    out_name = f"{args.prefix}output.wav"
+    out_name = f"{args.prefix}output.wav" if args.out_format == "wav" else f"{args.prefix}output.flac"
     for task in args.tasks:
         ids = sorted([p.name for p in (Path(args.data_root) / task).iterdir() if p.is_dir()],
                      key=lambda s: int(s) if s.isdigit() else s)
@@ -944,7 +947,11 @@ def main():
             y = y[:n_target] if len(y) >= n_target else np.pad(y, (0, n_target - len(y)))
             if steer:
                 steer.set(0.0)
-            sphn.write_wav(str(dst / out_name), y.astype(np.float32), sr)
+            if args.out_format == "wav":
+                sphn.write_wav(str(dst / out_name), y.astype(np.float32), sr)
+            else:                                                  # 16-bit FLAC, the samples a PCM-16 wav would hold
+                import soundfile as _sf
+                _sf.write(str(dst / out_name), np.clip(y, -1.0, 1.0).astype(np.float32), sr, format="FLAC", subtype="PCM_16")
             (dst / f"{args.prefix}output_text.json").write_text(json.dumps(texts))
             if reader is not None:                                 # decision-tag readings (design section 20) on the FDB clips: free reading, no behaviour change
                 ev0_f = int(round(float(ts[0]) / frame_s)) if ts else None

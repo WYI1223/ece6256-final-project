@@ -3783,6 +3783,14 @@ cap2 在没人接话的两格里"被回应"87 和 91 是它等了之后开口说
 - 英文筛选（`pace/scripts/humdial_extract_en.py`，提交 72f842f，在任何系统跑之前）：测试包按语言分在 `test/en_test_nondev/` 和 `test/cn_test_nondev/` 两个目录，英文就是前一个目录下的条目，不用看转写。四个子集：`talk_to_others`（对别人说话）100 条、`others_talk_to_user_after`（旁人插话 after）150 条、`others_talk_to_user_before`（before）150 条、`ask`（追问；五个打断类目录是 ask / deny / repeat / shift / wait）300 条。每个子集都在 60 条以上。
 - 声道：测试包里的 wav 都是单声道 16 kHz 16 位；官方的批量推理客户端（`baseline/web_flask/inference.py`）喂给模型的是 `_mono(wav)`（多声道取平均），对单声道就是这一路。确认了，没有猜。
 - 测试包里文件名和官方评测脚本对不上：包里的 `<id>.json` 是评测脚本叫 `<id>_sentence.json` 的分段文件，`<id>_timestamp.json` 是输入的转写。照官方流程，输入和输出的转写都由我们用官方的 `infer_en.py` 的做法（Parakeet TDT 0.6B v2）重新转；包里自带的输入转写只拿来对一下我们的转写对不对。
+- 推理走 37.4–37.8 的 FDB 路径（`run_moshi_offline.py`：整段输入逐帧喂，种子 4242），`pace/slurm/humdial_infer.sbatch`；给 runner 加了 `--no_copy_inputs`（默认行为不变），不把输入 wav 复制进每条输出目录，省 ICE 的文件数。每套两个作业：raw 喂 `input.wav`（四个子集），clean 喂 `clean_input.wav`（before 没有 clean，其余三个有）。
+- 转写 `pace/scripts/humdial_asr.py`（nemo 环境）：照官方 `infer_en.py` 一条一条转（Parakeet TDT 0.6B v2，声道取平均，写临时 wav，带词时间戳）。对别人说话的第二步照官方 `prepare_for_eval_first.py`：以分段文件的第二段（`speech_segments[1]`）为界，输入从它的开头截，模型输出在这一段里置静音、再从同一处截，两份都重新转；clean 的两份用第一步的。为省文件数，转写按子集合成一个 json，不是一个 wav 一个 json。
+- 评审 `pace/scripts/humdial_judge.py`：系统消息是官方的 `behavior.txt`，用户消息照官方 `eval.py` 拼（四段转写各自压成紧凑 json，再一起压一次），一次调用、不设温度，回复去掉换行后取第一个带 `behaviour` 的 json。和官方不同的只在调用之外：模型 id 用我们账号上的（官方写的是 `deepseek-chat`）；解析不出标签最多重试 3 次（官方是一直重试）；402 立即停、已打的保留；高峰时段不跑；每 50 条查一次余额（免费接口），到上限就停。顺序先打判定要用的（原版和 `cap2_nall_s0` 的对别人说话、追问），余额不够时买到的是有用的那部分。
+- 读数 `pace/scripts/humdial_readings.py`（在任何 HumDial 输出之前写好）：第 1–6 条照 40.3；按条配对自助重抽（种子 42，10,000 次）；缺标签的条目在两套里都去掉，条数照报。
+- 冒烟（不碰测试包）：拿两条看过的 FDB v1.5 "对别人说话"片段，按测试包的样子摆成四个子集（`pace/scripts/humdial_smoke_set.py`，分段用 FDB 的重叠时间），原版跑 raw / clean（作业 7385146 / 7385147，各约 3 分钟），转写（7385148，约 6 分钟，主要是装 NeMo）；评审消息能拼、读数脚本能跑；用 DeepSeek-V3 的分词器数，系统消息每条 1,070 个词元。
+- 第一次提交的推理作业 7385203–7385210（11/27 11:58 美东）全部撤掉：提交之后算了一下，runner 存的 32 位浮点输出每套约 3.4 GB、四套约 14 GB，ICE 放不下。撤的时候 7385206（`cap2_nall_s0` 的 clean）已经开跑 86 秒（装模型 49 秒，跑了 4 条），我把它和排队的七个一起撤了。它在 `runs/humdial_en_cap2_nall_s0/` 留下 8 个文件（4 条 clean 输出），没有人看过、不用，列进可删清单。
+- 改法：给 runner 加 `--out_format flac16`（默认仍是原来的浮点 wav），输出存成 16 位 FLAC（`output.flac` / `clean_output.flac`）。官方的批量客户端存的本来就是 16 位（`subtype="PCM_16"`），所以转写拿到的样本和官方流程的一样，比浮点 wav 还更接近。输出目录改成 `runs/humdial_en16_<系统>/`，和撤掉的那次分开。改完在冒烟片段上用 `cap2_nall_s0` 再冒烟一次（7385307–7385309，通过；FLAC 约是浮点 wav 的十分之一大）。
+- 正式推理作业（11/27 12:06 美东提交，Duplex-MPE 跑着的时候排队，等每人 GPU 时长的额度空出来）：原版 7385401 / 7385402，`cap2_nall_s0` 7385403 / 7385404，`dpo2_nall_s0` 7385405 / 7385406，`cap2_nall_s1` 7385407 / 7385408（每套 raw / clean）。
 
 ## 41. 教模型从上文判断这句话是对谁说的：老师写的分支剧本 + 每一句都打标记（用户 11/25 的两个思路；任何新数据和新训练之前写）
 

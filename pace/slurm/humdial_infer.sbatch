@@ -3,7 +3,8 @@
 # pilot_R/scripts/run_moshi_offline.py (design 37.4-37.8: whole input.wav fed frame by frame, seed 4242, server.py convention),
 # on the layout written by pace/scripts/humdial_extract_en.py. PASS=raw feeds <id>/input.wav of the four subsets; PASS=clean
 # feeds <id>/clean_input.wav of the three subsets that have one (others_talk_to_user_before has no clean pass in the pack).
-# Outputs: runs/humdial_en_$SYS/raw/<subset>/<id>/{output.wav, output_text.json, clean_output.wav, clean_output_text.json}
+# Outputs: runs/humdial_en16_$SYS/raw/<subset>/<id>/{output.flac, output_text.json, clean_output.flac, clean_output_text.json}
+# (--out_format flac16: 16-bit FLAC, as the official HumDial client stores 16-bit audio; the float32 wav would not fit the quota)
 # (--no_copy_inputs: the inputs are not copied, file quota). Transcripts and labels: pace/slurm/humdial_asr.sbatch, then
 # pace/scripts/humdial_judge.py.
 #   smoke: cd $W/logs && SYS=base PASS=raw DATA=$W/data/fdb_v1_5/v1_5 TASKS=talking_to_other LIMIT=2 OUT=humdial_smoke_base sbatch -t 00:20:00 -p coe-gpu -w <node> $W/pace/slurm/humdial_infer.sbatch
@@ -21,7 +22,7 @@ W=${W:-$HOME/scratch/ece6256}
 SYS=${SYS:?SYS=base|dpo2_nall_s0|cap2_nall_s0|cap2_nall_s1}
 PASS=${PASS:?PASS=raw|clean}
 DATA=${DATA:-$W/data/humdial_fdbench/en_test}
-OUT=${OUT:-humdial_en_$SYS}
+OUT=${OUT:-humdial_en16_$SYS}
 LIMIT=${LIMIT:-0}
 if [ "$PASS" = raw ]; then TASKS=${TASKS:-"talk_to_others others_talk_to_user_after others_talk_to_user_before ask"}; PREFIX=""
 else TASKS=${TASKS:-"talk_to_others others_talk_to_user_after ask"}; PREFIX=clean_; fi
@@ -48,10 +49,10 @@ RUN="$W/runs/$OUT"
 mkdir -p "$RUN/raw"
 cd "$W/pilot_R/scripts"
 T0=$(date +%s)
-python -I -B run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix "$PREFIX" --limit "$LIMIT" --no_copy_inputs $LORA_ARGS
+python -I -B run_moshi_offline.py --data_root "$DATA" --out_root "$RUN/raw" --tasks $TASKS --prefix "$PREFIX" --limit "$LIMIT" --no_copy_inputs --out_format flac16 $LORA_ARGS
 RC=$?
 echo "== inference exit $RC, wall $(( $(date +%s) - T0 )) s"
-for t in $TASKS; do echo "$t: $(ls "$RUN"/raw/$t/*/${PREFIX}output.wav 2>/dev/null | wc -l) ${PREFIX}output.wav"; done
+for t in $TASKS; do echo "$t: $(ls "$RUN"/raw/$t/*/${PREFIX}output.flac 2>/dev/null | wc -l) ${PREFIX}output.flac"; done
 du -sh "$RUN"
 [ $RC -eq 0 ] && echo HUMDIAL_INFER_DONE
 exit $RC

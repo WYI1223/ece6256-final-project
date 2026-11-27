@@ -92,8 +92,10 @@ def main():
                 r = {}
                 src = (data / sub / cid) if kind == "inputs" else (run / "raw" / sub / cid)
                 names = [("input", "input.wav"), ("clean_input", "clean_input.wav")] if kind == "inputs" else \
-                        [("output", "output.wav"), ("clean_output", "clean_output.wav")]
+                        [("output", "output.flac"), ("clean_output", "clean_output.flac")]
                 for key, fn in names:
+                    if kind == "run" and not (src / fn).exists() and (src / fn.replace(".flac", ".wav")).exists():
+                        fn = fn.replace(".flac", ".wav")          # runs written with --out_format wav (the smoke runs)
                     if (src / fn).exists():
                         w, sr = sf.read(src / fn)
                         r[key] = transcribe(model, w, sr)
