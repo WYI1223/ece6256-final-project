@@ -83,6 +83,7 @@ def main():
     ap.add_argument("--cap_cny", type=float, default=7.0)
     ap.add_argument("--dry_run", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--tokenizer", default=None, help="tokenizer.json to count input tokens exactly (dry run)")
     a = ap.parse_args()
     instruction = Path(a.instruction).read_text(encoding="utf-8")
     todo = []
@@ -112,6 +113,20 @@ def main():
     for system, sub, *_ in todo:
         by[(system, sub)] = by.get((system, sub), 0) + 1
     print("calls per system and subset:", {f"{k[0]}/{k[1]}": v for k, v in sorted(by.items())})
+    if a.tokenizer:                                   # exact counts with a DeepSeek tokenizer.json (chat template adds a few per call)
+        from tokenizers import Tokenizer
+        tk = Tokenizer.from_file(a.tokenizer)
+        n_sys = len(tk.encode(instruction).ids)
+        per = {}
+        for system, sub, cid, m in todo:
+            n = len(tk.encode(m).ids)
+            per.setdefault(system, [0, 0])
+            per[system][0] += 1
+            per[system][1] += n + n_sys
+        tot = sum(v[1] for v in per.values())
+        print(f"tokenizer {a.tokenizer}: system message {n_sys} tokens per call; input tokens per system "
+              f"{ {s: v[1] for s, v in per.items()} }; total {tot} ({tot / 1e6:.3f} M) input tokens over {len(todo)} calls, of which "
+              f"{n_sys * len(todo)} are the repeated system message", flush=True)
     if a.dry_run:
         return 0
     if peak_now():
