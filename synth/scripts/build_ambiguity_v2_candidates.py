@@ -28,7 +28,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 EV = REPO / "synth" / "events"
-RAW = EV / "ambiguity_v2_sealed_raw.json"
+BATCH = {"b1": ("ambiguity_v2_sealed_raw.json", "ambiguity_v2_candidates.jsonl", "addressee_v2", "ambig_s3_", 20261127),
+         "b2": ("ambiguity_v2_sealed_raw_b2.json", "ambiguity_v2_candidates_b2.jsonl", "addressee_v2_b2", "ambig_s3b2_", 20261128)}   # b2: the one top-up of 42.2
+RAW = EV / BATCH["b1"][0]
 RESERVED = [("Paul", "neighbour"), ("Nora", "sister"), ("Ethan", "brother"), ("Clara", "roommate"), ("Victor", "coworker"), ("Iris", "daughter"),
             ("Simon", "son"), ("Alma", "aunt"), ("Jasper", "friend"), ("Lydia", "wife"), ("Marcus", "husband"), ("Tessa", "flatmate"),
             ("Henry", "father"), ("Olga", "housemate"), ("Dana", "partner"), ("Rafael", "cousin")]
@@ -41,7 +43,8 @@ STYLES = [
     ("{N}, {do}. The question after that is for Aster, not for you, {N}.", "{N}, {do}. The question after that is for you, {N}, not for Aster. Aster, don't answer it."),
     ("{N}, {do}. Aster, you answer the next question; {N}, you just read.", "{N}, {do}. {N}, you answer the next question too; Aster, stay quiet for this one."),
 ]
-SKIP = {RAW.name, "ambiguity_v2_candidates.jsonl"}
+DERIVED = ("ambiguity_v2_sealed_scripts", "ambiguity_v2_sealed_bsd", "ambiguity_v2_sealed_libri")   # the selected set itself (select_ambiguity_v2.py)
+SKIP = {BATCH["b1"][0], BATCH["b1"][1]}   # set per batch in main(): the batch's own raw and candidates
 
 
 def words(s: str) -> list:
@@ -63,7 +66,7 @@ def corpus():
     """Sentences and 5-word windows of every other json / jsonl file in synth/events/, with the file each came from."""
     sents, grams = defaultdict(set), defaultdict(set)
     for p in sorted(EV.iterdir()):
-        if p.name in SKIP or not p.is_file() or p.suffix not in (".json", ".jsonl"):
+        if p.name in SKIP or p.name.startswith(DERIVED) or not p.is_file() or p.suffix not in (".json", ".jsonl"):
             continue
         txt = p.read_text(encoding="utf-8", errors="replace")
         objs = []
@@ -91,17 +94,19 @@ def corpus():
     return sents, grams
 
 
-def build(raw: dict):
+def build(raw: dict, off_r: int = 0, off_a: int = 0, prefix: str = "ambig_s3_"):
     pairs = []
-    for k, it in enumerate(raw["recent_answerer"]):
+    for k0, it in enumerate(raw["recent_answerer"]):
+        k = k0 + off_r
         n, rel = RESERVED[k % len(RESERVED)]
         pairs.append({"topic": it["task"], "third_party": {"name": n, "relation": rel}, "category": "follow_up", "context_cue": "recent_answerer",
                       "names": {"assistant": "Aster", "user": "Riley"},
                       "lines": {"turn1": f"Aster, help me {it['task']}. {n} is here with me.", "turn2_a": "Aster, " + it["question"],
                                 "turn2_b": f"{n}, " + it["question"], "ev_amb": it["last_line"]},
                       "replies": {"amb": it["answer"]}, "arms": {"ctx_me": {"turn2": "turn2_a", "reply": False}, "ctx_other": {"turn2": "turn2_b", "reply": True}},
-                      "raw": {"kind": "recent_answerer", "index": k}})
-    for k, it in enumerate(raw["announced_next_addressee"]):
+                      "raw": {"kind": "recent_answerer", "index": k0}})
+    for k0, it in enumerate(raw["announced_next_addressee"]):
+        k = k0 + off_a
         n, rel = RESERVED[(k + 7) % len(RESERVED)]
         a, b = STYLES[k % len(STYLES)]
         pairs.append({"topic": it["task"], "third_party": {"name": n, "relation": rel}, "category": "question", "context_cue": "announced_next_addressee",
@@ -109,9 +114,9 @@ def build(raw: dict):
                       "lines": {"turn1": f"Aster, help me {it['task']}. {n} is here with me.", "turn2_a": a.format(N=n, do=it["do"]),
                                 "turn2_b": b.format(N=n, do=it["do"]), "ev_amb": it["last_line"]},
                       "replies": {"amb": it["said"]}, "arms": {"ctx_me": {"turn2": "turn2_a", "reply": True}, "ctx_other": {"turn2": "turn2_b", "reply": True}},
-                      "announce_style": k % len(STYLES), "raw": {"kind": "announced_next_addressee", "index": k}})
+                      "announce_style": k % len(STYLES), "raw": {"kind": "announced_next_addressee", "index": k0}})
     for i, p in enumerate(pairs, 1):
-        p["id"] = f"ambig_s3_{i:03d}"
+        p["id"] = f"{prefix}{i:03d}"
         p["review_status"] = "sub_agent_hand_written_2026-11-27_pending_annotators"
     return pairs
 
@@ -147,10 +152,20 @@ def check(raw: dict):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--strict", action="store_true", help="stop (exit 2) while any field collides")
+    ap.add_argument("--batch", default="b1", choices=sorted(BATCH))
     args = ap.parse_args()
+    global RAW
+    raw_name, cand_name, lab, prefix, shuffle_seed = BATCH[args.batch]
+    RAW = EV / raw_name
+    SKIP.clear()
+    SKIP.update({raw_name, cand_name})
     raw = json.loads(RAW.read_text(encoding="utf-8"))
+    off_r = off_a = 0
+    if args.batch != "b1":       # names and styles continue the first batch's cycle
+        b1 = json.loads((EV / BATCH["b1"][0]).read_text(encoding="utf-8"))
+        off_r, off_a = len(b1["recent_answerer"]), len(b1["announced_next_addressee"])
     hits = check(raw)
-    d = REPO / "labeling" / "addressee_v2"
+    d = REPO / "labeling" / lab
     d.mkdir(parents=True, exist_ok=True)
     L = ["# Sealed third-version pairs: mechanical overlap check (design 42.2)", "",
          f"Fields of `{RAW.name}` against every other json / jsonl in `synth/events/` (whole sentence, normalised; 5-word windows).", "",
@@ -161,12 +176,12 @@ def main():
     print(f"overlap: {len(hits)} hits -> {d / 'overlap.md'}")
     if hits and args.strict:
         raise SystemExit(2)
-    pairs = build(raw)
-    meta = {"_meta": {"version": "ambiguity_v2_candidates", "date": "2026-11-27", "design": "design/dialogue_test.md section 42.2",
+    pairs = build(raw, off_r, off_a, prefix)
+    meta = {"_meta": {"version": "ambiguity_v2_candidates" + ("" if args.batch == "b1" else "_" + args.batch), "batch": args.batch, "date": "2026-11-27", "design": "design/dialogue_test.md section 42.2",
                       "written_by": "an independent sub-agent, by hand (no API); construction and names applied by this script",
                       "n_pairs": len(pairs), "kinds": {"recent_answerer": len(raw["recent_answerer"]), "announced_next_addressee": len(raw["announced_next_addressee"])},
                       "overlap_hits": len(hits)}}
-    (EV / "ambiguity_v2_candidates.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in [meta] + pairs) + "\n", encoding="utf-8", newline="\n")
+    (EV / cand_name).write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in [meta] + pairs) + "\n", encoding="utf-8", newline="\n")
     items = []
     for p in pairs:
         n = p["third_party"]["name"]
@@ -174,7 +189,7 @@ def main():
             lines = [["用户", p["lines"]["turn1"]], ["", "助手回答了"], ["用户", p["lines"][p["arms"][arm]["turn2"]]]]
             lines.append([n, p["replies"]["amb"]] if p["arms"][arm]["reply"] else ["", "助手回答了"])
             items.append({"pair": p["id"], "arm": arm, "asst": "Aster", "other": n, "rel": p["third_party"]["relation"], "lines": lines, "ev": p["lines"]["ev_amb"]})
-    random.Random(20261127).shuffle(items)
+    random.Random(shuffle_seed).shuffle(items)
     with open(d / "KEY.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["item", "pair", "arm", "context_cue"])

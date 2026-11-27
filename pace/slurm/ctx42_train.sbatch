@@ -8,7 +8,7 @@
 # tars of ctx42_rollouts.sbatch), MAIN (the dpo2 run whose three filtered lists are reused: $W/configs/<MAIN>.train{,1,2}.jsonl),
 # CAP (400), STEPS (1000), PROBE (1), CLIPS_TAR ($W/data/synth/ctx42_clips.tar), PAIR_SEED (42).
 #   cd $W/logs && NAME=lora_dlg_ctx4p_nall_s0 INIT_LORA=$W/runs/lora_dlg_ctx3f_nall_s0_7367165/checkpoints/checkpoint_001500/consolidated/lora.safetensors \
-#     ROLL_TARS="$(ls $W/runs/ctx42/ctx3f_s0_train_*.tar | tr '\n' ' ')" sbatch --exclude=atl1-1-03-011-28-0 -t 04:30:00 $W/pace/slurm/ctx42_train.sbatch
+#     ROLL_TARS="$(ls $W/runs/ctx42/ctx3f_s0_train_*.tar | tr '\n' ' ')" sbatch -p coe-gpu -w <good node> -t 04:30:00 $W/pace/slurm/ctx42_train.sbatch
 #SBATCH -J wyi-fd-ctx42-train
 #SBATCH -o ctx42_train_%j.out
 #SBATCH -N 1

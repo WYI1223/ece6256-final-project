@@ -5,7 +5,7 @@
 # Env: LORA (consolidated dir: lora.safetensors + config.json; empty = base), NAME (run name), SET (train | probe | probe3/probe), K (4;
 # 0 = plain run), SEED (4242), SHARD (i/m, default 0/1), CLIPS_TAR ($W/data/synth/ctx42_clips.tar), LIMIT (0 = all).
 #   cd $W/logs && NAME=ctx3f_s0_train SET=train K=4 SHARD=0/4 LORA=$W/runs/lora_dlg_ctx3f_nall_s0_7367165/checkpoints/checkpoint_001500/consolidated \
-#     sbatch --exclude=atl1-1-03-011-28-0 -t 02:30:00 $W/pace/slurm/ctx42_rollouts.sbatch
+#     sbatch -p coe-gpu -w <good node> -t 02:30:00 $W/pace/slurm/ctx42_rollouts.sbatch
 #SBATCH -J wyi-fd-ctx42-roll
 #SBATCH -o ctx42_roll_%j.out
 #SBATCH -N 1

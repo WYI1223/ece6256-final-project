@@ -5,7 +5,7 @@
 # steps, seed 0. The tree samples come as one tar ($TREES_TAR, data/synth/trees_v1f/...) unpacked on node-local disk; the list paths are
 # rewritten to it and the state-tag copy is rebuilt there with synth/scripts/make_state_tags.py (the copy trees_v1f_s of 41.16 is not on ICE).
 # The assistant's recordings inside the tree samples are nall_s0's (not re-recorded; design 42.6).
-#   cd $W/logs && sbatch --exclude=atl1-1-03-011-28-0 -t 02:00:00 $W/pace/slurm/ctx42_ctx3f_s1.sbatch
+#   cd $W/logs && sbatch -p coe-gpu -w <good node> -t 02:00:00 $W/pace/slurm/ctx42_ctx3f_s1.sbatch
 #SBATCH -J wyi-fd-ctx42-ctx3f-s1
 #SBATCH -o ctx42_ctx3f_s1_%j.out
 #SBATCH -N 1

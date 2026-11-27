@@ -17,28 +17,36 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 PANEL = ["deepseek", "mimo", "claude_sonnet_agent"]
+BATCHES = [("labeling/addressee_v2", "synth/events/ambiguity_v2_candidates.jsonl"),
+           ("labeling/addressee_v2_b2", "synth/events/ambiguity_v2_candidates_b2.jsonl")]   # b2: the one top-up of 42.2
 D = REPO / "labeling/addressee_v2"
-CAND = REPO / "synth/events/ambiguity_v2_candidates.jsonl"
 
 
 def main():
-    cand = [json.loads(l) for l in open(CAND, encoding="utf-8") if l.strip()]
-    meta0 = cand[0]["_meta"]
-    pairs = [c for c in cand if "id" in c]
-    key = {int(r["item"]): r for r in csv.DictReader(open(D / "KEY.csv", encoding="utf-8-sig"))}
-    ans, complete = {}, True
-    for p in PANEL:
-        f = D / f"model_{p}.csv"
-        if not f.exists():
-            complete = False
-            print("missing", f.name)
+    pairs, verdict, complete, meta0 = [], {}, True, None
+    for d, cf in BATCHES:
+        d, cf = REPO / d, REPO / cf
+        if not cf.exists():
             continue
-        rows = [r for r in csv.DictReader(open(f, encoding="utf-8-sig"))]
-        ans[p] = {(key[int(r["item"])]["pair"], key[int(r["item"])]["arm"]): r["answer"] for r in rows if r.get("answer")}
-        if len(ans[p]) != len(key):
-            complete = False
-            print(f"{p}: {len(ans[p])} of {len(key)} items answered")
-    verdict = {c["id"]: {p: (ans[p].get((c["id"], "ctx_me"), "?"), ans[p].get((c["id"], "ctx_other"), "?")) for p in PANEL if p in ans} for c in pairs}
+        cand = [json.loads(l) for l in open(cf, encoding="utf-8") if l.strip()]
+        meta0 = meta0 or cand[0]["_meta"]
+        bp = [c for c in cand if "id" in c]
+        key = {int(r["item"]): r for r in csv.DictReader(open(d / "KEY.csv", encoding="utf-8-sig"))}
+        ans = {}
+        for p in PANEL:
+            f = d / f"model_{p}.csv"
+            if not f.exists():
+                complete = False
+                print("missing", d.name + "/" + f.name)
+                continue
+            rows = [r for r in csv.DictReader(open(f, encoding="utf-8-sig"))]
+            ans[p] = {(key[int(r["item"])]["pair"], key[int(r["item"])]["arm"]): r["answer"] for r in rows if r.get("answer")}
+            if len(ans[p]) != len(key):
+                complete = False
+                print(f"{d.name}/{p}: {len(ans[p])} of {len(key)} items answered")
+        for c in bp:
+            pairs.append(c)
+            verdict[c["id"]] = {p: (ans[p].get((c["id"], "ctx_me"), "?"), ans[p].get((c["id"], "ctx_other"), "?")) for p in PANEL if p in ans}
     keep, drop = [], []
     for c in pairs:
         v = verdict[c["id"]]
