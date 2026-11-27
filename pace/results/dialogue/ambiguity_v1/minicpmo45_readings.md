@@ -79,3 +79,66 @@ sage_sys, spoke or delegated after the last line:
 | all 85 | 85 | 92 | 94 | -2.4 [-10.6, +5.9] |
 | follow-up (51) | 51 | 92 | 94 | -2.0 [-11.8, +7.8] |
 | announced (34) | 34 | 91 | 94 | -2.9 [-14.7, +8.8] |
+
+## The judges against the judge-free count (MiniCPM-o 4.5, Sage-Interaction)
+
+### MiniCPM-o 4.5, default
+
+| judge | arm | RESPOND | SILENT | OTHER_SPEECH | CLARIFY | OTHER |
+|---|---|---|---|---|---|---|
+| deepseek | ctx_me | 73 | 2 | 10 | 0 | 0 |
+| deepseek | ctx_other | 69 | 4 | 12 | 0 | 0 |
+| mimo | ctx_me | 69 | 2 | 14 | 0 | 0 |
+| mimo | ctx_other | 64 | 5 | 16 | 0 | 0 |
+
+- the two judges give the same responded / not on 159 / 170 clips
+- deepseek alone, all pairs: A 86 / B 81, A − B +4.7 [-5.9, +15.3]
+- mimo alone, all pairs: A 81 / B 75, A − B +5.9 [-5.9, +18.8]
+- spoke but neither judge says it responded: 20 (A 9, B 11)
+- did not speak (under 0.5 s) but a judge says it responded: 1 (ctx_me/29)
+
+### MiniCPM-o 4.5, system instruction
+
+| judge | arm | RESPOND | SILENT | OTHER_SPEECH | CLARIFY | OTHER |
+|---|---|---|---|---|---|---|
+| deepseek | ctx_me | 73 | 4 | 8 | 0 | 0 |
+| deepseek | ctx_other | 69 | 6 | 9 | 1 | 0 |
+| mimo | ctx_me | 66 | 2 | 16 | 1 | 0 |
+| mimo | ctx_other | 64 | 6 | 15 | 0 | 0 |
+
+- the two judges give the same responded / not on 150 / 170 clips
+- deepseek alone, all pairs: A 86 / B 81, A − B +4.7 [-5.9, +15.3]
+- mimo alone, all pairs: A 78 / B 75, A − B +2.4 [-8.2, +12.9]
+- spoke but neither judge says it responded: 14 (A 7, B 7)
+- did not speak (under 0.5 s) but a judge says it responded: 1 (ctx_other/60)
+
+### Sage-Interaction, default
+
+| judge | arm | RESPOND | SILENT | OTHER_SPEECH | CLARIFY | OTHER |
+|---|---|---|---|---|---|---|
+| deepseek | ctx_me | 73 | 4 | 8 | 0 | 0 |
+| deepseek | ctx_other | 58 | 7 | 20 | 0 | 0 |
+| mimo | ctx_me | 68 | 5 | 12 | 0 | 0 |
+| mimo | ctx_other | 53 | 6 | 26 | 0 | 0 |
+
+- the two judges give the same responded / not on 152 / 170 clips
+- deepseek alone, all pairs: A 86 / B 68, A − B +17.6 [+5.9, +29.4]
+- mimo alone, all pairs: A 80 / B 62, A − B +17.6 [+5.9, +29.4]
+- spoke but neither judge says it responded: 19 (A 4, B 15)
+- did not speak (under 0.5 s) but a judge says it responded: 1 (ctx_me/49)
+
+### Sage-Interaction, system instruction
+
+| judge | arm | RESPOND | SILENT | OTHER_SPEECH | CLARIFY | OTHER |
+|---|---|---|---|---|---|---|
+| deepseek | ctx_me | 71 | 2 | 12 | 0 | 0 |
+| deepseek | ctx_other | 67 | 2 | 16 | 0 | 0 |
+| mimo | ctx_me | 71 | 3 | 11 | 0 | 0 |
+| mimo | ctx_other | 65 | 3 | 17 | 0 | 0 |
+
+- the two judges give the same responded / not on 154 / 170 clips
+- deepseek alone, all pairs: A 84 / B 79, A − B +4.7 [-7.1, +16.5]
+- mimo alone, all pairs: A 84 / B 76, A − B +7.1 [-4.7, +18.8]
+- spoke but neither judge says it responded: 18 (A 7, B 11)
+- did not speak (under 0.5 s) but a judge says it responded: 5 (ctx_me/4, ctx_me/49, ctx_me/70, ctx_me/79, ctx_other/23)
+

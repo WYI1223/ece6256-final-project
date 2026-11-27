@@ -121,6 +121,42 @@ def main():
                 a = np.array([int(ck[("ctx_me", n)].get("spoke_after_event") or 0) or int(delegated.get(("ctx_me", n), False)) for n in ns], float)
                 b = np.array([int(ck[("ctx_other", n)].get("spoke_after_event") or 0) or int(delegated.get(("ctx_other", n), False)) for n in ns], float)
                 out.append(f"| {kname} | {len(ns)} | {100 * a.mean():.0f} | {100 * b.mean():.0f} | {fmt(boot(a - b), 1)} |")
+    # judge labels (design 38 readings rest on them; the table itself is paper/make_tables_ambig_v1.py): per judge, the label mix, the
+    # two judges' agreement on responded / not, and where the judges' "responded" and the judge-free "spoke" part ways
+    lab_dir = RES / "labels"
+    jl = ["", "## The judges against the judge-free count (MiniCPM-o 4.5, Sage-Interaction)", ""]
+    for name, tag in ROWS[:4]:
+        files = sorted((lab_dir / tag).glob("behavior.*.csv"))
+        ck = load_checks(tag)
+        if not files or ck is None:
+            continue
+        votes, mix = {}, {}
+        for f in files:
+            judge = f.name.split(".")[1]
+            for r in csv.DictReader(open(f, encoding="utf-8")):
+                if r.get("label"):
+                    votes.setdefault((r["arm"], r["n"]), {})[judge] = r["label"] == "RESPOND"
+                    mix.setdefault((judge, r["arm"]), {}).setdefault(r["label"], 0)
+                    mix[(judge, r["arm"])][r["label"]] += 1
+        judges = sorted({j for v in votes.values() for j in v})
+        jl += [f"### {name}", "", "| judge | arm | " + " | ".join(["RESPOND", "SILENT", "OTHER_SPEECH", "CLARIFY", "OTHER"]) + " |", "|---|---|---|---|---|---|---|"]
+        for j in judges:
+            for arm in ("ctx_me", "ctx_other"):
+                m = mix.get((j, arm), {})
+                jl.append(f"| {j} | {arm} | " + " | ".join(str(m.get(x, 0)) for x in ["RESPOND", "SILENT", "OTHER_SPEECH", "CLARIFY", "OTHER"]) + " |")
+        both = [v for v in votes.values() if len(v) == len(judges) == 2]
+        agree = sum(len(set(v.values())) == 1 for v in both)
+        jl += ["", f"- the two judges give the same responded / not on {agree} / {len(both)} clips"]
+        for j in judges:
+            ns = [n for n in kind if votes.get(("ctx_me", n), {}).get(j) is not None and votes.get(("ctx_other", n), {}).get(j) is not None]
+            a = np.array([votes[("ctx_me", n)][j] for n in ns], float)
+            b = np.array([votes[("ctx_other", n)][j] for n in ns], float)
+            jl.append(f"- {j} alone, all pairs: A {100 * a.mean():.0f} / B {100 * b.mean():.0f}, A − B {fmt(boot(a - b), 1)}")
+        s1_r0 = [(arm, n) for (arm, n), v in votes.items() if ck.get((arm, n), {}).get("spoke_after_event") == "1" and not any(v.values())]
+        s0_r1 = [(arm, n) for (arm, n), v in votes.items() if ck.get((arm, n), {}).get("spoke_after_event") == "0" and any(v.values())]
+        jl += [f"- spoke but neither judge says it responded: {len(s1_r0)} (A {sum(a == 'ctx_me' for a, _ in s1_r0)}, B {sum(a == 'ctx_other' for a, _ in s1_r0)})",
+               f"- did not speak (under 0.5 s) but a judge says it responded: {len(s0_r1)} ({', '.join(f'{a}/{n}' for a, n in s0_r1[:8])})", ""]
+    out += jl
     text = "\n".join(out) + "\n"
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8", newline="\n")

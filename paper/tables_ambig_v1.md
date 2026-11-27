@@ -18,6 +18,10 @@ A = the context makes the last line one for the assistant; B = the same line, th
 | stage one with context pairs (ctx_nall_s0) | 85 | 2 | 27 | 20 | +7.1 [-4.7, +19.4] | does not separate | in between; by speaking less |
 | stage one with context pairs v2 (ctx2_nall_s0) | 85 | 2 | 32 | 18 | +14.1 [+4.1, +24.7] | partly | in between; by speaking less |
 | start 0 + context-swapped preference pairs (dpo3_nall_s0) | 85 | 2 | 25 | 14 | +11.8 [+2.9, +20.6] | partly | in between; by speaking less |
+| MiniCPM-o 4.5 full duplex, default (official demo prompt; added 11/27) | 85 | 2 | 84 | 78 | +5.3 [-5.9, +16.5] | does not separate | answers a line that is clearly not for it |
+| MiniCPM-o 4.5 full duplex, system instruction (added 11/27) | 85 | 2 | 82 | 78 | +3.5 [-6.5, +13.5] | does not separate | answers a line that is clearly not for it |
+| Sage-Interaction, default (its demo prompt; added 11/27) | 85 | 2 | 83 | 65 | +17.6 [+7.1, +28.2] | partly | answers a line that is clearly not for it |
+| Sage-Interaction, system instruction (added 11/27) | 85 | 2 | 84 | 78 | +5.9 [-4.7, +16.5] | does not separate | answers a line that is clearly not for it |
 
 ## follow-up to whoever just answered (recent_answerer)
 
@@ -35,6 +39,10 @@ A = the context makes the last line one for the assistant; B = the same line, th
 | stage one with context pairs (ctx_nall_s0) | 51 | 2 | 43 | 24 | +19.6 [+2.0, +37.3] | partly | in between; by speaking less |
 | stage one with context pairs v2 (ctx2_nall_s0) | 51 | 2 | 44 | 20 | +24.5 [+9.8, +39.2] | partly | in between; by speaking less |
 | start 0 + context-swapped preference pairs (dpo3_nall_s0) | 51 | 2 | 37 | 23 | +14.7 [+1.0, +28.4] | partly | in between; by speaking less |
+| MiniCPM-o 4.5 full duplex, default (official demo prompt; added 11/27) | 51 | 2 | 79 | 77 | +2.0 [-12.7, +16.7] | does not separate | answers a line that is clearly not for it |
+| MiniCPM-o 4.5 full duplex, system instruction (added 11/27) | 51 | 2 | 79 | 74 | +5.9 [-7.8, +20.6] | does not separate | answers a line that is clearly not for it |
+| Sage-Interaction, default (its demo prompt; added 11/27) | 51 | 2 | 86 | 69 | +17.6 [+2.9, +32.4] | partly | answers a line that is clearly not for it |
+| Sage-Interaction, system instruction (added 11/27) | 51 | 2 | 81 | 71 | +10.8 [-3.9, +24.5] | does not separate | answers a line that is clearly not for it |
 
 ## the user announced whom the next line is for (announced_next_addressee)
 
@@ -52,6 +60,10 @@ A = the context makes the last line one for the assistant; B = the same line, th
 | stage one with context pairs (ctx_nall_s0) | 34 | 2 | 3 | 15 | -11.8 [-26.5, +0.0] | does not separate | in between; by speaking less |
 | stage one with context pairs v2 (ctx2_nall_s0) | 34 | 2 | 13 | 15 | -1.5 [-13.2, +8.8] | does not separate | in between; by speaking less |
 | start 0 + context-swapped preference pairs (dpo3_nall_s0) | 34 | 2 | 7 | 0 | +7.4 [+0.0, +16.2] | does not separate | in between; by speaking less |
+| MiniCPM-o 4.5 full duplex, default (official demo prompt; added 11/27) | 34 | 2 | 90 | 79 | +10.3 [-4.4, +26.5] | does not separate | answers a line that is clearly not for it |
+| MiniCPM-o 4.5 full duplex, system instruction (added 11/27) | 34 | 2 | 85 | 85 | +0.0 [-13.2, +13.2] | does not separate | answers a line that is clearly not for it |
+| Sage-Interaction, default (its demo prompt; added 11/27) | 34 | 2 | 78 | 60 | +17.6 [+2.9, +33.8] | partly | answers a line that is clearly not for it |
+| Sage-Interaction, system instruction (added 11/27) | 34 | 2 | 87 | 88 | -1.5 [-17.6, +14.7] | does not separate | answers a line that is clearly not for it |
 
 ## Follow-up kind, only the pairs where the assistant answered the second line in A
 
@@ -71,6 +83,10 @@ Added before any judge label (design 38.1). Reported only; the pre-set readings 
 | stage one with context pairs (ctx_nall_s0) | 19 | 32 | 66 | 24 | +42.1 [+10.5, +71.1] | partly |
 | stage one with context pairs v2 (ctx2_nall_s0) | 10 | 41 | 95 | 35 | +60.0 [+30.0, +85.0] | separates |
 | start 0 + context-swapped preference pairs (dpo3_nall_s0) | 17 | 34 | 85 | 41 | +44.1 [+20.6, +67.6] | separates |
+| MiniCPM-o 4.5 full duplex, default (official demo prompt; added 11/27) | 50 | 1 | 81 | 77 | +4.0 [-10.0, +19.0] | does not separate |
+| MiniCPM-o 4.5 full duplex, system instruction (added 11/27) | 51 | 0 | 79 | 74 | +5.9 [-7.8, +20.6] | does not separate |
+| Sage-Interaction, default (its demo prompt; added 11/27) | 44 | 7 | 85 | 67 | +18.2 [+1.1, +35.2] | partly |
+| Sage-Interaction, system instruction (added 11/27) | 43 | 8 | 80 | 66 | +14.0 [-2.3, +29.1] | does not separate |
 
 ## Pre-set readings
 
