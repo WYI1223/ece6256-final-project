@@ -272,8 +272,11 @@ def plan_dialogue_libri(args, scripts, prefix, done: set, plan: dict, out: Path)
         other = rng_o.choice([r for r in by_g[og] if r != reader])
         voices[sc["id"]] = {"split": "libri", "dialogue": reader, "spk": 0, "gender": g, "tts_id": f"libri_{reader}", "ref": f"libri:{reader}",
                             "other": {"split": "libri", "dialogue": other, "spk": 0, "gender": og, "tts_id": f"libri_{other}", "ref": f"libri:{other}"}}
-        lines = [(f"turn{j + 1}", t, "same", reader) for j, t in enumerate(sc["turns"])] + [("question", sc["question"], "same", reader)]
-        lines += [("ev_" + k, v, "same", reader) for k, v in sc["events"].items()]
+        if sc.get("lines"):          # scripts with their own line keys (the same-words pairs; design 42.2: the sealed set's libri half)
+            lines = [(k, t, "same", reader) for k, t in sc["lines"].items()]
+        else:
+            lines = [(f"turn{j + 1}", t, "same", reader) for j, t in enumerate(sc["turns"])] + [("question", sc["question"], "same", reader)]
+            lines += [("ev_" + k, v, "same", reader) for k, v in sc["events"].items()]
         lines += [("rep_" + k, v, "other", other) for k, v in (sc.get("replies") or {}).items()]
         if (sc.get("mc") or {}).get("bkg"):   # design 40: background speech in a third reader (either sex, not the user's or the other person's)
             rng_b = random.Random(int(hashlib.sha1((sc["id"] + "bkg_libri" + str(args.seed)).encode()).hexdigest()[:8], 16))
