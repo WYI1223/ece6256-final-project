@@ -1,0 +1,48 @@
+2200 calls; system message 4718 chars (identical in every call), user messages 12815701 chars (mean 5825); estimated input tokens at 3.0-3.6 chars/token: 6.44-7.73 M (of which the repeated system prompt 3.15 M, cacheable)
+calls per system and subset: {'base/ask': 300, 'base/others_talk_to_user_after': 150, 'base/talk_to_others': 100, 'cap2_nall_s0/ask': 300, 'cap2_nall_s0/others_talk_to_user_after': 150, 'cap2_nall_s0/talk_to_others': 100, 'cap2_nall_s1/ask': 300, 'cap2_nall_s1/others_talk_to_user_after': 150, 'cap2_nall_s1/talk_to_others': 100, 'dpo2_nall_s0/ask': 300, 'dpo2_nall_s0/others_talk_to_user_after': 150, 'dpo2_nall_s0/talk_to_others': 100}
+balance before: 21.05 CNY; 0 labels already there; model deepseek-flash
+50 calls; usage {'prompt': 169243, 'cache_hit': 43904, 'completion': 550, 'calls': 50}; balance 21.05 CNY, spent 0.0
+100 calls; usage {'prompt': 350042, 'cache_hit': 88704, 'completion': 1087, 'calls': 100}; balance 21.05 CNY, spent 0.0
+150 calls; usage {'prompt': 493810, 'cache_hit': 173696, 'completion': 1616, 'calls': 150}; balance 21.05 CNY, spent 0.0
+200 calls; usage {'prompt': 650031, 'cache_hit': 259456, 'completion': 2140, 'calls': 200}; balance 21.05 CNY, spent 0.0
+250 calls; usage {'prompt': 848347, 'cache_hit': 304256, 'completion': 2682, 'calls': 250}; balance 21.05 CNY, spent 0.0
+300 calls; usage {'prompt': 1038128, 'cache_hit': 349056, 'completion': 3236, 'calls': 300}; balance 20.87 CNY, spent 0.17999999999999972
+350 calls; usage {'prompt': 1232464, 'cache_hit': 393856, 'completion': 3788, 'calls': 350}; balance 20.71 CNY, spent 0.33999999999999986
+400 calls; usage {'prompt': 1436027, 'cache_hit': 438656, 'completion': 4340, 'calls': 400}; balance 20.71 CNY, spent 0.33999999999999986
+450 calls; usage {'prompt': 1634829, 'cache_hit': 483456, 'completion': 4878, 'calls': 450}; balance 20.53 CNY, spent 0.5199999999999996
+500 calls; usage {'prompt': 1814333, 'cache_hit': 528256, 'completion': 5431, 'calls': 500}; balance 20.28 CNY, spent 0.7699999999999996
+550 calls; usage {'prompt': 1990802, 'cache_hit': 615936, 'completion': 5964, 'calls': 550}; balance 20.28 CNY, spent 0.7699999999999996
+600 calls; usage {'prompt': 2148232, 'cache_hit': 704512, 'completion': 6495, 'calls': 600}; balance 20.02 CNY, spent 1.0300000000000011
+650 calls; usage {'prompt': 2319667, 'cache_hit': 793728, 'completion': 7048, 'calls': 650}; balance 20.02 CNY, spent 1.0300000000000011
+700 calls; usage {'prompt': 2485065, 'cache_hit': 883712, 'completion': 7597, 'calls': 700}; balance 19.75 CNY, spent 1.3000000000000007
+750 calls; usage {'prompt': 2658619, 'cache_hit': 973312, 'completion': 8133, 'calls': 750}; balance 19.59 CNY, spent 1.4600000000000009
+800 calls; usage {'prompt': 2819360, 'cache_hit': 1062656, 'completion': 8702, 'calls': 800}; balance 19.59 CNY, spent 1.4600000000000009
+850 calls; usage {'prompt': 3014357, 'cache_hit': 1107456, 'completion': 9249, 'calls': 850}; balance 19.45 CNY, spent 1.6000000000000014
+900 calls; usage {'prompt': 3211508, 'cache_hit': 1152256, 'completion': 9772, 'calls': 900}; balance 19.45 CNY, spent 1.6000000000000014
+950 calls; usage {'prompt': 3403279, 'cache_hit': 1197056, 'completion': 10316, 'calls': 950}; balance 19.31 CNY, spent 1.740000000000002
+1000 calls; usage {'prompt': 3563279, 'cache_hit': 1287168, 'completion': 10859, 'calls': 1000}; balance 19.14 CNY, spent 1.9100000000000001
+1050 calls; usage {'prompt': 3726444, 'cache_hit': 1377024, 'completion': 11378, 'calls': 1050}; balance 19.14 CNY, spent 1.9100000000000001
+1100 calls; usage {'prompt': 3891011, 'cache_hit': 1468416, 'completion': 11919, 'calls': 1100}; balance 18.9 CNY, spent 2.150000000000002
+1150 calls; usage {'prompt': 4074315, 'cache_hit': 1556096, 'completion': 12459, 'calls': 1150}; balance 18.9 CNY, spent 2.150000000000002
+1200 calls; usage {'prompt': 4244987, 'cache_hit': 1644928, 'completion': 13034, 'calls': 1200}; balance 18.7 CNY, spent 2.3500000000000014
+1250 calls; usage {'prompt': 4420989, 'cache_hit': 1734272, 'completion': 13571, 'calls': 1250}; balance 18.56 CNY, spent 2.490000000000002
+1300 calls; usage {'prompt': 4590773, 'cache_hit': 1824384, 'completion': 14114, 'calls': 1300}; balance 18.56 CNY, spent 2.490000000000002
+1350 calls; usage {'prompt': 4773078, 'cache_hit': 1914112, 'completion': 14972, 'calls': 1350}; balance 18.41 CNY, spent 2.6400000000000006
+1400 calls; usage {'prompt': 4940290, 'cache_hit': 2003328, 'completion': 15532, 'calls': 1400}; balance 18.41 CNY, spent 2.6400000000000006
+1450 calls; usage {'prompt': 5104503, 'cache_hit': 2093440, 'completion': 16064, 'calls': 1450}; balance 18.26 CNY, spent 2.789999999999999
+1500 calls; usage {'prompt': 5269457, 'cache_hit': 2183296, 'completion': 16587, 'calls': 1500}; balance 18.26 CNY, spent 2.789999999999999
+1550 calls; usage {'prompt': 5441410, 'cache_hit': 2274688, 'completion': 17114, 'calls': 1550}; balance 18.12 CNY, spent 2.9299999999999997
+1600 calls; usage {'prompt': 5597993, 'cache_hit': 2359552, 'completion': 17653, 'calls': 1600}; balance 17.96 CNY, spent 3.09
+1650 calls; usage {'prompt': 5762024, 'cache_hit': 2445312, 'completion': 18188, 'calls': 1650}; balance 17.96 CNY, spent 3.09
+1700 calls; usage {'prompt': 5928832, 'cache_hit': 2532992, 'completion': 18752, 'calls': 1700}; balance 17.82 CNY, spent 3.2300000000000004
+1750 calls; usage {'prompt': 6086090, 'cache_hit': 2621952, 'completion': 19282, 'calls': 1750}; balance 17.82 CNY, spent 3.2300000000000004
+1800 calls; usage {'prompt': 6252331, 'cache_hit': 2711168, 'completion': 19820, 'calls': 1800}; balance 17.69 CNY, spent 3.3599999999999994
+1850 calls; usage {'prompt': 6418046, 'cache_hit': 2801280, 'completion': 20375, 'calls': 1850}; balance 17.54 CNY, spent 3.5100000000000016
+1900 calls; usage {'prompt': 6586012, 'cache_hit': 2891008, 'completion': 20935, 'calls': 1900}; balance 17.54 CNY, spent 3.5100000000000016
+1950 calls; usage {'prompt': 6738067, 'cache_hit': 2980224, 'completion': 21478, 'calls': 1950}; balance 17.42 CNY, spent 3.629999999999999
+2000 calls; usage {'prompt': 6896034, 'cache_hit': 3070336, 'completion': 22010, 'calls': 2000}; balance 17.42 CNY, spent 3.629999999999999
+2050 calls; usage {'prompt': 7054137, 'cache_hit': 3159936, 'completion': 22547, 'calls': 2050}; balance 17.28 CNY, spent 3.7699999999999996
+2100 calls; usage {'prompt': 7215135, 'cache_hit': 3251328, 'completion': 23072, 'calls': 2100}; balance 17.28 CNY, spent 3.7699999999999996
+2150 calls; usage {'prompt': 7353072, 'cache_hit': 3336704, 'completion': 23613, 'calls': 2150}; balance 17.16 CNY, spent 3.8900000000000006
+2200 calls; usage {'prompt': 7503771, 'cache_hit': 3422592, 'completion': 24140, 'calls': 2200}; balance 17.04 CNY, spent 4.010000000000002
+done: 2200 new labels; usage {'prompt': 7503771, 'cache_hit': 3422592, 'completion': 24140, 'calls': 2200}; balance 21.05 -> 17.04 CNY, spent 4.01 CNY

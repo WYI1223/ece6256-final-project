@@ -1,0 +1,61 @@
+250/3129 files, 83 MB fetched, 11 s
+500/3129 files, 168 MB fetched, 21 s
+750/3129 files, 252 MB fetched, 31 s
+1000/3129 files, 337 MB fetched, 40 s
+1250/3129 files, 424 MB fetched, 51 s
+1500/3129 files, 504 MB fetched, 60 s
+1750/3129 files, 588 MB fetched, 70 s
+2000/3129 files, 668 MB fetched, 80 s
+2250/3129 files, 753 MB fetched, 90 s
+2500/3129 files, 839 MB fetched, 99 s
+2750/3129 files, 925 MB fetched, 109 s
+Traceback (most recent call last):
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/duplex_mpe_prepare.py", line 47, in fetch
+    with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/urllib/request.py", line 525, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/urllib/request.py", line 634, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/urllib/request.py", line 563, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/urllib/request.py", line 643, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/duplex_mpe_prepare.py", line 133, in <module>
+    main()
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/duplex_mpe_prepare.py", line 99, in main
+    for n, _ in ex.map(one, rows):
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-12.3.0/python-3.11.9-gez6evjb3kmoe3n3tinddqlajwxaph4c/lib/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/duplex_mpe_prepare.py", line 92, in one
+    n = fetch(url(rev, path), dst)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/1/wsun377/ece6256/pace/scripts/duplex_mpe_prepare.py", line 59, in fetch
+    raise RuntimeError(f"{u}: {e}") from e
+RuntimeError: https://huggingface.co/datasets/ChengqianMa/Duplex-MPE/resolve/ba9cf766ec429b311aaa11502f5b54afadc189af/audio/f3/f3ec8c0d4c1093c50b56cf9454c2b966813dc2a5452b8aabf8edc7c6a262fdc3.wav: HTTP Error 429: Too Many Requests
