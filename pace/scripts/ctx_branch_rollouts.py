@@ -27,6 +27,7 @@ import argparse
 import copy
 import hashlib
 import json
+import random
 import sys
 import time
 from pathlib import Path
@@ -41,6 +42,49 @@ from dialogue_sched import DialogueScheduler  # noqa: E402
 from tree_sched import TreeScheduler  # noqa: E402
 
 TAGS = {1019: "me", 850: "other", 1443: "next_me"}
+TAG_ID = {"me": 1019, "other": 850, "next_me": 1443}
+NEXT_ME_KEYS = ("L3_0", "L3_1", "L6_2")       # synth/scripts/make_state_tags.py's rule (reworded keys end in "f")
+
+
+class DaggerForcer:
+    """Design 42b collection (--dagger): the planned tag of a content frame (= the text token sampled at that step) is written over the
+    sampled token. Line tags: only when the plan's beta draw said so and the sampled token is PAD / EPAD or a tag token (the model was
+    not speaking a word; its own tag there is replaced by the right one);
+    the last line's tag: always. Every planned frame records what the model sampled there and whether the tag was written."""
+
+    def __init__(self):
+        self.frame = -1
+        self.plan = {}
+
+    def begin(self):
+        self.plan = {}
+
+    def hook(self, text_token: torch.Tensor) -> None:
+        p = self.plan.get(self.frame)
+        if p is None or "sampled" in p:
+            return
+        t = int(text_token.reshape(-1)[0].item())
+        p["sampled"] = t
+        p["applied"] = bool(p["force"] and (p["always"] or t in (0, 3) or t in TAGS))   # never over a word; over PAD / EPAD or its own tag
+        if p["applied"]:
+            text_token.fill_(int(p["token"]))
+
+
+def audible_end_samples(a: np.ndarray, sr: int, rel_db: float = -30.0, pad_s: float = 0.08) -> int:
+    """render_set.trim_silence's end point at -30 dB (the trim build_tree_samples.py gives every line of the tree samples)."""
+    n = int(0.01 * sr)
+    fr = a[: len(a) // n * n].reshape(-1, n)
+    if not len(fr):
+        return len(a)
+    e = (fr ** 2).mean(1)
+    idx = np.where(e > e.max() * 10 ** (rel_db / 10))[0]
+    if not len(idx):
+        return len(a)
+    return min(len(a), (int(idx[-1]) + 1) * n + int(pad_s * sr))
+
+
+def state_tag(item: dict) -> str:
+    return "next_me" if item["name"].rstrip("f") in NEXT_ME_KEYS else (item.get("tag") or "other")
 
 
 def overlap(spans, a, b):
@@ -161,7 +205,11 @@ def main():
     ap.add_argument("--max_clip_s", type=float, default=120.0)
     ap.add_argument("--check_user", type=int, default=3, help="for the first N clips, assert the rebuilt user channel equals the fed one")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--dagger", action="store_true", help="design 42b collection (needs --k 0): correct tags written at the line ends with probability --beta, always after the last line")
+    ap.add_argument("--beta", type=float, default=0.5)
     args = ap.parse_args()
+    if args.dagger and args.k != 0:
+        raise SystemExit("--dagger runs plain (--k 0)")
     if (args.lora_weight is None) != (args.config_path is None):
         raise SystemExit("--lora_weight and --config_path go together")
     import sphn
@@ -172,7 +220,8 @@ def main():
     mimi = ckpt.get_mimi(device=args.device)
     tok = ckpt.get_text_tokenizer()
     lm = ckpt.get_moshi(device=args.device, dtype=torch.bfloat16, fuse_lora=args.lora_weight is not None)
-    lm_gen = LMGen(lm, **ckpt.lm_gen_config)
+    forcer = DaggerForcer() if args.dagger else None
+    lm_gen = LMGen(lm, on_text_hook=forcer.hook if forcer else None, **ckpt.lm_gen_config)
     sr = mimi.sample_rate
     frame = int(sr / mimi.frame_rate)
     dep_q = lm.dep_q
@@ -210,6 +259,18 @@ def main():
             ev_name = sj["event"]["name"]
             ts = time.time()
             hsh = int(hashlib.sha1(f"{arm}|{cid}".encode()).hexdigest()[:6], 16)
+            dagger_lines, planned = {}, set()
+            if forcer is not None:
+                forcer.begin()
+                for it in sj.get("items") or []:
+                    if it["who"] in ("user", "other"):
+                        draw = random.Random(f"{arm}|{cid}|{it['name']}|{args.seed}").random()
+                        want = state_tag(it)
+                        dagger_lines[it["name"]] = {"name": it["name"], "want": want, "token": TAG_ID[want], "force": draw < args.beta, "always": False,
+                                                    "draw": round(draw, 4), "audible_end": audible_end_samples(sched.audio[it["name"]], sr)}
+                want_ev = "me" if arm == "ctx_me" else "other"
+                dagger_lines[ev_name] = {"name": ev_name, "want": want_ev, "token": TAG_ID[want_ev], "force": True, "always": True, "draw": None,
+                                         "audible_end": audible_end_samples(sched.audio[ev_name], sr)}
             with torch.no_grad():
                 mimi.reset_streaming()
                 lm_gen.reset_streaming()
@@ -230,6 +291,8 @@ def main():
                             mimi.reset_streaming()
                             skip -= 1
                         voiced, piece = False, ""
+                        if forcer is not None:
+                            forcer.frame = sched.i
                         for c in range(codes.shape[-1]):
                             tk = lm_gen.step(codes[:, :, c:c + 1])
                             if tk is None:
@@ -240,6 +303,13 @@ def main():
                             piece = tok.id_to_piece(t_id).replace("▁", " ") if t_id not in (0, 3) else ""
                             voiced = t_id not in (0, 3)
                         sched.observe(voiced, piece, -120.0)
+                        if forcer is not None and len(sched.segments) >= 2:
+                            prev_ = sched.segments[-2]
+                            if prev_["kind"] == "play" and prev_["end"] == sched.i and prev_["name"] in dagger_lines and prev_["name"] not in planned:
+                                # the line just ended: its tag goes on the content frame of the line's end (offset 0), where this model
+                                # samples its own tags in this protocol (42b smoke: offset 0 is the mode, -1 to -3 the rest)
+                                planned.add(prev_["name"])
+                                forcer.plan[sched.i] = dict(dagger_lines[prev_["name"]], frame=sched.i, line_start=prev_["start"])
 
                 def save(name, rows):
                     np.savez_compressed(dst / name, steps=np.asarray([s for s, _ in rows], np.int32),
@@ -251,6 +321,8 @@ def main():
                     rw = reward_row(tl, toks)
                     tl.update({"script_id": sj.get("script_id"), "n": sj.get("n"), "arm": arm, "cond": sj.get("cond"), "seed": args.seed,
                                "model": args.hf_repo + (" + LoRA " + args.lora_weight if args.lora_weight else ""), "reward": rw, "branch": None})
+                    if forcer is not None:
+                        tl["dagger"] = {"beta": args.beta, "tags": sorted(forcer.plan.values(), key=lambda d: d["frame"])}
                     save("prefix.npz", toks)
                     (dst / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
                     branches = [(None, tl, rw)]

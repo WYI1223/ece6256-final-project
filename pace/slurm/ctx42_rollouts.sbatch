@@ -47,8 +47,9 @@ tar -xf "$CLIPS_TAR" -C "$L" "ctx42_clips/$SET"
 N_CLIPS=$(find "$L/ctx42_clips/$SET" -name script.json | wc -l)
 echo "== $N_CLIPS clips"
 LIM=""; [ "$LIMIT" != "0" ] && LIM="--limit $LIMIT"
+DAG=""; [ "${DAGGER:-0}" = "1" ] && DAG="--dagger --beta ${BETA:-0.5}"   # design 42b collection (K=0)
 S=$(date +%s)
-python -I "$W/pace/scripts/ctx_branch_rollouts.py" --data_root "$L/ctx42_clips/$SET" --out "$L/out" --k "$K" --seed "$SEED" --shard "$SHARD" $LORA_ARGS $LIM
+python -I "$W/pace/scripts/ctx_branch_rollouts.py" --data_root "$L/ctx42_clips/$SET" --out "$L/out" --k "$K" --seed "$SEED" --shard "$SHARD" $LORA_ARGS $LIM $DAG
 echo "== rollout wall: $(( $(date +%s) - S )) s"
 python - "$L/out/rollouts.jsonl" <<'PY'
 import json, sys, collections

@@ -105,6 +105,10 @@ if ! grep -q "ECE 6256 design 42: own_text" "$W/moshi-finetune/finetune/data/int
   echo "== applying pace/patches/moshi_finetune_own_text.py to $W/moshi-finetune"
   python "$W/pace/patches/moshi_finetune_own_text.py" "$W/moshi-finetune"
 fi
+if ! grep -q "ECE 6256 design 42b: frame_w" "$W/moshi-finetune/finetune/data/interleaver.py"; then   # design 42b.1: explicit per-frame weights; idempotent
+  echo "== applying pace/patches/moshi_finetune_frame_w.py to $W/moshi-finetune"
+  python "$W/pace/patches/moshi_finetune_frame_w.py" "$W/moshi-finetune"
+fi
 RUN="$W/runs/${NAME}_s${SEED}_${SLURM_JOB_ID}"
 CFG="$W/configs/${NAME}_s${SEED}_${SLURM_JOB_ID}.yaml"
 # train.py creates the run dir itself and refuses one that already exists, so nothing is written there beforehand.
@@ -159,7 +163,7 @@ for src in sys.argv[1].split(","):
             m += "tag" in js
             c += "tag" not in js and "clean" in js and js.get("event") is None
             c += "tag" not in js and js.get("target") == "keep" and "dpo" in js   # design 40.6: keep-talking preferred samples carry no tag (window start in "dpo")
-            c += "tag" not in js and "own_text" in js and "dpo" in js            # design 42.1: on-policy samples carry the model's own tags in "own_text"
+            c += "tag" not in js and "own_text" in js and ("dpo" in js or "frame_w" in js)   # design 42.1 / 42b: on-policy samples carry the model's own tags in "own_text"
 print(f"== tag frames in the alignment json: {m} of {n} samples ({c} no-event / keep samples without a tag)", file=sys.stderr)
 sys.exit(0 if m + c == n and (m or c) else 3)  # a source of no-event samples alone (28.2 reference pass) is fine
 PY
