@@ -59,7 +59,7 @@ XARGS+=(--flavor "$FLAVOR")
 [ -d "$DATA" ] || { echo "no data at $DATA" >&2; exit 1; }
 RUN="$W/runs/${TAG}_${SET}_${COND}_${ROW}${SUFFIX}"
 export HF_HOME="$W/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 XDG_CACHE_HOME="$W/.cache" PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8 TOKENIZERS_PARALLELISM=false
-export PYTHONDONTWRITEBYTECODE=1                   # ICE file-count quota: no __pycache__ from this job
+export PYTHONDONTWRITEBYTECODE=1                   # ICE file-count quota: no __pycache__ (python -I ignores this, hence -B below)
 if ! command -v module >/dev/null 2>&1; then
   for f in /etc/profile.d/z00_lmod_pace.sh /etc/profile.d/modules.sh; do [ -r "$f" ] && source "$f" && break; done
 fi
@@ -78,14 +78,14 @@ mkdir -p "$RUN"
 echo "== 1. MiniCPM-o 4.5 duplex over $COND ($ROW) -> $RUN (arms: $ARMS; one unit per second; the scheduler waits on its played audio) =="
 cd "$W/pilot_R/scripts"
 S=$(date +%s)
-"$MENV/bin/python" -I run_minicpmo_duplex.py --model_dir "$MODEL_DIR" --revision "$REV" --system_name "$SYSTEM_NAME" --data_root "$DATA" \
+"$MENV/bin/python" -I -B run_minicpmo_duplex.py --model_dir "$MODEL_DIR" --revision "$REV" --system_name "$SYSTEM_NAME" --data_root "$DATA" \
   --out_root "$RUN/raw" --tasks $ARMS --row "$ROW" --place "$PLACE" "${XARGS[@]}" $LIM || exit 2
 echo "== inference wall $ROW: $(( $(date +%s) - S )) s"
 echo "== 2. ASR words (whisper base.en on output.wav, the Gemini side's aligner; moshi-ft venv) =="
 source "$W/envs/moshi-ft/bin/activate"
-python -I "$W/pace/scripts/dialogue_asr_words.py" --run_root "$RUN/raw" --arms $ARMS --device cuda --model "${ASR_MODEL:-base.en}" || echo "ASR step failed; the checks fall back to the text stream"
+python -I -B "$W/pace/scripts/dialogue_asr_words.py" --run_root "$RUN/raw" --arms $ARMS --device cuda --model "${ASR_MODEL:-base.en}" || echo "ASR step failed; the checks fall back to the text stream"
 echo "== 3. validity checks and cost readings =="
-python -I "$W/pace/scripts/dialogue_checks.py" --run_root "$RUN/raw" --arms $ARMS --csv "$RUN/clip_checks.csv" --md "$RUN/checks.md" --show 2
+python -I -B "$W/pace/scripts/dialogue_checks.py" --run_root "$RUN/raw" --arms $ARMS --csv "$RUN/clip_checks.csv" --md "$RUN/checks.md" --show 2
 cp "$DATA/../clips_$COND.csv" "$RUN/" 2>/dev/null
 deactivate
 if [ "${KEEP_WAV:-1}" = "0" ]; then

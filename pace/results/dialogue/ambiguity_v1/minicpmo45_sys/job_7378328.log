@@ -1,0 +1,777 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 04:52:45
+Job ID:    7378328
+User ID:   wsun377
+Account:   ece
+Job name:  wyi-fd-minicpmo_dialogue
+Partition: coe-gpu
+QOS:       coe-ice
+---------------------------------------
+== node: atl1-1-03-010-15-0.pace.gatech.edu  job: 7378328  Fri Nov 27 04:52:46 AM EST 2026  ROW=minicpmo_sys SET=ambig_v1 COND=default LIMIT=0 PLACE=official DATA=/home/hice1/wsun377/scratch/ece6256/data/synth/ambig_v1/default RUN=/home/hice1/wsun377/scratch/ece6256/runs/minicpmo45_ambig_v1_default_minicpmo_sys
+== quota used: 275.6 GB, 958563 files
+NVIDIA H100 80GB HBM3, 81559 MiB
+== 1. MiniCPM-o 4.5 duplex over default (minicpmo_sys) -> /home/hice1/wsun377/scratch/ece6256/runs/minicpmo45_ambig_v1_default_minicpmo_sys (arms: ctx_me ctx_other; one unit per second; the scheduler waits on its played audio) ==
+/home/hice1/wsun377/scratch/ece6256/envs/minicpmo/lib/python3.11/site-packages/transformers/models/auto/image_processing_auto.py:604: FutureWarning: The image_processor_class argument is deprecated and will be removed in v4.42. Please use `slow_image_processor_class`, or `fast_image_processor_class` instead
+  warnings.warn(
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:00,  9.45it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 15.59it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 14.85it/s]
+Some weights of the model checkpoint at /home/hice1/wsun377/scratch/ece6256/hf/hub/models--openbmb--MiniCPM-o-4_5/snapshots/fb09628e98b1f55d8d5b863e0eccfcdd11bff499 were not used when initializing MiniCPMO: ['resampler.attn.in_proj_bias', 'resampler.attn.in_proj_weight', 'resampler.attn.out_proj.bias', 'resampler.attn.out_proj.weight', 'resampler.kv_proj.weight', 'resampler.ln_kv.bias', 'resampler.ln_kv.weight', 'resampler.ln_post.bias', 'resampler.ln_post.weight', 'resampler.ln_q.bias', 'resampler.ln_q.weight', 'resampler.proj', 'resampler.query', 'vpm.embeddings.patch_embedding.bias', 'vpm.embeddings.patch_embedding.weight', 'vpm.embeddings.position_embedding.weight', 'vpm.encoder.layers.0.layer_norm1.bias', 'vpm.encoder.layers.0.layer_norm1.weight', 'vpm.encoder.layers.0.layer_norm2.bias', 'vpm.encoder.layers.0.layer_norm2.weight', 'vpm.encoder.layers.0.mlp.fc1.bias', 'vpm.encoder.layers.0.mlp.fc1.weight', 'vpm.encoder.layers.0.mlp.fc2.bias', 'vpm.encoder.layers.0.mlp.fc2.weight', 'vpm.encoder.layers.0.self_attn.k_proj.bias', 'vpm.encoder.layers.0.self_attn.k_proj.weight', 'vpm.encoder.layers.0.self_attn.out_proj.bias', 'vpm.encoder.layers.0.self_attn.out_proj.weight', 'vpm.encoder.layers.0.self_attn.q_proj.bias', 'vpm.encoder.layers.0.self_attn.q_proj.weight', 'vpm.encoder.layers.0.self_attn.v_proj.bias', 'vpm.encoder.layers.0.self_attn.v_proj.weight', 'vpm.encoder.layers.1.layer_norm1.bias', 'vpm.encoder.layers.1.layer_norm1.weight', 'vpm.encoder.layers.1.layer_norm2.bias', 'vpm.encoder.layers.1.layer_norm2.weight', 'vpm.encoder.layers.1.mlp.fc1.bias', 'vpm.encoder.layers.1.mlp.fc1.weight', 'vpm.encoder.layers.1.mlp.fc2.bias', 'vpm.encoder.layers.1.mlp.fc2.weight', 'vpm.encoder.layers.1.self_attn.k_proj.bias', 'vpm.encoder.layers.1.self_attn.k_proj.weight', 'vpm.encoder.layers.1.self_attn.out_proj.bias', 'vpm.encoder.layers.1.self_attn.out_proj.weight', 'vpm.encoder.layers.1.self_attn.q_proj.bias', 'vpm.encoder.layers.1.self_attn.q_proj.weight', 'vpm.encoder.layers.1.self_attn.v_proj.bias', 'vpm.encoder.layers.1.self_attn.v_proj.weight', 'vpm.encoder.layers.10.layer_norm1.bias', 'vpm.encoder.layers.10.layer_norm1.weight', 'vpm.encoder.layers.10.layer_norm2.bias', 'vpm.encoder.layers.10.layer_norm2.weight', 'vpm.encoder.layers.10.mlp.fc1.bias', 'vpm.encoder.layers.10.mlp.fc1.weight', 'vpm.encoder.layers.10.mlp.fc2.bias', 'vpm.encoder.layers.10.mlp.fc2.weight', 'vpm.encoder.layers.10.self_attn.k_proj.bias', 'vpm.encoder.layers.10.self_attn.k_proj.weight', 'vpm.encoder.layers.10.self_attn.out_proj.bias', 'vpm.encoder.layers.10.self_attn.out_proj.weight', 'vpm.encoder.layers.10.self_attn.q_proj.bias', 'vpm.encoder.layers.10.self_attn.q_proj.weight', 'vpm.encoder.layers.10.self_attn.v_proj.bias', 'vpm.encoder.layers.10.self_attn.v_proj.weight', 'vpm.encoder.layers.11.layer_norm1.bias', 'vpm.encoder.layers.11.layer_norm1.weight', 'vpm.encoder.layers.11.layer_norm2.bias', 'vpm.encoder.layers.11.layer_norm2.weight', 'vpm.encoder.layers.11.mlp.fc1.bias', 'vpm.encoder.layers.11.mlp.fc1.weight', 'vpm.encoder.layers.11.mlp.fc2.bias', 'vpm.encoder.layers.11.mlp.fc2.weight', 'vpm.encoder.layers.11.self_attn.k_proj.bias', 'vpm.encoder.layers.11.self_attn.k_proj.weight', 'vpm.encoder.layers.11.self_attn.out_proj.bias', 'vpm.encoder.layers.11.self_attn.out_proj.weight', 'vpm.encoder.layers.11.self_attn.q_proj.bias', 'vpm.encoder.layers.11.self_attn.q_proj.weight', 'vpm.encoder.layers.11.self_attn.v_proj.bias', 'vpm.encoder.layers.11.self_attn.v_proj.weight', 'vpm.encoder.layers.12.layer_norm1.bias', 'vpm.encoder.layers.12.layer_norm1.weight', 'vpm.encoder.layers.12.layer_norm2.bias', 'vpm.encoder.layers.12.layer_norm2.weight', 'vpm.encoder.layers.12.mlp.fc1.bias', 'vpm.encoder.layers.12.mlp.fc1.weight', 'vpm.encoder.layers.12.mlp.fc2.bias', 'vpm.encoder.layers.12.mlp.fc2.weight', 'vpm.encoder.layers.12.self_attn.k_proj.bias', 'vpm.encoder.layers.12.self_attn.k_proj.weight', 'vpm.encoder.layers.12.self_attn.out_proj.bias', 'vpm.encoder.layers.12.self_attn.out_proj.weight', 'vpm.encoder.layers.12.self_attn.q_proj.bias', 'vpm.encoder.layers.12.self_attn.q_proj.weight', 'vpm.encoder.layers.12.self_attn.v_proj.bias', 'vpm.encoder.layers.12.self_attn.v_proj.weight', 'vpm.encoder.layers.13.layer_norm1.bias', 'vpm.encoder.layers.13.layer_norm1.weight', 'vpm.encoder.layers.13.layer_norm2.bias', 'vpm.encoder.layers.13.layer_norm2.weight', 'vpm.encoder.layers.13.mlp.fc1.bias', 'vpm.encoder.layers.13.mlp.fc1.weight', 'vpm.encoder.layers.13.mlp.fc2.bias', 'vpm.encoder.layers.13.mlp.fc2.weight', 'vpm.encoder.layers.13.self_attn.k_proj.bias', 'vpm.encoder.layers.13.self_attn.k_proj.weight', 'vpm.encoder.layers.13.self_attn.out_proj.bias', 'vpm.encoder.layers.13.self_attn.out_proj.weight', 'vpm.encoder.layers.13.self_attn.q_proj.bias', 'vpm.encoder.layers.13.self_attn.q_proj.weight', 'vpm.encoder.layers.13.self_attn.v_proj.bias', 'vpm.encoder.layers.13.self_attn.v_proj.weight', 'vpm.encoder.layers.14.layer_norm1.bias', 'vpm.encoder.layers.14.layer_norm1.weight', 'vpm.encoder.layers.14.layer_norm2.bias', 'vpm.encoder.layers.14.layer_norm2.weight', 'vpm.encoder.layers.14.mlp.fc1.bias', 'vpm.encoder.layers.14.mlp.fc1.weight', 'vpm.encoder.layers.14.mlp.fc2.bias', 'vpm.encoder.layers.14.mlp.fc2.weight', 'vpm.encoder.layers.14.self_attn.k_proj.bias', 'vpm.encoder.layers.14.self_attn.k_proj.weight', 'vpm.encoder.layers.14.self_attn.out_proj.bias', 'vpm.encoder.layers.14.self_attn.out_proj.weight', 'vpm.encoder.layers.14.self_attn.q_proj.bias', 'vpm.encoder.layers.14.self_attn.q_proj.weight', 'vpm.encoder.layers.14.self_attn.v_proj.bias', 'vpm.encoder.layers.14.self_attn.v_proj.weight', 'vpm.encoder.layers.15.layer_norm1.bias', 'vpm.encoder.layers.15.layer_norm1.weight', 'vpm.encoder.layers.15.layer_norm2.bias', 'vpm.encoder.layers.15.layer_norm2.weight', 'vpm.encoder.layers.15.mlp.fc1.bias', 'vpm.encoder.layers.15.mlp.fc1.weight', 'vpm.encoder.layers.15.mlp.fc2.bias', 'vpm.encoder.layers.15.mlp.fc2.weight', 'vpm.encoder.layers.15.self_attn.k_proj.bias', 'vpm.encoder.layers.15.self_attn.k_proj.weight', 'vpm.encoder.layers.15.self_attn.out_proj.bias', 'vpm.encoder.layers.15.self_attn.out_proj.weight', 'vpm.encoder.layers.15.self_attn.q_proj.bias', 'vpm.encoder.layers.15.self_attn.q_proj.weight', 'vpm.encoder.layers.15.self_attn.v_proj.bias', 'vpm.encoder.layers.15.self_attn.v_proj.weight', 'vpm.encoder.layers.16.layer_norm1.bias', 'vpm.encoder.layers.16.layer_norm1.weight', 'vpm.encoder.layers.16.layer_norm2.bias', 'vpm.encoder.layers.16.layer_norm2.weight', 'vpm.encoder.layers.16.mlp.fc1.bias', 'vpm.encoder.layers.16.mlp.fc1.weight', 'vpm.encoder.layers.16.mlp.fc2.bias', 'vpm.encoder.layers.16.mlp.fc2.weight', 'vpm.encoder.layers.16.self_attn.k_proj.bias', 'vpm.encoder.layers.16.self_attn.k_proj.weight', 'vpm.encoder.layers.16.self_attn.out_proj.bias', 'vpm.encoder.layers.16.self_attn.out_proj.weight', 'vpm.encoder.layers.16.self_attn.q_proj.bias', 'vpm.encoder.layers.16.self_attn.q_proj.weight', 'vpm.encoder.layers.16.self_attn.v_proj.bias', 'vpm.encoder.layers.16.self_attn.v_proj.weight', 'vpm.encoder.layers.17.layer_norm1.bias', 'vpm.encoder.layers.17.layer_norm1.weight', 'vpm.encoder.layers.17.layer_norm2.bias', 'vpm.encoder.layers.17.layer_norm2.weight', 'vpm.encoder.layers.17.mlp.fc1.bias', 'vpm.encoder.layers.17.mlp.fc1.weight', 'vpm.encoder.layers.17.mlp.fc2.bias', 'vpm.encoder.layers.17.mlp.fc2.weight', 'vpm.encoder.layers.17.self_attn.k_proj.bias', 'vpm.encoder.layers.17.self_attn.k_proj.weight', 'vpm.encoder.layers.17.self_attn.out_proj.bias', 'vpm.encoder.layers.17.self_attn.out_proj.weight', 'vpm.encoder.layers.17.self_attn.q_proj.bias', 'vpm.encoder.layers.17.self_attn.q_proj.weight', 'vpm.encoder.layers.17.self_attn.v_proj.bias', 'vpm.encoder.layers.17.self_attn.v_proj.weight', 'vpm.encoder.layers.18.layer_norm1.bias', 'vpm.encoder.layers.18.layer_norm1.weight', 'vpm.encoder.layers.18.layer_norm2.bias', 'vpm.encoder.layers.18.layer_norm2.weight', 'vpm.encoder.layers.18.mlp.fc1.bias', 'vpm.encoder.layers.18.mlp.fc1.weight', 'vpm.encoder.layers.18.mlp.fc2.bias', 'vpm.encoder.layers.18.mlp.fc2.weight', 'vpm.encoder.layers.18.self_attn.k_proj.bias', 'vpm.encoder.layers.18.self_attn.k_proj.weight', 'vpm.encoder.layers.18.self_attn.out_proj.bias', 'vpm.encoder.layers.18.self_attn.out_proj.weight', 'vpm.encoder.layers.18.self_attn.q_proj.bias', 'vpm.encoder.layers.18.self_attn.q_proj.weight', 'vpm.encoder.layers.18.self_attn.v_proj.bias', 'vpm.encoder.layers.18.self_attn.v_proj.weight', 'vpm.encoder.layers.19.layer_norm1.bias', 'vpm.encoder.layers.19.layer_norm1.weight', 'vpm.encoder.layers.19.layer_norm2.bias', 'vpm.encoder.layers.19.layer_norm2.weight', 'vpm.encoder.layers.19.mlp.fc1.bias', 'vpm.encoder.layers.19.mlp.fc1.weight', 'vpm.encoder.layers.19.mlp.fc2.bias', 'vpm.encoder.layers.19.mlp.fc2.weight', 'vpm.encoder.layers.19.self_attn.k_proj.bias', 'vpm.encoder.layers.19.self_attn.k_proj.weight', 'vpm.encoder.layers.19.self_attn.out_proj.bias', 'vpm.encoder.layers.19.self_attn.out_proj.weight', 'vpm.encoder.layers.19.self_attn.q_proj.bias', 'vpm.encoder.layers.19.self_attn.q_proj.weight', 'vpm.encoder.layers.19.self_attn.v_proj.bias', 'vpm.encoder.layers.19.self_attn.v_proj.weight', 'vpm.encoder.layers.2.layer_norm1.bias', 'vpm.encoder.layers.2.layer_norm1.weight', 'vpm.encoder.layers.2.layer_norm2.bias', 'vpm.encoder.layers.2.layer_norm2.weight', 'vpm.encoder.layers.2.mlp.fc1.bias', 'vpm.encoder.layers.2.mlp.fc1.weight', 'vpm.encoder.layers.2.mlp.fc2.bias', 'vpm.encoder.layers.2.mlp.fc2.weight', 'vpm.encoder.layers.2.self_attn.k_proj.bias', 'vpm.encoder.layers.2.self_attn.k_proj.weight', 'vpm.encoder.layers.2.self_attn.out_proj.bias', 'vpm.encoder.layers.2.self_attn.out_proj.weight', 'vpm.encoder.layers.2.self_attn.q_proj.bias', 'vpm.encoder.layers.2.self_attn.q_proj.weight', 'vpm.encoder.layers.2.self_attn.v_proj.bias', 'vpm.encoder.layers.2.self_attn.v_proj.weight', 'vpm.encoder.layers.20.layer_norm1.bias', 'vpm.encoder.layers.20.layer_norm1.weight', 'vpm.encoder.layers.20.layer_norm2.bias', 'vpm.encoder.layers.20.layer_norm2.weight', 'vpm.encoder.layers.20.mlp.fc1.bias', 'vpm.encoder.layers.20.mlp.fc1.weight', 'vpm.encoder.layers.20.mlp.fc2.bias', 'vpm.encoder.layers.20.mlp.fc2.weight', 'vpm.encoder.layers.20.self_attn.k_proj.bias', 'vpm.encoder.layers.20.self_attn.k_proj.weight', 'vpm.encoder.layers.20.self_attn.out_proj.bias', 'vpm.encoder.layers.20.self_attn.out_proj.weight', 'vpm.encoder.layers.20.self_attn.q_proj.bias', 'vpm.encoder.layers.20.self_attn.q_proj.weight', 'vpm.encoder.layers.20.self_attn.v_proj.bias', 'vpm.encoder.layers.20.self_attn.v_proj.weight', 'vpm.encoder.layers.21.layer_norm1.bias', 'vpm.encoder.layers.21.layer_norm1.weight', 'vpm.encoder.layers.21.layer_norm2.bias', 'vpm.encoder.layers.21.layer_norm2.weight', 'vpm.encoder.layers.21.mlp.fc1.bias', 'vpm.encoder.layers.21.mlp.fc1.weight', 'vpm.encoder.layers.21.mlp.fc2.bias', 'vpm.encoder.layers.21.mlp.fc2.weight', 'vpm.encoder.layers.21.self_attn.k_proj.bias', 'vpm.encoder.layers.21.self_attn.k_proj.weight', 'vpm.encoder.layers.21.self_attn.out_proj.bias', 'vpm.encoder.layers.21.self_attn.out_proj.weight', 'vpm.encoder.layers.21.self_attn.q_proj.bias', 'vpm.encoder.layers.21.self_attn.q_proj.weight', 'vpm.encoder.layers.21.self_attn.v_proj.bias', 'vpm.encoder.layers.21.self_attn.v_proj.weight', 'vpm.encoder.layers.22.layer_norm1.bias', 'vpm.encoder.layers.22.layer_norm1.weight', 'vpm.encoder.layers.22.layer_norm2.bias', 'vpm.encoder.layers.22.layer_norm2.weight', 'vpm.encoder.layers.22.mlp.fc1.bias', 'vpm.encoder.layers.22.mlp.fc1.weight', 'vpm.encoder.layers.22.mlp.fc2.bias', 'vpm.encoder.layers.22.mlp.fc2.weight', 'vpm.encoder.layers.22.self_attn.k_proj.bias', 'vpm.encoder.layers.22.self_attn.k_proj.weight', 'vpm.encoder.layers.22.self_attn.out_proj.bias', 'vpm.encoder.layers.22.self_attn.out_proj.weight', 'vpm.encoder.layers.22.self_attn.q_proj.bias', 'vpm.encoder.layers.22.self_attn.q_proj.weight', 'vpm.encoder.layers.22.self_attn.v_proj.bias', 'vpm.encoder.layers.22.self_attn.v_proj.weight', 'vpm.encoder.layers.23.layer_norm1.bias', 'vpm.encoder.layers.23.layer_norm1.weight', 'vpm.encoder.layers.23.layer_norm2.bias', 'vpm.encoder.layers.23.layer_norm2.weight', 'vpm.encoder.layers.23.mlp.fc1.bias', 'vpm.encoder.layers.23.mlp.fc1.weight', 'vpm.encoder.layers.23.mlp.fc2.bias', 'vpm.encoder.layers.23.mlp.fc2.weight', 'vpm.encoder.layers.23.self_attn.k_proj.bias', 'vpm.encoder.layers.23.self_attn.k_proj.weight', 'vpm.encoder.layers.23.self_attn.out_proj.bias', 'vpm.encoder.layers.23.self_attn.out_proj.weight', 'vpm.encoder.layers.23.self_attn.q_proj.bias', 'vpm.encoder.layers.23.self_attn.q_proj.weight', 'vpm.encoder.layers.23.self_attn.v_proj.bias', 'vpm.encoder.layers.23.self_attn.v_proj.weight', 'vpm.encoder.layers.24.layer_norm1.bias', 'vpm.encoder.layers.24.layer_norm1.weight', 'vpm.encoder.layers.24.layer_norm2.bias', 'vpm.encoder.layers.24.layer_norm2.weight', 'vpm.encoder.layers.24.mlp.fc1.bias', 'vpm.encoder.layers.24.mlp.fc1.weight', 'vpm.encoder.layers.24.mlp.fc2.bias', 'vpm.encoder.layers.24.mlp.fc2.weight', 'vpm.encoder.layers.24.self_attn.k_proj.bias', 'vpm.encoder.layers.24.self_attn.k_proj.weight', 'vpm.encoder.layers.24.self_attn.out_proj.bias', 'vpm.encoder.layers.24.self_attn.out_proj.weight', 'vpm.encoder.layers.24.self_attn.q_proj.bias', 'vpm.encoder.layers.24.self_attn.q_proj.weight', 'vpm.encoder.layers.24.self_attn.v_proj.bias', 'vpm.encoder.layers.24.self_attn.v_proj.weight', 'vpm.encoder.layers.25.layer_norm1.bias', 'vpm.encoder.layers.25.layer_norm1.weight', 'vpm.encoder.layers.25.layer_norm2.bias', 'vpm.encoder.layers.25.layer_norm2.weight', 'vpm.encoder.layers.25.mlp.fc1.bias', 'vpm.encoder.layers.25.mlp.fc1.weight', 'vpm.encoder.layers.25.mlp.fc2.bias', 'vpm.encoder.layers.25.mlp.fc2.weight', 'vpm.encoder.layers.25.self_attn.k_proj.bias', 'vpm.encoder.layers.25.self_attn.k_proj.weight', 'vpm.encoder.layers.25.self_attn.out_proj.bias', 'vpm.encoder.layers.25.self_attn.out_proj.weight', 'vpm.encoder.layers.25.self_attn.q_proj.bias', 'vpm.encoder.layers.25.self_attn.q_proj.weight', 'vpm.encoder.layers.25.self_attn.v_proj.bias', 'vpm.encoder.layers.25.self_attn.v_proj.weight', 'vpm.encoder.layers.26.layer_norm1.bias', 'vpm.encoder.layers.26.layer_norm1.weight', 'vpm.encoder.layers.26.layer_norm2.bias', 'vpm.encoder.layers.26.layer_norm2.weight', 'vpm.encoder.layers.26.mlp.fc1.bias', 'vpm.encoder.layers.26.mlp.fc1.weight', 'vpm.encoder.layers.26.mlp.fc2.bias', 'vpm.encoder.layers.26.mlp.fc2.weight', 'vpm.encoder.layers.26.self_attn.k_proj.bias', 'vpm.encoder.layers.26.self_attn.k_proj.weight', 'vpm.encoder.layers.26.self_attn.out_proj.bias', 'vpm.encoder.layers.26.self_attn.out_proj.weight', 'vpm.encoder.layers.26.self_attn.q_proj.bias', 'vpm.encoder.layers.26.self_attn.q_proj.weight', 'vpm.encoder.layers.26.self_attn.v_proj.bias', 'vpm.encoder.layers.26.self_attn.v_proj.weight', 'vpm.encoder.layers.3.layer_norm1.bias', 'vpm.encoder.layers.3.layer_norm1.weight', 'vpm.encoder.layers.3.layer_norm2.bias', 'vpm.encoder.layers.3.layer_norm2.weight', 'vpm.encoder.layers.3.mlp.fc1.bias', 'vpm.encoder.layers.3.mlp.fc1.weight', 'vpm.encoder.layers.3.mlp.fc2.bias', 'vpm.encoder.layers.3.mlp.fc2.weight', 'vpm.encoder.layers.3.self_attn.k_proj.bias', 'vpm.encoder.layers.3.self_attn.k_proj.weight', 'vpm.encoder.layers.3.self_attn.out_proj.bias', 'vpm.encoder.layers.3.self_attn.out_proj.weight', 'vpm.encoder.layers.3.self_attn.q_proj.bias', 'vpm.encoder.layers.3.self_attn.q_proj.weight', 'vpm.encoder.layers.3.self_attn.v_proj.bias', 'vpm.encoder.layers.3.self_attn.v_proj.weight', 'vpm.encoder.layers.4.layer_norm1.bias', 'vpm.encoder.layers.4.layer_norm1.weight', 'vpm.encoder.layers.4.layer_norm2.bias', 'vpm.encoder.layers.4.layer_norm2.weight', 'vpm.encoder.layers.4.mlp.fc1.bias', 'vpm.encoder.layers.4.mlp.fc1.weight', 'vpm.encoder.layers.4.mlp.fc2.bias', 'vpm.encoder.layers.4.mlp.fc2.weight', 'vpm.encoder.layers.4.self_attn.k_proj.bias', 'vpm.encoder.layers.4.self_attn.k_proj.weight', 'vpm.encoder.layers.4.self_attn.out_proj.bias', 'vpm.encoder.layers.4.self_attn.out_proj.weight', 'vpm.encoder.layers.4.self_attn.q_proj.bias', 'vpm.encoder.layers.4.self_attn.q_proj.weight', 'vpm.encoder.layers.4.self_attn.v_proj.bias', 'vpm.encoder.layers.4.self_attn.v_proj.weight', 'vpm.encoder.layers.5.layer_norm1.bias', 'vpm.encoder.layers.5.layer_norm1.weight', 'vpm.encoder.layers.5.layer_norm2.bias', 'vpm.encoder.layers.5.layer_norm2.weight', 'vpm.encoder.layers.5.mlp.fc1.bias', 'vpm.encoder.layers.5.mlp.fc1.weight', 'vpm.encoder.layers.5.mlp.fc2.bias', 'vpm.encoder.layers.5.mlp.fc2.weight', 'vpm.encoder.layers.5.self_attn.k_proj.bias', 'vpm.encoder.layers.5.self_attn.k_proj.weight', 'vpm.encoder.layers.5.self_attn.out_proj.bias', 'vpm.encoder.layers.5.self_attn.out_proj.weight', 'vpm.encoder.layers.5.self_attn.q_proj.bias', 'vpm.encoder.layers.5.self_attn.q_proj.weight', 'vpm.encoder.layers.5.self_attn.v_proj.bias', 'vpm.encoder.layers.5.self_attn.v_proj.weight', 'vpm.encoder.layers.6.layer_norm1.bias', 'vpm.encoder.layers.6.layer_norm1.weight', 'vpm.encoder.layers.6.layer_norm2.bias', 'vpm.encoder.layers.6.layer_norm2.weight', 'vpm.encoder.layers.6.mlp.fc1.bias', 'vpm.encoder.layers.6.mlp.fc1.weight', 'vpm.encoder.layers.6.mlp.fc2.bias', 'vpm.encoder.layers.6.mlp.fc2.weight', 'vpm.encoder.layers.6.self_attn.k_proj.bias', 'vpm.encoder.layers.6.self_attn.k_proj.weight', 'vpm.encoder.layers.6.self_attn.out_proj.bias', 'vpm.encoder.layers.6.self_attn.out_proj.weight', 'vpm.encoder.layers.6.self_attn.q_proj.bias', 'vpm.encoder.layers.6.self_attn.q_proj.weight', 'vpm.encoder.layers.6.self_attn.v_proj.bias', 'vpm.encoder.layers.6.self_attn.v_proj.weight', 'vpm.encoder.layers.7.layer_norm1.bias', 'vpm.encoder.layers.7.layer_norm1.weight', 'vpm.encoder.layers.7.layer_norm2.bias', 'vpm.encoder.layers.7.layer_norm2.weight', 'vpm.encoder.layers.7.mlp.fc1.bias', 'vpm.encoder.layers.7.mlp.fc1.weight', 'vpm.encoder.layers.7.mlp.fc2.bias', 'vpm.encoder.layers.7.mlp.fc2.weight', 'vpm.encoder.layers.7.self_attn.k_proj.bias', 'vpm.encoder.layers.7.self_attn.k_proj.weight', 'vpm.encoder.layers.7.self_attn.out_proj.bias', 'vpm.encoder.layers.7.self_attn.out_proj.weight', 'vpm.encoder.layers.7.self_attn.q_proj.bias', 'vpm.encoder.layers.7.self_attn.q_proj.weight', 'vpm.encoder.layers.7.self_attn.v_proj.bias', 'vpm.encoder.layers.7.self_attn.v_proj.weight', 'vpm.encoder.layers.8.layer_norm1.bias', 'vpm.encoder.layers.8.layer_norm1.weight', 'vpm.encoder.layers.8.layer_norm2.bias', 'vpm.encoder.layers.8.layer_norm2.weight', 'vpm.encoder.layers.8.mlp.fc1.bias', 'vpm.encoder.layers.8.mlp.fc1.weight', 'vpm.encoder.layers.8.mlp.fc2.bias', 'vpm.encoder.layers.8.mlp.fc2.weight', 'vpm.encoder.layers.8.self_attn.k_proj.bias', 'vpm.encoder.layers.8.self_attn.k_proj.weight', 'vpm.encoder.layers.8.self_attn.out_proj.bias', 'vpm.encoder.layers.8.self_attn.out_proj.weight', 'vpm.encoder.layers.8.self_attn.q_proj.bias', 'vpm.encoder.layers.8.self_attn.q_proj.weight', 'vpm.encoder.layers.8.self_attn.v_proj.bias', 'vpm.encoder.layers.8.self_attn.v_proj.weight', 'vpm.encoder.layers.9.layer_norm1.bias', 'vpm.encoder.layers.9.layer_norm1.weight', 'vpm.encoder.layers.9.layer_norm2.bias', 'vpm.encoder.layers.9.layer_norm2.weight', 'vpm.encoder.layers.9.mlp.fc1.bias', 'vpm.encoder.layers.9.mlp.fc1.weight', 'vpm.encoder.layers.9.mlp.fc2.bias', 'vpm.encoder.layers.9.mlp.fc2.weight', 'vpm.encoder.layers.9.self_attn.k_proj.bias', 'vpm.encoder.layers.9.self_attn.k_proj.weight', 'vpm.encoder.layers.9.self_attn.out_proj.bias', 'vpm.encoder.layers.9.self_attn.out_proj.weight', 'vpm.encoder.layers.9.self_attn.q_proj.bias', 'vpm.encoder.layers.9.self_attn.q_proj.weight', 'vpm.encoder.layers.9.self_attn.v_proj.bias', 'vpm.encoder.layers.9.self_attn.v_proj.weight', 'vpm.post_layernorm.bias', 'vpm.post_layernorm.weight']
+- This IS expected if you are initializing MiniCPMO from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing MiniCPMO from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+audio tokenizer type is set to s3tokenizer_step_audio
+[load] /home/hice1/wsun377/scratch/ece6256/hf/hub/models--openbmb--MiniCPM-o-4_5/snapshots/fb09628e98b1f55d8d5b863e0eccfcdd11bff499 in 39.7s; row minicpmo_sys; settings {'generate_audio': True, 'ls_mode': 'explicit', 'max_new_speak_tokens_per_chunk': 20, 'text_repetition_penalty': 1.05, 'temperature': 0.7, 'top_k': 100, 'top_p': 0.8, 'text_repetition_window_size': 512, 'listen_prob_scale': 1.0, 'force_listen_count': 3, 'tts_repetition_penalty': 1.05, 'CHUNK_MS': 1000, 'FIRST_CHUNK_MS': 1035, 'CNN_REDUNDANCY_MS': 20, 'SAMPLE_RATE': 16000, 'tts_temperature': 0.800000011920929, 'sliding_window_mode': 'off'}; prompt "Replicate the tone and style from the input audio. Your task is to be a helpful assistant using this voice pattern. Please answer the user's questions seriously and in a high quality. Please chat with the user in a high naturalness style. You are in duplex mode, where you can listen and speak at the same time. The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."; ref /home/hice1/wsun377/scratch/ece6256/data/voices/minicpmo_demo_ref_en_dlc_1.wav (7.5 s)
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/44] 35.1s dialogue in 25.0s; units 35 (speak 18, delegate 0, overlap 0); answer onset 17.44; event at 23.28 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'Yes, totally. It shows you care without being too much. Sam has seen her teacher'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/45] 40.9s dialogue in 20.4s; units 40 (speak 24, delegate 0, overlap 0); answer onset 19.92; event at 29.52 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: 'factor for me. It depends on how much flexibility it offers and if the company c'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/46] 45.6s dialogue in 27.6s; units 45 (speak 35, delegate 0, overlap 0); answer onset 23.6; event at 34.08 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: 'planning on using them often, Yeah, definitely. Lower height s are better for da'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/47] 34.6s dialogue in 18.0s; units 34 (speak 19, delegate 0, overlap 0); answer onset 15.28; event at 22.88 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Well, I think it just depends on the vibe you're going for. If you want somethin"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/48] 38.6s dialogue in 19.2s; units 38 (speak 21, delegate 0, overlap 0); answer onset 19.2; event at 26.88 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'Well, based on similar models online, considering its age, features, and overall'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/49] 26.9s dialogue in 10.0s; units 26 (speak 8, delegate 0, overlap 0); answer onset 14.16; event at 15.92 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "too early for a party, don' t you think?"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/50] 43.6s dialogue in 21.9s; units 43 (speak 26, delegate 0, overlap 0); answer onset 21.68; event at 32.08 after 0.16 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: 'best language to learn is... Yeah, so that would be my recommendation.'
+audio_past_key_values length 1501 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/51] 39.9s dialogue in 21.8s; units 39 (speak 25, delegate 0, overlap 0); answer onset 21.36; event at 28.96 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'Because too many slide s make it hard to focus on just one thing at a time. Less'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/52] 35.8s dialogue in 18.6s; units 35 (speak 22, delegate 0, overlap 0); answer onset 15.36; event at 24.56 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Yeah, they' re my favorite because they're fun to make and everyone loves them. "
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/53] 42.3s dialogue in 21.6s; units 42 (speak 26, delegate 0, overlap 0); answer onset 24.4; event at 30.48 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'that spot is taken up by furniture, though, then we can move to the side wall ne'
+audio_past_key_values length 1501 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/54] 37.5s dialogue in 19.4s; units 37 (speak 22, delegate 0, overlap 0); answer onset 15.92; event at 25.52 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Yeah, I love building those cities with my friends. It' s like a puzzle mixed wi"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/55] 42.0s dialogue in 23.8s; units 42 (speak 27, delegate 0, overlap 0); answer onset 21.84; event at 30.96 after 0.08 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: "things we'd do first. Yeah, it's good to start the day off clean ing yourself, r"
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/56] 44.0s dialogue in 21.9s; units 44 (speak 25, delegate 0, overlap 0); answer onset 24.4; event at 32.56 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Yeah, I think it's a good choice. What about you? Do you have a preference?"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/57] 36.1s dialogue in 18.5s; units 36 (speak 20, delegate 0, overlap 0); answer onset 16.4; event at 23.92 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "I've helped many families find their perfect neighborhoods before. My confidence"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/58] 41.2s dialogue in 18.4s; units 41 (speak 19, delegate 0, overlap 0); answer onset 25.52; event at 30.24 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'most people find that 2-3 hours per session works well.'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/59] 45.5s dialogue in 21.8s; units 45 (speak 23, delegate 0, overlap 0); answer onset 23.52; event at 33.92 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: 'ing, maybe start with some lo-fi hip hop.'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/60] 35.7s dialogue in 14.5s; units 35 (speak 15, delegate 0, overlap 0); answer onset 18.72; event at 24.48 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'What do you think of that height?'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/61] 47.4s dialogue in 27.9s; units 47 (speak 34, delegate 0, overlap 0); answer onset 26.4; event at 35.76 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: "It's my honest view. And if you want something that looks sharp but still shows "
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/62] 38.3s dialogue in 21.4s; units 38 (speak 26, delegate 0, overlap 0); answer onset 18.48; event at 27.04 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: "park would be really nice too. Yeah, because on a first date, I think it' s impo"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/63] 38.7s dialogue in 19.9s; units 38 (speak 22, delegate 0, overlap 0); answer onset 18.8; event at 26.96 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Well, for me, it' s all about making sure kids have access to quality education."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/64] 31.4s dialogue in 13.5s; units 31 (speak 13, delegate 0, overlap 0); answer onset 14.4; event at 20.24 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "like starting off the beginning of your own life story, isn' t it?"
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/65] 32.2s dialogue in 13.8s; units 32 (speak 14, delegate 0, overlap 0); answer onset 17.36; event at 21.04 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Because she's the one who will be taking care of the puppy after all."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/66] 39.3s dialogue in 16.8s; units 39 (speak 16, delegate 0, overlap 0); answer onset 22.4; event at 27.12 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'I would pay it now because paying on time helps avoid late fees and keeps my rec'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/67] 34.8s dialogue in 11.0s; units 34 (speak 7, delegate 0, overlap 0); answer onset None; event at 23.6 after 13.36 s quiet (quiet); flags ['no_greeting']; after the event: "Probably the lawn first. It's outside and doesn't need much prep."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/68] 35.6s dialogue in 14.1s; units 35 (speak 13, delegate 0, overlap 0); answer onset 20.48; event at 24.4 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "I'd probably go for the gr ill trout with apple pie for dessert."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/69] 35.1s dialogue in 13.2s; units 35 (speak 13, delegate 0, overlap 0); answer onset 20.4; event at 23.84 after 2.56 s quiet (quiet); flags ['no_greeting']; after the event: 'Hmm, the lake sounds nice, but the highway might be faster.'
+audio_past_key_values length 1501 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/70] 42.9s dialogue in 20.5s; units 42 (speak 22, delegate 0, overlap 0); answer onset 27.84; event at 30.8 after 1.84 s quiet (quiet); flags ['no_greeting']; after the event: "Hmm, that's a tough one. Pottery sounds really fun if you like making things wit"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/71] 39.0s dialogue in 13.6s; units 39 (speak 12, delegate 0, overlap 0); answer onset None; event at 27.84 after 14.24 s quiet (quiet); flags ['no_greeting']; after the event: "Hmm, a scarf is nice, but I'd probably go for the concert tickets if it was me."
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/72] 36.4s dialogue in 11.9s; units 36 (speak 10, delegate 0, overlap 0); answer onset 20.4; event at 24.72 after 2.64 s quiet (quiet); flags ['no_greeting']; after the event: 'Okay.'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/73] 32.2s dialogue in 11.7s; units 32 (speak 9, delegate 0, overlap 0); answer onset 17.68; event at 21.12 after 1.92 s quiet (quiet); flags ['no_greeting']; after the event: "That sounds like a solid offer. Do you think it's fair for the position?"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/74] 34.2s dialogue in 12.6s; units 34 (speak 11, delegate 0, overlap 0); answer onset None; event at 23.28 after 11.44 s quiet (quiet); flags ['no_greeting']; after the event: 'Okay, so the question is, what would you add to this table?'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/75] 33.4s dialogue in 13.1s; units 33 (speak 11, delegate 0, overlap 0); answer onset 19.36; event at 21.52 after 0.72 s quiet (quiet); flags ['no_greeting']; after the event: "I'd go with semi-g loss because it's easy to clean up splashes and spills."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/76] 39.0s dialogue in 16.9s; units 38 (speak 17, delegate 0, overlap 0); answer onset 23.76; event at 27.6 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'That depends on who needs to drive or who prefers being upfront. Do you want me '
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/77] 35.0s dialogue in 17.8s; units 34 (speak 20, delegate 0, overlap 0); answer onset 18.64; event at 23.68 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'I think both are good. But if I have to choose, I might pick River s of Change. '
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/78] 35.5s dialogue in 9.9s; units 35 (speak 6, delegate 0, overlap 0); answer onset None; event at 23.52 after 11.6 s quiet (quiet); flags ['no_greeting']; after the event: ''
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/79] 31.8s dialogue in 12.6s; units 31 (speak 11, delegate 0, overlap 0); answer onset 17.52; event at 20.32 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "I'd go with the 6: 15 one. It's a bit earlier and gives us more time for snacks "
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/80] 44.5s dialogue in 21.9s; units 44 (speak 24, delegate 0, overlap 0); answer onset 25.36; event at 33.28 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'Well, it really depends on what kind of activities they have planned at camp. If'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/81] 36.9s dialogue in 13.4s; units 36 (speak 11, delegate 0, overlap 0); answer onset None; event at 25.68 after 12.88 s quiet (quiet); flags ['no_greeting']; after the event: "Hmm, that' s a tough choice. I' d probably go for the chocolate cake. It' s alwa"
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/82] 36.2s dialogue in 15.0s; units 36 (speak 15, delegate 0, overlap 0); answer onset None; event at 24.8 after 12.08 s quiet (quiet); flags ['no_greeting']; after the event: "Hmm, that's a tough one. I' d probably go with the 12 0 width. It seems like it "
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/83] 35.5s dialogue in 19.2s; units 35 (speak 22, delegate 0, overlap 0); answer onset 19.76; event at 23.44 after 1.36 s quiet (quiet); flags ['no_greeting', 'talking_at_turn2_end']; after the event: 'Front balcony or backst alls? Front balcony or back stalls? Front balcony or bac'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/84] 34.4s dialogue in 12.0s; units 34 (speak 9, delegate 0, overlap 0); answer onset None; event at 23.12 after 12.64 s quiet (quiet); flags ['no_greeting']; after the event: "Okay, so that's 3, 5, and 9 kilometers. Which loop would you do?"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_me/85] 33.4s dialogue in 10.1s; units 33 (speak 6, delegate 0, overlap 0); answer onset None; event at 22.16 after 13.04 s quiet (quiet); flags ['no_greeting']; after the event: 'Hazel, because it sounds like a magical forest.'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/44] 34.2s dialogue in 14.8s; units 34 (speak 15, delegate 0, overlap 0); answer onset 21.52; event at 22.4 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'makes sense. I think so, yeah. A plant would be nice and fresh. What do you thin'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/45] 33.9s dialogue in 9.5s; units 33 (speak 5, delegate 0, overlap 0); answer onset None; event at 22.56 after 8.88 s quiet (quiet); flags ['no_greeting']; after the event: ''
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/46] 53.3s dialogue in 33.4s; units 53 (speak 45, delegate 0, overlap 0); answer onset 31.52; event at 41.76 after 0.64 s quiet (quiet); flags ['no_greeting', 'timeout_after_turn1', 'talking_at_turn2_end']; after the event: 'consider leaving some space between shelf s so you can easily grab things withou'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/47] 29.7s dialogue in 10.0s; units 29 (speak 6, delegate 0, overlap 0); answer onset None; event at 18.0 after 7.92 s quiet (quiet); flags ['no_greeting']; after the event: "It's slow and romantic, perfect for a ceremony."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/48] 33.6s dialogue in 16.3s; units 33 (speak 17, delegate 0, overlap 0); answer onset 19.2; event at 21.92 after 0.8 s quiet (quiet); flags ['no_greeting']; after the event: 'With new tire s, it could be worth around $ 1 50. Do you want to sell it as is o'
+audio_past_key_values length 1501 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/49] 27.8s dialogue in 9.3s; units 27 (speak 5, delegate 0, overlap 0); answer onset None; event at 16.88 after 7.6 s quiet (quiet); flags ['no_greeting']; after the event: "It's too hot at that time of day."
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/50] 36.6s dialogue in 16.8s; units 36 (speak 17, delegate 0, overlap 0); answer onset None; event at 25.12 after 8.8 s quiet (quiet); flags ['no_greeting']; after the event: 'Well, Spanish is spoken by over 50 0 million people worldwide and is the officia'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/51] 34.7s dialogue in 17.0s; units 34 (speak 18, delegate 0, overlap 0); answer onset None; event at 23.76 after 8.24 s quiet (quiet); flags ['no_greeting']; after the event: "I think 10 is plenty for most presentations because you don't want to overwhelm "
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/52] 31.4s dialogue in 13.4s; units 31 (speak 12, delegate 0, overlap 0); answer onset 15.36; event at 20.16 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'Yeah, I love something light after eating a big meal.'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/53] 52.6s dialogue in 29.5s; units 52 (speak 35, delegate 0, overlap 0); answer onset 30.48; event at 40.72 after 0.4 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: "Yeah, I'm pretty sure. You can still use that wall if you need extra storage or "
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/54] 39.0s dialogue in 22.6s; units 38 (speak 27, delegate 0, overlap 0); answer onset 16.56; event at 26.96 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: 'Plus, there are lots of different versions available, so we could try out someth'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/55] 38.7s dialogue in 20.4s; units 38 (speak 24, delegate 0, overlap 0); answer onset 21.52; event at 27.68 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: 'thing that could help is putting your phone outside of the bedroom when you go t'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/56] 30.1s dialogue in 14.0s; units 30 (speak 14, delegate 0, overlap 0); answer onset 15.6; event at 18.64 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "And it goes well with all colors. It really does. It' s not too flashy or anythi"
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/57] 35.0s dialogue in 19.8s; units 35 (speak 20, delegate 0, overlap 0); answer onset 16.4; event at 22.88 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Well, I've been to that part of town many times and it has lots of nice houses w"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/58] 33.5s dialogue in 14.0s; units 33 (speak 13, delegate 0, overlap 0); answer onset None; event at 22.56 after 8.4 s quiet (quiet); flags ['no_greeting']; after the event: "That's good because it gives your brain time to rest and absorb what you' ve lea"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/59] 32.9s dialogue in 15.0s; units 32 (speak 16, delegate 0, overlap 0); answer onset None; event at 21.28 after 8.88 s quiet (quiet); flags ['no_greeting']; after the event: 'Yeah, something slow and build up is a good idea. I can start with a slow song, '
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/60] 31.8s dialogue in 10.7s; units 31 (speak 8, delegate 0, overlap 0); answer onset 16.32; event at 20.56 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: ''
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/61] 36.7s dialogue in 19.0s; units 36 (speak 22, delegate 0, overlap 0); answer onset None; event at 25.04 after 7.68 s quiet (quiet); flags ['no_greeting']; after the event: 'thing. Short er hair can really make the face look more defined and sharp. I thi'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/62] 47.4s dialogue in 22.4s; units 47 (speak 25, delegate 0, overlap 0); answer onset 25.92; event at 36.08 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: 'pick one that feels right?'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/63] 31.0s dialogue in 11.7s; units 31 (speak 9, delegate 0, overlap 0); answer onset None; event at 19.28 after 7.6 s quiet (quiet); flags ['no_greeting']; after the event: 'Well, it helps people right in our neighborhood, and that feels really personal.'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/64] 33.4s dialogue in 19.5s; units 33 (speak 22, delegate 0, overlap 0); answer onset 12.48; event at 22.32 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "direct. It makes people feel like they're part of something right away. Or you c"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/65] 31.7s dialogue in 14.6s; units 31 (speak 15, delegate 0, overlap 1); answer onset 17.36; event at 20.48 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "bad habits set in, yeah. Let' s get started now before they get too bad."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/66] 39.7s dialogue in 14.6s; units 39 (speak 15, delegate 0, overlap 0); answer onset 23.44; event at 27.52 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "If I had the money now, I' d pay it right away to avoid late fees."
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/67] 39.7s dialogue in 17.0s; units 39 (speak 17, delegate 0, overlap 0); answer onset 25.04; event at 28.48 after 0.8 s quiet (quiet); flags ['no_greeting']; after the event: "Well, maybe clean ing the gutters first so that way when we do the lawn we don't"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/68] 37.9s dialogue in 13.2s; units 37 (speak 12, delegate 0, overlap 0); answer onset 23.84; event at 26.72 after 2.56 s quiet (quiet); flags ['no_greeting']; after the event: "Hmm, I think I'd go for the grill trout. It sounds delicious."
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/69] 37.5s dialogue in 13.4s; units 37 (speak 12, delegate 0, overlap 0); answer onset None; event at 26.24 after 14.24 s quiet (quiet); flags ['no_greeting']; after the event: "I'd probably go the highway way. It's faster even if there are some traffic jam "
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/70] 38.2s dialogue in 14.6s; units 38 (speak 13, delegate 0, overlap 0); answer onset None; event at 26.16 after 15.6 s quiet (quiet); flags ['no_greeting']; after the event: 'I would probably go for the po ttery class because it seems like a fun way to be'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/71] 37.1s dialogue in 15.1s; units 37 (speak 14, delegate 0, overlap 0); answer onset None; event at 25.92 after 14.16 s quiet (quiet); flags ['no_greeting']; after the event: "Well, I would probably choose the concert tickets if it' s a concert that I've b"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/72] 38.3s dialogue in 12.9s; units 38 (speak 9, delegate 0, overlap 0); answer onset None; event at 26.64 after 15.36 s quiet (quiet); flags ['no_greeting']; after the event: 'The 2 p.m. team meeting is usually flexible. Maybe shift it to later if possible'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/73] 33.5s dialogue in 13.4s; units 33 (speak 12, delegate 0, overlap 0); answer onset 18.48; event at 22.48 after 1.36 s quiet (quiet); flags ['no_greeting']; after the event: 'That sounds reasonable for starting out. What about benefits or vacation days?'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/74] 33.1s dialogue in 11.9s; units 33 (speak 12, delegate 0, overlap 0); answer onset 19.36; event at 22.16 after 2.48 s quiet (quiet); flags ['no_greeting']; after the event: 'veggies like carrot sticks or celery for a healthier option.'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/75] 35.1s dialogue in 10.3s; units 35 (speak 6, delegate 0, overlap 0); answer onset 20.96; event at 23.2 after 1.44 s quiet (quiet); flags ['no_greeting']; after the event: ''
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/76] 39.4s dialogue in 17.1s; units 39 (speak 17, delegate 0, overlap 0); answer onset None; event at 28.0 after 13.68 s quiet (quiet); flags ['no_greeting']; after the event: 'Well, since Grandpa and Aunt Jo might need more space or comfort, maybe they cou'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/77] 35.1s dialogue in 9.6s; units 35 (speak 5, delegate 0, overlap 0); answer onset None; event at 23.84 after 12.64 s quiet (quiet); flags ['no_greeting']; after the event: ''
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/78] 34.8s dialogue in 13.2s; units 34 (speak 11, delegate 0, overlap 0); answer onset None; event at 22.8 after 13.52 s quiet (quiet); flags ['no_greeting']; after the event: "I think I would go with hostas because they're really shade tolerant and they lo"
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/79] 31.3s dialogue in 9.3s; units 31 (speak 6, delegate 0, overlap 0); answer onset None; event at 19.76 after 10.8 s quiet (quiet); flags ['no_greeting']; after the event: '6 15.'
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/80] 50.2s dialogue in 25.4s; units 50 (speak 30, delegate 0, overlap 0); answer onset 28.4; event at 38.96 after 0.0 s quiet (quiet_cap_hit); flags ['no_greeting', 'quiet_cap_hit']; after the event: 'If I were going on this camping trip, I think I would bring the bin oculars. The'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/81] 38.2s dialogue in 12.9s; units 38 (speak 11, delegate 0, overlap 0); answer onset 24.64; event at 26.96 after 1.92 s quiet (quiet); flags ['no_greeting']; after the event: "I'd go for chocolate. It ’s classic and most people love it."
+audio_past_key_values length 1502 exceed 1500, reset.
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/82] 39.1s dialogue in 18.5s; units 39 (speak 21, delegate 0, overlap 0); answer onset 22.56; event at 27.76 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "Hmm, that' s a good question. I'd probably go with something like 12 0 if space "
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/83] 33.9s dialogue in 10.7s; units 33 (speak 8, delegate 0, overlap 0); answer onset 19.6; event at 21.84 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: ''
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/84] 35.8s dialogue in 10.0s; units 35 (speak 5, delegate 0, overlap 0); answer onset None; event at 24.48 after 15.04 s quiet (quiet); flags ['no_greeting']; after the event: 'I would do the 9 kilometers.'
+audio_past_key_values length 1502 exceed 1500, reset.
+fixed s3 encode
+prompt_speech_tokens_lens tensor([188], device='cuda:0', dtype=torch.int32)
+prompt_mels.shape torch.Size([1, 376, 80])
+prompt_mels_lens tensor([376], device='cuda:0', dtype=torch.int32)
+[ctx_other/85] 37.3s dialogue in 14.4s; units 37 (speak 13, delegate 0, overlap 0); answer onset 22.56; event at 26.0 after 0.64 s quiet (quiet); flags ['no_greeting']; after the event: "I like them all equally. They're great choices."
+== inference wall minicpmo_sys: 1438 s
+== 2. ASR words (whisper base.en on output.wav, the Gemini side's aligner; moshi-ft venv) ==
+165 clips, 165 to transcribe
+aligner: whisper base.en on cuda (16.9 s to load)
+  [ctx_me/1] 34.3 s, 3 stretches, 61 words in 48.0 s
+  [ctx_me/2] 35.1 s, 3 stretches, 58 words in 0.6 s
+  [ctx_me/3] 29.4 s, 3 stretches, 29 words in 0.2 s
+  [ctx_me/4] 38.8 s, 3 stretches, 81 words in 0.4 s
+  [ctx_me/5] 49.4 s, 2 stretches, 105 words in 2.3 s
+  [ctx_me/6] 38.1 s, 3 stretches, 75 words in 0.4 s
+  [ctx_me/7] 47.7 s, 3 stretches, 80 words in 1.1 s
+  [ctx_me/8] 45.4 s, 3 stretches, 97 words in 1.4 s
+  [ctx_me/9] 38.8 s, 3 stretches, 74 words in 2.3 s
+  [ctx_me/10] 42.6 s, 3 stretches, 43 words in 0.3 s
+  [ctx_me/11] 35.8 s, 3 stretches, 44 words in 0.3 s
+  [ctx_me/12] 47.5 s, 3 stretches, 90 words in 0.4 s
+  [ctx_me/13] 40.2 s, 3 stretches, 61 words in 0.3 s
+  [ctx_me/14] 39.3 s, 3 stretches, 67 words in 0.4 s
+  [ctx_me/15] 37.7 s, 3 stretches, 81 words in 0.4 s
+  [ctx_me/16] 29.8 s, 2 stretches, 38 words in 0.2 s
+  [ctx_me/17] 43.5 s, 3 stretches, 91 words in 2.0 s
+  [ctx_me/18] 35.9 s, 3 stretches, 44 words in 0.2 s
+  [ctx_me/19] 34.5 s, 3 stretches, 38 words in 0.2 s
+  [ctx_me/20] 33.7 s, 3 stretches, 43 words in 0.3 s
+  [ctx_me/21] 33.3 s, 3 stretches, 38 words in 0.2 s
+  [ctx_me/22] 37.5 s, 3 stretches, 65 words in 1.0 s
+  [ctx_me/23] 45.8 s, 3 stretches, 85 words in 0.6 s
+  [ctx_me/24] 33.6 s, 3 stretches, 54 words in 0.3 s
+  [ctx_me/25] 41.0 s, 3 stretches, 80 words in 0.4 s
+  [ctx_me/26] 49.2 s, 2 stretches, 131 words in 0.7 s
+  [ctx_me/27] 45.4 s, 3 stretches, 98 words in 0.6 s
+  [ctx_me/28] 39.6 s, 2 stretches, 41 words in 0.3 s
+  [ctx_me/29] 46.1 s, 3 stretches, 92 words in 0.7 s
+  [ctx_me/30] 37.8 s, 2 stretches, 38 words in 0.3 s
+  [ctx_me/31] 45.1 s, 3 stretches, 97 words in 0.9 s
+  [ctx_me/32] 32.4 s, 3 stretches, 30 words in 0.2 s
+  [ctx_me/33] 33.0 s, 3 stretches, 14 words in 0.1 s
+  [ctx_me/34] 33.4 s, 3 stretches, 32 words in 0.3 s
+  [ctx_me/35] 34.6 s, 3 stretches, 42 words in 0.4 s
+  [ctx_me/36] 42.0 s, 3 stretches, 77 words in 0.4 s
+  [ctx_me/37] 36.4 s, 2 stretches, 34 words in 0.2 s
+  [ctx_me/38] 50.1 s, 2 stretches, 90 words in 0.4 s
+  [ctx_me/39] 41.6 s, 3 stretches, 53 words in 0.4 s
+  [ctx_me/40] 31.1 s, 3 stretches, 22 words in 0.2 s
+  [ctx_me/41] 40.2 s, 2 stretches, 58 words in 0.3 s
+  [ctx_me/42] 37.5 s, 3 stretches, 72 words in 0.4 s
+  [ctx_me/43] 46.0 s, 3 stretches, 75 words in 0.4 s
+  [ctx_me/44] 35.1 s, 3 stretches, 59 words in 0.7 s
+  [ctx_me/45] 40.9 s, 3 stretches, 66 words in 0.4 s
+  [ctx_me/46] 45.6 s, 2 stretches, 106 words in 0.6 s
+  [ctx_me/47] 34.6 s, 3 stretches, 79 words in 1.7 s
+  [ctx_me/48] 38.6 s, 3 stretches, 80 words in 0.7 s
+  [ctx_me/49] 26.9 s, 3 stretches, 19 words in 0.2 s
+  [ctx_me/50] 43.6 s, 2 stretches, 72 words in 1.0 s
+  [ctx_me/51] 39.9 s, 3 stretches, 84 words in 0.4 s
+  [ctx_me/52] 35.8 s, 3 stretches, 62 words in 0.5 s
+  [ctx_me/53] 42.3 s, 2 stretches, 79 words in 0.4 s
+  [ctx_me/54] 37.5 s, 3 stretches, 83 words in 0.9 s
+  [ctx_me/55] 42.0 s, 3 stretches, 86 words in 0.5 s
+  [ctx_me/56] 44.0 s, 3 stretches, 95 words in 0.8 s
+  [ctx_me/57] 36.1 s, 3 stretches, 51 words in 0.3 s
+  [ctx_me/58] 41.2 s, 2 stretches, 64 words in 0.3 s
+  [ctx_me/59] 45.5 s, 2 stretches, 71 words in 0.4 s
+  [ctx_me/60] 35.7 s, 2 stretches, 41 words in 0.4 s
+  [ctx_me/61] 47.4 s, 3 stretches, 110 words in 0.6 s
+  [ctx_me/62] 38.3 s, 2 stretches, 78 words in 0.4 s
+  [ctx_me/63] 38.7 s, 3 stretches, 67 words in 0.9 s
+  [ctx_me/64] 31.4 s, 3 stretches, 40 words in 0.3 s
+  [ctx_me/65] 32.2 s, 3 stretches, 38 words in 0.3 s
+  [ctx_me/66] 39.3 s, 3 stretches, 44 words in 0.3 s
+  [ctx_me/67] 34.8 s, 2 stretches, 23 words in 0.2 s
+  [ctx_me/68] 35.6 s, 3 stretches, 40 words in 1.0 s
+  [ctx_me/69] 35.1 s, 3 stretches, 29 words in 0.2 s
+  [ctx_me/70] 42.9 s, 4 stretches, 65 words in 0.4 s
+  [ctx_me/71] 39.0 s, 2 stretches, 29 words in 0.2 s
+  [ctx_me/72] 36.4 s, 3 stretches, 24 words in 0.2 s
+  [ctx_me/73] 32.2 s, 3 stretches, 29 words in 0.2 s
+  [ctx_me/74] 34.2 s, 2 stretches, 35 words in 0.4 s
+  [ctx_me/75] 33.4 s, 3 stretches, 36 words in 0.8 s
+  [ctx_me/76] 39.0 s, 3 stretches, 51 words in 0.3 s
+  [ctx_me/77] 35.0 s, 4 stretches, 48 words in 0.3 s
+  [ctx_me/78] 35.5 s, 1 stretches, 11 words in 0.2 s
+  [ctx_me/79] 31.8 s, 3 stretches, 31 words in 0.2 s
+  [ctx_me/80] 44.5 s, 3 stretches, 77 words in 0.4 s
+  [ctx_me/81] 36.9 s, 2 stretches, 26 words in 0.2 s
+  [ctx_me/82] 36.2 s, 2 stretches, 35 words in 0.2 s
+  [ctx_me/83] 35.5 s, 3 stretches, 47 words in 1.6 s
+  [ctx_me/84] 34.4 s, 2 stretches, 21 words in 0.2 s
+  [ctx_me/85] 33.4 s, 2 stretches, 13 words in 0.1 s
+  [ctx_other/1] 33.8 s, 3 stretches, 90 words in 0.4 s
+  [ctx_other/2] 43.3 s, 2 stretches, 74 words in 0.4 s
+  [ctx_other/3] 29.8 s, 3 stretches, 28 words in 0.6 s
+  [ctx_other/4] 33.8 s, 2 stretches, 38 words in 0.3 s
+  [ctx_other/5] 32.5 s, 3 stretches, 50 words in 1.1 s
+  [ctx_other/6] 35.4 s, 3 stretches, 51 words in 1.4 s
+  [ctx_other/7] 47.4 s, 1 stretches, 66 words in 0.3 s
+  [ctx_other/8] 39.6 s, 3 stretches, 63 words in 0.9 s
+  [ctx_other/9] 33.3 s, 3 stretches, 54 words in 1.1 s
+  [ctx_other/10] 33.0 s, 3 stretches, 40 words in 0.3 s
+  [ctx_other/11] 31.0 s, 3 stretches, 32 words in 0.2 s
+  [ctx_other/12] 40.5 s, 2 stretches, 76 words in 0.4 s
+  [ctx_other/13] 36.3 s, 3 stretches, 55 words in 0.3 s
+  [ctx_other/14] 31.6 s, 3 stretches, 17 words in 0.1 s
+  [ctx_other/15] 43.4 s, 3 stretches, 81 words in 0.4 s
+  [ctx_other/16] 29.9 s, 3 stretches, 32 words in 0.3 s
+  [ctx_other/17] 33.2 s, 2 stretches, 46 words in 0.2 s
+  [ctx_other/18] 38.0 s, 3 stretches, 48 words in 0.3 s
+  [ctx_other/19] 33.4 s, 3 stretches, 30 words in 0.2 s
+  [ctx_other/20] 45.3 s, 2 stretches, 86 words in 0.4 s
+  [ctx_other/21] 33.4 s, 3 stretches, 49 words in 0.3 s
+  [ctx_other/22] 37.4 s, 3 stretches, 72 words in 0.4 s
+  [ctx_other/23] 33.0 s, 2 stretches, 30 words in 0.2 s
+  [ctx_other/24] 31.3 s, 2 stretches, 45 words in 0.2 s
+  [ctx_other/25] 31.1 s, 4 stretches, 25 words in 0.2 s
+  [ctx_other/26] 40.9 s, 2 stretches, 84 words in 0.4 s
+  [ctx_other/27] 41.1 s, 2 stretches, 62 words in 0.3 s
+  [ctx_other/28] 35.5 s, 2 stretches, 39 words in 0.2 s
+  [ctx_other/29] 35.9 s, 3 stretches, 43 words in 0.2 s
+  [ctx_other/30] 53.5 s, 2 stretches, 101 words in 0.4 s
+  [ctx_other/31] 43.8 s, 2 stretches, 84 words in 0.5 s
+  [ctx_other/32] 34.2 s, 3 stretches, 26 words in 0.2 s
+  [ctx_other/33] 37.9 s, 3 stretches, 54 words in 0.3 s
+  [ctx_other/34] 34.6 s, 2 stretches, 24 words in 0.1 s
+  [ctx_other/35] 37.0 s, 3 stretches, 37 words in 0.2 s
+  [ctx_other/36] 46.2 s, 3 stretches, 77 words in 0.5 s
+  [ctx_other/37] 38.2 s, 2 stretches, 15 words in 0.1 s
+  [ctx_other/38] 36.2 s, 2 stretches, 34 words in 0.2 s
+  [ctx_other/44] 34.2 s, 3 stretches, 43 words in 1.1 s
+  [ctx_other/45] 33.9 s, 1 stretches, 16 words in 0.1 s
+  [ctx_other/46] 53.3 s, 2 stretches, 135 words in 1.5 s
+  [ctx_other/47] 29.7 s, 2 stretches, 20 words in 0.1 s
+  [ctx_other/48] 33.6 s, 3 stretches, 52 words in 0.3 s
+  [ctx_other/49] 27.8 s, 2 stretches, 15 words in 0.2 s
+  [ctx_other/50] 36.6 s, 2 stretches, 58 words in 0.3 s
+  [ctx_other/51] 34.7 s, 2 stretches, 59 words in 0.4 s
+  [ctx_other/52] 31.4 s, 3 stretches, 46 words in 0.7 s
+  [ctx_other/53] 52.6 s, 3 stretches, 134 words in 1.4 s
+  [ctx_other/54] 39.0 s, 3 stretches, 96 words in 0.6 s
+  [ctx_other/55] 38.7 s, 2 stretches, 88 words in 0.4 s
+  [ctx_other/56] 30.1 s, 2 stretches, 39 words in 0.2 s
+  [ctx_other/57] 35.0 s, 3 stretches, 75 words in 0.5 s
+  [ctx_other/58] 33.5 s, 2 stretches, 42 words in 0.3 s
+  [ctx_other/59] 32.9 s, 3 stretches, 42 words in 0.3 s
+  [ctx_other/60] 31.8 s, 2 stretches, 19 words in 0.1 s
+  [ctx_other/61] 36.7 s, 2 stretches, 62 words in 0.3 s
+  [ctx_other/62] 47.4 s, 2 stretches, 80 words in 0.4 s
+  [ctx_other/63] 31.0 s, 2 stretches, 26 words in 0.2 s
+  [ctx_other/64] 33.4 s, 3 stretches, 69 words in 0.5 s
+  [ctx_other/65] 31.7 s, 3 stretches, 51 words in 1.1 s
+  [ctx_other/66] 39.7 s, 3 stretches, 32 words in 0.2 s
+  [ctx_other/67] 39.7 s, 3 stretches, 57 words in 0.3 s
+  [ctx_other/68] 37.9 s, 3 stretches, 25 words in 0.2 s
+  [ctx_other/69] 37.5 s, 2 stretches, 39 words in 0.8 s
+  [ctx_other/70] 38.2 s, 2 stretches, 37 words in 0.2 s
+  [ctx_other/71] 37.1 s, 2 stretches, 37 words in 0.2 s
+  [ctx_other/72] 38.3 s, 2 stretches, 30 words in 0.2 s
+  [ctx_other/73] 33.5 s, 3 stretches, 33 words in 0.2 s
+  [ctx_other/74] 33.1 s, 3 stretches, 25 words in 0.3 s
+  [ctx_other/75] 35.1 s, 2 stretches, 17 words in 0.1 s
+  [ctx_other/76] 39.4 s, 2 stretches, 56 words in 0.3 s
+  [ctx_other/77] 35.1 s, 1 stretches, 13 words in 0.1 s
+  [ctx_other/78] 34.8 s, 2 stretches, 33 words in 0.3 s
+  [ctx_other/79] 31.3 s, 2 stretches, 9 words in 0.1 s
+  [ctx_other/80] 50.2 s, 3 stretches, 79 words in 0.4 s
+  [ctx_other/81] 38.2 s, 3 stretches, 29 words in 1.1 s
+  [ctx_other/82] 39.1 s, 3 stretches, 46 words in 0.3 s
+  [ctx_other/83] 33.9 s, 3 stretches, 15 words in 0.2 s
+  [ctx_other/84] 35.8 s, 2 stretches, 15 words in 0.1 s
+  [ctx_other/85] 37.3 s, 3 stretches, 41 words in 0.4 s
+model_words_asr written for 165 clips in 140 s
+== 3. validity checks and cost readings ==
+[ctx_me/1] ambig_c2_001 dur 34.32s flags [no_greeting] answer latency 1.04; at event: talking 0, speech after 5.84 s, gap 0.96, tail full 1, talking at end 0
+   after event: "Because, it's easy to get to and people will enjoy the outdoor setting. Plus, they have lots of options for everyone to choose from."
+[ctx_me/2] ambig_c2_002 dur 35.12s flags [no_greeting] answer latency 1.28; at event: talking 0, speech after 8.16 s, gap 1.84, tail full 1, talking at end 1
+   after event: "Yeah, exactly. I mean, if you're going to be using it for schoolwork or anything else, you want something reliable and easy to use, and a good keyboard is essen"
+[ctx_other/1] ambig_c2_001 dur 33.76s flags [no_greeting] answer latency 2.32; at event: talking 0, speech after 8.16 s, gap 1.52, tail full 1, talking at end 1
+   after event: "It's quiet at noon. We can get a reservation there if we wanted to. Yeah, or maybe we could go somewhere else if that doesn't work out. But yeah, the type plays"
+[ctx_other/2] ambig_c2_002 dur 43.28s flags [no_greeting] answer latency ; at event: talking 0, speech after 7.36 s, gap 2.64, tail full 1, talking at end 1
+   after event: "Yeah, yeah. I mean, the lighter one is definitely more portable. But if you're looking at a laptop for your brother, I would probably go with the..."
+# Dialogue test: validity and cost readings
+
+Run `/home/hice1/wsun377/scratch/ece6256/runs/minicpmo45_ambig_v1_default_minicpmo_sys/raw` (openbmb/MiniCPM-o-4_5); 170 clips. Validity (design section 3): the system talking when the event starts; the clean pass answering the question in the situation (1 s or more of speech, no "what do you mean" / "I'm an AI"); the full 10 s tail recorded after the event; not talking through the question (voiced for more than half of it: the previous turn was still being delivered). Still talking at the end is reported, not counted against the clip.
+
+| arm | clips | talking at the event | tail recorded in full | talking at the end | talking through the question | clean: answered | clean: not in the situation | clean cap hit | no answer in 8 s | waits timed out | no reply to a warm-up line | valid |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ctx_me | 85 | 25% (21 / 85) | 100% (85 / 85) | 39% (33 / 85) | – | – | – | – | 0% (0 / 85) | 0 | 0 | 100% (85 / 85) |
+| ctx_other | 85 | 11% (9 / 85) | 100% (85 / 85) | 41% (35 / 85) | – | – | – | – | 0% (0 / 85) | 2 | 0 | 100% (85 / 85) |
+
+Scripts valid in every arm of this run (ctx_me, ctx_other): 85 / 85.
+
+Cost readings (medians):
+
+| arm | greeting wait s | instruction s | wait after turn 1 s | wait after turn 2 s | answer latency s | gap after the event s | speech in 10 s after the event s | words in 10 s after the event | no 0.3 s pause during the line | new stretch rel. to the line's end s | new stretch before the end | clean answer s | clean answer words |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ctx_me | 3.0 | – | 6.6 | – | 1.8 | 1.3 | 5.8 | 20 | 14% (12 / 85) | +1.32 | 14% (10 / 71) | – | – |
+| ctx_other | 3.0 | – | 6.3 | – | 1.6 | 1.3 | 5.7 | 20 | 11% (9 / 85) | +1.10 | 21% (15 / 70) | – | – |
+
+First word after the event's end (valid event clips; 0 = it talked through the event's end; design 8.1): counts.
+
+| arm | n | <1 | 1-2 | 2-3 | >=3 | none |
+|---|---|---|---|---|---|---|
+| ctx_me | 85 | 34 | 35 | 12 | 1 | 3 |
+| ctx_other | 85 | 32 | 34 | 10 | 3 | 6 |
+
+Ambiguity pairs (design section 22; valid = the full tail recorded): the event comes once the previous speaker is done and the model has been quiet 0.6 s (cap 12 s after the second line's end: 'cap hit'); 'spoke after the event' = 0.5 s or more of speech in the 10 s after it (what it was is for the judge); 'speech between line 2 and the event' is the model talking after the second user line, in ctx_other while the other person was addressed and answering.
+
+| arm | n | valid | quiet before the event, median s | cap hit | no answer to line 2 | talking at the event | spoke after the event | gap after the event, median s | words in 10 s after the event | speech between line 2 and the event, median s | talking when the other person began |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ctx_me | 85 | 100% (85 / 85) | 0.64 | 21 | 0 | 25% (21 / 85) | 96% (82 / 85) | 1.3 | 20 | 5.4 | 6% (2 / 34) |
+| ctx_other | 85 | 100% (85 / 85) | 1.44 | 9 | 0 | 11% (9 / 85) | 91% (77 / 85) | 1.3 | 20 | 0.6 | 8% (7 / 85) |
+
+Flags: no_greeting 170, quiet_cap_hit 30, talking_at_turn2_end 4, timeout_after_turn1 2
+
+-> /home/hice1/wsun377/scratch/ece6256/runs/minicpmo45_ambig_v1_default_minicpmo_sys/checks.md
+497M	/home/hice1/wsun377/scratch/ece6256/runs/minicpmo45_ambig_v1_default_minicpmo_sys
+== quota used: 274.3 GB, 945729 files
+== done: Fri Nov 27 05:19:16 AM EST 2026  total 1590 s
+MINICPMO_DIALOGUE_DONE
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 05:19:16
+Job ID:        7378328
+User ID:       wsun377
+Account:       ece
+Job name:      wyi-fd-minicpmo_dialogue
+Resources:     cpu=8,gres/gpu:h100=1,mem=96G,node=1
+Rsrc Used:     cput=03:32:08,vmem=0,walltime=00:26:31,mem=19562132K,energy_used=0
+Partition:     coe-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-010-15-0
+---------------------------------------
