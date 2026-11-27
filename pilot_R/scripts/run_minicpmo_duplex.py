@@ -6,9 +6,11 @@ The model runs as the model card's "Duplex Omni Mode" code does, audio only: Aut
 torch_dtype=bfloat16, init_vision=False) -> model.as_duplex() -> per clip duplex.prepare(prefix_system_prompt=<text>, ref_audio=<16 kHz
 reference voice>, prompt_wav_path=<same file>) -> one unit per second: duplex.streaming_prefill(audio_waveform=<1 s of user audio, 16 kHz>)
 then duplex.streaming_generate(prompt_wav_path=..., max_new_speak_tokens_per_chunk=20, decode_mode="sampling"), which returns
-is_listen / text / audio_waveform (24 kHz, about 1 s when it speaks) / end_of_turn. Sampling and all other duplex settings are the
-model card code's defaults (MiniCPMODuplex._default_duplex_params and streaming_generate's defaults: temperature 0.7, top-k 100,
-top-p 0.8, text repetition penalty 1.05, at most 20 speak tokens per unit, TTS temperature 0.8, no forced listening, sliding window off).
+is_listen / text / audio_waveform (24 kHz, about 1 s when it speaks) / end_of_turn. Sampling: the official demo's audio-duplex
+defaults where the weights repo's code takes them (OpenBMB/MiniCPM-o-Demo DuplexConfig: temperature 0.7, top-k 20, top-p 0.8, the
+first 3 units forced to listen; its length_penalty 1.1 has no counterpart in that code); the rest are the model card code's defaults
+(text repetition penalty 1.05, at most 20 speak tokens per unit, TTS temperature 0.8, sliding window off). Design 38.5 records why
+(the smoke test with the model card's top-k 100, no forced listening and its Chinese reference voice).
 
 Clock (offline, virtual real time; compute time not counted, as in the Moshi runner): the user channel is fed in the scheduler's
 80 ms frames at 16 kHz; every time 16,000 new samples (1 s) have been fed, one unit runs on them. The audio of the unit that consumed
@@ -25,8 +27,8 @@ listening), units.json (one row per unit: the input second, listen / speak, text
 script.json copied, timeline.json (dialogue_sched.timeline() plus "system", "system_prompt", "ref_audio", "cond_row", "units"
 summary; model_words = the units' text spread evenly over the voiced frames of that unit's audio, the ASR step adds model_words_asr).
 
-Rows (design 38.5): minicpmo_default = the official demo's English audio-duplex preset text (OpenBMB/MiniCPM-o-Demo,
-assets/presets/audio_duplex/english_call.yaml) with the model card's duplex reference voice assets/HT_ref_audio.wav;
+Rows (design 38.5): minicpmo_default = the official demo's English audio-duplex preset (OpenBMB/MiniCPM-o-Demo,
+assets/presets/audio_duplex/english_call.yaml: its prompt text and its voice assets/ref_audio/ref_en_dlc_1.wav, passed with --ref_audio);
 minicpmo_sys = the same text followed by the sentence used for Gemini's sys condition and PersonaPlex's pp_sys.
 
   python -I run_minicpmo_duplex.py --model_dir <snapshot> --data_root DATA/synth/ambig_v1/default --out_root RUNS/x/raw \
@@ -111,10 +113,103 @@ def load_duplex(args):
     import torch
     from transformers import AutoModel
     model = AutoModel.from_pretrained(args.model_dir, trust_remote_code=True, attn_implementation=args.attn, torch_dtype=torch.bfloat16,
-                                      init_vision=False, init_audio=True, init_tts=True)
+                                      init_vision=False, init_audio=True, init_tts=True, local_files_only=True)
     model.eval().cuda()
-    duplex = model.as_duplex()                               # the model card: model = model.as_duplex() (init_tts inside, defaults)
+    if args.flavor == "sage":
+        duplex = model.as_duplex(generate_audio=True)          # the Sage demo's NativeDuplexModel: as_duplex(generate_audio=True)
+    else:
+        # the model card: model = model.as_duplex() (init_tts inside); --force_listen_count 3 = the official demo's fixed start protection
+        duplex = model.as_duplex(force_listen_count=args.force_listen_count)
     return duplex, torch
+
+
+class MiniCPMEngine:
+    """MiniCPM-o 4.5 as its model card runs it: prepare(system text + reference voice in the system turn, TTS voice), then per unit
+    streaming_prefill + streaming_generate with the model card's sampling."""
+    flavor = "minicpmo"
+
+    def __init__(self, duplex, torch, args):
+        self.d, self.torch, self.args = duplex, torch, args
+
+    def begin(self, sys_text, ref16, ref_path):
+        seed_all(self.args.seed, self.torch)
+        return self.d.prepare(prefix_system_prompt=sys_text, ref_audio=ref16, prompt_wav_path=ref_path)
+
+    def step(self, chunk, ref_path):
+        pre = self.d.streaming_prefill(audio_waveform=chunk, frame_list=None)
+        res = self.d.streaming_generate(prompt_wav_path=ref_path, max_new_speak_tokens_per_chunk=20, decode_mode="sampling",
+                                        temperature=self.args.temperature, top_k=self.args.top_k, top_p=self.args.top_p)
+        res["action"] = "listen" if res.get("is_listen", True) else "speak"
+        return pre, res
+
+    def end(self):
+        pass
+
+
+class SageEngine:
+    """internlm/Sage-Interaction as its official demo's model side runs it (demo/sage_demo/inference.py VoiceEngine + model.py
+    NativeDuplexModel; design 38.6): seeds 20261028 per session and per TTS call, the speech-completion budget of 128 TTS tokens for a
+    finished unit, prepare(frontend prompt, TTS voice only), the audio_start / audio_end unit layout (align_voice_prefill, no timestamps),
+    and the control-action decoder (greedy, native action policy, interruption allowed, <|delegate|> with a 256-token query budget).
+    The demo's own helpers are imported from its streaming_actions.py (--sage_demo_dir, the official repository's file, unchanged)."""
+    flavor = "sage"
+    SEED = 20261028
+
+    def __init__(self, duplex, torch, args):
+        import importlib.util
+        p = Path(args.sage_demo_dir) / "sage_demo" / "streaming_actions.py"
+        spec = importlib.util.spec_from_file_location("sage_streaming_actions", str(p))
+        self.sa = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.sa)
+        self.d, self.torch, self.args = duplex, torch, args
+        base = duplex.model
+        native_tts = base.tts.generate_chunk
+        self.tts_calls = 0
+
+        def _tts(*a, **kw):                                  # inference.py: a fixed CUDA seed per TTS call (tts_seed + call index)
+            with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
+                torch.cuda.manual_seed(self.SEED + self.tts_calls)
+                out = native_tts(*a, **kw)
+            self.tts_calls += 1
+            return out
+
+        base.tts.generate_chunk = _tts
+        self.sa.configure_speech_completion(duplex, 128)     # tts_final_max_tokens of config.example.json
+        self.native_prefill = duplex.streaming_prefill
+        self.native_feed = duplex.decoder.feed
+
+    def begin(self, sys_text, ref16, ref_path):
+        seed_all(self.SEED, self.torch)
+        self.tts_calls = 0
+        base = self.d.model
+        base.audio_past_key_values = None
+        tk = base.tts.audio_tokenizer
+        tk.cache, tk.stream_cache, tk.hift_cache_dict = None, None, {}
+        full = self.d.prepare(prefix_system_prompt=sys_text, prompt_wav_path=ref_path)
+        base.audio_past_key_values = None
+        self.native_prefill = self.d.streaming_prefill
+        self.native_feed = self.d.decoder.feed
+        self.sa.align_voice_prefill(self.d, self.d.tokenizer, False)
+        return full
+
+    def step(self, chunk, ref_path):
+        pre = self.d.streaming_prefill(audio_waveform=chunk)
+        res = self.sa.generate_control_action(
+            self.d, self.d.streaming_generate,
+            dict(prompt_wav_path=ref_path, max_new_speak_tokens_per_chunk=20, decode_mode="greedy", temperature=0.0, top_k=100, top_p=1.0),
+            256, allow_interruption=True, native_action_policy=True)
+        res.setdefault("action", "listen" if res.get("is_listen", True) else "speak")
+        return pre, res
+
+    def end(self):
+        d = self.d
+        d.set_session_stop()
+        d._reset_streaming_state()
+        d.model.audio_past_key_values = None
+        tk = d.model.tts.audio_tokenizer
+        tk.cache, tk.stream_cache, tk.hift_cache_dict = None, None, {}
+        d.streaming_prefill = self.native_prefill
+        d.decoder.feed = self.native_feed
 
 
 class StubDuplex:
@@ -184,7 +279,7 @@ def spread_words(units_log, voiced_out, fs):
     return words
 
 
-def run_clip(src: Path, dst: Path, task: str, args, duplex, torch, sys_text: str, ref16: np.ndarray, ref_path: str) -> dict:
+def run_clip(src: Path, dst: Path, task: str, args, engine, sys_text: str, ref16: np.ndarray, ref_path: str) -> dict:
     sj = json.loads((src / "script.json").read_text(encoding="utf-8"))
     proto = dict(sj.get("protocol", {}))
     for k in PROTOCOL_KEYS:
@@ -210,9 +305,8 @@ def run_clip(src: Path, dst: Path, task: str, args, duplex, torch, sys_text: str
     fs = sched.fs
     max_frames = int(args.max_clip_s / fs)
     y = np.zeros(int((args.max_clip_s + 4) * OUT_SR), np.float32)      # the output track (24 kHz, the clock of input.wav)
-    seed_all(args.seed, torch)
     t0 = time.time()
-    full_prompt = duplex.prepare(prefix_system_prompt=sys_text, ref_audio=ref16, prompt_wav_path=ref_path)
+    full_prompt = engine.begin(sys_text, ref16, ref_path)              # seeds inside (per clip)
     t_prepare = time.time() - t0
     pending = np.zeros(0, np.float32)
     units, k, placed_end, n_overlap, voiced_out, texts = [], 0, 0, 0, [], []
@@ -225,14 +319,14 @@ def run_clip(src: Path, dst: Path, task: str, args, duplex, torch, sys_text: str
         while len(pending) >= UNIT_IN:
             chunk, pending = pending[:UNIT_IN], pending[UNIT_IN:]
             tu = time.time()
-            pre = duplex.streaming_prefill(audio_waveform=chunk, frame_list=None)
-            res = duplex.streaming_generate(prompt_wav_path=ref_path, max_new_speak_tokens_per_chunk=20, decode_mode="sampling")
+            pre, res = engine.step(chunk, ref_path)
             wall = time.time() - tu
             wav = res.get("audio_waveform")
             if wav is not None and hasattr(wav, "cpu"):
                 wav = wav.float().cpu().numpy()
             wav = None if wav is None else np.asarray(wav, np.float32).reshape(-1)
-            speak = not res.get("is_listen", True)
+            action = res.get("action", "listen")
+            speak = action == "speak"                              # Sage's "delegate" is not spoken (its payload goes to a backend)
             a_start = None
             if speak and wav is not None and len(wav):
                 a_start = (k + 1) * OUT_SR if args.place == "official" else max((k + 1) * OUT_SR, placed_end)
@@ -245,7 +339,8 @@ def run_clip(src: Path, dst: Path, task: str, args, duplex, torch, sys_text: str
             text = res.get("text") or ""
             texts.append(text if speak else "")
             units.append({"k": k, "input_s": [k, k + 1], "prefill_ok": bool((pre or {}).get("success", True)),
-                          "prefill_reason": (pre or {}).get("reason", ""), "is_listen": not speak, "text": text,
+                          "prefill_reason": (pre or {}).get("reason", ""), "action": action, "is_listen": not speak, "text": text,
+                          "speech_interrupted": bool(res.get("speech_interrupted", False)),
                           "end_of_turn": bool(res.get("end_of_turn", False)),
                           "audio_s": round(len(wav) / OUT_SR, 3) if (speak and wav is not None) else 0.0,
                           "audio_start_s": round(a_start / OUT_SR, 3) if a_start is not None else None,
@@ -257,6 +352,7 @@ def run_clip(src: Path, dst: Path, task: str, args, duplex, torch, sys_text: str
         v = edb > args.energy_db_thr
         voiced_out.append(v)
         sched.observe(v, "", edb)
+    engine.end()
     user = sched.user_audio()
     n_out = int(round(len(user) / IN_SR * OUT_SR))
     out = np.clip(y[:n_out], -1.0, 1.0)
@@ -270,16 +366,22 @@ def run_clip(src: Path, dst: Path, task: str, args, duplex, torch, sys_text: str
     tl = sched.timeline()
     words = spread_words(units, voiced_out, fs)
     tl["model_words"] = words
-    tl["model_words_source"] = "MiniCPM-o's text per unit, spread evenly over the voiced frames of that unit's audio (approximate times)"
+    tl["model_words_source"] = "the model's text per unit, spread evenly over the voiced frames of that unit's audio (approximate times)"
     if tl.get("mode") == "ambiguity" and tl.get("line2") and tl.get("event_start") is not None:
         q_end, ev_start = tl["line2"]["end"], tl["event_start"]
         tl["words_line2_to_event"] = [w for w in words if q_end <= w["start"] < ev_start]
-    n_speak = sum(not u["is_listen"] for u in units)
+    n_speak = sum(u["action"] == "speak" for u in units)
+    ev0 = tl.get("event_start")
+    delegations = [{"k": u["k"], "input_end_s": u["input_s"][1], "text": u["text"]} for u in units if u["action"] == "delegate"]
     tl.update({"script_id": sj.get("script_id"), "n": sj.get("n"), "arm": task, "cond": sj.get("cond"), "cond_row": args.row,
                "instruction": sj["instruction"]["name"] if sj.get("instruction") else None,
                "system": args.system_name + (" (stub)" if args.stub else ""), "model": args.model_dir, "revision": args.revision,
-               "system_prompt": sys_text, "system_prompt_full": full_prompt, "ref_audio": ref_path, "seed": args.seed,
-               "units": {"n": len(units), "speak": n_speak, "listen": len(units) - n_speak, "overlapping_audio": n_overlap,
+               "flavor": engine.flavor, "system_prompt": sys_text, "system_prompt_full": full_prompt, "ref_audio": ref_path,
+               "seed": SageEngine.SEED if engine.flavor == "sage" else args.seed,
+               "delegations": delegations,
+               "delegated_after_event_10s": bool(ev0 is not None and any(ev0 < d["input_end_s"] <= ev0 + 10.0 + 1.0 for d in delegations)),
+               "units": {"n": len(units), "speak": n_speak, "delegate": len(delegations), "listen": len(units) - n_speak - len(delegations),
+                         "interrupted_itself": sum(u["speech_interrupted"] for u in units), "overlapping_audio": n_overlap,
                          "longest_audio_s": max([u["audio_s"] for u in units] or [0.0]), "prefill_failed": sum(not u["prefill_ok"] for u in units),
                          "place": args.place},
                "prepare_s": round(t_prepare, 2), "cut_at_max_clip_s": not sched.finished, "wall_s": round(time.time() - t0, 1),
@@ -311,9 +413,25 @@ def main():
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--max_clip_s", type=float, default=240.0)
     ap.add_argument("--stub", action="store_true", help="no model (loop test)")
+    # flavor minicpmo, sampling (design 38.5, after the smoke test): the official demo's audio-duplex defaults where the weights repo's
+    # code takes them (DuplexConfig: temperature 0.7, top-k 20, top-p 0.8, force_listen_count 3; its length_penalty 1.1 has no counterpart
+    # in that code); the model card code's own defaults are top-k 100 and no forced listening
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--top_k", type=int, default=20)
+    ap.add_argument("--top_p", type=float, default=0.8)
+    ap.add_argument("--force_listen_count", type=int, default=3)
+    ap.add_argument("--flavor", default="minicpmo", choices=["minicpmo", "sage"],
+                    help="minicpmo: the model card's duplex calls; sage: internlm/Sage-Interaction's official demo (design 38.6)")
+    ap.add_argument("--sage_demo_dir", default=None, help="flavor sage: the official repository's demo/ (sage_demo/streaming_actions.py, "
+                                                          "sage_demo/prompts/frontend.txt)")
     for k in PROTOCOL_KEYS:
         ap.add_argument(f"--{k}", type=float, default=None, help="overrides script.json's protocol value")
     args = ap.parse_args()
+    if args.flavor == "sage":
+        if not args.sage_demo_dir:
+            raise SystemExit("--flavor sage needs --sage_demo_dir")
+        front = (Path(args.sage_demo_dir) / "sage_demo" / "prompts" / "frontend.txt").read_text(encoding="utf-8")   # the demo reads it as is
+        ROW_PROMPTS.update({"sage_default": front, "sage_sys": front.rstrip("\n") + "\n\n" + OUR_INSTRUCTION})
     sys_text = args.system_prompt if args.system_prompt is not None else ROW_PROMPTS.get(args.row)
     if sys_text is None:
         raise SystemExit(f"--row {args.row} has no default prompt; pass --system_prompt")
@@ -325,9 +443,16 @@ def main():
     t_load = time.time()
     if args.stub:
         duplex, torch = StubDuplex(), None
+        engine = MiniCPMEngine(duplex, None, args)
     else:
         duplex, torch = load_duplex(args)
+        engine = SageEngine(duplex, torch, args) if args.flavor == "sage" else MiniCPMEngine(duplex, torch, args)
     settings = duplex_settings(duplex) if not args.stub else {"stub": True}
+    gen_call = ({"max_new_speak_tokens_per_chunk": 20, "decode_mode": "greedy", "temperature": 0.0, "top_k": 100, "top_p": 1.0,
+                 "control_action": "generate_control_action(native_action_policy=True, allow_interruption=True, max_query_tokens=256)",
+                 "tts_final_max_tokens": 128, "seed": SageEngine.SEED, "unit_layout": "align_voice_prefill, no timestamps"}
+                if args.flavor == "sage" else {"max_new_speak_tokens_per_chunk": 20, "decode_mode": "sampling", "temperature": args.temperature,
+                                               "top_k": args.top_k, "top_p": args.top_p, "force_listen_count": args.force_listen_count})
     print(f"[load] {args.model_dir} in {time.time() - t_load:.1f}s; row {args.row}; settings {settings}; prompt {sys_text!r}; ref {ref_path} "
           f"({len(ref16) / IN_SR:.1f} s)", flush=True)
     R = Path(args.out_root)
@@ -335,7 +460,7 @@ def main():
     (R / "run.json").write_text(json.dumps({"system": args.system_name, "model_dir": args.model_dir, "revision": args.revision, "row": args.row,
                                             "system_prompt": sys_text, "ref_audio": ref_path, "seed": args.seed, "place": args.place,
                                             "energy_db_thr": args.energy_db_thr, "duplex_settings": settings, "attn": args.attn,
-                                            "generate_call": {"max_new_speak_tokens_per_chunk": 20, "decode_mode": "sampling"},
+                                            "flavor": args.flavor, "sage_demo_dir": args.sage_demo_dir, "generate_call": gen_call,
                                             "overrides": {k: getattr(args, k) for k in PROTOCOL_KEYS if getattr(args, k) is not None},
                                             "stub": args.stub, "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1, default=str), encoding="utf-8")
     only = None
@@ -352,11 +477,12 @@ def main():
             dst = R / task / cid
             if (dst / "timeline.json").exists() and not args.overwrite:
                 continue
-            tl = run_clip(src, dst, task, args, duplex, torch, sys_text, ref16, ref_path)
+            tl = run_clip(src, dst, task, args, engine, sys_text, ref16, ref_path)
             fl = [k for k, v in tl["flags"].items() if v is True and k != "voiced_at_event_start"]
             u = tl["units"]
             after = [w["word"] for w in tl["model_words"] if tl.get("event_start") is not None and w["start"] >= tl["event_start"]]
-            print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; units {u['n']} (speak {u['speak']}, overlap "
+            print(f"[{task}/{cid}] {tl['duration']:.1f}s dialogue in {tl['wall_s']:.1f}s; units {u['n']} (speak {u['speak']}, delegate "
+                  f"{u['delegate']}, overlap "
                   f"{u['overlapping_audio']}); answer onset {tl['answer_onset']}; event at {tl['event_start']} after "
                   f"{tl.get('quiet_before_event_s')} s quiet ({tl.get('event_trigger')}); flags {fl}; after the event: {' '.join(after)[:80]!r}",
                   flush=True)

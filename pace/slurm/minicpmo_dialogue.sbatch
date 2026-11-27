@@ -10,10 +10,12 @@
 #   per arm, smoke test), MODEL_DIR (the pinned snapshot under $W/hf), MENV ($W/envs/minicpmo, pace/setup_minicpmo_env.sh), PLACE
 #   (official | queue), KEEP_WAV (1), PACK_RAW (0; 1 = raw/ -> verified raw.tar, loose files removed), RUN_TAG.
 #   Another checkpoint of the same architecture (model_type minicpmo): MODEL_DIR=<its snapshot> REV=<its revision> TAG=<run-name prefix>
-#   SYSTEM_NAME=<repo id> REF_AUDIO=<voice wav> [SYS_PROMPT=<its own prompt>]; e.g. internlm/Sage-Interaction (design 38.5 notes what its
-#   official inference does differently: unit layout, prompt, greedy decoding, a third action token).
-#   smoke: cd $W/logs && ROW=minicpmo_default LIMIT=2 sbatch -t 00:30:00 --exclude=atl1-1-03-011-28-0 $W/pace/slurm/minicpmo_dialogue.sbatch
-#   rows:  cd $W/logs && ROW=minicpmo_default sbatch --exclude=atl1-1-03-011-28-0 $W/pace/slurm/minicpmo_dialogue.sbatch; ROW=minicpmo_sys ...
+#   SYSTEM_NAME=<repo id> REF_AUDIO=<voice wav> [SYS_PROMPT=<its own prompt>]; internlm/Sage-Interaction (design 38.6) runs with
+#   FLAVOR=sage SAGE_DEMO=<the official repo's demo/> ROW=sage_default | sage_sys TAG=sage REF_AUDIO=$W/data/voices/minicpmo45_HT_ref_audio.wav.
+#   smoke: cd $W/logs && ROW=minicpmo_default LIMIT=2 sbatch -t 00:40:00 $W/pace/slurm/minicpmo_dialogue.sbatch
+#   rows:  cd $W/logs && ROW=minicpmo_default IDS=$W/configs/ambig_v1_half1.txt sbatch -t 05:00:00 $W/pace/slurm/minicpmo_dialogue.sbatch (+ half2, + sys)
+#   --exclude is replaced by the site plugin (11/27: a job with --exclude=atl1-1-03-011-28-0 still landed there); to avoid the node pin
+#   one with -p coe-gpu -w <node>; a job on a node without CUDA stops at the check below (exit 3) within about 2 min
 #SBATCH -J wyi-fd-minicpmo_dialogue
 #SBATCH -o minicpmo_dialogue_%j.out
 #SBATCH -N 1
@@ -41,8 +43,17 @@ SUFFIX=""
 LIM=""
 [ "$LIMIT" != "0" ] && LIM="--limit $LIMIT"
 XARGS=()
-[ -n "${REF_AUDIO:-}" ] && XARGS+=(--ref_audio "$REF_AUDIO")
+# the official demo's English audio-duplex voice (design 38.5, after the smoke test); REF_AUDIO="" falls back to the model card's
+# assets/HT_ref_audio.wav inside MODEL_DIR
+REF_AUDIO=${REF_AUDIO-$W/data/voices/minicpmo_demo_ref_en_dlc_1.wav}
+[ -n "$REF_AUDIO" ] && XARGS+=(--ref_audio "$REF_AUDIO")
 [ -n "${SYS_PROMPT:-}" ] && XARGS+=(--system_prompt "$SYS_PROMPT")
+FLAVOR=${FLAVOR:-minicpmo}                         # sage: Sage-Interaction's demo model side (design 38.6), needs SAGE_DEMO=<its demo/ dir>
+XARGS+=(--flavor "$FLAVOR")
+[ -n "${SAGE_DEMO:-}" ] && XARGS+=(--sage_demo_dir "$SAGE_DEMO")
+# IDS=<file of clip ids>: only those clips, same run dir (two jobs per row split the pairs; the job finishing last transcribes what is
+# left and writes the checks over every clip in the run dir)
+[ -n "${IDS:-}" ] && XARGS+=(--ids "$IDS")
 [ -d "$MODEL_DIR" ] || { echo "no model snapshot at $MODEL_DIR" >&2; exit 1; }
 [ -x "$MENV/bin/python" ] || { echo "no MiniCPM-o env at $MENV (pace/setup_minicpmo_env.sh)" >&2; exit 1; }
 [ -d "$DATA" ] || { echo "no data at $DATA" >&2; exit 1; }
