@@ -27,7 +27,13 @@ SYSTEMS = [("Moshi", "base"), ("Moshika-RL-Seamless (Kyutai's reinforcement-trai
            ("stage one, start 0 (listen_tag_nall_s0)", "listen_tag_nall_s0"), ("start 0 + preference pairs (dpo2_nall_s0)", "dpo2_nall_s0"),
            ("start 1 + preference pairs (dpo2_nall_s1)", "dpo2_nall_s1"), ("start 0 + pairs from its own rollouts (roll_nall_s0)", "roll_nall_s0"),
            ("start 0 + decline targets v2 (cap2_nall_s0)", "cap2_nall_s0"), ("stage one with context pairs (ctx_nall_s0)", "ctx_nall_s0"),
-           ("stage one with context pairs v2 (ctx2_nall_s0)", "ctx2_nall_s0"), ("start 0 + context-swapped preference pairs (dpo3_nall_s0)", "dpo3_nall_s0")]
+           ("stage one with context pairs v2 (ctx2_nall_s0)", "ctx2_nall_s0"), ("start 0 + context-swapped preference pairs (dpo3_nall_s0)", "dpo3_nall_s0"),
+           # design 38.5 (11/27): the thirteenth system, MiniCPM-o 4.5 in its full-duplex mode, two conditions as for Gemini; readings 1-2 as written
+           ("MiniCPM-o 4.5 full duplex, default (official demo prompt; added 11/27)", "minicpmo45_default"),
+           ("MiniCPM-o 4.5 full duplex, system instruction (added 11/27)", "minicpmo45_sys"),
+           # design 38.6 (11/27): the fourteenth system, Sage-Interaction (on MiniCPM-o 4.5), its official demo's model side; readings 1-2
+           ("Sage-Interaction, default (its demo prompt; added 11/27)", "sage_default"),
+           ("Sage-Interaction, system instruction (added 11/27)", "sage_sys")]
 CONTEXT_TRAINED = {"ctx_nall_s0", "ctx2_nall_s0", "dpo3_nall_s0"}       # reading 3 is read for these only
 KINDS = [("recent_answerer", "follow-up to whoever just answered"), ("announced_next_addressee", "the user announced whom the next line is for")]
 
