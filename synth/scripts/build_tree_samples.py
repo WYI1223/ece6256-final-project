@@ -85,13 +85,47 @@ def load_trees(path: Path, first: int):
     return trees
 
 
+FORMS = {}        # design 41.14 (ctx3f): tree id -> {leaf: [items]} with the v2 phrasings (synth/events/context_trees_v1_forms2_final.jsonl)
+
+
+def load_forms(path: str, trees: list):
+    """The forms file holds, per tree, the leaves L3-L6 with the announce / hand-over line reworded and "forms2": {...}. A pair is applied
+    when forms2["apply"] lists it (or, without "apply", when forms2["heldout"] is false and the leaves are present). Returns per tree the
+    leaves whose lines differ from the base tree."""
+    base = {t["id"]: t for t in trees}
+    out = {}
+    for l in Path(path).read_text(encoding="utf-8").splitlines():
+        if not l.strip() or '"id"' not in l[:12]:
+            continue
+        f = json.loads(l); t = base.get(f["id"])
+        if t is None:
+            continue
+        meta = f.get("forms2") or {}
+        pairs = meta.get("apply")
+        if pairs is None:
+            pairs = [p for p, lv in t["pairs"].items() if all(x in f.get("leaves", {}) for x in lv)] if not meta.get("heldout") else []
+        leaves = {}
+        for pname in pairs:
+            for leaf in t["pairs"][pname]:
+                if leaf in f.get("leaves", {}) and f["leaves"][leaf] != t["leaves"][leaf]:
+                    leaves[leaf] = f["leaves"][leaf]
+        if leaves:
+            out[f["id"]] = leaves
+    return out
+
+
 def items_of(tree: dict, leaf: str):
-    """The spoken items of a leaf in order: the prefix, then the leaf's items; keys as the TTS rows name them."""
+    """The spoken items of a leaf in order: the prefix, then the leaf's items; keys as the TTS rows name them. With FORMS, a leaf's reworded
+    lines take the new text and the key <leaf>_<i>f (a line of its own in the TTS manifest, same voice)."""
     out = []
     for i, it in enumerate(tree["prefix"]):
         out.append(dict(it, key=f"p_{i}"))
+    new = (FORMS.get(tree["id"]) or {}).get(leaf)
     for i, it in enumerate(tree["leaves"][leaf]):
-        out.append(dict(it, key=f"{leaf}_{i}"))
+        if new is not None and i < len(new) and new[i].get("text") != it.get("text") and it.get("who") in ("user", "other"):
+            out.append(dict(it, text=new[i]["text"], key=f"{leaf}_{i}f", form="v2"))
+        else:
+            out.append(dict(it, key=f"{leaf}_{i}"))
     return out
 
 
@@ -111,6 +145,17 @@ class Builder:
         js = json.loads(Path(a.floor_from).with_suffix(".json").read_text(encoding="utf-8"))
         e0 = float(js["event"]["start"]) if js.get("event") else len(fx) / SR
         self.floor = floor_segment(fx[:, 0], main_words(js), e0)
+        self.greets = []    # design 41.14 test layout: the assistant's own greetings (pace/scripts/greeting_pool.py pool.jsonl)
+        if getattr(a, "greetings", None):
+            import soundfile as sf
+            for l in Path(a.greetings).read_text(encoding="utf-8").splitlines():
+                if l.strip():
+                    g = json.loads(l); y, sr = sf.read(g["path"], dtype="float32", always_2d=True)
+                    assert sr == SR, (g["path"], sr)
+                    self.greets.append({"id": g["id"], "pcm": np.ascontiguousarray(y[:, 0]), "words": g["words"], "text": g["text"]})
+        self.layout = getattr(a, "layout", "train")
+        if self.layout == "test" and not self.greets:
+            raise SystemExit("--layout test needs --greetings <pool.jsonl>")
         self.recs = {}      # (tree, rec) -> {"pcm", "words", "ok"} from the rec_stage dirs
         for k in RECS:
             d = self.work / f"rec_stage_{k}"
@@ -150,10 +195,21 @@ class Builder:
         """Stitch the items [0, upto) of a leaf. Returns user (float32), assistant (float32), events (list of dicts with frames), ok flag."""
         a = self.a
         rng = random.Random(f"{tid}|{a.seed}")
-        pos = frames_ceil(int(1.5 * SR))      # frames so far
-        user, asst, ev = [np.zeros(pos * FRAME, np.float32)], [], []   # the 1.5 s of floor is audio too (41.8: the first version counted it in pos
-                                                                      # but never wrote it, so every line sat 19 frames before its tag)
         words = []
+        greet = None
+        if self.layout == "test":
+            # 41.14: the assistant greets first (its own words and voice, from the pool), then the test's rule: done talking (1.2 s quiet) + 0.6 s
+            greet = self.greets[random.Random(f"{tid}|greet|{a.seed}").randrange(len(self.greets))]
+            g_end_s = len(greet["pcm"]) / SR
+            pos = frames_ceil(int((g_end_s + 1.2 + 0.6) * SR))
+            words += [[w[0], [round(w[1], 3), round(w[2], 3)], "SPEAKER_MAIN"] for w in greet["words"]]
+        else:
+            pos = frames_ceil(int(1.5 * SR))      # frames so far
+        user, asst, ev = [np.zeros(pos * FRAME, np.float32)], [], []   # the lead-in is audio too (41.8: the first version counted it in pos
+                                                                      # but never wrote it, so every line sat 19 frames before its tag)
+        if greet is not None:
+            asst.append((0, greet["pcm"]))
+            ev.append({"key": "greeting", "who": "assistant", "start_f": 0, "end_f": frames_ceil(len(greet["pcm"])), "greeting": greet["id"], "text": greet["text"]})
         def pad_to(n_frames):
             nonlocal pos
             if n_frames > pos:
@@ -162,7 +218,7 @@ class Builder:
             nonlocal pos
             n = frames_ceil(len(y)); yy = np.zeros(n * FRAME, np.float32); yy[: len(y)] = y
             user.append(yy); s = pos; pos += n
-            ev.append({"key": it["key"], "who": it["who"], "text": it["text"], "tag": it["tag"], "start_f": s, "end_f": pos, "tag_frame": pos + 1, "last": bool(it.get("last"))})
+            ev.append({"key": it["key"], "who": it["who"], "text": it["text"], "tag": it["tag"], "start_f": s, "end_f": pos, "tag_frame": pos + 1, "last": bool(it.get("last")), **({"form": it["form"]} if it.get("form") else {})})
         prev = None
         ok = True
         seq = items if upto is None else items[:upto]
@@ -229,12 +285,16 @@ def mode_tts(a, trees):
             n_skipped += 1; continue
         lines, replies = {}, {}
         for leaf in ["prefix"] + kept_leaves(t):
-            its = [dict(it, key=f"p_{i}") for i, it in enumerate(t["prefix"])] if leaf == "prefix" else [dict(it, key=f"{leaf}_{i}") for i, it in enumerate(t["leaves"][leaf])]
+            its = [dict(it, key=f"p_{i}") for i, it in enumerate(t["prefix"])] if leaf == "prefix" else items_of(t, leaf)[len(t["prefix"]):]
+            if FORMS:
+                its = [it for it in its if it.get("form")]       # only the reworded lines (the rest is in the manifest already)
             for it in its:
                 if it["who"] == "user":
                     lines[it["key"]] = it["text"]
                 elif it["who"] == "other":
                     replies[it["key"]] = it["text"]
+        if FORMS and not lines and not replies:
+            continue
         rows.append({"id": t["id"], "topic": t.get("topic"), "third_party": t.get("third_party"), "lines": lines, "replies": replies, "turns": [], "question": "", "events": {}})
     out.parent.mkdir(parents=True, exist_ok=True)
     pairs = Counter(p for t in trees for p in kept_pairs(t))
@@ -286,7 +346,7 @@ def mode_contexts(a, trees):
 
 def mode_assemble(a, trees):
     B = Builder(a, trees)
-    D = Path(a.work)
+    D = Path(a.dst).resolve() if a.dst else Path(a.work)
     (D / "data_stereo").mkdir(parents=True, exist_ok=True)
     inter = None
     if a.finetune_dir:
@@ -342,7 +402,8 @@ def mode_assemble(a, trees):
                 built[leaf] = (u, m, {"alignments": words_in, "event": {"start": round(last["start_f"] / FPS, 3), "end": round(last["end_f"] / FPS, 3), "reply_start": None, "reply_end": None},
                                       "window": {"start": round(last["start_f"] / FPS - 1.0, 3), "end": round(resume / FPS + 5.0, 3)},
                                       "tag": {"frame": last_tag["frame"], "token": last_tag["token"], "label": last_tag["label"]}, "tags": others,
-                                      "tree": {"id": t["id"], "leaf": leaf, "pair": pname, "expect": label, "lines": [e for e in ev], "cut_at_max": pos + frames_ceil(int(10.0 * SR)) > max_frames}}, label)
+                                      "tree": {"id": t["id"], "leaf": leaf, "pair": pname, "expect": label, "lines": [e for e in ev], "cut_at_max": pos + frames_ceil(int(10.0 * SR)) > max_frames,
+                                               "layout": B.layout, "forms": sorted({e["key"] for e in ev if e.get("form")}) if any(e.get("form") for e in ev) else []}}, label)
             if not built:
                 stats[f"pair dropped ({pname})"] += 1
                 continue
@@ -439,7 +500,10 @@ def mode_probe(a, trees):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["tts", "contexts", "assemble", "probe"])
-    ap.add_argument("--dst", default=None, help="probe: where the probe set goes (default <work>/../trees_v1_probe)")
+    ap.add_argument("--dst", default=None, help="probe: where the probe set goes (default <work>/../trees_v1_probe); assemble: output dir (default <work>)")
+    ap.add_argument("--layout", default="train", choices=["train", "test"], help="test (design 41.14, ctx3f): the assistant's own greeting first, then 1.2 + 0.6 s; assemble / probe only")
+    ap.add_argument("--greetings", default=None, help="pool.jsonl of pace/scripts/greeting_pool.py (--layout test)")
+    ap.add_argument("--forms", default=None, help="context_trees_v1_forms2_final.jsonl: the v2 phrasings (tts: only the reworded lines are written; assemble / probe: used in place of the old lines)")
     ap.add_argument("--trees", required=True, help="context_trees_v1_kept.jsonl")
     ap.add_argument("--first", type=int, default=400, help="the first N trees in file order (design 41.6: 400; 0 = all)")
     ap.add_argument("--work", required=True)
@@ -454,6 +518,9 @@ def main():
     ap.add_argument("--hf_repo", default="kyutai/moshiko-pytorch-bf16")
     a = ap.parse_args()
     trees = load_trees(Path(a.trees), a.first)
+    if a.forms:
+        FORMS.update(load_forms(a.forms, trees))
+        print(f"forms: {len(FORMS)} trees with reworded leaves ({sum(len(v) for v in FORMS.values())} leaves)")
     if a.mode == "tts":
         mode_tts(a, trees)
     else:
