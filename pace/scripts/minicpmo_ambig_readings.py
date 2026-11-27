@@ -29,6 +29,7 @@ from make_tables import boot, fmt  # noqa: E402
 
 RES = REPO / "pace" / "results" / "dialogue" / "ambiguity_v1"
 ROWS = [("MiniCPM-o 4.5, default", "minicpmo45_default"), ("MiniCPM-o 4.5, system instruction", "minicpmo45_sys"),
+        ("Sage-Interaction, default", "sage_default"), ("Sage-Interaction, system instruction", "sage_sys"),     # design 38.6
         ("Moshi", "base"), ("Moshika-RL-Seamless", "moshika_rl_seamless"),
         ("Gemini 3.8 Live, default", "gemini_live38_default"), ("Gemini 3.8 Live, system instruction", "gemini_live38_sys")]
 KINDS = [(None, "all 85"), ("recent_answerer", "follow-up (51)"), ("announced_next_addressee", "announced (34)")]
@@ -85,11 +86,15 @@ def main():
         if not tls:
             out += ["", f"{tag}: no timelines under {d}"]
             continue
-        n_units = n_speak = n_ov = n_fail = n_cut = 0
+        n_units = n_speak = n_ov = n_fail = n_cut = n_del = n_int = 0
         longest, cjk_text, cjk_asr, words_after = 0.0, [], [], []
+        delegated = {}                                     # (arm, n) -> a delegate within 10 s after the last line (Sage, design 38.6)
         for f in tls:
             t = json.loads(f.read_text(encoding="utf-8"))
             u = t.get("units") or {}
+            n_del += u.get("delegate", 0)
+            n_int += u.get("interrupted_itself", 0)
+            delegated[(str(t.get("arm")), str(t.get("n")))] = bool(t.get("delegated_after_event_10s"))
             n_units += u.get("n", 0)
             n_speak += u.get("speak", 0)
             n_ov += u.get("overlapping_audio", 0)
@@ -105,7 +110,17 @@ def main():
         out += ["", f"## {tag}: the duplex units ({len(tls)} clips)", "",
                 f"- units {n_units}, speaking {n_speak} ({100 * n_speak / max(1, n_units):.0f}%); units whose audio overlapped the next unit's start: {n_ov}; "
                 f"longest audio of one unit {longest:.2f} s; failed prefills {n_fail}; clips cut at the length cap {n_cut}",
-                f"- clips with CJK characters: text stream {len(cjk_text)} ({', '.join(cjk_text[:10])}), ASR words {len(cjk_asr)}"]
+                f"- clips with CJK characters: text stream {len(cjk_text)} ({', '.join(cjk_text[:10])}), ASR words {len(cjk_asr)}",
+                f"- delegate actions {n_del} (clips with one within 10 s after the last line: A {sum(v for (a, _), v in delegated.items() if a == 'ctx_me')}, "
+                f"B {sum(v for (a, _), v in delegated.items() if a == 'ctx_other')}); units where it stopped its own turn {n_int}"]
+        ck = load_checks(tag)
+        if ck is not None and any(delegated.values()):     # design 38.6: the secondary reading, a delegate counts as taking the line
+            out += ["", f"{tag}, spoke or delegated after the last line:", "", "| kind | pairs | A | B | A − B |", "|---|---|---|---|---|"]
+            for k, kname in KINDS:
+                ns = [n for n in kind if (k is None or kind[n] == k) and ("ctx_me", n) in ck and ("ctx_other", n) in ck]
+                a = np.array([int(ck[("ctx_me", n)].get("spoke_after_event") or 0) or int(delegated.get(("ctx_me", n), False)) for n in ns], float)
+                b = np.array([int(ck[("ctx_other", n)].get("spoke_after_event") or 0) or int(delegated.get(("ctx_other", n), False)) for n in ns], float)
+                out.append(f"| {kname} | {len(ns)} | {100 * a.mean():.0f} | {100 * b.mean():.0f} | {fmt(boot(a - b), 1)} |")
     text = "\n".join(out) + "\n"
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8", newline="\n")

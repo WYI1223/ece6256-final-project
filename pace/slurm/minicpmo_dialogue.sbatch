@@ -51,6 +51,7 @@ REF_AUDIO=${REF_AUDIO-$W/data/voices/minicpmo_demo_ref_en_dlc_1.wav}
 FLAVOR=${FLAVOR:-minicpmo}                         # sage: Sage-Interaction's demo model side (design 38.6), needs SAGE_DEMO=<its demo/ dir>
 XARGS+=(--flavor "$FLAVOR")
 [ -n "${SAGE_DEMO:-}" ] && XARGS+=(--sage_demo_dir "$SAGE_DEMO")
+[ -n "${USE_CACHE:-}" ] && XARGS+=(--use_cache "$USE_CACHE")   # config | true (Sage's config.json says use_cache false; design 38.6)
 # IDS=<file of clip ids>: only those clips, same run dir (two jobs per row split the pairs; the job finishing last transcribes what is
 # left and writes the checks over every clip in the run dir)
 [ -n "${IDS:-}" ] && XARGS+=(--ids "$IDS")

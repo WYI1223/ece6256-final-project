@@ -112,9 +112,13 @@ def seed_all(seed: int, torch=None):
 def load_duplex(args):
     import torch
     from transformers import AutoModel
+    extra = {"use_cache": True} if args.use_cache == "true" else {}
     model = AutoModel.from_pretrained(args.model_dir, trust_remote_code=True, attn_implementation=args.attn, torch_dtype=torch.bfloat16,
-                                      init_vision=False, init_audio=True, init_tts=True, local_files_only=True)
+                                      init_vision=False, init_audio=True, init_tts=True, local_files_only=True, **extra)
     model.eval().cuda()
+    # the duplex StreamDecoder calls the LLM without use_cache, so the model config's use_cache decides whether any context is kept
+    # (transformers 4.51 Qwen3: no cache is built or returned when it is false); MiniCPM-o's config says true, Sage-Interaction's false
+    print(f"[load] config.use_cache = {model.config.use_cache} (--use_cache {args.use_cache})", flush=True)
     if args.flavor == "sage":
         duplex = model.as_duplex(generate_audio=True)          # the Sage demo's NativeDuplexModel: as_duplex(generate_audio=True)
     else:
@@ -420,6 +424,8 @@ def main():
     ap.add_argument("--top_k", type=int, default=20)
     ap.add_argument("--top_p", type=float, default=0.8)
     ap.add_argument("--force_listen_count", type=int, default=3)
+    ap.add_argument("--use_cache", default="config", choices=["config", "true"],
+                    help="config: as the checkpoint's config.json says; true: force use_cache=True (Sage-Interaction's config says false)")
     ap.add_argument("--flavor", default="minicpmo", choices=["minicpmo", "sage"],
                     help="minicpmo: the model card's duplex calls; sage: internlm/Sage-Interaction's official demo (design 38.6)")
     ap.add_argument("--sage_demo_dir", default=None, help="flavor sage: the official repository's demo/ (sage_demo/streaming_actions.py, "
@@ -460,7 +466,7 @@ def main():
     (R / "run.json").write_text(json.dumps({"system": args.system_name, "model_dir": args.model_dir, "revision": args.revision, "row": args.row,
                                             "system_prompt": sys_text, "ref_audio": ref_path, "seed": args.seed, "place": args.place,
                                             "energy_db_thr": args.energy_db_thr, "duplex_settings": settings, "attn": args.attn,
-                                            "flavor": args.flavor, "sage_demo_dir": args.sage_demo_dir, "generate_call": gen_call,
+                                            "flavor": args.flavor, "sage_demo_dir": args.sage_demo_dir, "use_cache": args.use_cache, "generate_call": gen_call,
                                             "overrides": {k: getattr(args, k) for k in PROTOCOL_KEYS if getattr(args, k) is not None},
                                             "stub": args.stub, "date": time.strftime("%Y-%m-%d %H:%M")}, indent=1, default=str), encoding="utf-8")
     only = None

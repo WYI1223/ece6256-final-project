@@ -57,6 +57,26 @@ if [ "$STEP" = "env" ] || [ "$STEP" = "all" ]; then
   echo "== env size $(du -sh "$E" | cut -f1), files $(find "$E" -type f | wc -l); quota used: $(quota)"
 fi
 
+if [ "$STEP" = "sage" ]; then                         # design 38.6: the fourteenth system, same env; only after MiniCPM-o's weights are gone
+  SREV=d1a9ca4b0a478203ebce882db61279fa9aecd878         # internlm/Sage-Interaction (complete: all 1,414 tensors incl. TTS, its own token2wav)
+  DREV=d3bc2703e0e7f4ec357fc3c73153dd9e9332f9d3         # InternLM/Sage-Interaction on GitHub: the demo's model-side helpers and prompt
+  echo "== sage 1. weights internlm/Sage-Interaction@$SREV -> $W/hf"
+  S=$(date +%s)
+  HF_HOME="$W/hf" "$BASE/bin/python" -I -B -c "
+from huggingface_hub import snapshot_download
+p = snapshot_download('internlm/Sage-Interaction', revision='$SREV', max_workers=8,
+                      allow_patterns=['*.json', '*.py', 'merges.txt', 'vocab.json', '*.safetensors', 'assets/token2wav/*'])
+print('snapshot', p)
+"
+  echo "== weights wall $(( $(date +%s) - S )) s; $(du -shL "$W/hf/hub/models--internlm--Sage-Interaction/snapshots/$SREV" | cut -f1); quota used: $(quota)"
+  T=$W/third_party/sage_interaction_$DREV/demo/sage_demo
+  mkdir -p "$T/prompts"
+  for f in streaming_actions.py prompts/frontend.txt; do
+    curl -sSL --fail -m 60 "https://raw.githubusercontent.com/InternLM/Sage-Interaction/$DREV/demo/sage_demo/$f" -o "$T/$f"
+  done
+  echo "== demo files: $(md5sum "$T/streaming_actions.py" "$T/prompts/frontend.txt" | tr '\n' ' ')"
+fi
+
 if [ "$STEP" = "check" ] || [ "$STEP" = "env" ] || [ "$STEP" = "all" ]; then
   echo "== 3. import check (CPU)"
   "$E/bin/python" -I -c "
