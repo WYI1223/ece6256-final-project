@@ -285,16 +285,16 @@ def mode_tts(a, trees):
             n_skipped += 1; continue
         lines, replies = {}, {}
         for leaf in ["prefix"] + kept_leaves(t):
+            # with FORMS the reworded lines come as extra keys (<leaf>_<i>f) next to the old ones: the rows stay the same 355 trees in the same
+            # order, so tts_events.py assigns the same voices (positional), and skips every key already in the manifest
             its = [dict(it, key=f"p_{i}") for i, it in enumerate(t["prefix"])] if leaf == "prefix" else items_of(t, leaf)[len(t["prefix"]):]
             if FORMS:
-                its = [it for it in its if it.get("form")]       # only the reworded lines (the rest is in the manifest already)
+                its += [dict(it, key=it["key"][:-1]) for it in its if it.get("form")]   # the old line as well (already rendered; harmless)
             for it in its:
                 if it["who"] == "user":
                     lines[it["key"]] = it["text"]
                 elif it["who"] == "other":
                     replies[it["key"]] = it["text"]
-        if FORMS and not lines and not replies:
-            continue
         rows.append({"id": t["id"], "topic": t.get("topic"), "third_party": t.get("third_party"), "lines": lines, "replies": replies, "turns": [], "question": "", "events": {}})
     out.parent.mkdir(parents=True, exist_ok=True)
     pairs = Counter(p for t in trees for p in kept_pairs(t))
@@ -519,7 +519,8 @@ def main():
     a = ap.parse_args()
     trees = load_trees(Path(a.trees), a.first)
     if a.forms:
-        FORMS.update(load_forms(a.forms, trees))
+        for fp in a.forms.split(","):           # several tables (e.g. the training table and the held-out one, for one TTS pass)
+            FORMS.update(load_forms(fp.strip(), trees))
         print(f"forms: {len(FORMS)} trees with reworded leaves ({sum(len(v) for v in FORMS.values())} leaves)")
     if a.mode == "tts":
         mode_tts(a, trees)
