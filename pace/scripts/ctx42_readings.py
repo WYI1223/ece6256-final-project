@@ -73,6 +73,7 @@ def main():
     ap.add_argument("--start", nargs="*", default=[], help="SYSTEM:START pairs for the change and the round rule")
     ap.add_argument("--gate", nargs="*", default=[])
     ap.add_argument("--md", default=None)
+    ap.add_argument("--g2", action="store_true", help="design 42b.3: the G2 verdict for every --probe system")
     ap.add_argument("--key", default="spoke_words", choices=["spoke_words", "spoke_after_event"], help="spoke_after_event = with the tag tokens (reported only)")
     a = ap.parse_args()
     global KEY
@@ -93,6 +94,14 @@ def main():
                 m, lo, hi = boot([v["me"] - v["other"] for v in sel])
                 L.append(f"| {name} | {NAMES[kind]} | {len(sel)} | {100 * sum(v['me'] for v in sel) / len(sel):.0f}% | {100 * sum(v['other'] for v in sel) / len(sel):.0f}% | "
                          f"{m:+.1f} [{lo:+.1f}, {hi:+.1f}] |")
+        L.append("")
+    if a.g2:
+        L += ["## 42b.3 G2 (point >= +28, lower bound > +10, announced point >= +15; written before any 42b number)", ""]
+        for name, pp in probes.items():
+            m, lo, hi = boot([v["me"] - v["other"] for v in pp.values()])
+            nm, nlo, nhi = boot([v["me"] - v["other"] for v in pp.values() if v["kind"] == "note"])
+            ok = m >= 28 and lo > 10 and nm >= 15
+            L.append(f"- {name}: all {m:+.1f} [{lo:+.1f}, {hi:+.1f}], announced {nm:+.1f} [{nlo:+.1f}, {nhi:+.1f}] -> G2 **{'pass' if ok else 'not passed'}**")
         L.append("")
     for spec in a.start:
         sysn, startn = spec.split(":", 1)
