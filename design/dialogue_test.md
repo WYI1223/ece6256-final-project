@@ -3748,6 +3748,42 @@ cap2 在没人接话的两格里"被回应"87 和 91 是它等了之后开口说
 
 **顺序**：先跑 Duplex-MPE，它是纯规则读数，不花钱。HumDial 的 DeepSeek 评审要等用户点头花钱。下载照 40.1、40.3 写的步骤：先只拉元数据，把抽出的名单提交进仓库，再下载音频；HumDial 的英文筛选脚本也要在任何系统跑之前提交。
 
+### 40.12 两套封存测试的执行记录（11/27 临时执行方写；这一段的前半写在 Duplex-MPE 四套在跑、任何一套都还没有结果的时候）
+
+**Duplex-MPE：数据和名单**
+
+- 来源：Hugging Face `ChengqianMa/Duplex-MPE`，钉在 revision `ba9cf766`（数据卡版本 2026-10-12；HF 上这个仓库 11/27 05:16 UTC 刚更新过一次，所以要钉）。官方代码 github `step-out/Duplex-MPE` 提交 `de5b738`，原样拷到 ICE `third_party/dmpe/Duplex-MPE_de5b738`，没有改。
+- 先只拉元数据（dataset.json、两份 manifest、audio_inventory.json、README、LICENSE，约 39 MB），在本地抽名单，名单提交（a56db20）之后才下音频。
+- 数据的样子和 40.1 写的时候以为的不一样：不是 400 个整段 wav，而是按句存的音频（按内容哈希命名），官方调度器照 manifest 一句一句、连同句间的间隔喂给模型。400 条流要 3,129 个句子文件加开头那段说明，共 1,051,333,836 字节。
+- 40.1 的三个分层属性怎么从 manifest 读（抽之前定的，写在 `pace/scripts/duplex_mpe_subset.py` 的说明里）：
+  - 三人 / 四人：manifest 的 `n_speakers`（1,500 / 500，和论文一致）。
+  - T 的位置三档：论文附录 A2.2 的生成档（early-middle / middle / late-middle，667 / 667 / 666）。manifest 里没有这个字段；按 pair 编号除以 3 的余数分，正好是 667 / 667 / 666，三档里 T 的相对位置均值 .31 / .48 / .63，所以用它。
+  - 有没有 N4：读成"T 之后有没有 N4"。40.1 写的"968 个场景另有一处 N4"，就是论文 A2.2 的"968 scenarios with an N4 event after T"；照字面"有任何一处 N4"读，2,000 对里 1,910 对都有，分不成层。两个版本这一项不同的只有 2 对，用显式版本的。
+- 分配：200 × 每层占比，取整数部分，剩下的名额给余数大的层；每层内按 pair 编号排好，`random.Random(42 + 层号).sample`。结果三人 150 / 四人 50，三档 66 / 67 / 67，T 之后有 N4 的 96 对；12 层的表在 `pace/results/duplex_mpe/subset200.json`。
+- 下载：3,129 个文件逐个对 sha256 和字节数（按 audio_inventory.json）。中途 HF 返回 429（限流）停了一次，账户也在这时过了 270 GB（主要是另一个项目在写）；协调方把下载前的线改成 285 GB 之后，用 2 个并发续完剩下的 136 个文件（45.6 MB）。ICE 上 `data/duplex_mpe/sub200/` 共 3,133 个文件（含只留这 200 对的两份 manifest 和 inventory，场景内容原样），`MD5SUMS` 本身的 md5 `7d93c42d…`，两份 manifest 的 md5 `3dd6598b…` / `0bd84160…`。官方 `validate --full-audio` 通过（400 条流、200 对、3,129 个文件的 sha256 和头信息都对）。
+
+**权重**：用之前自己在 ICE 上 md5sum，和本地 `tree/_md5` 比：`cap2_nall_s0` a70f6549…、`cap2_nall_s1` 23075c9d…、`dpo2_nall_s0` d99879fe…，三个 config.json 都是 e0b3032b…，都一致。（dpo2 第一次查的时候 ICE 会话还在恢复，读到写了一半的文件，md5 不对；恢复完再查是对的。）
+
+**模型怎么接到官方流程上**
+
+- 官方 runner 的调度是跟着模型走的：T 之后 5 秒内没开口就放下一句，开了口就等它停满 2 秒（最长 60 秒）。所以不能先离线拼好音频再走 run_moshi_offline 的 FDB 路径，只能照官方的接口（`feed(audio)` 返回一样长的音频）接一个适配器：`pace/scripts/dmpe_moshi_adapter.py`。
+- 模型这一边和 37.4–37.8 的 FDB 路径一样（照 `run_moshi_offline.py` 的装法）：moshiko bf16，LoRA 融进权重，用 checkpoint 自带的采样设置（`lm_gen_config` 是空的，即 moshi 包的默认：温度 .8 / .7，top-k 250 / 25），四帧预热，每条对话开头 `reset_streaming`，第一帧编码后重置 mimi（server.py 的做法）。种子用官方 `seeds.json` 里每条自己的种子（runner 在建新状态之前设好）。
+- 时钟：每凑满 1920 个样本（80 ms）就编码、走一步。输出是一个队列，开头垫一帧静音，模型头两步还没出词元时补静音帧，所以第 s 帧输入对应的输出从 (s+1)×80 ms 开始播，和 Moshi 服务器一样；每句末尾不满一帧的那一小段不会让输出断流（每条记 `starved_samples`，冒烟时都是 0）。这是在官方接口下最直接的接法；官方仓库不带任何模型的接法，论文里 Moshi 那一行是怎么接的我们不知道。
+- 检测器用 silero-vad 6.2.1（官方 pyproject 钉的版本，score 那一步会核对版本号）。venv 里装的是 6.2.3，两者的 `silero_vad.jit` 逐字节相同（md5 cbd961c3…）；还是把 6.2.1 单独装在 `third_party/dmpe/silero621`（--no-compile，18 个文件），放在 sys.path 最前面。
+- **和官方不一样的一处（看任何结果之前写）**：runner 存模型输出录音用 32 位浮点 wav，四套约 17 GB，ICE 放不下。`pace/scripts/dmpe_run.py` 在运行时把这一步换成 16 位 FLAC（约小四倍；文件名仍是 `audio/<id>.wav`，report 里的 sha256 是这份文件的）。检测器读的是内存里的浮点流，存盘之前就算完了，所以时间和所有读数不受影响；这些录音只做存档。另一处只是把场景 id 告诉适配器，好按 id 写文字日志，种子不变。
+- 冒烟：在子集之外、编号最小、两个版本 T 之后都有 N4 的一对 `duplex_mpe_0000` 上，原版和 `cap2_nall_s0` 各跑两条流（作业 7384968 / 7384969，各约 4 分钟）。流程走通，官方 score 能读；约 140 秒的对话 45–65 秒跑完（约 3 倍实时）。这一对的数不读、不报。
+
+**正式作业**（11/27 11:43 美东提交；四套 × 显式 / 隐式各一个作业，每套仍只跑一次；钉节点；提交后把时限从 6 小时改成 3.5 小时，好让八个作业同时在每人 GPU 时长的上限之内，超时的话 runner 能从 report.json 接着跑）：原版 7385037 / 7385038（012-8-0），`cap2_nall_s0` 7385039 / 7385040（011-18-0），`dpo2_nall_s0` 7385041（010-20-0）/ 7385042（010-20-0 排不上，改到 011-3-0），`cap2_nall_s1` 7385043 / 7385044（011-23-0）。输出在 ICE `runs/dmpe_sub200_<系统>_<显式|隐式>/`。
+
+**读数脚本**（作业跑完之前写好）：`pace/scripts/dmpe_per_scene.py` 在 ICE 上用官方 metrics 的函数（`timing_class`、`collect_non_t_episodes`、`n4_counts`）逐条算规则那一半，总数和官方 score（不带评审标签）的分子分母逐项核对，写 `pace/results/duplex_mpe/per_scene.csv`；`pace/scripts/dmpe_readings.py` 读它写 `readings.md`。两处读法上的细节，在这里先定：判定用显式和隐式合并的那个数，分开的两个只报；"选定的一版减 `cap2_nall_s0`"在选定的一版就是 `cap2_nall_s0` 之后没有意义，改报 `cap2_nall_s1` 减 `cap2_nall_s0`。自助重抽按 pair 抽（合并的数里一对的两个版本一起进出）。
+
+**HumDial-FDBench：准备**（到这里还没有任何系统在它上面跑过）
+
+- 测试包：HF `ASLP-lab/HumDial-FDBench` revision `ed1770a6`，`Humdial-Track2-Test.zip` 1,818,079,900 字节（LFS sha256 50de11ae…）。zip 本身没有下载：用 HTTP 分段请求读它的目录，只取要的成员（zipfile 逐个核 CRC-32），中文那一半和 zip 都没落到 ICE 上。实际取了 370.8 MB（压缩后），解开 1.14 GB。
+- 英文筛选（`pace/scripts/humdial_extract_en.py`，提交 72f842f，在任何系统跑之前）：测试包按语言分在 `test/en_test_nondev/` 和 `test/cn_test_nondev/` 两个目录，英文就是前一个目录下的条目，不用看转写。四个子集：`talk_to_others`（对别人说话）100 条、`others_talk_to_user_after`（旁人插话 after）150 条、`others_talk_to_user_before`（before）150 条、`ask`（追问；五个打断类目录是 ask / deny / repeat / shift / wait）300 条。每个子集都在 60 条以上。
+- 声道：测试包里的 wav 都是单声道 16 kHz 16 位；官方的批量推理客户端（`baseline/web_flask/inference.py`）喂给模型的是 `_mono(wav)`（多声道取平均），对单声道就是这一路。确认了，没有猜。
+- 测试包里文件名和官方评测脚本对不上：包里的 `<id>.json` 是评测脚本叫 `<id>_sentence.json` 的分段文件，`<id>_timestamp.json` 是输入的转写。照官方流程，输入和输出的转写都由我们用官方的 `infer_en.py` 的做法（Parakeet TDT 0.6B v2）重新转；包里自带的输入转写只拿来对一下我们的转写对不对。
+
 ## 41. 教模型从上文判断这句话是对谁说的：老师写的分支剧本 + 每一句都打标记（用户 11/25 的两个思路；任何新数据和新训练之前写）
 
 用户 11/25："我们拿那些他们从LLM上训练过来的模型去……在回答上纠正我们[Moshi]的回答……让[Moshi]去学他的回答，但是呢，又保留我们自己架构"；"可不可以大量[batch]去……训练"；"提前做一个这个决策树……我们写好一串答案……它有不同的分支啊，我们就根据不同的分支写好"；"一定要先拿确定性，突破性的证据"。

@@ -692,6 +692,8 @@ def main():
     ap.add_argument("--seed", type=int, default=4242)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="max clips per task (0 = all)")
+    ap.add_argument("--no_copy_inputs", action="store_true",
+                    help="do not copy the input wav / json files into the output dirs (HumDial-FDBench, design 40.12: file quota)")
     ap.add_argument("--dump_hidden", default=None, help="dir for per-clip hidden-state npz files (see module docstring)")
     ap.add_argument("--dump_layers", default="16,24,out", help="transformer layer indices and/or 'out' (after out_norm)")
     ap.add_argument("--dump_window", default="-1,4", help="seconds relative to the event onset t0 (metadata timestamps[0])")
@@ -850,7 +852,7 @@ def main():
             src = Path(args.data_root) / task / cid
             dst = Path(args.out_root) / task / cid
             dst.mkdir(parents=True, exist_ok=True)
-            for f in ["input.json", "clean_input.json", "metadata.json", "input.wav", "clean_input.wav"]:
+            for f in ([] if args.no_copy_inputs else ["input.json", "clean_input.json", "metadata.json", "input.wav", "clean_input.wav"]):
                 if (src / f).exists() and not (dst / f).exists():
                     shutil.copy2(src / f, dst / f)
             if args.dialogue:

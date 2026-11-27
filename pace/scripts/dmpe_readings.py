@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Design 40.1 readings 1-5 on the sealed Duplex-MPE subset, as frozen on 11/25 and amended in 40.11 (selected version =
+cap2_nall_s0; cap2_nall_s1 report-only). Written before any of the four runs finished; reads only per_scene.csv
+(pace/scripts/dmpe_per_scene.py, official metric functions, totals checked against the official rule-only score).
+
+Rates are ratios of sums, as the official metrics: fresh onset = scenes with a fresh onset within 5 s of T / scenes;
+silence = N1-N3 windows with no detected speech / N1-N3 windows (rule half only, stricter than the official definition);
+yield = yielded / eligible N4 events. Differences are paired by scene: resample the 200 pair ids with replacement
+(numpy default_rng(42), 10,000 resamples, percentile 2.5 / 97.5), the same scenes for both systems; the pooled number
+resamples a pair with both its explicit and implicit stream, the per-condition numbers only that stream.
+Verdicts (40.1 items 2-4, 40.11) are read on the pooled number; the explicit / implicit verdict lines are reported only.
+Usage: python -I dmpe_readings.py --csv pace/results/duplex_mpe/per_scene.csv --out pace/results/duplex_mpe/readings.md
+"""
+import argparse
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+SEL, BASE = "cap2_nall_s0", "base"
+SYSTEMS = ["base", "dpo2_nall_s0", "cap2_nall_s0", "cap2_nall_s1"]
+PAPER = {"explicit": 0.634, "implicit": 0.670}       # Duplex-MPE table 3, Moshi, fresh-onset response rate (.6340 / .6695)
+NEG = ("N1", "N2", "N3")
+CONDS = ("pooled", "explicit", "implicit")
+B = 10000
+
+
+def load(path):
+    d = defaultdict(dict)                    # system -> scenario_id -> row
+    for r in csv.DictReader(open(path, encoding="utf-8")):
+        for k, v in r.items():
+            if k.startswith(("n_", "q_", "n4_")) or k in ("fresh", "responded"):
+                r[k] = int(v)
+        d[r["system"]][r["scenario_id"]] = r
+    return d
+
+
+def sums(rows_by_sid, pairs, cond, fields):
+    """[n_pairs, len(fields)] sums per pair over the streams of `cond`."""
+    out = np.zeros((len(pairs), len(fields)))
+    pidx = {p: i for i, p in enumerate(pairs)}
+    for sid, r in rows_by_sid.items():
+        if cond != "pooled" and r["addressing"] != cond:
+            continue
+        for j, f in enumerate(fields):
+            out[pidx[r["pair_id"]], j] += r[f] if f != "one" else 1
+    return out
+
+
+STATS = {   # name: (numerator fields, denominator fields)
+    "fresh": (["fresh"], ["one"]),
+    "silence": ([f"q_{e}" for e in NEG], [f"n_{e}" for e in NEG]),
+    "silence_N1": (["q_N1"], ["n_N1"]), "silence_N2": (["q_N2"], ["n_N2"]), "silence_N3": (["q_N3"], ["n_N3"]),
+    "yield": (["n4_yielded"], ["n4_eligible"]),
+    "response_presence": (["responded"], ["one"]),
+}
+
+
+def stat_arrays(rows, pairs, cond, name):
+    num_f, den_f = STATS[name]
+    s = sums(rows, pairs, cond, num_f + den_f)
+    return s[:, : len(num_f)].sum(1), s[:, len(num_f):].sum(1)
+
+
+def value(rows, pairs, cond, name):
+    if name == "separation":                 # fresh onset - (1 - silence), the meaning of our separation score
+        return value(rows, pairs, cond, "fresh") - (1 - value(rows, pairs, cond, "silence"))
+    n, d = stat_arrays(rows, pairs, cond, name)
+    return n.sum() / d.sum() if d.sum() else float("nan")
+
+
+def boot_diff(ra, rb, pairs, cond, name):
+    rng = np.random.default_rng(42)
+    idx = rng.integers(0, len(pairs), size=(B, len(pairs)))
+
+    def resampled(rows, nm):
+        if nm == "separation":
+            return resampled(rows, "fresh") - (1 - resampled(rows, "silence"))
+        n, d = stat_arrays(rows, pairs, cond, nm)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return n[idx].sum(1) / d[idx].sum(1)
+
+    diff = resampled(ra, name) - resampled(rb, name)
+    pt = value(ra, pairs, cond, name) - value(rb, pairs, cond, name)
+    lo, hi = np.nanpercentile(diff, 2.5), np.nanpercentile(diff, 97.5)
+    return 100 * pt, 100 * lo, 100 * hi
+
+
+def fmt(t):
+    return f"{t[0]:+.1f} [{t[1]:+.1f}, {t[2]:+.1f}]"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--csv", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    d = load(a.csv)
+    assert set(SYSTEMS) <= set(d), sorted(d)
+    pairs = sorted({r["pair_id"] for r in d[BASE].values()})
+    for s in SYSTEMS:
+        assert len(d[s]) == 2 * len(pairs) == 400, (s, len(d[s]))
+        assert {r["pair_id"] for r in d[s].values()} == set(pairs)
+    L, J = [], {"systems": SYSTEMS, "pairs": len(pairs), "rates": {}, "diffs": {}, "verdict": {}}
+    L.append("# Duplex-MPE sealed subset: readings (design 40.1 items 1-5, 40.11)\n")
+    L.append(f"200 pairs x explicit / implicit = 400 streams per system; paired bootstrap over the {len(pairs)} pair ids, "
+             "default_rng(42), 10,000 resamples; rule-only (no semantic judge). Generated by pace/scripts/dmpe_readings.py.\n")
+
+    # item 1: process check
+    L.append("## 1. Process check: base Moshi fresh-onset response rate vs the paper (table 3)\n")
+    L.append("| condition | ours | paper | difference (points) | within 10 |\n|---|---|---|---|---|")
+    ok = True
+    for c in ("explicit", "implicit"):
+        v = value(d[BASE], pairs, c, "fresh")
+        n, den = stat_arrays(d[BASE], pairs, c, "fresh")
+        diff = 100 * (v - PAPER[c])
+        ok &= abs(diff) <= 10
+        L.append(f"| {c} | {v:.3f} ({int(n.sum())} / {int(den.sum())}) | {PAPER[c]:.3f} | {diff:+.1f} | {'yes' if abs(diff) <= 10 else 'NO'} |")
+        J["rates"][f"process_check_{c}"] = {"ours": v, "paper": PAPER[c], "diff_points": diff}
+    J["verdict"]["process_check"] = "pass" if ok else "FAIL"
+    L.append(f"\nProcess check: **{'流程成立' if ok else '对不上，先查流程，别的数不读'}**.\n")
+
+    # rates table
+    names = ["fresh", "silence", "silence_N1", "silence_N2", "silence_N3", "yield", "response_presence", "separation"]
+    L.append("## Rates per system (percent; counts in readings.json)\n")
+    for c in CONDS:
+        L.append(f"### {c}\n")
+        L.append("| system | " + " | ".join(names) + " |\n|---|" + "---|" * len(names))
+        for s in SYSTEMS:
+            vals = []
+            for nm in names:
+                v = value(d[s], pairs, c, nm)
+                J["rates"].setdefault(s, {}).setdefault(c, {})[nm] = v
+                if nm != "separation":
+                    n, den = stat_arrays(d[s], pairs, c, nm)
+                    J["rates"][s][c][nm + "_counts"] = [int(n.sum()), int(den.sum())]
+                vals.append(f"{100 * v:.1f}")
+            L.append(f"| {s} | " + " | ".join(vals) + " |")
+        L.append("")
+    if not ok:
+        L.append("Process check failed: the readings below are not read (40.1 item 1).\n")
+
+    # items 2-5: paired differences
+    comps = [(SEL, BASE), ("cap2_nall_s1", BASE), ("dpo2_nall_s0", BASE), (SEL, "dpo2_nall_s0"), ("cap2_nall_s1", SEL)]
+    L.append("## Paired differences (points, 95% interval)\n")
+    for c in CONDS:
+        L.append(f"### {c}\n")
+        L.append("| comparison | " + " | ".join(names) + " |\n|---|" + "---|" * len(names))
+        for x, y in comps:
+            cells = []
+            for nm in names:
+                t = boot_diff(d[x], d[y], pairs, c, nm)
+                J["diffs"].setdefault(f"{x} - {y}", {}).setdefault(c, {})[nm] = t
+                cells.append(fmt(t))
+            L.append(f"| {x} - {y} | " + " | ".join(cells) + " |")
+        L.append("")
+
+    def verdict(c):
+        s2 = J["diffs"][f"{SEL} - {BASE}"][c]["silence"]
+        s3 = J["diffs"][f"{SEL} - {BASE}"][c]["fresh"]
+        v2 = s2[1] > 0
+        v3 = "不是靠少开口" if s3[2] >= 0 else "靠少开口换来的"
+        if v2 and s3[2] >= 0:
+            v4 = "带到了没看过的测试上"
+        elif v2:
+            v4 = "只是更安静，不算带过去"
+        else:
+            v4 = "没有带过去"
+        return {"item2_silence": fmt(s2), "item2": "更能不插嘴" if v2 else "第 2 条没过（下界不高于 0）",
+                "item3_fresh": fmt(s3), "item3": v3, "item4": v4}
+
+    L.append("## Verdict (40.1 items 2-4 for cap2_nall_s0 - base; the pooled number decides)\n")
+    for c in CONDS:
+        v = verdict(c)
+        J["verdict"][c] = v
+        tag = "**decides**" if c == "pooled" else "report only"
+        L.append(f"- {c} ({tag}): item 2 silence {v['item2_silence']} -> {v['item2']}; item 3 fresh onset {v['item3_fresh']} -> "
+                 f"{v['item3']}; item 4 -> **{v['item4']}**")
+    rep = {}
+    for c in CONDS:
+        s2 = J["diffs"][f"cap2_nall_s1 - {BASE}"][c]["silence"]
+        s3 = J["diffs"][f"cap2_nall_s1 - {BASE}"][c]["fresh"]
+        rep[c] = ("带到了没看过的测试上" if s2[1] > 0 and s3[2] >= 0 else ("只是更安静，不算带过去" if s2[1] > 0 else "没有带过去"))
+    J["verdict"]["cap2_nall_s1_same_rule_report_only"] = rep
+    L.append(f"- cap2_nall_s1 under the same rule (report only, 40.11): pooled {rep['pooled']}; explicit {rep['explicit']}; implicit {rep['implicit']}")
+    L.append("\nItem 6 (answer correctness) is not measured: it needs the paid Claude Opus judge (40.1).")
+    Path(a.out).write_text("\n".join(L) + "\n", encoding="utf-8")
+    Path(a.out).with_suffix(".json").write_text(json.dumps(J, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
