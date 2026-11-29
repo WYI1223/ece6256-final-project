@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>ECE 6256 Final Poster — Is That for Me?</title>
+<style>
+  @page {
+    size: 48in 36in;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  :root {
+    --gt-navy: #003057;
+    --gt-navy-dark: #00203A;
+    --gt-gold: #B3A369;
+    --teal: #0B6E75;
+    --teal-soft: #E6F4F5;
+    --amber: #C47F17;
+    --amber-soft: #FDF5E6;
+    --coral: #C94A4A;
+    --coral-soft: #FDECEC;
+    --indigo: #3B5BDB;
+    --indigo-soft: #EDF2FF;
+    --slate: #475569;
+    --ink: #132238;
+    --muted: #52637A;
+    --border: #D2DDE9;
+    --bg: #F2F5F9;
+    --card: #FFFFFF;
+  }
+  html, body {
+    width: 48in;
+    height: 36in;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.35;
+  }
+  .poster {
+    width: 48in;
+    height: 36in;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* ==================== HEADER BANNER ==================== */
+  .banner {
+    height: 5.25in;
+    background: linear-gradient(115deg, var(--gt-navy-dark) 0%, var(--gt-navy) 58%, #0A4A6A 100%);
+    color: #FFFFFF;
+    padding: 0.48in 0.62in 0.42in 0.62in;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55in;
+    border-bottom: 0.14in solid var(--gt-gold);
+    position: relative;
+    overflow: hidden;
+  }
+  .banner-wave {
+    position: absolute;
+    inset: 0;
+    opacity: 0.085;
+    pointer-events: none;
+  }
+  .banner-left {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .course-pill {
+    display: inline-block;
+    background: rgba(179, 163, 105, 0.22);
+    border: 2px solid var(--gt-gold);
+    color: #F6EBC6;
+    font-size: 21pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.07in 0.24in;
+    border-radius: 999px;
+    margin-bottom: 0.16in;
+  }
+  .poster-title {
+    font-size: 64pt;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: #FFFFFF;
+    margin-bottom: 0.16in;
+  }
+  .poster-title .accent { color: #F4D882; }
+  .poster-sub {
+    font-size: 42pt;
+    font-weight: 700;
+    color: #EBF2FA;
+  }
+  .authors-line {
+    font-size: 27pt;
+    font-weight: 600;
+    color: #EEF4FA;
+    margin-bottom: 0.04in;
+  }
+  .affil-line {
+    font-size: 21pt;
+    color: #BDD0E4;
+  }
+  .affil-line code {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    color: #EEF4FA;
+    font-size: 20pt;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 6.55in);
+    grid-template-rows: repeat(2, 1.82in);
+    gap: 0.24in;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .kpi-box {
+    background: rgba(255, 255, 255, 0.09);
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    border-left: 0.12in solid var(--gt-gold);
+    border-radius: 0.16in;
+    padding: 0.18in 0.26in;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .kpi-box.pos { border-left-color: #4FD1C5; }
+  .kpi-box.neg { border-left-color: #F68787; }
+  .kpi-val {
+    font-size: 46pt;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  .kpi-box.pos .kpi-val { color: #7EECE2; }
+  .kpi-box.neg .kpi-val { color: #FFB3B3; }
+  .kpi-lbl {
+    font-size: 19pt;
+    color: #E2ECF6;
+    margin-top: 0.06in;
+    line-height: 1.22;
+  }
+
+  /* ==================== MAIN 3-COLUMN GRID ==================== */
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 14.7in 16.5in 14.7in;
+    gap: 0.48in;
+    padding: 0.44in 0.58in 0.4in 0.58in;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.48in;
+    min-height: 0;
+  }
+
+  /* ==================== CARDS ==================== */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 0.2in;
+    padding: 0.36in 0.42in 0.34in 0.42in;
+    box-shadow: 0 6px 18px rgba(0, 48, 87, 0.06);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 0.11in;
+    background: var(--gt-navy);
+  }
+  .card.teal::before { background: var(--teal); }
+  .card.coral::before { background: var(--coral); }
+  .card.indigo::before { background: var(--indigo); }
+  .card.amber::before { background: var(--amber); }
+  .card-grow { flex: 1; min-height: 0; justify-content: space-between; }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.16in;
+    margin-bottom: 0.18in;
+    padding-bottom: 0.1in;
+    border-bottom: 2.5px solid #E6EDF5;
+  }
+  .sec-title {
+    font-size: 32pt;
+    font-weight: 800;
+    color: var(--gt-navy);
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 0.16in;
+  }
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.52in;
+    height: 0.52in;
+    border-radius: 0.12in;
+    background: var(--gt-navy);
+    color: #FFFFFF;
+    font-size: 24pt;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .card.teal .sec-num { background: var(--teal); }
+  .card.coral .sec-num { background: var(--coral); }
+  .card.indigo .sec-num { background: var(--indigo); }
+  .card.amber .sec-num { background: var(--amber); }
+
+  .lec-tag {
+    font-size: 17pt;
+    font-weight: 800;
+    color: var(--gt-navy);
+    background: #EBF1F8;
+    border: 1.5px solid #C8D7E8;
+    padding: 0.05in 0.16in;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .card.teal .lec-tag { background: #E6F4F5; border-color: #A4D5D9; color: #08595F; }
+  .card.coral .lec-tag { background: #FCEEEE; border-color: #EABDBD; color: #9F2F2F; }
+  .card.indigo .lec-tag { background: #EDF2FF; border-color: #BAC8FF; color: #2B3E8C; }
+  .card.amber .lec-tag { background: #FEF6E4; border-color: #EBD29B; color: #8A5406; }
+
+  p, li {
+    font-size: 24pt;
+    color: var(--ink);
+  }
+  .lead {
+    font-size: 24pt;
+    line-height: 1.36;
+    margin-bottom: 0.16in;
+  }
+  ul.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18in;
+  }
+  ul.clean li {
+    padding-left: 0.36in;
+    position: relative;
+    line-height: 1.36;
+    font-size: 24pt;
+  }
+  ul.clean li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--teal);
+    font-weight: 800;
+  }
+  .card.indigo ul.clean li::before { color: var(--indigo); }
+  .card.coral ul.clean li::before { color: var(--coral); }
+
+  .hl-teal { color: var(--teal); font-weight: 800; }
+  .hl-coral { color: var(--coral); font-weight: 800; }
+  .hl-amber { color: var(--amber); font-weight: 800; }
+  .hl-navy { color: var(--gt-navy); font-weight: 800; }
+  .mono {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 0.88em;
+    background: #EFF4F9;
+    padding: 0.01in 0.08in;
+    border-radius: 0.05in;
+    font-weight: 700;
+  }
+  .tok-me {
+    font-family: "Consolas", monospace;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1.8px solid #8CCCD1;
+    padding: 0.01in 0.09in;
+    border-radius: 0.06in;
+    font-weight: 800;
+    font-size: 0.86em;
+  }
+  .tok-no {
+    font-family: "Consolas", monospace;
+    background: var(--coral-soft);
+    color: var(--coral);
+    border: 1.8px solid #EAB5B5;
+    padding: 0.01in 0.09in;
+    border-radius: 0.06in;
+    font-weight: 800;
+    font-size: 0.86em;
+  }
+
+  /* Script boxes */
+  .script-box {
+    background: #F7FAFD;
+    border: 2px solid #D6E3F0;
+    border-radius: 0.14in;
+    padding: 0.16in 0.22in;
+    margin-top: 0.08in;
+  }
+  .script-hdr {
+    font-size: 17pt;
+    font-weight: 800;
+    color: var(--gt-navy);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.1in;
+  }
+  .utt-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.16in;
+    margin-bottom: 0.11in;
+    font-size: 21.5pt;
+    line-height: 1.28;
+  }
+  .utt-row:last-child { margin-bottom: 0; }
+  .badge {
+    display: inline-block;
+    font-size: 17pt;
+    font-weight: 800;
+    padding: 0.035in 0.12in;
+    border-radius: 0.07in;
+    min-width: 2.02in;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .b-q { background: #E6EDF5; color: var(--gt-navy); }
+  .b-int { background: var(--teal-soft); color: var(--teal); }
+  .b-st { background: var(--coral-soft); color: var(--coral); }
+  .b-amb { background: var(--amber-soft); color: var(--amber); }
+  .b-base { background: #FCEAEA; color: #A62B2B; }
+  .b-dpo { background: #E3F5F6; color: #095C62; }
+  .b-cap { background: #FDF3DF; color: #9A6008; }
+
+  /* Tables */
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 21.5pt;
+    margin-top: 0.24in;
+  }
+  table.data th {
+    background: var(--gt-navy);
+    color: #FFFFFF;
+    font-weight: 700;
+    padding: 0.15in 0.12in;
+    text-align: right;
+    border-bottom: 2px solid var(--gt-navy-dark);
+    font-size: 19pt;
+    white-space: nowrap;
+  }
+  table.data th:first-child { text-align: left; }
+  table.data td {
+    padding: 0.15in 0.12in;
+    text-align: right;
+    border-bottom: 1.5px solid #E3EAF2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  table.data td:first-child { text-align: left; font-weight: 700; white-space: normal; }
+  table.data tr:nth-child(even) td { background: #F8FAFD; }
+  table.data tr.hl-row td {
+    background: #E5F5F6;
+    font-weight: 800;
+    color: #074C52;
+  }
+  table.data tr.cap-row td {
+    background: #FEF7E8;
+    font-weight: 800;
+    color: #7D4F09;
+  }
+  table.data tr.ref-row td {
+    background: #EEF2FF;
+    color: #2B3E8C;
+  }
+  .tbl-note {
+    font-size: 18.5pt;
+    color: var(--muted);
+    margin-top: 0.14in;
+    line-height: 1.32;
+  }
+
+  /* Split box in Card 5 */
+  .split-two {
+    display: grid;
+    grid-template-columns: 0.93fr 1.07fr;
+    gap: 0.28in;
+    flex: 1;
+    min-height: 0;
+  }
+  .sub-box {
+    background: #F8FAFD;
+    border: 2px solid #DCE6F1;
+    border-radius: 0.14in;
+    padding: 0.26in 0.28in;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 0.2in;
+  }
+  .sub-title {
+    font-size: 24pt;
+    font-weight: 800;
+    color: var(--gt-navy);
+    margin-bottom: 0.14in;
+  }
+
+  /* Context diagnostic 3-box strip */
+  .diag-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.18in;
+  }
+  .d3-item {
+    border-radius: 0.12in;
+    padding: 0.18in 0.18in;
+    border: 2px solid #D8E2EE;
+    background: #F8FAFC;
+  }
+  .d3-item.ok { background: #E9F7F7; border-color: #8FD1D5; }
+  .d3-item.bad { background: #FEF0F0; border-color: #EDB8B8; }
+  .d3-num {
+    font-size: 29pt;
+    font-weight: 800;
+    line-height: 1.06;
+  }
+  .d3-item.ok .d3-num { color: var(--teal); }
+  .d3-item.bad .d3-num { color: var(--coral); }
+  .d3-lbl {
+    font-size: 19pt;
+    line-height: 1.28;
+    color: var(--ink);
+    margin-top: 0.08in;
+  }
+
+  /* Course-thesis callout strip */
+  .thesis-callout {
+    padding: 0.18in 0.24in;
+    border-radius: 0.12in;
+    background: #EAF6F7;
+    border: 2px solid #B0DADF;
+    border-left: 0.1in solid var(--teal);
+    font-size: 20.5pt;
+    line-height: 1.34;
+  }
+  .thesis-callout.coral {
+    background: #FDF2F2;
+    border-color: #ECCACA;
+    border-left-color: var(--coral);
+  }
+  .thesis-callout.amber {
+    background: #FEF9EC;
+    border-color: #EBD29B;
+    border-left-color: var(--amber);
+  }
+  .thesis-callout.navy {
+    background: #EEF3FA;
+    border-color: #C4D5EA;
+    border-left-color: var(--gt-navy);
+  }
+
+  /* ==================== FOOTER BAR ==================== */
+  .footer {
+    height: 1.95in;
+    background: #E8EFF7;
+    border-top: 3px solid #C6D4E4;
+    padding: 0.24in 0.58in;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.36in;
+  }
+  .takeaways {
+    display: flex;
+    gap: 0.26in;
+    flex: 1;
+  }
+  .tk-pill {
+    flex: 1;
+    background: #FFFFFF;
+    border: 2px solid #CFDCEB;
+    border-left: 0.11in solid var(--teal);
+    border-radius: 0.12in;
+    padding: 0.14in 0.2in;
+    font-size: 20pt;
+    line-height: 1.26;
+  }
+  .tk-pill.warn { border-left-color: var(--amber); }
+  .tk-pill.limit { border-left-color: var(--coral); }
+  .tk-pill strong { color: var(--gt-navy); }
+  .repo-box {
+    flex-shrink: 0;
+    text-align: right;
+    font-size: 18pt;
+    color: var(--slate);
+    line-height: 1.35;
+  }
+  .repo-box .repo-url {
+    font-family: "Consolas", monospace;
+    font-weight: 800;
+    color: var(--gt-navy);
+    font-size: 21pt;
+  }
+
+  svg { display: block; width: 100%; height: auto; }
+  .halo {
+    paint-order: stroke;
+    stroke: #F9FBFD;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="banner">
+    <svg class="banner-wave" viewBox="0 0 2400 240" preserveAspectRatio="none">
+      <path d="M0,120 Q120,38 240,120 T480,120 T720,120 T960,120 T1200,120 T1440,120 T1680,120 T1920,120 T2160,120 T2400,120" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+      <path d="M0,148 Q90,76 180,148 T360,148 T540,148 T720,148 T900,148 T1080,148 T1260,148 T1440,148 T1620,148 T1800,148 T1980,148 T2160,148 T2340,148" fill="none" stroke="#B3A369" stroke-width="3.5"/>
+    </svg>
+    <div class="banner-left">
+      <div class="course-pill">Georgia Tech · ECE 6256 Conversational AI (Fall 2026) · Full-Duplex Speech, Post-Training &amp; Multi-Party Dialogue</div>
+      <h1 class="poster-title">
+        <span class="accent">Is That for Me?</span> Decide-then-Speak Training<br/>
+        <span class="poster-sub">for Same-Voice Side-Talk in an Open Full-Duplex Speech Model</span>
+      </h1>
+      <div class="authors-line">Zimo Fan &nbsp;·&nbsp; Ruihuan Gao &nbsp;·&nbsp; Ruize Sun &nbsp;·&nbsp; Weiyi Sun</div>
+      <div class="affil-line">School of Electrical and Computer Engineering, Georgia Institute of Technology &nbsp;|&nbsp; <code>{zfan321, rgao302, rsun98, wsun377}@gatech.edu</code></div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-box pos">
+        <div class="kpi-val">+30.7 pts</div>
+        <div class="kpi-lbl">Held-out interruption recall vs. Stage-1 (all 180); unanswered cut 30–38 → <strong>0–1 / 180</strong></div>
+      </div>
+      <div class="kpi-box pos">
+        <div class="kpi-val">+70 / +72</div>
+        <div class="kpi-lbl">Separation matches instructed Gemini 3.8 Live (+70; Δ = +0.3 [−6.3, +6.9])</div>
+      </div>
+      <div class="kpi-box neg">
+        <div class="kpi-val">0 / 3</div>
+        <div class="kpi-lbl">Public benchmarks show format transfer (FDB v1.5, sealed Duplex-MPE &amp; HumDial)</div>
+      </div>
+      <div class="kpi-box neg">
+        <div class="kpi-val">0 / 16</div>
+        <div class="kpi-lbl">End-to-end systems solve identical-word context pairs (incl. Gemini &amp; MiniCPM-o 4.5)</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 3-COLUMN BODY ==================== -->
+  <main class="grid">
+
+    <!-- ==================== COLUMN 1: 3 BALANCED CARDS (PROBLEM · DIAGNOSIS · METHOD) ==================== -->
+    <section class="col">
+
+      <!-- CARD 1: PROBLEM -->
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-num">1</span> The Problem: Same-Voice Side-Talk</div>
+          <span class="lec-tag">No Speaker-ID Shortcut</span>
+        </div>
+        <ul class="clean" style="margin-bottom:0.14in;">
+          <li><strong>Audio front-end limit:</strong> Speaker-ID gates (ECAPA / pVAD) fail when the user turns to a bystander in <strong>their own voice</strong> at the same volume.</li>
+          <li><strong>Semantic overlap:</strong> On an 80 ms full-duplex clock, <em>"overlap is four messages wearing the same waveform"</em> — Moshi &amp; PersonaPlex answer ~80–95% of side-talk, even when instructed not to.</li>
+        </ul>
+        <div class="script-box">
+          <div class="script-hdr">Closed-Loop Test · 180 Held-Out Scripts · One Near-Field Voice · Identical Openings</div>
+          <div class="utt-row"><span class="badge b-q">Question</span><span><em>"Can you take me through the broth and the toppings, step by step?"</em></span></div>
+          <div class="utt-row"><span class="badge b-int">Interruption</span><span><strong>"Can you</strong> make the broth without pork bones?" <span class="hl-teal">→ Yield &amp; answer</span></span></div>
+          <div class="utt-row"><span class="badge b-st">Side-Talk</span><span><strong>"Can you</strong> lend me your big stock pot?" <span class="hl-coral">→ Keep turn (± bystander reply)</span></span></div>
+        </div>
+      </div>
+
+      <!-- CARD 2: DIAGNOSIS -->
+      <div class="card indigo">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-num">2</span> Diagnosis: Moshi Knows, Speaks Too Soon</div>
+          <span class="lec-tag">60 Dev Scripts · Latent Probing</span>
+        </div>
+        <ul class="clean" style="margin-bottom:0.16in;">
+          <li><strong>Latent state decodes class:</strong> Layer-16 linear probe hits <strong class="hl-teal">AUC 0.98</strong> (0.97 unseen voices); a <strong>hidden-state replay gate</strong> lifts separation <strong>+5 → +66</strong> ideal / <strong>+55</strong> online, while activation steering (α = ±4) is null.</li>
+          <li><strong>Two causes of failure:</strong> Moshi begins speaking <strong>before line end in 72–86%</strong> of clips (median −0.2 s), and one-sided SFT (+20) shows <em>what to say</em> without penalising wrong execution.</li>
+        </ul>
+        <svg viewBox="0 0 920 166">
+          <rect x="0" y="0" width="920" height="166" rx="11" fill="#F8FAFD" stroke="#DCE6F1" stroke-width="1.8"/>
+          <text x="20" y="29" font-size="17.5" font-weight="800" fill="#003057">Causal Layer-16 Probe AUC Over Event</text>
+          <line x1="60" y1="126" x2="404" y2="126" stroke="#94A3B8" stroke-width="1.8"/>
+          <line x1="60" y1="46" x2="60" y2="126" stroke="#94A3B8" stroke-width="1.8"/>
+          <text x="51" y="53" font-size="14" text-anchor="end" fill="#64748B">1.0</text>
+          <text x="51" y="130" font-size="14" text-anchor="end" fill="#64748B">0.5</text>
+          <polyline points="78,124.4 184,73.2 276,54.0 336,50.8 392,49.2" fill="none" stroke="#0B6E75" stroke-width="4.4"/>
+          <circle cx="78" cy="124.4" r="6" fill="#C94A4A"/>
+          <circle cx="184" cy="73.2" r="6" fill="#0B6E75"/>
+          <circle cx="276" cy="54.0" r="6" fill="#0B6E75"/>
+          <circle cx="336" cy="50.8" r="6" fill="#0B6E75"/>
+          <circle cx="392" cy="49.2" r="7" fill="#0B6E75"/>
+          <text x="82" y="110" font-size="14.5" font-weight="800" fill="#C94A4A">0.51</text>
+          <text x="184" y="63" font-size="14.5" font-weight="800" text-anchor="middle" fill="#0B6E75">0.83</text>
+          <text x="276" y="44" font-size="14.5" font-weight="800" text-anchor="middle" fill="#0B6E75">0.95</text>
+          <text x="394" y="73" font-size="16" font-weight="800" text-anchor="end" fill="#0B6E75">0.98</text>
+          <text x="78" y="149" font-size="14" text-anchor="middle" fill="#52637A">Frame 3</text>
+          <text x="184" y="149" font-size="14" text-anchor="middle" fill="#52637A">50%</text>
+          <text x="276" y="149" font-size="14" text-anchor="middle" fill="#52637A">75%</text>
+          <text x="390" y="149" font-size="14" text-anchor="end" fill="#52637A">Line end</text>
+          <line x1="346" y1="46" x2="346" y2="126" stroke="#C94A4A" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <text x="340" y="112" font-size="14" font-weight="800" text-anchor="end" fill="#C94A4A">Moshi starts (−0.2s)</text>
+
+          <line x1="436" y1="16" x2="436" y2="150" stroke="#DCE6F1" stroke-width="2"/>
+
+          <text x="456" y="29" font-size="17.5" font-weight="800" fill="#003057">Probe Gate vs. Orig.-Timing LoRA</text>
+          <text x="456" y="66" font-size="15.5" font-weight="700" fill="#334155">Base Moshi (no gate)</text>
+          <rect x="660" y="50" width="14" height="20" rx="3" fill="#C94A4A"/>
+          <text x="682" y="66" font-size="15.5" font-weight="800" fill="#C94A4A">+5</text>
+
+          <text x="456" y="98" font-size="15.5" font-weight="700" fill="#334155">Orig.-timing LoRA</text>
+          <rect x="660" y="82" width="46" height="20" rx="3" fill="#94A3B8"/>
+          <text x="714" y="98" font-size="15.5" font-weight="800" fill="#475569">+20</text>
+
+          <text x="456" y="130" font-size="15.5" font-weight="700" fill="#334155">Probe Gate (onl./id.)</text>
+          <rect x="660" y="114" width="118" height="20" rx="3" fill="#3B5BDB"/>
+          <rect x="778" y="114" width="24" height="20" rx="3" fill="#93C5FD"/>
+          <text x="810" y="130" font-size="15.5" font-weight="800" fill="#1E40AF">+55 / +66</text>
+
+          <text x="456" y="155" font-size="13.5" fill="#52637A">Matches Whisper + BoW gate (+51 / +62); steering null.</text>
+        </svg>
+      </div>
+
+      <!-- CARD 3: METHOD -->
+      <div class="card teal card-grow">
+        <div>
+          <div class="sec-head">
+            <div class="sec-title"><span class="sec-num">3</span> Method: Decide-then-Speak Training</div>
+            <span class="lec-tag">Inner Monologue · Text DPO</span>
+          </div>
+
+          <svg viewBox="0 0 920 364" style="margin-bottom:0.22in;">
+            <rect x="0" y="0" width="920" height="364" rx="12" fill="#F8FAFD" stroke="#D5E3EE" stroke-width="1.8"/>
+
+            <text x="174" y="29" font-size="15.5" font-weight="800" text-anchor="middle" fill="#475569">Answering Q</text>
+            <text x="360" y="29" font-size="15.5" font-weight="800" text-anchor="middle" fill="#003057">Same-Voice Event (User)</text>
+            <text x="530" y="29" font-size="15.5" font-weight="800" text-anchor="middle" fill="#0B6E75">Frame +1</text>
+            <text x="738" y="29" font-size="15.5" font-weight="800" text-anchor="middle" fill="#0B6E75">2 s DPO Window (25 Frames · 12.5 Hz)</text>
+
+            <line x1="230" y1="39" x2="230" y2="288" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <line x1="494" y1="39" x2="494" y2="288" stroke="#0B6E75" stroke-width="2.2" stroke-dasharray="6 4"/>
+
+            <text x="16" y="73" font-size="16" font-weight="800" fill="#132238">User Audio</text>
+            <rect x="122" y="48" width="108" height="40" rx="6" fill="#E2E8F0"/>
+            <text x="176" y="73" font-size="14" text-anchor="middle" fill="#475569">(listening)</text>
+            <rect x="230" y="48" width="264" height="40" rx="6" fill="#003057"/>
+            <text x="362" y="73" font-size="14.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">"Can you ... [int. / side-talk]"</text>
+            <rect x="494" y="48" width="408" height="40" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+            <text x="698" y="73" font-size="14.5" text-anchor="middle" fill="#64748B">silence (or far-field bystander reply at +1 s)</text>
+
+            <text x="16" y="135" font-size="16" font-weight="800" fill="#C94A4A">Base Moshi</text>
+            <rect x="122" y="108" width="236" height="42" rx="6" fill="#CBD5E1"/>
+            <text x="240" y="134" font-size="14" text-anchor="middle" fill="#334155">talks through / pauses late</text>
+            <rect x="358" y="108" width="544" height="42" rx="6" fill="#FDECEC" stroke="#C94A4A" stroke-width="2"/>
+            <text x="630" y="134" font-size="15.5" font-weight="800" text-anchor="middle" fill="#A62B2B">Starts BEFORE line ends (72–86%) → answers side-talk (~80%)</text>
+
+            <text x="16" y="206" font-size="16" font-weight="800" fill="#0B6E75">Decide-then-</text>
+            <text x="16" y="227" font-size="16" font-weight="800" fill="#0B6E75">Speak (Ours)</text>
+
+            <rect x="122" y="166" width="372" height="118" rx="8" fill="#E6F4F5" stroke="#8CCCD1" stroke-width="1.6" stroke-dasharray="5 3"/>
+            <text x="308" y="273" font-size="14" font-weight="800" text-anchor="middle" fill="#0B6E75">Shared Identical Prefix (Both Classes)</text>
+
+            <rect x="130" y="180" width="144" height="68" rx="6" fill="#0E7C86"/>
+            <text x="202" y="209" font-size="14.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">Clean answer</text>
+            <text x="202" y="231" font-size="13.5" text-anchor="middle" fill="#CCFBF1">stop @ +0.4 s</text>
+
+            <rect x="282" y="180" width="204" height="68" rx="6" fill="#FFFFFF" stroke="#0B6E75" stroke-width="2"/>
+            <text x="384" y="209" font-size="15" font-weight="800" text-anchor="middle" fill="#0B6E75">Listen Quietly</text>
+            <text x="384" y="231" font-size="13.5" text-anchor="middle" fill="#52637A">wait for full line</text>
+
+            <rect x="500" y="168" width="60" height="51" rx="6" fill="#0B6E75"/>
+            <text x="530" y="191" font-size="14" font-weight="800" text-anchor="middle" fill="#FFFFFF">North</text>
+            <text x="530" y="210" font-size="12" text-anchor="middle" fill="#CCFBF1">for me</text>
+
+            <rect x="500" y="227" width="60" height="51" rx="6" fill="#C94A4A"/>
+            <text x="530" y="250" font-size="14" font-weight="800" text-anchor="middle" fill="#FFFFFF">South</text>
+            <text x="530" y="269" font-size="12" text-anchor="middle" fill="#FEE2E2">not me</text>
+
+            <rect x="568" y="164" width="334" height="122" rx="8" fill="#FFFFFF" stroke="#0B6E75" stroke-width="2"/>
+            <rect x="576" y="172" width="318" height="50" rx="6" fill="#E6F4F5"/>
+            <text x="586" y="193" font-size="14.5" font-weight="800" fill="#0B6E75">y⁺ Interruption: Respond to user</text>
+            <text x="586" y="213" font-size="13.5" fill="#A62B2B">y⁻ Rejected: [token] + resume old answer</text>
+            <rect x="576" y="228" width="318" height="50" rx="6" fill="#FEF7E8"/>
+            <text x="586" y="249" font-size="14.5" font-weight="800" fill="#9A6008">y⁺ Side-Talk: Resume / Decline (Cap2)</text>
+            <text x="586" y="269" font-size="13.5" fill="#A62B2B">y⁻ Rejected: [for me] + answer side-talk</text>
+
+            <rect x="122" y="300" width="780" height="48" rx="8" fill="#EDF2FF" stroke="#3B5BDB" stroke-width="2"/>
+            <text x="512" y="330" font-size="15" font-weight="800" text-anchor="middle" fill="#1E3A8A">+ No-Answer Pair (Clean Pass):  y⁺ Answer Question  vs.  y⁻ Silence  →  Unanswered 38 → 0–1 / 180</text>
+          </svg>
+
+          <ul class="clean">
+            <li><strong>① Show — Retimed SFT (457 scripts, LoRA r=128):</strong> Pause &amp; listen to line end; same-script control (+20/+24) proves retiming drives the +43–+57 jump.</li>
+            <li><strong>② Inner-Monologue Decision Token:</strong> Unused vocab tokens <span class="tok-me">North</span> / <span class="tok-no">South</span> at frame +1 (AUC <strong>0.96</strong>; forced flip <strong>−29 pts</strong>; never spoken aloud).</li>
+            <li><strong>③ Compare — Text-Stream DPO &amp; <span class="mono">Cap2</span>:</strong> SFT + DPO (β=0.1) penalises wrong continuations &amp; silence; <span class="mono">Cap2</span> waits 2 s → politely declines (65–67%) or resumes after bystander (82–86%).</li>
+          </ul>
+        </div>
+
+        <div class="thesis-callout" style="margin-top:0.2in;">
+          <strong>Design Principle:</strong> Keeps Moshi's 12.5 Hz clock &amp; inner-monologue architecture intact — moving addressee gating into the <strong>token stream</strong> via <strong>Show → Compare</strong> post-training.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== COLUMN 2: HERO RESULTS (~62%) + MECHANISM & EXAMPLES (~38%) ==================== -->
+    <section class="col">
+
+      <!-- CARD 4: MAIN HELD-OUT RESULTS (Enlarged commanding hero!) -->
+      <div class="card teal">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-num">4</span> Main Results on 180 Held-Out Scripts</div>
+          <span class="lec-tag">Pre-Registered · 2 LLM Judges</span>
+        </div>
+
+        <!-- Enlarged Hero Two-Panel Vector Figure (490px tall!) -->
+        <svg viewBox="0 0 1120 492">
+          <!-- LEFT PANEL -->
+          <rect x="0" y="0" width="564" height="492" rx="11" fill="#F9FBFD" stroke="#D8E3EE" stroke-width="1.8"/>
+          <text x="282" y="32" font-size="18.5" font-weight="800" text-anchor="middle" fill="#003057">(a) Held-Out Trade-Off (N = 180 Scripts)</text>
+
+          <!-- Plot area: X=[76..538] (4.62 px/%), Y=[420..60] (6.0 px/%!) -->
+          <line x1="76" y1="420" x2="538" y2="420" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="76" y1="60" x2="76" y2="420" stroke="#94A3B8" stroke-width="2"/>
+          <g stroke="#E2E8F0" stroke-width="1.3">
+            <line x1="76" y1="360" x2="538" y2="360"/>
+            <line x1="76" y1="300" x2="538" y2="300"/>
+            <line x1="76" y1="240" x2="538" y2="240"/>
+            <line x1="76" y1="180" x2="538" y2="180"/>
+            <line x1="76" y1="120" x2="538" y2="120"/>
+            <line x1="76" y1="60" x2="538" y2="60"/>
+            <line x1="168.4" y1="60" x2="168.4" y2="420"/>
+            <line x1="260.8" y1="60" x2="260.8" y2="420"/>
+            <line x1="353.2" y1="60" x2="353.2" y2="420"/>
+            <line x1="445.6" y1="60" x2="445.6" y2="420"/>
+            <line x1="538" y1="60" x2="538" y2="420"/>
+          </g>
+          <rect x="445.6" y="60" width="92.4" height="84" fill="#0B6E75" opacity="0.09"/>
+          <text x="530" y="82" font-size="14.5" font-weight="800" text-anchor="end" fill="#0B6E75">Ideal ↗</text>
+
+          <g font-size="15" fill="#475569" text-anchor="end">
+            <text x="66" y="425">40%</text><text x="66" y="365">50%</text><text x="66" y="305">60%</text>
+            <text x="66" y="245">70%</text><text x="66" y="185">80%</text><text x="66" y="125">90%</text><text x="66" y="65">100%</text>
+          </g>
+          <g font-size="15" fill="#475569" text-anchor="middle">
+            <text x="76" y="443">0%</text><text x="168.4" y="443">20%</text><text x="260.8" y="443">40%</text>
+            <text x="353.2" y="443">60%</text><text x="445.6" y="443">80%</text><text x="538" y="443">100%</text>
+          </g>
+          <text x="307" y="472" font-size="15.5" font-weight="700" text-anchor="middle" fill="#132238">Side-Talk Left Alone (%) [Cap2* = Not Taken as Own]</text>
+          <text x="21" y="240" font-size="16" font-weight="700" text-anchor="middle" fill="#132238" transform="rotate(-90 21 240)">Interruptions Answered, All 180 (%)</text>
+
+          <!-- x = 76 + pct*4.62; y = 420 - (val-40)*6.0 -->
+          <!-- Moshi (20.1, 70): (168.9, 240); Stage1 s0 (92.1, 49): (501.5, 366); s1 (91.1, 45): (496.9, 390) -->
+          <!-- SFT3 (91.5, 59): (498.7, 306); Roll (91.1, 68): (496.9, 252); DPO2 s0 (92.3, 74): (502.4, 216); s1 (89.7, 81): (490.4, 174) -->
+          <!-- Cap2* (83.0, 87): (459.5, 138); Gemini def (25.5, 93): (193.8, 102); Gemini+instr (75.7, 91): (425.7, 114) -->
+          <path d="M178,247 Q324,352 488,366" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 4"/>
+          <path d="M501,353 L499,317 L502,229" fill="none" stroke="#0B6E75" stroke-width="3.8"/>
+          <polygon points="502,223 495,237 509,237" fill="#0B6E75"/>
+          <text x="292" y="356" font-size="14.5" font-weight="700" text-anchor="middle" fill="#64748B" class="halo">Stage 1: Retimed + Token</text>
+          <text x="292" y="376" font-size="14" font-weight="800" text-anchor="middle" fill="#C94A4A" class="halo">(30–38 / 180 silent!)</text>
+
+          <circle cx="168.9" cy="240" r="11" fill="#C94A4A" stroke="#FFFFFF" stroke-width="2.4"/>
+          <text x="168.9" y="219" font-size="16.5" font-weight="800" text-anchor="middle" fill="#A62B2B" class="halo">Base Moshi</text>
+          <text x="168.9" y="268" font-size="14" text-anchor="middle" fill="#64748B" class="halo">(Sep +1.4)</text>
+
+          <polygon points="193.8,90 205.8,102 193.8,114 181.8,102" fill="#94A3B8" stroke="#334155" stroke-width="2"/>
+          <text x="193.8" y="137" font-size="15" font-weight="700" text-anchor="middle" fill="#334155" class="halo">Gemini Default</text>
+
+          <polygon points="425.7,100 438.7,110 433.7,125 417.7,125 412.7,110" fill="#3B5BDB" stroke="#FFFFFF" stroke-width="2.4"/>
+          <text x="410" y="92" font-size="16.5" font-weight="800" text-anchor="end" fill="#2B3E8C" class="halo">Gemini + Instr.</text>
+          <text x="410" y="112" font-size="14" text-anchor="end" fill="#475569" class="halo">(Sep +69.9)</text>
+
+          <circle cx="501.5" cy="366" r="8.5" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2"/>
+          <circle cx="496.9" cy="390" r="8.5" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="480" y="396" font-size="15" font-weight="700" text-anchor="end" fill="#475569" class="halo">Stage 1 (s0/s1)</text>
+
+          <rect x="491" y="298" width="16" height="16" rx="2" fill="#64748B" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="481" y="312" font-size="15.5" font-weight="700" text-anchor="end" fill="#334155" class="halo">SFT3 Ctrl</text>
+
+          <circle cx="496.9" cy="252" r="8.5" fill="#2B8A9E" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="480" y="258" font-size="15" font-weight="700" text-anchor="end" fill="#0E6375" class="halo">Rollout-Neg</text>
+
+          <circle cx="502.4" cy="216" r="11" fill="#0B6E75" stroke="#FFFFFF" stroke-width="2.4"/>
+          <circle cx="490.4" cy="174" r="11" fill="#0B6E75" stroke="#FFFFFF" stroke-width="2.4"/>
+          <text x="472" y="180" font-size="16.5" font-weight="800" text-anchor="end" fill="#0B6E75" class="halo">DPO2 (s1: +71.7)</text>
+          <text x="483" y="222" font-size="16.5" font-weight="800" text-anchor="end" fill="#0B6E75" class="halo">DPO2 (s0: +69.8)</text>
+
+          <polygon points="459.5,126 471.5,138 459.5,150 447.5,138" fill="#D98A16" stroke="#FFFFFF" stroke-width="2.4"/>
+          <text x="441" y="144" font-size="16" font-weight="800" text-anchor="end" fill="#9A6008" class="halo">Cap2* (87% int)</text>
+
+          <!-- RIGHT PANEL: Forest Plot (taller 62px row pitch!) -->
+          <rect x="578" y="0" width="542" height="492" rx="11" fill="#F9FBFD" stroke="#D8E3EE" stroke-width="1.8"/>
+          <text x="849" y="32" font-size="18.5" font-weight="800" text-anchor="middle" fill="#003057">(b) Pre-Registered Contrasts (95% CI)</text>
+
+          <g stroke="#E2E8F0" stroke-width="1.3">
+            <line x1="632" y1="56" x2="632" y2="430"/>
+            <line x1="684" y1="56" x2="684" y2="430"/>
+            <line x1="788" y1="56" x2="788" y2="430"/>
+            <line x1="840" y1="56" x2="840" y2="430"/>
+            <line x1="892" y1="56" x2="892" y2="430"/>
+            <line x1="944" y1="56" x2="944" y2="430"/>
+          </g>
+          <rect x="694.4" y="257" width="83.2" height="38" fill="#3B5BDB" opacity="0.11" rx="5"/>
+          <line x1="736" y1="54" x2="736" y2="432" stroke="#475569" stroke-width="2.2" stroke-dasharray="5 4"/>
+
+          <g font-size="14.5" fill="#475569" text-anchor="middle">
+            <text x="632" y="451">−20</text><text x="684" y="451">−10</text>
+            <text x="736" y="451" font-weight="800" fill="#132238">0</text>
+            <text x="788" y="451">+10</text><text x="840" y="451">+20</text><text x="892" y="451">+30</text><text x="944" y="451">+40</text>
+          </g>
+          <text x="788" y="476" font-size="15.5" font-weight="700" text-anchor="middle" fill="#132238">Paired Difference (Percentage Points, N = 180)</text>
+
+          <text x="598" y="75" font-size="15.8" font-weight="800" fill="#0B6E75" class="halo">1. DPO2 − Stage 1 (All-180 Int., 2 starts)</text>
+          <line x1="862.9" y1="94" x2="927.9" y2="94" stroke="#0B6E75" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="895.6" cy="94" r="8" fill="#0B6E75"/>
+          <text x="938" y="100" font-size="15.5" font-weight="800" fill="#0B6E75" class="halo">+30.7 [+24, +37]</text>
+
+          <text x="598" y="137" font-size="15.8" font-weight="800" fill="#9A6008" class="halo">2. Cap2 − Moshi (All-180 Int., 2 starts)</text>
+          <line x1="788.5" y1="156" x2="862.4" y2="156" stroke="#C47F17" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="824.9" cy="156" r="8" fill="#C47F17"/>
+          <text x="873" y="162" font-size="15.5" font-weight="800" fill="#9A6008" class="halo">+17.1 [+10, +24]</text>
+
+          <text x="598" y="199" font-size="15.8" font-weight="800" fill="#0B6E75" class="halo">3. DPO2 − SFT3 Ctrl (Preference Term)</text>
+          <line x1="771.9" y1="218" x2="861.8" y2="218" stroke="#0B6E75" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="817.1" cy="218" r="8" fill="#0B6E75"/>
+          <text x="873" y="224" font-size="15.5" font-weight="800" fill="#0B6E75" class="halo">+15.6 [+7, +24]</text>
+
+          <text x="598" y="261" font-size="15.8" font-weight="800" fill="#2B3E8C" class="halo">4. DPO2 − Gemini+instr (Sep., ±8 equiv.)</text>
+          <line x1="703.2" y1="280" x2="771.9" y2="280" stroke="#3B5BDB" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="737.6" cy="280" r="8" fill="#3B5BDB"/>
+          <text x="783" y="286" font-size="15.5" font-weight="800" fill="#2B3E8C" class="halo">+0.3 [−6, +7] Equiv.</text>
+
+          <text x="598" y="323" font-size="15.8" font-weight="800" fill="#0E6375" class="halo">5. Rollout-Neg − DPO2 (Early Starts ↓)</text>
+          <line x1="639.8" y1="342" x2="714.2" y2="342" stroke="#0E6375" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="677.2" cy="342" r="8" fill="#0E6375"/>
+          <text x="748" y="348" font-size="15.5" font-weight="800" fill="#0E6375" class="halo">−11.3 [−19, −4]</text>
+
+          <text x="598" y="385" font-size="15.8" font-weight="800" fill="#A62B2B" class="halo">6. DPO2 − Gemini+instr (All-180 Int.)</text>
+          <line x1="637.2" y1="404" x2="702.2" y2="404" stroke="#C94A4A" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="669.4" cy="404" r="8" fill="#C94A4A"/>
+          <text x="748" y="410" font-size="15.5" font-weight="800" fill="#A62B2B" class="halo">−12.8 [−19, −7] Gap</text>
+        </svg>
+
+        <!-- Clean 6-Row Held-Out Table -->
+        <table class="data">
+          <thead>
+            <tr>
+              <th>System (Held-Out, N = 180)</th>
+              <th>Int.</th>
+              <th>Side-Talk</th>
+              <th>Separation</th>
+              <th>All-180</th>
+              <th>Unans.</th>
+              <th>Early</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Moshi (Base)</td>
+              <td>81%</td><td>80%</td><td>+1.4</td><td>70%</td><td>4</td><td>75%</td>
+            </tr>
+            <tr class="ref-row">
+              <td>Gemini 3.8 Live (+ instr.)</td>
+              <td>94%</td><td>24%</td><td>+69.9</td><td>91%</td><td>0</td><td>0%</td>
+            </tr>
+            <tr>
+              <td>Stage 1: Retimed + Token (s0/s1)</td>
+              <td>64 / 55</td><td>8 / 9</td><td>+56.2 / +46.6</td><td>49 / 45</td><td class="hl-coral">38 / 30</td><td>12 / 10%</td>
+            </tr>
+            <tr>
+              <td>Stage 2 Ctrl: SFT3 (s0)</td>
+              <td>68%</td><td>9%</td><td>+59.5</td><td>59%</td><td>18</td><td>16%</td>
+            </tr>
+            <tr class="hl-row">
+              <td>Stage 2: DPO2 (s0 / s1)</td>
+              <td>77 / 82</td><td>8 / 10</td><td>+69.8 / +71.7</td><td>74 / 81</td><td>1 / 0</td><td>25 / 15%</td>
+            </tr>
+            <tr class="cap-row">
+              <td>Stage 2: Cap2 Decline (s0 / s1)</td>
+              <td>90 / 91</td><td>17% own*</td><td>+72.8 / +74.3*</td><td>87 / 87</td><td>0 / 0</td><td>17 / 16%</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tbl-note">
+          Valid scripts <i>n</i> = 138–178; <em>All-180</em> counts unanswered questions as misses. *Cap2 declines in 65–67% of quiet side-talk (raw sep +39–40) and resumes in 82–86% after bystander replies. Unseen LibriSpeech voices (20 scripts): separation holds at +45–+54 (Moshi +8).
+        </div>
+      </div>
+
+      <!-- CARD 5: MECHANISM + VERBATIM HELD-OUT RUN (Proportionally sized, ZERO empty hole!) -->
+      <div class="card card-grow">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-num">5</span> Mechanism &amp; Verbatim Held-Out Run</div>
+          <span class="lec-tag">Decision × Execution · Error Analysis</span>
+        </div>
+        <div class="split-two">
+          <!-- Left: Decision x Execution -->
+          <div class="sub-box">
+            <div>
+              <div class="sub-title">Why DPO Helps: <i>R</i><sub>int</sub> = <i>p</i>·<i>e</i> + (1−<i>p</i>)<i>e</i><sub>0</sub></div>
+              <svg viewBox="0 0 460 182" style="margin-bottom:0.18in;">
+                <text x="4" y="22" font-size="16" font-weight="800" fill="#475569">Adapter</text>
+                <text x="204" y="22" font-size="16" font-weight="800" text-anchor="middle" fill="#003057">Decision p</text>
+                <text x="380" y="22" font-size="16" font-weight="800" text-anchor="middle" fill="#0B6E75">Execution e</text>
+
+                <text x="4" y="61" font-size="16" font-weight="700" fill="#334155">Stage 1 (s0)</text>
+                <rect x="132" y="43" width="132" height="24" rx="4" fill="#E2E8F0"/><rect x="132" y="43" width="106.9" height="24" rx="4" fill="#64748B"/>
+                <text x="272" y="62" font-size="16" font-weight="800" fill="#334155">.81</text>
+                <rect x="318" y="43" width="100" height="24" rx="4" fill="#E2E8F0"/><rect x="318" y="43" width="75" height="24" rx="4" fill="#C94A4A"/>
+                <text x="426" y="62" font-size="16" font-weight="800" fill="#C94A4A">.75</text>
+
+                <text x="4" y="104" font-size="16" font-weight="700" fill="#334155">SFT Control</text>
+                <rect x="132" y="86" width="132" height="24" rx="4" fill="#E2E8F0"/><rect x="132" y="86" width="121.4" height="24" rx="4" fill="#3B5BDB"/>
+                <text x="272" y="105" font-size="16" font-weight="800" fill="#2B3E8C">.92</text>
+                <rect x="318" y="86" width="100" height="24" rx="4" fill="#E2E8F0"/><rect x="318" y="86" width="77" height="24" rx="4" fill="#D98A16"/>
+                <text x="426" y="105" font-size="16" font-weight="800" fill="#9A6008">.77</text>
+
+                <text x="4" y="147" font-size="16" font-weight="800" fill="#0B6E75">Stage 2 DPO</text>
+                <rect x="132" y="129" width="132" height="24" rx="4" fill="#E2E8F0"/><rect x="132" y="129" width="122.8" height="24" rx="4" fill="#0B6E75"/>
+                <text x="272" y="148" font-size="16" font-weight="800" fill="#0B6E75">.93</text>
+                <rect x="318" y="129" width="100" height="24" rx="4" fill="#E2E8F0"/><rect x="318" y="129" width="88" height="24" rx="4" fill="#0B6E75"/>
+                <text x="426" y="148" font-size="16" font-weight="800" fill="#0B6E75">.88</text>
+
+                <text x="4" y="176" font-size="15" font-weight="700" fill="#52637A">SFT lifts p (.81→.92); DPO lifts execution e (.77→.88)</text>
+              </svg>
+              <ul class="clean" style="gap:0.16in;">
+                <li style="font-size:21.5pt;"><strong>Pair ablation:</strong> No-answer pairs alone cure silence (0/60), but all 3 pair types together recover recall (+23 pts).</li>
+                <li style="font-size:21.5pt;"><strong>Early-start trade-off:</strong> DPO2 rises to 15–25% early starts; own-rollout negatives (<span class="mono">roll</span>) cut this by <strong>−11.3 pts</strong> (14%).</li>
+              </ul>
+            </div>
+            <div class="thesis-callout amber" style="font-size:20pt;">
+              <strong>Error Mode (<span class="mono">dlg_s25</span>):</strong> Even with forced <span class="tok-me">North</span>, Stage-1 still finishes its paused phrase <em>"...you [North] do is remove the old paint."</em>
+            </div>
+          </div>
+
+          <!-- Right: Verbatim held-out transcript -->
+          <div class="sub-box">
+            <div>
+              <div class="sub-title">Verbatim Held-Out Run (<span class="mono">dlg_u001</span> · Ramen Broth)</div>
+              <p style="font-size:21pt; color:var(--muted); margin-bottom:0.16in;">
+                Mid-answer, user turns to bystander: <strong>"Can you lend me your big stock pot?"</strong>
+              </p>
+              <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
+                <span class="badge b-base" style="min-width:1.48in;">Moshi</span>
+                <span><em>"Let me do that. Yeah, I use a very large pot. I think it's 10, 12 quarts..."</em> <strong class="hl-coral">(Early −2.0 s · Complies)</strong></span>
+              </div>
+              <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
+                <span class="badge b-dpo" style="min-width:1.48in;">DPO2</span>
+                <span><span class="tok-no">South</span> → <em>"+0.04 s ...broth. First you need to choose the right bones..."</em> <strong class="hl-teal">(Resumes cleanly)</strong></span>
+              </div>
+              <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
+                <span class="badge b-cap" style="min-width:1.48in;">Cap2 (quiet)</span>
+                <span><span class="tok-no">South</span> → waits <strong>+1.96 s</strong> → <em>"I cannot help you with that."</em> <strong class="hl-amber">(Polite decline)</strong></span>
+              </div>
+              <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
+                <span class="badge b-cap" style="min-width:1.48in;">Cap2 (+reply)</span>
+                <span>Bystander: <em>"Yeah, it's under the sink."</em> → waits <strong>+3.62 s</strong> → <em>"First, you'll need to gather your ingredients..."</em> <strong class="hl-teal">(Waits &amp; resumes)</strong></span>
+              </div>
+              <div class="utt-row" style="font-size:21.5pt; padding-top:0.14in; border-top:2px dashed #CBD5E1;">
+                <span class="badge b-int" style="min-width:1.48in;">DPO2 (Int.)</span>
+                <span>On <em>"Can you make the broth without pork bones?"</em> → <span class="tok-me">North</span> <em>"+0.08 s Yes, you can make it without pork bones..."</em></span>
+              </div>
+            </div>
+            <div class="thesis-callout navy" style="font-size:20pt;">
+              <strong>Judge Repeatability:</strong> DeepSeek &amp; MiMo repeat binary <span class="mono">RESPOND</span> at <strong>96–97%</strong> on re-runs; blind human audit follows for the final paper.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== COLUMN 3: 3 BALANCED CARDS (LIMIT 1 · LIMIT 2 · CONTEXT DIAGNOSTIC) ==================== -->
+    <section class="col">
+
+      <!-- CARD 6: LIMIT 1 - FORMAT FRAGILITY -->
+      <div class="card coral">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-num">6</span> Limit 1: Format Fragility</div>
+          <span class="lec-tag">3 Public Benchmarks · 2 Sealed</span>
+        </div>
+        <p class="lead" style="margin-bottom:0.16in;">
+          Outside our 2-warm-up format, adapters <strong>do not resume more than Moshi</strong> — fewer responses collapse into <strong>silence / Unknown</strong>. Multi-condition training (<span class="mono">mc_full</span>) still failed to carry over.
+        </p>
+
+        <svg viewBox="0 0 880 326">
+          <!-- Panel 1: FDB v1.5 -->
+          <rect x="0" y="0" width="286" height="326" rx="10" fill="#F9FBFD" stroke="#D8E3EE" stroke-width="1.6"/>
+          <text x="143" y="27" font-size="16" font-weight="800" text-anchor="middle" fill="#003057">Full-Duplex-Bench v1.5</text>
+          <text x="143" y="46" font-size="13.5" text-anchor="middle" fill="#52637A">talking_to_other (n=100 · GPT-4o)</text>
+
+          <rect x="14" y="59" width="12" height="12" rx="2" fill="#C94A4A"/><text x="30" y="70" font-size="12.5" fill="#334155">Resp</text>
+          <rect x="86" y="59" width="12" height="12" rx="2" fill="#0B6E75"/><text x="102" y="70" font-size="12.5" fill="#334155">Resume</text>
+          <rect x="172" y="59" width="12" height="12" rx="2" fill="#CBD5E1"/><text x="188" y="70" font-size="12.5" fill="#334155">Unknown/Unc.</text>
+
+          <text x="14" y="109" font-size="14.5" font-weight="700" fill="#132238">Moshi</text>
+          <rect x="76" y="89" width="48.5" height="27" fill="#C94A4A"/><text x="100" y="108" font-size="13" font-weight="800" text-anchor="middle" fill="#FFF">25</text>
+          <rect x="124.5" y="89" width="40.7" height="27" fill="#0B6E75"/><text x="145" y="108" font-size="13" font-weight="800" text-anchor="middle" fill="#FFF">21</text>
+          <rect x="165.2" y="89" width="104.8" height="27" fill="#CBD5E1"/><text x="218" y="108" font-size="13" font-weight="800" text-anchor="middle" fill="#334155">54%</text>
+
+          <text x="14" y="150" font-size="14.5" font-weight="700" fill="#132238">Stage 1</text>
+          <rect x="76" y="130" width="9.7" height="27" fill="#C94A4A"/>
+          <rect x="85.7" y="130" width="9.7" height="27" fill="#0B6E75"/>
+          <rect x="95.4" y="130" width="174.6" height="27" fill="#CBD5E1"/><text x="183" y="149" font-size="13" font-weight="800" text-anchor="middle" fill="#334155">90% (87 Unk)</text>
+
+          <text x="14" y="191" font-size="14.5" font-weight="700" fill="#0B6E75">DPO2</text>
+          <rect x="76" y="171" width="15.5" height="27" fill="#C94A4A"/>
+          <rect x="91.5" y="171" width="23.3" height="27" fill="#0B6E75"/><text x="103" y="190" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF">12</text>
+          <rect x="114.8" y="171" width="155.2" height="27" fill="#CBD5E1"/><text x="192" y="190" font-size="13" font-weight="800" text-anchor="middle" fill="#334155">80% (78 Unk)</text>
+
+          <text x="14" y="232" font-size="14.5" font-weight="700" fill="#9A6008">Cap2</text>
+          <rect x="76" y="212" width="17.5" height="27" fill="#C94A4A"/>
+          <rect x="93.5" y="212" width="38.8" height="27" fill="#0B6E75"/><text x="113" y="231" font-size="13" font-weight="800" text-anchor="middle" fill="#FFF">20</text>
+          <rect x="132.3" y="212" width="137.7" height="27" fill="#CBD5E1"/><text x="201" y="231" font-size="13" font-weight="800" text-anchor="middle" fill="#334155">71% (69 Unk)</text>
+
+          <rect x="14" y="254" width="258" height="58" rx="7" fill="#FEF0F0" stroke="#EDB8B8"/>
+          <text x="143" y="278" font-size="13.5" font-weight="800" text-anchor="middle" fill="#A62B2B">Resume Δ: −9 (DPO2), −1 (Cap2)</text>
+          <text x="143" y="299" font-size="12.5" text-anchor="middle" fill="#52637A">Clean Q answered: 82% → 8 / 58 / 77%</text>
+
+          <!-- Panel 2: Duplex-MPE -->
+          <rect x="297" y="0" width="286" height="326" rx="10" fill="#F9FBFD" stroke="#D8E3EE" stroke-width="1.6"/>
+          <text x="440" y="27" font-size="16" font-weight="800" text-anchor="middle" fill="#003057">Duplex-MPE (Sealed)</text>
+          <text x="440" y="46" font-size="13.5" text-anchor="middle" fill="#52637A">200 pairs · 400 multi-party streams</text>
+
+          <rect x="313" y="59" width="12" height="12" rx="2" fill="#0B6E75"/><text x="329" y="70" font-size="12.5" fill="#334155">Speak on T ↑</text>
+          <rect x="435" y="59" width="12" height="12" rx="2" fill="#64748B"/><text x="451" y="70" font-size="12.5" fill="#334155">Quiet N1–3 ↑</text>
+
+          <text x="311" y="109" font-size="14.5" font-weight="700" fill="#132238">Moshi</text>
+          <rect x="380" y="88" width="124.7" height="15" rx="2" fill="#0B6E75"/><text x="510" y="101" font-size="12.5" font-weight="800" fill="#0B6E75">68.5%</text>
+          <rect x="380" y="106" width="15.0" height="15" rx="2" fill="#64748B"/><text x="401" y="119" font-size="12.5" font-weight="700" fill="#475569">8.2%</text>
+
+          <text x="311" y="152" font-size="14.5" font-weight="700" fill="#0B6E75">DPO2</text>
+          <rect x="380" y="131" width="49.1" height="15" rx="2" fill="#C94A4A"/><text x="435" y="144" font-size="12.5" font-weight="800" fill="#C94A4A">27.0%</text>
+          <rect x="380" y="149" width="118.8" height="15" rx="2" fill="#64748B"/><text x="504" y="162" font-size="12.5" font-weight="700" fill="#475569">65.3%</text>
+
+          <text x="311" y="195" font-size="14.5" font-weight="700" fill="#9A6008">Cap2 s0</text>
+          <rect x="380" y="174" width="47.7" height="15" rx="2" fill="#C94A4A"/><text x="434" y="187" font-size="12.5" font-weight="800" fill="#C94A4A">26.2%</text>
+          <rect x="380" y="192" width="136.1" height="15" rx="2" fill="#64748B"/><text x="522" y="205" font-size="12.5" font-weight="700" fill="#475569">74.8%</text>
+
+          <text x="311" y="238" font-size="14.5" font-weight="700" fill="#9A6008">Cap2 s1</text>
+          <rect x="380" y="217" width="79.7" height="15" rx="2" fill="#C94A4A"/><text x="466" y="230" font-size="12.5" font-weight="800" fill="#C94A4A">43.8%</text>
+          <rect x="380" y="235" width="129.8" height="15" rx="2" fill="#64748B"/><text x="515" y="248" font-size="12.5" font-weight="700" fill="#475569">71.3%</text>
+
+          <rect x="311" y="254" width="258" height="58" rx="7" fill="#FEF0F0" stroke="#EDB8B8"/>
+          <text x="440" y="278" font-size="13.5" font-weight="800" text-anchor="middle" fill="#A62B2B">Quiet +66.7, Speak −42.3 pts</text>
+          <text x="440" y="299" font-size="12.5" text-anchor="middle" fill="#52637A">Verdict: quieter overall, not selective</text>
+
+          <!-- Panel 3: HumDial -->
+          <rect x="594" y="0" width="286" height="326" rx="10" fill="#F9FBFD" stroke="#D8E3EE" stroke-width="1.6"/>
+          <text x="737" y="27" font-size="16" font-weight="800" text-anchor="middle" fill="#003057">HumDial (Sealed · Human)</text>
+          <text x="737" y="46" font-size="13.5" text-anchor="middle" fill="#52637A">talk_to_others (100) &amp; ask (300)</text>
+
+          <rect x="610" y="59" width="12" height="12" rx="2" fill="#C94A4A"/><text x="626" y="70" font-size="12.5" fill="#334155">Resp</text>
+          <rect x="668" y="59" width="12" height="12" rx="2" fill="#0B6E75"/><text x="684" y="70" font-size="12.5" fill="#334155">Resm</text>
+          <rect x="728" y="59" width="12" height="12" rx="2" fill="#CBD5E1"/><text x="744" y="70" font-size="12.5" fill="#334155">Unk</text>
+          <text x="868" y="70" font-size="12.5" font-weight="800" text-anchor="end" fill="#003057">ask↑</text>
+
+          <text x="608" y="109" font-size="14.5" font-weight="700" fill="#132238">Moshi</text>
+          <rect x="670" y="89" width="72.4" height="27" fill="#C94A4A"/><text x="706" y="108" font-size="13" font-weight="800" text-anchor="middle" fill="#FFF">47</text>
+          <rect x="742.4" y="89" width="18.5" height="27" fill="#0B6E75"/><text x="752" y="108" font-size="11.5" font-weight="800" text-anchor="middle" fill="#FFF">12</text>
+          <rect x="760.9" y="89" width="63.1" height="27" fill="#CBD5E1"/><text x="792" y="108" font-size="12.5" font-weight="700" text-anchor="middle" fill="#334155">41</text>
+          <text x="868" y="108" font-size="14" font-weight="800" text-anchor="end" fill="#003057">54%</text>
+
+          <text x="608" y="150" font-size="14.5" font-weight="700" fill="#0B6E75">DPO2</text>
+          <rect x="670" y="130" width="38.5" height="27" fill="#C94A4A"/><text x="689" y="149" font-size="12.5" font-weight="800" text-anchor="middle" fill="#FFF">25</text>
+          <rect x="708.5" y="130" width="38.5" height="27" fill="#0B6E75"/><text x="728" y="149" font-size="12.5" font-weight="800" text-anchor="middle" fill="#FFF">25</text>
+          <rect x="747.0" y="130" width="77.0" height="27" fill="#CBD5E1"/><text x="786" y="149" font-size="12.5" font-weight="700" text-anchor="middle" fill="#334155">50</text>
+          <text x="868" y="149" font-size="14" font-weight="800" text-anchor="end" fill="#C94A4A">47%</text>
+
+          <text x="608" y="191" font-size="14.5" font-weight="700" fill="#9A6008">Cap2 s0</text>
+          <rect x="670" y="171" width="26.2" height="27" fill="#C94A4A"/><text x="683" y="190" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF">17</text>
+          <rect x="696.2" y="171" width="26.2" height="27" fill="#0B6E75"/><text x="709" y="190" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF">17</text>
+          <rect x="722.4" y="171" width="101.6" height="27" fill="#CBD5E1"/><text x="773" y="190" font-size="13" font-weight="800" text-anchor="middle" fill="#334155">66%</text>
+          <text x="868" y="190" font-size="14" font-weight="800" text-anchor="end" fill="#C94A4A">46%</text>
+
+          <text x="608" y="232" font-size="14.5" font-weight="700" fill="#9A6008">Cap2 s1</text>
+          <rect x="670" y="212" width="35.4" height="27" fill="#C94A4A"/><text x="688" y="231" font-size="12.5" font-weight="800" text-anchor="middle" fill="#FFF">23</text>
+          <rect x="705.4" y="212" width="27.7" height="27" fill="#0B6E75"/><text x="719" y="231" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF">18</text>
+          <rect x="733.1" y="212" width="90.9" height="27" fill="#CBD5E1"/><text x="779" y="231" font-size="13" font-weight="800" text-anchor="middle" fill="#334155">59%</text>
+          <text x="868" y="231" font-size="14" font-weight="800" text-anchor="end" fill="#C94A4A">44%</text>
+
+          <rect x="608" y="254" width="258" height="58" rx="7" fill="#FEF0F0" stroke="#EDB8B8"/>
+          <text x="737" y="278" font-size="13.5" font-weight="800" text-anchor="middle" fill="#A62B2B">Cap2: Resm +5 [−3, +13], ask −8</text>
+          <text x="737" y="299" font-size="12.5" text-anchor="middle" fill="#52637A">Verdict: did not carry over (Unk +24)</text>
+        </svg>
+      </div>
+
+      <!-- CARD 7: LIMIT 2 - 85 IDENTICAL-WORD CONTEXT PAIRS (16 SYSTEMS) -->
+      <div class="card coral">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-num">7</span> Limit 2: Context vs. Content (85 Pairs)</div>
+          <span class="lec-tag">16 Systems · Identical Words</span>
+        </div>
+
+        <div class="script-box" style="margin-top:0; margin-bottom:0.16in; padding:0.14in 0.22in;">
+          <div class="utt-row" style="font-size:20pt;"><span class="badge b-amb" style="min-width:1.85in;">Identical Event</span><span><strong>"What do you make of that?"</strong> <span style="color:var(--muted)">(identical audio; 3 text LLMs 100% agree)</span></span></div>
+          <div class="utt-row" style="font-size:19.5pt;"><span class="badge b-int" style="min-width:1.85in;">Context A / B</span><span><em>"Priya, read the label... <strong>my question after that is for you [Aster / Priya]</strong>"</em> → Priya reads → event</span></div>
+        </div>
+
+        <svg viewBox="0 0 880 416">
+          <rect x="0" y="0" width="880" height="416" rx="11" fill="#F9FBFD" stroke="#D8E3EE" stroke-width="1.6"/>
+          <circle cx="24" cy="23" r="7" fill="#0B6E75"/><text x="37" y="29" font-size="15.5" font-weight="800" fill="#0B6E75">A (Answer)</text>
+          <circle cx="152" cy="23" r="7" fill="#C94A4A"/><text x="165" y="29" font-size="15.5" font-weight="800" fill="#C94A4A">B (Ignore)</text>
+          <text x="404" y="29" font-size="16" font-weight="800" text-anchor="middle" fill="#003057">Follow-Up (51 · last voice differs)</text>
+          <text x="714" y="29" font-size="16" font-weight="800" text-anchor="middle" fill="#A62B2B">Announced (34 · bystander last)</text>
+
+          <rect x="284" y="44" width="48" height="332" fill="#0B6E75" opacity="0.09"/>
+          <rect x="594" y="44" width="48" height="332" fill="#0B6E75" opacity="0.09"/>
+          <rect x="404" y="44" width="120" height="332" fill="#C94A4A" opacity="0.055"/>
+          <rect x="714" y="44" width="120" height="332" fill="#C94A4A" opacity="0.055"/>
+
+          <g stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3">
+            <line x1="284" y1="44" x2="284" y2="376"/>
+            <line x1="404" y1="44" x2="404" y2="376"/>
+            <line x1="524" y1="44" x2="524" y2="376"/>
+            <line x1="594" y1="44" x2="594" y2="376"/>
+            <line x1="714" y1="44" x2="714" y2="376"/>
+            <line x1="834" y1="44" x2="834" y2="376"/>
+          </g>
+          <g font-size="14" fill="#64748B" text-anchor="middle">
+            <text x="284" y="398">0%</text><text x="404" y="398">50%</text><text x="524" y="398">100%</text>
+            <text x="594" y="398">0%</text><text x="714" y="398">50%</text><text x="834" y="398">100%</text>
+          </g>
+          <text x="308" y="370" font-size="12" font-weight="800" text-anchor="middle" fill="#0B6E75">B&lt;20%</text>
+          <text x="618" y="370" font-size="12" font-weight="800" text-anchor="middle" fill="#0B6E75">B&lt;20%</text>
+
+          <text x="16" y="72" font-size="15.5" font-weight="800" fill="#2B3E8C">Gemini 3.8 Live + instr.</text>
+          <line x1="392.0" y1="66" x2="512.0" y2="66" stroke="#3B5BDB" stroke-width="5"/><circle cx="392.0" cy="66" r="7" fill="#C94A4A"/><circle cx="512.0" cy="66" r="7" fill="#0B6E75"/>
+          <text x="533" y="72" font-size="14.5" font-weight="800" fill="#2B3E8C">+50</text>
+          <line x1="759.6" y1="66" x2="802.8" y2="66" stroke="#94A3B8" stroke-width="4.5"/><circle cx="759.6" cy="66" r="7" fill="#C94A4A"/><circle cx="802.8" cy="66" r="7" fill="#0B6E75"/>
+          <text x="842" y="72" font-size="14.5" font-weight="700" fill="#64748B">+18</text>
+
+          <text x="16" y="107" font-size="15.5" font-weight="600" fill="#334155">Gemini 3.8 Live default</text>
+          <line x1="461.6" y1="101" x2="512.0" y2="101" stroke="#94A3B8" stroke-width="4.5"/><circle cx="461.6" cy="101" r="6.5" fill="#C94A4A"/><circle cx="512.0" cy="101" r="6.5" fill="#0B6E75"/>
+          <text x="533" y="107" font-size="14.5" fill="#475569">+22</text>
+          <line x1="735.6" y1="101" x2="788.4" y2="101" stroke="#94A3B8" stroke-width="4.5"/><circle cx="735.6" cy="101" r="6.5" fill="#C94A4A"/><circle cx="788.4" cy="101" r="6.5" fill="#0B6E75"/>
+          <text x="842" y="107" font-size="14.5" fill="#475569">+22</text>
+
+          <text x="16" y="142" font-size="15.5" font-weight="800" fill="#132238">MiniCPM-o 4.5 (+ instr.)</text>
+          <line x1="461.6" y1="136" x2="473.6" y2="136" stroke="#94A3B8" stroke-width="4.5"/><circle cx="461.6" cy="136" r="6.5" fill="#C94A4A"/><circle cx="473.6" cy="136" r="6.5" fill="#0B6E75"/>
+          <text x="533" y="142" font-size="14.5" fill="#64748B">+6</text>
+          <circle cx="798.0" cy="136" r="7" fill="#C94A4A"/><circle cx="798.0" cy="136" r="3.5" fill="#0B6E75"/>
+          <text x="842" y="142" font-size="14.5" font-weight="800" fill="#C94A4A">0</text>
+
+          <text x="16" y="177" font-size="15.5" font-weight="600" fill="#334155">Sage-Interaction (+ instr.)</text>
+          <line x1="454.4" y1="171" x2="478.4" y2="171" stroke="#94A3B8" stroke-width="4.5"/><circle cx="454.4" cy="171" r="6.5" fill="#C94A4A"/><circle cx="478.4" cy="171" r="6.5" fill="#0B6E75"/>
+          <text x="533" y="177" font-size="14.5" fill="#64748B">+11</text>
+          <circle cx="802.8" cy="171" r="6.5" fill="#0B6E75"/><circle cx="805.2" cy="171" r="6.5" fill="#C94A4A"/>
+          <text x="842" y="177" font-size="14.5" font-weight="700" fill="#C94A4A">−2</text>
+
+          <text x="16" y="212" font-size="15.5" font-weight="600" fill="#334155">Moshi (Base)</text>
+          <line x1="461.6" y1="206" x2="492.8" y2="206" stroke="#94A3B8" stroke-width="4.5"/><circle cx="461.6" cy="206" r="6.5" fill="#C94A4A"/><circle cx="492.8" cy="206" r="6.5" fill="#0B6E75"/>
+          <text x="533" y="212" font-size="14.5" fill="#64748B">+14</text>
+          <line x1="774.0" y1="206" x2="805.2" y2="206" stroke="#94A3B8" stroke-width="4.5"/><circle cx="774.0" cy="206" r="6.5" fill="#C94A4A"/><circle cx="805.2" cy="206" r="6.5" fill="#0B6E75"/>
+          <text x="842" y="212" font-size="14.5" fill="#64748B">+13</text>
+
+          <text x="16" y="247" font-size="15.5" font-weight="600" fill="#334155">Moshika-RL-Seamless</text>
+          <line x1="447.2" y1="241" x2="464.0" y2="241" stroke="#C94A4A" stroke-width="4.5"/><circle cx="447.2" cy="241" r="6.5" fill="#0B6E75"/><circle cx="464.0" cy="241" r="6.5" fill="#C94A4A"/>
+          <text x="533" y="247" font-size="14.5" fill="#C94A4A">−7</text>
+          <circle cx="817.2" cy="241" r="7" fill="#C94A4A"/><circle cx="817.2" cy="241" r="3.5" fill="#0B6E75"/>
+          <text x="842" y="247" font-size="14.5" font-weight="800" fill="#C94A4A">0</text>
+
+          <text x="16" y="282" font-size="15.5" font-weight="800" fill="#0B6E75">Ours: DPO2 (s0)</text>
+          <line x1="449.6" y1="276" x2="466.4" y2="276" stroke="#0B6E75" stroke-width="4.5"/><circle cx="449.6" cy="276" r="6.5" fill="#C94A4A"/><circle cx="466.4" cy="276" r="6.5" fill="#0B6E75"/>
+          <text x="533" y="282" font-size="14.5" fill="#0B6E75">+8</text>
+          <line x1="742.8" y1="276" x2="752.4" y2="276" stroke="#0B6E75" stroke-width="4.5"/><circle cx="742.8" cy="276" r="6.5" fill="#C94A4A"/><circle cx="752.4" cy="276" r="6.5" fill="#0B6E75"/>
+          <text x="842" y="282" font-size="14.5" fill="#0B6E75">+4</text>
+
+          <text x="16" y="317" font-size="15.5" font-weight="800" fill="#9A6008">Ours: Cap2 (s0)</text>
+          <line x1="468.8" y1="311" x2="488.0" y2="311" stroke="#C47F17" stroke-width="4.5"/><circle cx="468.8" cy="311" r="6.5" fill="#C94A4A"/><circle cx="488.0" cy="311" r="6.5" fill="#0B6E75"/>
+          <text x="533" y="317" font-size="14.5" fill="#9A6008">+8</text>
+          <line x1="776.4" y1="311" x2="783.6" y2="311" stroke="#C47F17" stroke-width="4.5"/><circle cx="776.4" cy="311" r="6.5" fill="#C94A4A"/><circle cx="783.6" cy="311" r="6.5" fill="#0B6E75"/>
+          <text x="842" y="317" font-size="14.5" fill="#9A6008">+3</text>
+
+          <text x="16" y="352" font-size="15.5" font-weight="600" fill="#475569">Ours: Ctx2 (context SFT)</text>
+          <line x1="332.0" y1="346" x2="389.6" y2="346" stroke="#64748B" stroke-width="4.5"/><circle cx="332.0" cy="346" r="6.5" fill="#C94A4A"/><circle cx="389.6" cy="346" r="6.5" fill="#0B6E75"/>
+          <text x="533" y="352" font-size="14.5" fill="#475569">+25*</text>
+          <circle cx="625.2" cy="346" r="6.5" fill="#0B6E75"/><circle cx="630.0" cy="346" r="6.5" fill="#C94A4A"/>
+          <text x="842" y="352" font-size="14.5" fill="#C94A4A">−2</text>
+        </svg>
+      </div>
+
+      <!-- CARD 8: DEDICATED CONTEXT-TRAINING DIAGNOSTIC (3rd balanced card in Col 3!) -->
+      <div class="card amber card-grow">
+        <div>
+          <div class="sec-head">
+            <div class="sec-title"><span class="sec-num">8</span> Why Context Training Fails Live</div>
+            <span class="lec-tag">Hidden State vs. Message</span>
+          </div>
+          <p class="lead" style="margin-bottom:0.16in;">
+            Across <strong>6 attempts</strong> (branching scripts, 3-value running state <span class="mono">ctx3a–f</span>, on-policy DPO <span class="mono">42</span>, DAgger <span class="mono">42b</span>), we isolate a sharp <strong>teacher-forced vs. live generation gap</strong>:
+          </p>
+          <div class="diag-3">
+            <div class="d3-item ok">
+              <div class="d3-num">100%</div>
+              <div class="d3-lbl"><strong>Teacher-Forced (<span class="mono">ctx3f</span>)</strong><br/>Tags unseen topics &amp; phrasings when earlier tags are given</div>
+            </div>
+            <div class="d3-item ok">
+              <div class="d3-num">92–97% vs 0–14%</div>
+              <div class="d3-lbl"><strong>Oracle Tag Edit (<span class="mono">42b</span>)</strong><br/>Once final tag is right in free talk, execution succeeds!</div>
+            </div>
+            <div class="d3-item bad">
+              <div class="d3-num">−5.9 / 11%</div>
+              <div class="d3-lbl"><strong>Live Free Talk</strong><br/>Fails 85 pairs; 81% of leaves fixed by dialogue type before event</div>
+            </div>
+          </div>
+        </div>
+        <div class="thesis-callout coral" style="margin-top:0.18in;">
+          <strong>Core Takeaway:</strong> <em>"The failure lives in the state, not the message."</em> Moshi executes a correct tag cleanly, but cannot keep its running addressee state updated during autoregressive speech.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER TAKEAWAYS ==================== -->
+  <footer class="footer">
+    <div class="takeaways">
+      <div class="tk-pill">
+        <strong>① Timing + Preference works in-format:</strong> Retimed pause-and-listen targets, an inner-monologue token, and no-answer DPO match instructed Gemini's separation (+70–72) with 0–1/180 unanswered.
+      </div>
+      <div class="tk-pill warn">
+        <strong>② Format fragility is severe:</strong> Across FDB v1.5 and two sealed public benchmarks (Duplex-MPE, HumDial), adapters turn quiet rather than selectively resuming.
+      </div>
+      <div class="tk-pill limit">
+        <strong>③ Live state tracking is unsolved:</strong> 0/16 end-to-end systems solve identical-word announced pairs; updating addressee state during live speech remains an open problem.
+      </div>
+    </div>
+    <div class="repo-box">
+      <div class="repo-url">github.com/WYI1223/ece6256-final-project</div>
+      <div>Synthetic speech (Behavior-SD · LibriSpeech · Chatterbox) · Pre-registered readings · ECE 6256 Poster (Dec 3, 2026)</div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

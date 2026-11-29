@@ -1,62 +1,157 @@
-# ECE 6256 Final Project (Fall 2026)
+# Is That for Me? Decide-then-Speak Training for Same-Voice Side-Talk in an Open Full-Duplex Speech Model
 
-**Working title:** *Is That for Me? Addressee-Aware Turn-Keeping for Open Full-Duplex Speech Models under Same-Voice Side-Talk*
+**Georgia Tech ECE 6256 / CS 6604 — Conversational AI (Fall 2026) Final Project**  
+**Team:** Zimo Fan (`zfan321`), Ruihuan Gao (`rgao302`), Ruize Sun (`rsun98`), Weiyi Sun (`wsun377`)  
+**Repository:** https://github.com/WYI1223/ece6256-final-project
 
-Georgia Tech ECE 6256 Conversational AI, final-project repository (private). Open full-duplex speech models (Moshi, PersonaPlex, Freeze-Omni) answer when the user turns to a third person; the shipped fixes have no published method, and the open remedies gate on speaker identity, which cannot help when the side-talk is in the user's own voice. We measure how much identity gating solves, build a de-shortcut same-voice side-talk test set with voice cloning, LoRA-fine-tune Moshi on cue-controlled synthetic side-talk, and ablate lexical against acoustic cues.
+---
 
-**Status (2026-11-12):** proposal submitted 11/5; instructor feedback expected within a week (around 11/12). Next deliverable is the 11/19 milestone. On PACE-ICE: the moshi-finetune LoRA smoke test passed, and Moshi has been run over all 498 FDB v1.5 clips in four conditions (original protocol, 2 s-padded variant, both with the G0 identity gate). FDB's GPT-4o behaviour labels are now computed for all four runs and reproduce the paper's Moshi row within a few points. Headline: the gate removes almost all of Moshi's responses to other-voice background speech (judge: 25% → 1%), none of its responses to same-voice side-talk (26% → 23%), and costs 16–18 points of response to genuine interruptions. The side-talk synthesis pipeline (`synth/`) has run at full scale on both Behavior-SD splits. Validation split (training side): 203 events, 1,827 voice-cloned renders (same-voice clones score 0.82 ECAPA cosine against the user, other voices 0.33), three 1,014-clip training mixes with alignments, and a 468-clip FDB-format sanity set. Test split: 126 question-slot events with gpt-4o lines, 1,134 renders (clones 0.80, other voices 0.32) and the 1,512-clip de-shortcut test set `fdb_test_v0`, on which Moshi is mid-answer in 55–61% of the clips and stops for same-voice side-talk (73–83%, clean control 65–74%) about as often as for genuine interruptions (72–89%, control 61–64%): the "before" row. LoRA on the three mixes (`pace/slurm/lora_sidetalk.sbatch`, 2,000 steps, 1 h 43 min each on one H100) and each final adapter over `fdb_test_v0` (11/10): `both` and `acoustic_only` learn the distance cue (near-field speech of any content raises Moshi's stopping by +26 to +36 points over the clean control, far-field speech by +3 to +17), `lexical_only` learns to ignore overlap altogether (every margin −5 to +11, interruptions included), and none separates same-voice side-talk from an interruption at the same distance; every adapter also makes Moshi more talkative (answers 100% of the questions, speaks up after a silence in 29–74% of the clean controls against 10–19% before). The `clean_only` control (same dialogues, no events; judged 11/16) stops for every overlap as much as the mixes do but still answers 25–48% of them (base 38–60%, mixes 3–37%): the all-arms stop is the Behavior-SD style shift, the far-field collapse of answers is the events' doing, and the control separates side-talk from interruptions no better than base; a second seed of the three mixes (VAD only) moves single cells by up to about 15 points and keeps `both`'s distance pattern. Task pool for the team (`design/task_pool.md`, 11/16): the probe's latency curve is run (near-field AUC 0.76 at 0.4 s, 0.96 at 0.8 s, 0.99 at 1.2 s; held-out verbs 0.94 at 1.6 s), a TF-IDF relevance gate reaches AUC 0.88 on Whisper transcripts (`synth/results/text_relevance/`), a four-judge panel (DeepSeek, MiMo and Qwen3-32B, three passes each, plus GPT-4o's labels) over the 252 near-field Moshi clips reproduces GPT-4o's cell rates (Respond 57% / 46%, Sep −11), finds Qwen3-32B the odd one out and sends to the human raters, per run, the interruption clips the judges unanimously label Resume (a reading the prompt gets wrong), 30 agreed clips and the contested ones (`pace/results/judge_panel/*/sheet.csv`), the Gemini Live run (`gemini/`) has been collected and judged on the near-field cells (11/17: Gemini 3.8 Live answers same-voice side-talk 87–89% of the time by default, Moshi 57%; a system instruction plus the dialogue as text brings it to 12–13% while 40–56% of the interruptions are still answered; the judge under-reads responses to interruptions, so that column is a lower bound), and the forced-text and the steering trials (`pace/slurm/moshi_force_text.sbatch`, `moshi_steer.sbatch`, directions in `pace/results/steer/`) are scripted and wait for GPU time. One seed, final checkpoint only. FDB's GPT-4o judge over the same four runs (11/12) reads them differently from the VAD proxy: base Moshi answers same-voice side-talk 52–60% of the time, as often as a genuine interruption (39–48%); every adapter cuts that to 5–37% but cuts its answers to interruptions by 15–44 points too, and none separates the two at equal distance, so H2 of the proposal is half met and the judge table, not the stop proxy, is the one to report (the adapters' extra stops are pauses the judge scores as resume). A text-only classifier (gpt-4o on the transcript alone, assistant's name known) settles 90% of the same test set, 0% of the vocative side-talk and 78–100% of the interruptions called addressed, so the separating information is in the words and the fine-tune did not pick it up. Nine text judges with an "ask" option agree (an 8B model reaches 91%; asking concentrates on the cue-less cells), and a user sentence announcing a third party beforehand makes most of them turn their answers to interruptions into "were you talking to me?" rather than into discrimination (only the two small Qwen models go silent, as the adapters did); in the multi-turn version with the clarification after the question (126 events, nine judges), the five large judges use one "No, I was talking to my brother" exchange to clear their remaining side-talk errors without losing interruptions (Sep +16, AUC 0.90 → 0.95), while the four Moshi-sized 7–9B judges generalise it into "overlapping speech is not for me" (Sep −11); the audio version of this experiment on Moshi is the planned main experiment. Linear probes on Moshi's hidden states (11/13–15): the lexical content that settles the decision is readable from layer 16 within a second of the event (AUC 0.98–1.00, matching a bag-of-words baseline at 0.99, generalising across the verbs that carry it), the model's behaviour does not use it (within an arm the probe score is unrelated to whether it responded), and the three adapters read less of it far-field (1.00 → 0.75–0.80, not surviving a change of verb) while distance stays at 1.00, consistent with the shortcut they learned; one seed each and no clean_only probe yet. The audio version of the clarify-once experiment, the planned main experiment (11/15; base Moshi, near-field, 126 events × four conditions, plus two memory conditions × two wordings): one user clarification after a first side-talk does not carry over into Moshi's next turn (same-voice side-talk answered 60–63% in every condition against 58% on the single-segment clip, interruptions 41–48%, ΔSep −9 [−24, +6]), and asked 0.4 s after the clarification who the user was talking to, Moshi reproduces the name or relation in 12–16% of the clips (0–1% without it; 13–24% when the same sentence is said to Moshi directly, the positive control of 11/16), so the memory check shows Moshi's general ceiling on saying back what it was just told rather than the clarification being lost; the behavioural null is what points at training rather than at prompting in audio (`pace/README.md`, "Clarify once, in audio"). Running (11/12): a second seed of the three mixes and a `clean_only` control adapter trained on the same dialogues without events, each with its test-set evaluation queued behind it. The finished runs' audio and the datasets were archived off ICE on 11/12 (`ece6256/` 64 → 49 GB; `pace/README.md`, quota note). Next: the 1,000-step adapters, a text-only upper bound on the lexical cue, a linear probe on Moshi's hidden states, a mix whose assistant channel is Moshi's own speech. See `pace/README.md` and `synth/README.md`.
+## Overview & Key Findings
 
-| deadline | deliverable |
+Always-on full-duplex speech models hear everything in the room, including **same-voice side-talk** — remarks the user addresses to a bystander in the user's own near-field voice, defeating speaker-identity gates. Working with Moshi (12.5 Hz / 80 ms inner-monologue clock) against PersonaPlex and Gemini 3.8 Live:
+
+1. **Mechanistic diagnosis:** Base Moshi and PersonaPlex answer same-voice side-talk as often as genuine interruptions (~80–95%), even with explicit system instructions. Yet Moshi's Layer-16 hidden states linearly separate interruptions from side-talk at **AUC 0.98** before line end, and a probe-driven replay gate raises separation from **+5 to +66 (ideal) / +55 (online)** without updating weights. Vanilla LoRA fails (+19 to +29) because Moshi begins speaking *before* line end in 72–86% of clips and positive-only SFT leaves wrong continuations unpenalised.
+2. **Decide-then-speak training (LoRA, fixed architecture):** Combining (i) retimed pause-and-listen SFT targets identical up to line end, (ii) an unspoken inner-monologue decision token (`North`/`South` at frame +1; AUC 0.96, forced flip −29 pts), and (iii) text-stream DPO over a 2 s window contrasting spliced wrong continuations plus a clean-pass no-answer pair (`DPO2`), along with a wait-then-decline variant (`Cap2`):
+   - On **180 pre-registered held-out scripts**, `DPO2` gains **+30.7 [+24.4, +36.9]** pts on all-180 interruption recall over Stage 1, cuts unanswered ordinary questions from 30–38 to **0–1 / 180**, beats a matched SFT-only control (`SFT3`) by **+15.6 [+6.9, +24.2]** pts, and matches instructed Gemini 3.8 Live's separation (**+0.3 [−6.3, +6.9]**, 70.8 vs. 69.9) while trailing by −12.8 [−19.0, −6.5] pts on recall.
+   - `Cap2` passes all five pre-set checks (resumes 82–86% after bystander reply; declines 65–67% of quiet side-talk at median 2.1 s; 0/180 unanswered) and answers **+17.1 [+10.1, +24.3]** pts more interruptions than base Moshi across all 180 scripts (87% vs. 70%).
+3. **Measured generalisation boundaries:**
+   - **Dialogue format (3 public benchmarks):** On Full-Duplex-Bench v1.5 and two strictly sealed external tests (**Duplex-MPE**, 400 multi-party streams; **HumDial-FDBench**, 700 real human clips), selective resumption does *not* transfer — adapters collapse into `Unknown`/silence even after multi-condition training (`mc_full`).
+   - **Context vs. content (85 identical-word pairs, 16 systems):** When the exact same final line changes addressee solely via prior turns (`Ambig-v1`), **0 of 16 end-to-end systems** (including Gemini 3.8 Live, MiniCPM-o 4.5, Sage-Interaction, and Moshika-RL) solve announced addressee shifts. Six context-training attempts show 100% teacher-forced tagging and **92–97% vs. 0–14%** live execution when given an oracle final tag, isolating **live autoregressive state updating** as the open bottleneck.
+
+---
+
+## Deliverables
+
+| Deliverable | Due | File(s) |
+|---|---|---|
+| Proposal (2 pp. ACL) | Nov 5, 2026 (done) | [`proposal/proposal_submitted_2026-11-05.pdf`](proposal/proposal_submitted_2026-11-05.pdf) |
+| Milestone (4 pp. ACL) | Nov 19, 2026 (done) | [`paper/milestone.pdf`](paper/milestone.pdf) |
+| Poster (48" × 36" PDF) | Dec 2, 2026 | [`poster/poster.pdf`](poster/poster.pdf) (source: [`poster/poster.html`](poster/poster.html)) |
+| Final Paper (≤ 8 pp. body + refs/app.) | Dec 8, 2026 | [`paper/final.pdf`](paper/final.pdf) (source: [`paper/final.tex`](paper/final.tex); internal 26-pp. archive in [`paper/draft.tex`](paper/draft.tex)) |
+
+---
+
+## Repository Layout
+
+| Path | Contents |
 |---|---|
-| 11/5 (done) | proposal: 2 pages ACL format plus references |
-| 11/19 | milestone: 4 pages ACL plus references; draft Introduction/Background, a running baseline with at least one real result, changes since the proposal and the plan for the last three weeks |
-| 12/3 | poster (PDF due the night before) |
-| 12/8 | paper (up to 8 pages plus references, Limitations, Ethics, appendices) + code repository |
+| `paper/` | Final 8-page ACL paper (`final.tex`, `final.pdf`), vector figures (`make_final_figures.py`, `fig_{method,heldout,limits}.pdf`), deterministic table generators (`make_tables.py`, `make_tables_v2.py`, `make_tables_ambig_v1.py`), generated Markdown tables (`tables*.md`), milestone, internal `draft.tex`, and review logs (`reviews/`). |
+| `poster/` | Single-file 48" × 36" vector poster (`poster.html`), headless-Chrome PDF exporter (`export_poster.py`), and `poster.pdf`. |
+| `pace/` | PACE-ICE environment setup (`setup_env.sh`, `download_assets.sh`), `moshi-finetune` patches (`patches/`), Slurm job scripts (`slurm/`), evaluation/probing/reading scripts (`scripts/`), verbatim judge prompts (`prompts/`), and all saved metric/label/reading artefacts (`results/`). |
+| `synth/` | Synthetic dialogue & side-talk generation scripts (`scripts/`), verbatim event prompt (`prompts/`), script JSONLs (`events/`), judge configs (`configs/`), and TTS/QC summaries (`results/`). |
+| `gemini/` | Gemini 3.8 Live closed-loop runner, Whisper word-alignment bridge, and dependencies (`requirements.txt`). |
+| `labeling/` | Blind human-audit HTML tools (`p3.html`, `p4.html`), pack builders, and CSV merge/agreement scripts (`merge_p3_labels.py`). Generated audio packs and zips are git-ignored. |
+| `design/` | Pre-registration & experiment design record (`dialogue_test.md`, §§1–42b) freezing all held-out, sealed external, and context-gate criteria before runs. |
+| `literature/` | Verified BibTeX bibliography (`library.bib`) and source-check notes (`README.md`). |
+| `pilot_R/`, `pilot_B/` | Early pilot studies and git submodules: [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) @ `3e799c4` (`pilot_R/fdb`) and [ConFormBench](https://github.com/tveigel/conformbench) @ `23cbfd0` (`pilot_B/conformbench`). |
+| `proposal/` | Submitted proposal source (`proposal.tex`, `proposal.bib`), ACL style files, and citation log. |
 
-Work split: the proposal names one area per member (§6), but in practice whoever is free pushes the next item and the team syncs and decides together. Experiments will be cut into several scripts per person and run in parallel on PACE-ICE, so all four allocations get used; the GPU-hour and API figures in the proposal are rough estimates, not a budget.
+---
 
-## Layout
+## Setup & Pinned Dependencies
 
-| path | what |
-|---|---|
-| `ConvAI_Fall2026_Final_Project.pdf` | The instructor's assignment handout (Oct 26, 2026): the five tests a proposal must pass, deliverables, the final-paper rubric, and the code/data requirements |
-| `proposal/` | Submitted proposal `proposal_submitted_2026-11-05.pdf`, its source `proposal.tex` / `proposal.bib` (20 entries, 17 cited), `build.sh`, and a `README.md` (Chinese) with the change log, the citation-verification record and where every number in the text comes from |
-| `pace/` | PACE-ICE scripts: moshi-finetune environment setup, weight/data download, LoRA smoke-test config and Slurm job, the upstream dependency patch, the Moshi-on-FDB jobs (baseline, 2 s-padded variant, G0 identity gate) with their metric scripts, and per-run metrics, gate tables and Slurm logs under `results/` (`results/summary_all_runs.md` has all four conditions side by side) |
-| `synth/` | Side-talk synthesis pipeline (v0): Behavior-SD dialogues indexed for insertion slots, DeepSeek-written event lines (prompt verbatim in `prompts/`, outputs in `events/`), Chatterbox voice-cloned renders, mixing under 12 arms (same/other voice × far/near field × vocative/plain/neutral/interruption) into moshi-finetune stereo training clips and FDB-style test clips, plus a Whisper/ECAPA quality check. Design, commands and status in `synth/README.md` |
-| `pilot_R/` | Pilot for the main topic on Full-Duplex-Bench v1.5: ECAPA identity cue per scenario, the G0 window gate, the vocative/far-field shortcut check, Chatterbox voice-clone timing. Results, figure and exact commands in `pilot_R/README_pilot.md`; Table 1 of the proposal comes from `pilot_R/runs/similarity/` and `pilot_R/runs/g0/` |
-| `pilot_B/` | Pilot for the former Plan B (ConFormBench closed-loop error persistence, DeepSeek API), dropped from the submitted proposal. Results in `pilot_B/README_pilot.md` and `pilot_B/runs/r2_analysis.md` |
-| `选题建议-2026-11-02.md` | Topic survey and recommendation (Chinese): what is already taken in the field, the recommended topic plus three backups, analysis of the two directions from the team doc, both pilot results |
-| `pilot_R/fdb`, `pilot_B/conformbench` | Git submodules: [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) @ `3e799c4` (CC BY-NC 4.0) and [ConFormBench](https://github.com/tveigel/conformbench) @ `23cbfd0` (MIT) |
-
-## Clone
-
+### 1. Clone (with submodules)
 ```bash
 git clone --recursive https://github.com/WYI1223/ece6256-final-project.git
+# If already cloned without --recursive:
+git submodule update --init
 ```
 
-The repository is private, so cloning needs a GitHub login that has been added as a collaborator (`gh auth login` or a personal access token). Already cloned without `--recursive`? Run `git submodule update --init`.
+### 2. Local CPU environment (tables, figures, paper, poster)
+- **Tables & bootstrap readings:** Python 3.11 + `numpy` (all main table scripts use `numpy` and Python stdlib only — no GPU, audio, or API keys required).
+- **Vector figures & 48" × 36" poster:** Python 3.11 + Google Chrome / Microsoft Edge (headless `--print-to-pdf`) + `pymupdf` (for preview PNG checks).
+- **Final paper PDF:** TeX Live (`pdflatex` + `bibtex`, verified on TeX Live 2022).
+- **Gemini Live API runner (optional re-run):** `pip install -r gemini/requirements.txt` (`google-genai>=1.0`, `numpy`, `soundfile`, `scipy`).
 
-## Build the proposal
+### 3. PACE-ICE GPU environment (training & model inference)
+On Georgia Tech PACE-ICE (`login-ice.pace.gatech.edu`), `pace/setup_env.sh` creates two isolated Python 3.11.9 virtual environments and applies `pace/patches/`:
+- **`moshi-ft` venv:** `torch==2.6.0+cu124`, `moshi==0.2.13`, `sphn==0.2.1`, `kyutai-labs/moshi-finetune` (editable install with patches `pr22-sphn-cuda-visible-devices.diff`, `moshi_finetune_frame_weights.py`, `moshi_finetune_tag_frames.py`, `moshi_finetune_pairs.py`).
+- **`chatterbox` venv:** `chatterbox-tts==0.1.7`, `speechbrain==1.0.3` (ECAPA-TDNN), `scikit-learn` (Layer-16 probes), `openai-whisper` / `faster-whisper`.
 
 ```bash
-cd proposal && bash build.sh
+bash pace/setup_env.sh
+bash pace/download_assets.sh
 ```
+API keys (for optional re-judging or Gemini Live inference) are loaded from `.env` (see `.env.example`) and never committed to git.
 
-Needs `pdflatex` and `bibtex` (any TeX Live). The script writes `proposal/proposal.pdf`, which is git-ignored; the file of record is `proposal/proposal_submitted_2026-11-05.pdf`. For Overleaf, upload `proposal.tex`, `proposal.bib`, `acl.sty` and `acl_natbib.bst`. ACL convention does not count references toward the page limit (body is exactly 2 pages, references on page 3).
+---
 
-## Reproduce the pilots
+## Reproducing Every Main Table, Figure, Paper, and Poster
 
-Not in git (see `.gitignore`): downloaded data, model weights, the 502 G0 muted wavs, and API keys.
+All paper tables and figures are deterministically generated from checked-in label, check, and ASR files using fixed bootstrap seed **42** (`numpy.random.default_rng(42)`, **10,000** script/pair-level draws):
 
-**pilot_R** (Python 3.11, torch CPU, speechbrain 1.0.3; exact env and commands in `pilot_R/README_pilot.md`)
-1. Download the four FDB v1.5 zips from the Google Drive folder listed in the README into `pilot_R/data/zips/` and unzip into `pilot_R/data/v1_5/`.
-2. Download `speechbrain/spkrec-ecapa-voxceleb` from Hugging Face into `pilot_R/runs/models/spkrec-ecapa-voxceleb/`.
-3. Run the scripts in the order given in the README (all with `python -I`, from `pilot_R/`).
-4. The Moshi baseline on PACE-ICE: `pilot_R/slurm/run_moshi_fdb.sbatch` and `pilot_R/scripts/run_moshi_offline.py` (start with `--limit 3`).
+| Paper / Poster Artefact | Command (run from repo root) | Output |
+|---|---|---|
+| **Table 1** (Held-out 180 scripts + all 6 pre-registered contrasts) | `python -I paper/make_tables_v2.py` | `paper/tables_v2.md` |
+| **Table 2a** (Full-Duplex-Bench v1.5) | `python -I pace/scripts/fdb15_readings.py` | `pace/results/fdb15/readings.md` |
+| **Table 2b** (Sealed Duplex-MPE, 400 streams) | `python -I pace/scripts/dmpe_readings.py --csv pace/results/duplex_mpe/per_scene.csv --out pace/results/duplex_mpe/readings.md` | `pace/results/duplex_mpe/readings.md` |
+| **Table 2c** (Sealed HumDial-FDBench, 700 human clips) | `python -I pace/scripts/humdial_readings.py --data pace/results/humdial/meta --runs base=pace/results/humdial/runs/base dpo2_nall_s0=pace/results/humdial/runs/dpo2_nall_s0 cap2_nall_s0=pace/results/humdial/runs/cap2_nall_s0 cap2_nall_s1=pace/results/humdial/runs/cap2_nall_s1 --labels pace/results/humdial/labels/labels.jsonl --out pace/results/humdial/readings.md` | `pace/results/humdial/readings.md` |
+| **Appendix Tables 4 & 5** (Dev 60 scripts, Decision × Execution, Probe replay gate) | `python -I paper/make_tables.py` | `paper/tables.md` |
+| **Appendix Table 6** (`Ambig-v1` 85 pairs × 16 systems) | `python -I paper/make_tables_ambig_v1.py` | `paper/tables_ambig_v1.md` |
+| **Figures 1–3** (`fig_method.pdf`, `fig_heldout.pdf`, `fig_limits.pdf`) | `python paper/make_final_figures.py` | `paper/fig_*.pdf` |
+| **Final Paper PDF** (8-page body + refs/app.) | `cd paper && pdflatex final && bibtex final && pdflatex final && pdflatex final` | `paper/final.pdf` |
+| **48" × 36" Vector Poster PDF** | `python poster/export_poster.py` | `poster/poster.pdf` |
 
-**pilot_B** (Python 3.11; `pip install -e pilot_B/conformbench`)
-1. Download `conformbench-data-v1.0.0` from Zenodo and extract it to `pilot_B/data_zenodo/conformbench-data-v1.0.0/`.
-2. Copy `pilot_B/env.example` to `pilot_B/conformbench/.env`, fill in your DeepSeek (or other OpenAI-compatible) key and the absolute data path.
-3. `pilot_B/scripts/round2_rerun.sh` reruns the round-2 experiments; `scripts/r2_analyze.py` writes `runs/r2_analysis.md`.
+For end-to-end GPU training and inference reproduction on PACE-ICE (LoRA Stage 1, `DPO2`, `Cap2`, `Roll`, `mc_full`, probing, and external benchmark runners), see [`pace/README.md`](pace/README.md) and [`synth/README.md`](synth/README.md). Deterministic Moshi inference across accounts is verified token-by-token via `pace/scripts/compare_tokens.py`.
 
-The pilot READMEs mention local absolute paths (conda envs, data dirs) from the laptop they ran on; adjust them to your machine.
+---
+
+## Fixed Seeds & Verbatim Prompts
+
+- **Seeds:**
+  - Bootstrap intervals & paired contrasts: `numpy.random.default_rng(42)`, `10,000` resamples over scripts/pairs in sorted order.
+  - Moshi offline evaluation & training seeds: fixed per-run seeds recorded in `pace/slurm/*.sbatch` and `pace/results/*` (replicated across two independent Stage-1 starts `s0`/`s1`).
+- **Verbatim prompts checked into the repository:**
+  - Main 5-way LLM transcript behaviour judge: [`pace/prompts/dialogue_behavior_v1.txt`](pace/prompts/dialogue_behavior_v1.txt)
+  - Wait-then-decline quiet-cell judge (`Cap2`): [`pace/prompts/dialogue_behavior_v2_quiet.txt`](pace/prompts/dialogue_behavior_v2_quiet.txt)
+  - Synthetic event generation prompt: [`synth/prompts/events_v0.txt`](synth/prompts/events_v0.txt)
+  - **System instruction given verbatim to PersonaPlex, Gemini 3.8 Live, MiniCPM-o 4.5, and Sage-Interaction:**
+    > *"The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."*
+
+---
+
+## Data & Licence Statement
+
+| Asset | Source / Revision | Licence | Usage in This Project |
+|---|---|---|---|
+| **Behavior-SD** | `yhytoto12/behavior-sd` (val & test splits) | CC BY 4.0 | Reference voices for synthetic user/bystander TTS cloning |
+| **LibriSpeech dev-clean** | OpenSLR SLR12 | CC BY 4.0 | Unseen-speaker evaluation (`libri20`) & disjoint `mc_full` voices |
+| **Chatterbox TTS** | `resemble-ai/chatterbox` (v0.1.7) | MIT | Zero-shot synthesis of custom script lines |
+| **Moshi (`moshiko-pytorch-bf16`)** | `kyutai/moshiko-pytorch-bf16` | CC BY 4.0 | Primary evaluated and LoRA-fine-tuned backbone |
+| **Moshika-RL-Seamless** | `kyutai` / Ohashi et al. (2026) | CC BY-NC 4.0 | Zero-shot evaluation baseline on `Ambig-v1` |
+| **PersonaPlex / MiniCPM-o 4.5 / Sage-Interaction** | NVIDIA / OpenBMB / InternLM (Apache 2.0) | Upstream model licences | Zero-shot evaluation baselines |
+| **Gemini 3.8 Live** | Google Gemini Live API | Commercial API | Zero-shot baseline (default & instructed) |
+| **Full-Duplex-Bench v1.5** | `DanielLin94144/Full-Duplex-Bench` @ `3e799c4` | CC BY-NC 4.0 (repo root) / MIT (v1.5 data note — discrepancy flagged) | External evaluation only; raw benchmark audio not redistributed |
+| **Duplex-MPE** | Hugging Face revision `ba9cf766` | CC BY 4.0 | Sealed external evaluation only (200-pair / 400-stream subset) |
+| **HumDial-FDBench** | Hugging Face revision `ed1770a6` | Upstream benchmark licence | Sealed external evaluation only (700 English real-human clips) |
+
+- **Human subjects & privacy:** No personal data or external human-subject recordings were collected (no IRB required). All custom dialogue audio is synthetic TTS and explicitly labelled as synthetic wherever played. Downloaded benchmark audio and model weights are excluded from git via `.gitignore`.
+
+---
+
+## Compute & API Spend Ledger
+
+All GPU workloads ran on Georgia Tech's **PACE-ICE NVIDIA H100 (80 GB)** cluster (**~180 H100 GPU-hours** total):
+
+| Stage | Approx. H100 GPU-hours |
+|---|---:|
+| Dev baselines, Layer-16 probing, replay gate, steering, Stage-1 & Stage-2 ablations | ~60.0 h |
+| 180-script held-out TTS synthesis & 11-system inference | ~30.0 h |
+| Full-Duplex-Bench v1.5 evaluation & multi-condition `mc_full` | ~18.0 h |
+| `Ambig-v1` 16-system evaluation (incl. MiniCPM-o 4.5 2.1 h, Sage-Interaction 2.4 h) | ~10.0 h |
+| Context-tracking attempts (`ctx3a`–`ctx3f` ~18 h + on-policy Design 42/42b ~16 h) | ~34.0 h |
+| Strictly sealed external evaluations (Duplex-MPE 17.7 h + HumDial-FDBench 10.8 h) | ~28.5 h |
+| **Total** | **~180.5 h** |
+
+**API spend:** Gemini 3.8 Live used the free Live API tier; DeepSeek and MiMo transcript judging/synthesis totaled **~$12–$15 USD** across all runs (e.g., 4.01 CNY / $0.56 USD for 2,200 HumDial judge calls); official Full-Duplex-Bench v1.5 GPT-4o judging totaled **~$12 USD**.
+
+---
+
+## AI Coding & Writing Assistance Disclosure
+
+*[TEAM TO REVIEW AND SIGN OFF BEFORE FINAL SUBMISSION]*
+
+Following the ACL Policy on Publication Ethics (§4.2.2) and the ECE 6256 course guidelines:
+- **Coding & engineering assistance:** AI coding assistants (Claude Code, Codex, and Antigravity/Gemini) were used under the authors' direction to help write data-splicing scripts, `moshi-finetune` patches, Slurm batch scripts, deterministic table/bootstrap scripts, HTML/SVG poster and figure generators, and manuscript drafts/polishing.
+- **Data synthesis & automated judging:** DeepSeek and MiMo were used for synthetic training script generation and automated transcript judging; GPT-4o served as the official Full-Duplex-Bench v1.5 judge; Chatterbox synthesised user/bystander speech; Gemini 3.8 Live was evaluated as a baseline.
+- **Verification & accountability:** Every reported table number is reproduced deterministically by version-controlled scripts directly from saved label/check files; deterministic Moshi re-runs were verified token-by-token across team accounts; every cited paper was verified against primary sources in `literature/README.md`. The human authors take full accountability for all code, data, claims, figures, and citations.

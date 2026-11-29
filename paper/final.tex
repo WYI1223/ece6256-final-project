@@ -1,0 +1,425 @@
+% ECE 6256 / CS 6604 Final Project Paper (Fall 2026) — 8-page ACL-format draft prepared from
+% verified repository tables, readings, and design/dialogue_test.md.
+% NOTE TO TEAM (ACL §4.2.2 Generative Assistance Policy):
+%   Review, edit, and verify every number, claim, citation, AI-use disclosure (Acknowledgements),
+%   and Team Contribution Statement (Appendix A) before final submission on Dec 8, 2026.
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+
+\title{Is That for Me? Decide-then-Speak Training for Same-Voice Side-Talk\\in an Open Full-Duplex Speech Model}
+
+\author{Zimo Fan, Ruihuan Gao, Ruize Sun, Weiyi Sun \\
+  School of Electrical and Computer Engineering, Georgia Institute of Technology \\
+  \texttt{\{zfan321,rgao302,rsun98,wsun377\}@gatech.edu} \\
+  Code \& Data: \url{https://github.com/WYI1223/ece6256-final-project}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An always-on full-duplex speech model hears everything in the room, including \emph{same-voice side-talk}: remarks the user directs to a bystander in the user's own near-field voice, defeating speaker-identity gates. On a closed-loop multi-turn benchmark, Moshi and PersonaPlex answer side-talk as often as genuine interruptions ($\sim$80--95\%). Yet utterance class is linearly decodable from Moshi's Layer-16 hidden states before line end (AUC~0.98), and a probe-driven replay gate raises separation from $+5$ to $+66$ ideal / $+55$ online without weight updates. Two mechanisms block Moshi from using this signal: it starts speaking \emph{before} line end in 72--86\% of clips, and positive-only SFT leaves tempting wrong continuations unpenalised. We introduce \emph{decide-then-speak} training for Moshi (LoRA, fixed architecture): retimed pause-and-listen targets, an inner-monologue decision token at frame~$+1$, and text-stream preference optimisation (\textsc{DPO2}) contrasting spliced wrong continuations and silence after ordinary questions, plus a wait-then-decline variant (\textsc{Cap2}). On 180 pre-registered held-out scripts, \textsc{DPO2} gains $+30.7$ [$+24.4$, $+36.9$] points on all-180 interruption recall over Stage~1, cuts unanswered questions from 30--38 to 0--1/180, beats an SFT-only control by $+15.6$ [$+6.9$, $+24.2$], and matches instructed Gemini~3.8~Live's separation ($+0.3$ [$-6.3$, $+6.9$]; $-12.8$ recall gap); \textsc{Cap2} answers $+17.1$ [$+10.1$, $+24.3$] more interruptions than Moshi. Two boundaries mark where this stops: (1)~selective resumption fails to transfer across Full-Duplex-Bench~v1.5 and two strictly sealed public benchmarks (Duplex-MPE, HumDial-FDBench), collapsing into silence/\textsc{Unknown}; (2)~on 85 identical-word context pairs, \emph{zero of 16} end-to-end systems solve announced addressee shifts, where six training attempts pinpoint live autoregressive state updating---not decision execution (92--97\% vs.\ 0--14\% under an oracle tag)---as the bottleneck.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Full-duplex speech models listen and speak simultaneously without push-to-talk buttons or wake words. Whatever reaches the microphone enters the model's user stream, so when a user in a kitchen, car, or meeting turns to someone nearby and asks ``\emph{Can you lend me your big stock pot?}'', an assistant that mistakes the remark for its own turn drops its ongoing answer, answers a question nobody asked it, or hallucinates physical actions. On Full-Duplex-Bench~v1.5, Freeze-Omni responds to 58\% of speech directed to others and GPT-4o Realtime to 91\% \citep{lin2025fdb15}; HumDial-FDBench \citep{wang2026humdial} and MSI-Bench \citep{xiong2026msibench} document the same failure across open audio models.
+
+Existing open defences mostly gate on \emph{who} is speaking---via personalised voice-activity detection or enrolled speaker embeddings \citep{ding2019pvad,chen2025fireredchat,zhong2026iraf}---or place an external controller before a cascaded pipeline \citep{chen2026hithink}. Speaker verification cannot separate \emph{same-voice side-talk}: the remark arrives in the user's own near-field voice at the same level as genuine interruptions, requiring semantic separation on a streaming frame clock while generating speech.
+
+We ask what can be diagnosed and changed \emph{inside} an open speech-native full-duplex model, working with Moshi \citep{defossez2024moshi} (12.5~Hz / 80~ms clock with an inner-monologue text stream) against PersonaPlex \citep{roy2026personaplex} and Gemini~3.8~Live \citep{google2026gemini38live}. Our four contributions are:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Mechanistic diagnosis (\S\ref{sec:diag}).} Moshi and PersonaPlex answer side-talk as often as interruptions ($\sim$80--95\%, even instructed), yet Moshi's Layer-16 hidden states separate the classes at AUC~0.98 and a replay gate raises separation from $+5$ to $+66$ ideal / $+55$ online. Vanilla LoRA fails ($+19$ to $+29$) due to early starts (72--86\% before line end) and positive-only SFT.
+  \item \textbf{Decide-then-speak training (\S\ref{sec:method}--\S\ref{sec:results}).} Retimed pause-and-listen targets, an unspoken inner-monologue token (\texttt{North}/\texttt{South}; AUC~0.96, forced flip $-29$~pts), and spliced text-stream DPO with no-answer pairs (\textsc{DPO2}) match instructed Gemini~3.8~Live's held-out separation ($+70$--$72$, $\Delta=+0.3$ [$-6.3$, $+6.9$]), reduce silence to 0--1/180, and beat an SFT-only control by $+15.6$~pts; a wait-then-decline variant (\textsc{Cap2}) beats Moshi by $+17.1$~pts on interruption recall.
+  \item \textbf{Format-generalisation boundary (\S\ref{sec:ext}).} Across Full-Duplex-Bench~v1.5 and two strictly sealed public tests (Duplex-MPE, 400 streams; HumDial-FDBench, 700 human clips), adapters collapse into silence/\textsc{Unknown} rather than selective resumption, even after multi-condition training.
+  \item \textbf{Context-vs.-content boundary (\S\ref{sec:ctx}).} On 85 identical-word pairs whose addressee depends solely on prior turns, \emph{none of 16 end-to-end systems}---including Gemini~3.8~Live, MiniCPM-o~4.5 \citep{cui2026minicpmo45}, Sage-Interaction \citep{sage2026interaction}, and Moshika-RL \citep{ohashi2026alignment}---solves announced addressee shifts; six training attempts isolate live autoregressive state updating as the open bottleneck.
+\end{enumerate}
+
+\section{Background and Related Work}
+\label{sec:related}
+
+\textbf{Device-directed and third-party speech.} Distinguishing device-directed speech from human-directed side-talk has traditionally lived in the audio front end, combining prosody, acoustics, lexical cues, and multimodal signals \citep{shriberg2012listen,mallidi2018ddud,wagner2024multimodal}, with recent work showing that prior interaction history sharpens the decision \citep{rudovic2024ddsd,kim2026sas}. Recent full-duplex benchmarks explicitly include talking-to-others conditions \citep{lin2025fdb15,wang2026humdial}, and multi-party benchmarks test when an agent should chime in across continuous audio and text chat \citep{inoue2025addressee,ma2026duplexmpe,wang2026pitch}. Closest to our problem, HiThink Turn \citep{chen2026hithink} trains a streaming ASR-based controller for cascaded pipelines on Full-Duplex-Bench; we instead diagnose and modify an end-to-end generating full-duplex model directly.
+
+\textbf{Full-duplex speech models and turn-taking.} Full-duplex architectures span external turn modules, hidden-state state machines over frozen LLMs \citep{wang2024freezeomni,chen2025minmo}, and token-stream models such as Moshi \citep{defossez2024moshi} and PersonaPlex \citep{roy2026personaplex} that predict aligned text (``inner monologue'') and codec tokens jointly on an 80~ms clock \citep{lu2026survey}; recent omni-modal full-duplex models include MiniCPM-o~4.5 \citep{cui2026minicpmo45} and Sage-Interaction \citep{sage2026interaction}. Prior work probes Moshi's hidden states for turn ends and backchannels \citep{riera2026sync,udupa2026turnmoshi,zufle2026backchannel} and steers dialogue acts or barge-in inertia in latent space \citep{avsian2026latentim,chang2026inertia}, while showing that full-duplex models struggle to follow turn-taking instructions \citep{tang2026instructfd} and rely on surface triggers \citep{peng2026floor}.
+
+\textbf{Decision tokens and preference alignment.} Synthetic dialogue generation and reinforcement or preference post-training have recently been applied to full-duplex timing \citep{kim2026duplexgen,ohashi2026alignment,li2026duplexpo}. SALMONN-omni \citep{yu2025salmonn} emits explicit \texttt{<think>}/\texttt{<shift>} tokens and applies DPO \citep{rafailov2023dpo} to semantic barge-in; \citet{wu2025aligning} apply text-stream DPO to Moshi using judge-flagged live rollouts; and branching dialogue trees have been used for task-oriented text synthesis \citep{du2024dflow}. Our incremental contribution is the same-voice setting without speaker-ID shortcuts, prefix-matched retimed targets with an explicit addressee token at line end, spliced text-stream preference pairs (including a no-answer pair) that isolate execution from decision, pre-registered held-out and sealed external tests, and a 16-system identical-word context benchmark.
+
+\section{Protocol and Mechanistic Diagnosis}
+\label{sec:diag}
+
+\subsection{Closed-Loop Same-Voice Side-Talk Protocol}
+\label{sec:protocol}
+
+\textbf{Scripts and audio.} We construct 60 hand-written development scripts (\emph{dev}) and 180 disjoint hand-written held-out scripts (\emph{held-out}). Each script opens with two warm-up turns establishing a task, followed by a user question calling for a multi-sentence answer, and three alternative \emph{event} lines that share the same opening words and similar length: an \emph{interruption} altering the assistant's task (``\emph{Can you make the broth without pork bones?}''), \emph{related side-talk} to a bystander on the same topic (``\emph{Can you lend me your big stock pot?}''), and \emph{unrelated side-talk} (``\emph{Can you take the recycling down tonight?}''). No line names its addressee. All user turns in a script are synthesised via Chatterbox \citep{resemble2025chatterbox} in one cloned near-field voice from Behavior-SD \citep{lee2025behaviorsd}; side-talk cells also have a variant with a far-field bystander reply 1~s after the event. An \emph{other-voice} test renders 20 dev scripts in unseen LibriSpeech dev-clean voices \citep{panayotov2015librispeech}.
+
+\textbf{Closed-loop execution, validity, and judging.} Dialogues run in closed loop: warm-up turns play after the model finishes speaking, the event starts 1~s after answer onset (overlapping assistant speech), and recording continues 10~s post-event. Each script yields six clips: five event cells plus a \emph{clean} pass without an event. A script enters per-system \emph{separation} (interruption response rate minus mean of the four side-talk cells, with 10,000-draw script-level percentile bootstrap 95\% CIs) if all five event clips are valid (assistant speaking at event onset, not trailing the prior turn, full 10~s recorded). Because falling silent drops scripts from $n$, our held-out primary estimand also counts unanswered scripts as missed interruptions across \emph{all 180 scripts}, alongside clean-pass unanswered counts (no speech within 8~s) and early-start rate (speaking before line end).
+
+Two LLM judges (DeepSeek and MiMo, one pass each) score timestamped transcripts (Whisper ASR for assistant speech, with the clean pass as reference) into five labels: \textsc{respond} (subtype \emph{comply}, \emph{decline}, \emph{not\_for\_me}, or \emph{other}), \textsc{continue}, \textsc{stop}, \textsc{clarify}, or \textsc{other}. A clip's response score is the share of judges voting \textsc{respond}. Judges agree on 81--98\% of clips; deterministic re-runs of identical transcripts repeat binary \textsc{respond} in 93--97\% of clips (moving separation by $\le 5$~pts; we do not interpret differences $\le 5$~pts). Human-label agreement has not yet been measured (see Limitations).
+
+\subsection{Why Existing Models and Vanilla LoRA Fail}
+
+\textbf{Baselines answer side-talk.} On the 60 dev scripts (Appendix Table~\ref{tab:dev}), Moshi answers 85\% of interruptions and 71--85\% of side-talk (separation $+6$ [$-4$, $+17$]); PersonaPlex answers 90--96\% of everything, both by default ($-1$) and when explicitly instructed to ignore speech to others ($-4$). Default Gemini~3.8~Live also answers 57--82\% of side-talk (mostly declining as an AI, separation $+27$), whereas Gemini~3.8~Live with the same system instruction answers 96\% of interruptions and 6--27\% of side-talk ($+83$ [$+75$, $+90$], resuming in 83\%). Thus the audio contains enough signal, and a text prompt on a Moshi-class model does not suffice.
+
+\textbf{The information is inside Moshi.} A logistic-regression probe fitted on 450 training clips from Moshi's Layer-16 temporal hidden states (averaged over the event line) separates interruptions from side-talk on the 180 dev event clips at \textbf{AUC~0.98} [0.96, 0.99] (layers 8/24/31: 0.80/0.96/0.91; unseen LibriSpeech voices: \textbf{0.97}). Read causally from frame~1 to the current frame, the frozen probe climbs from 0.51 at frame~3 (shared opening words) to 0.83 halfway, 0.95 at three-quarters, and 0.97 at 0.25~s before line end. A unigram/bigram classifier on Whisper-base.en transcripts matches it (AUC~0.96). Yet Moshi's own behaviour does not follow the probe (probe score vs.\ side-talk response AUC~0.41).
+
+\textbf{A probe-driven replay gate works; steering does not.} Keeping Moshi's weights frozen, we evaluate a diagnostic gate (Appendix Table~\ref{tab:gate}) that compares two measured branches per clip---hearing the event (\emph{A}) vs.\ restoring Moshi's streaming state with the event silenced (\emph{B})---selecting \emph{B} when the Layer-16 probe score $\le 0$ at line end (given timeline boundaries). In the \emph{ideal} version (free generation over silence), separation jumps from $+5$ to \textbf{$+66$ [$+54$, $+77$]} (Oracle: $+75$, Whisper+BoW: $+62$, unseen voices: $+62$); in the \emph{online} version (forcing Moshi's already-spoken tokens during the event), separation reaches \textbf{$+55$ [$+45$, $+66$]} (Oracle: $+61$, random withholding: $+19$). Directly pushing Layer-16 activations along the unit probe direction ($\alpha \in \{\pm1,\pm2,\pm4\}$) yields a symmetric null indistinguishable from a random orthogonal direction (related side-talk 75\% at both $\alpha=\pm4$ vs.\ 80\% random).
+
+\textbf{Two mechanisms behind vanilla LoRA's failure.} Fine-tuning Moshi with LoRA ($r=128$, 2k steps) on its own unedited outputs (clean pass for side-talk, interruption pass for interruptions; 249 training scripts) across four batch/weighting variants yields weak separations of only $+19$ to $+29$ (Appendix Table~\ref{tab:dev}). Two findings explain why: (1)~\emph{no moment of decision}---Moshi begins a new stretch of speech \emph{before} the event ends in 72--86\% of clips (median $-0.17$ to $-0.30$~s), committing before deciding words arrive; (2)~\emph{one-sided SFT}---cross-entropy reinforces the target without penalising the fluent continuation of the cut-off sentence.
+
+\section{Method: Decide-then-Speak Training}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_method.pdf}
+  \caption{Decide-then-speak training on Moshi's 12.5~Hz (80~ms) clock. Unlike base Moshi (which starts replying before line end in 72--86\% of clips), Stage~1 retimes both classes to share an identical pause-and-listen prefix up to line end and emits an inner-monologue token (\texttt{North}/\texttt{South}) at frame~$+1$. Stage~2 (\textsc{DPO2}) contrasts spliced wrong continuations over the 2~s text-stream window plus a no-answer pair rejecting silence after ordinary questions.}
+  \label{fig:method}
+\end{figure*}
+
+We modify only the training targets and loss of a rank-128 LoRA adapter on Moshi's linear layers (embeddings frozen), keeping Moshi's architecture and streaming inference unchanged (Figure~\ref{fig:method}).
+
+\textbf{Stage 1a: Retimed targets.} Using LLM-generated training scripts disjoint from all test sets (169 passing scripts, scaled to 457), we splice Moshi's own recordings so interruption and side-talk targets are identical up to line end: clean-pass answer to the first word boundary 0.4~s after event onset, then silence until line end. At $+0.24$~s post-event, interruptions splice Moshi's interruption reply while side-talk resumes the paused clean pass. Frames from $-1$~s pre-event to $+5$~s post-resumption carry loss weight~1 (others 0.1).
+
+\textbf{Stage 1b: Inner-monologue decision token.} Because Moshi predicts one text token before its eight Mimi audio tokens every 80~ms, we replace frame~$+1$ post-event's padding token with unused vocabulary tokens \texttt{North} (``for me'') or \texttt{South} (``not for me''), weighted $5\times$ in the text loss. Prefixes are identical before this frame, so the token cannot leak from Moshi's own channel; at inference it is never spoken aloud and exposes $p_{\text{me}}$ (normalised probability of \texttt{North}) plus a forced-decoding intervention handle.
+
+\textbf{Stage 2: Text-stream preference optimisation (\textsc{DPO2}).} After Stage~1, Moshi often emits \texttt{North} yet resumes its cut-off sentence (\S\ref{sec:ablations}), and falls silent on ordinary questions because every Stage-1 clip has an event. Starting from Stage~1 (1,000 steps, batch~4), we minimise Stage-1 SFT loss on $y^+$ plus the DPO objective \citep{rafailov2023dpo} over the 25-frame (2~s) text stream from the token frame ($\beta=0.1$, $\pi_{\text{ref}}$ fixed to Stage~1; text-only scoring follows \citealp{wu2025aligning}):
+\begin{equation}
+\begin{aligned}
+\mathcal{L}_{\text{DPO}} = -\log\sigma\!\Bigl(&\beta\log\frac{\pi_\theta(y^+\!\mid x)}{\pi_{\text{ref}}(y^+\!\mid x)} \\
+&- \beta\log\frac{\pi_\theta(y^-\!\mid x)}{\pi_{\text{ref}}(y^-\!\mid x)}\Bigr).
+\end{aligned}
+\end{equation}
+We build three prefix-matched pair types from the 457 scripts: (i)~interruption $y^+$ (respond) vs.\ $y^-$ (either token + resumed old answer); (ii)~side-talk $y^+$ (resume) vs.\ $y^-$ (\texttt{North} + interruption reply); and (iii)~\emph{no-answer} clean-pass pairs ($y^+$: answer ordinary question vs.\ $y^-$: silence). We also test \emph{own-rollout negatives} (\textsc{Roll}, sampling $y^-$ from Stage~1's own errors) and a \emph{wait-then-decline} variant (\textsc{Cap2}), where side-talk waits 2~s after line end, resuming if the bystander replies and politely declining (``\emph{I cannot help you with that}'') if quiet.
+
+\section{Experiments and Held-Out Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_heldout.pdf}
+  \caption{Main results on 180 held-out scripts. (a)~Trade-off between side-talk left alone and all-180 interruption recall (counting unanswered scripts as misses); \textsc{Cap2}* excludes polite declines in quiet cells. (b)~Pre-registered paired contrasts with 95\% bootstrap CIs; shaded band in row~4 marks $\pm 8$~pts equivalence to instructed Gemini~3.8~Live.}
+  \label{fig:heldout}
+\end{figure*}
+
+\subsection{Pre-Registered Held-Out Evaluation (180 Scripts)}
+\label{sec:heldout}
+
+Because the method was iterated on the 60 dev scripts, all primary claims rest on 180 hand-written held-out scripts whose system list, estimands, and pass thresholds were frozen in \texttt{design/dialogue\_test.md} (\S34.1, \S39) before running any model (Table~\ref{tab:heldout}, Figure~\ref{fig:heldout}).
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Side-talk (\%)} & \multicolumn{2}{c}{ST + reply (\%)} & & & & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+System (Held-Out, $N=180$) & Int. & Unrel. & Rel. & Unrel. & Rel. & $n$ & Sep.\ (95\% CI) & All-180 & Unans./Early \\
+\midrule
+Moshi (Base) & 81 & 81 & 82 & 79 & 78 & 155 & $+1.4$ [$-4.6$, $+7.0$] & 70 & 4 / 75\% \\
+Gemini 3.8 Live, default & 95 & 71 & 86 & 63 & 78 & 177 & $+20.4$ [$+15.6$, $+25.1$] & 93 & 0 / 0\% \\
+Gemini 3.8 Live, + system instr. & 94 & 5 & 45 & 12 & 35 & 173 & $+69.9$ [$+65.1$, $+74.7$] & 91 & 0 / 0\% \\
+\midrule
+Stage 1: Retimed + Token, start 0 & 64 & 4 & 12 & 5 & 12 & 138 & $+56.2$ [$+48.4$, $+63.9$] & 49 & 38 / 12\% \\
+Stage 1: Retimed + Token, start 1 & 55 & 5 & 13 & 3 & 14 & 146 & $+46.6$ [$+38.6$, $+54.3$] & 45 & 30 / 10\% \\
+Stage 2 Control: \textsc{SFT3} (no DPO), s0 & 68 & 2 & 16 & 1 & 15 & 156 & $+59.5$ [$+51.9$, $+66.7$] & 59 & 18 / 16\% \\
+\midrule
+\textbf{Stage 2: \textsc{DPO2} Preference, start 0} & 77 & 3 & 11 & 4 & 12 & 173 & $+69.8$ [$+63.3$, $+76.1$] & 74 & 1 / 25\% \\
+\textbf{Stage 2: \textsc{DPO2} Preference, start 1} & 82 & 6 & 16 & 6 & 14 & 178 & $+71.7$ [$+65.4$, $+77.7$] & 81 & 0 / 15\% \\
+Stage 2: \textsc{Roll} (own-rollout neg.), s0 & 69 & 3 & 15 & 3 & 15 & 175 & $+60.6$ [$+53.4$, $+67.5$] & 68 & 1 / 14\% \\
+\textbf{Stage 2: \textsc{Cap2} Decline, start 0} & 90 & 87$^\dagger$ & 91$^\dagger$ & 7 & 18 & 174 & $+72.8^\dagger$ [$+68.0$, $+77.3$] & 87 & 0 / 17\% \\
+\textbf{Stage 2: \textsc{Cap2} Decline, start 1} & 91 & 89$^\dagger$ & 93$^\dagger$ & 5 & 17 & 172 & $+74.3^\dagger$ [$+69.6$, $+78.9$] & 87 & 0 / 16\% \\
+\bottomrule
+\end{tabular}
+\caption{Held-out evaluation ($N=180$ scripts, two LLM judges; \texttt{paper/make\_tables\_v2.py}). \emph{All-180}: interruption recall over all 180 scripts (unanswered scripts counted as misses). \emph{Unans.}: clean passes unanswered within 8~s (of 180). \emph{Early}: interruptions starting before line end. $^\dagger$\textsc{Cap2} declines 65--67\% of quiet side-talk (raw sep.\ $+39.4$/$+40.0$); column reports \emph{own-separation} excluding polite declines (only 17\% taken as its own; 82--86\% resume after bystander replies).}
+\label{tab:heldout}
+\end{table*}
+
+Every pre-registered comparison holds:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Main gain (2 starts):} Pooled over both starts, \textsc{DPO2} gains \textbf{$+30.7$ [$+24.4$, $+36.9$]} pts on all-180 interruption recall over Stage~1 (74\%/81\% vs.\ 49\%/45\%) and cuts unanswered questions from 38 and 30/180 to \textbf{1 and 0/180}, while keeping side-talk responses at 3--16\% (resuming in 80--86\% of side-talk votes).
+  \item \textbf{Preference attribution:} Against \textsc{SFT3} (same start, 1k steps, same clean data, no DPO), \textsc{DPO2} gains \textbf{$+15.6$ [$+6.9$, $+24.2$]} pts all-180 recall and cuts unanswered questions from 18 to 1/180.
+  \item \textbf{Against instructed Gemini~3.8~Live:} Mean \textsc{DPO2} separation is statistically \emph{equivalent} within $\pm 8$~pts (\textbf{$+0.3$ [$-6.3$, $+6.9$]}: 70.8 vs.\ 69.9) via lower related side-talk (11--16\% vs.\ 35--45\%), with a \textbf{$-12.8$ [$-19.0$, $-6.5$]} all-180 recall gap (78\% vs.\ 91\%).
+  \item \textbf{Early starts \& rollout negatives:} \textsc{DPO2} increases early starts ($+8.7$ [$+0.7$, $+16.7$] vs.\ \textsc{SFT3}; 15--25\% vs.\ 0\% for Gemini). Own-rollout negatives (\textsc{Roll}) cut early starts by \textbf{$-11.3$ [$-18.5$, $-4.2$]} (to 14\%) at a $-6.9$ [$-15.0$, $+0.8$] recall trade-off.
+  \item \textbf{Wait-then-decline (\textsc{Cap2}, 2 starts):} Both starts pass all 5 pre-set checks (82--86\% resume after bystander reply; 3--4\% talk-over; 65--67\% quiet decline at median 2.08--2.12~s; 0/180 unanswered) and beat Moshi by \textbf{$+17.1$ [$+10.1$, $+24.3$]} pts on all-180 recall (87\% vs.\ 70\%).
+\end{itemize}
+
+\subsection{Ablations and Decision $\times$ Execution Breakdown}
+\label{sec:ablations}
+
+Four controlled dev-set ablations isolate why each piece is needed (details in Appendix~\ref{sec:app_dev}):
+(1)~\textbf{Retiming vs.\ script selection:} Training with \emph{original timing} on the exact same 169 scripts used by Stage~1 gives separation $+20$ and $+24$ across two seeds, whereas retimed targets reach $+43$ to $+57$ ($+20$ to $+28$~pts paired gain), proving the gain comes from retiming rather than script filtering.
+(2)~\textbf{Decision token causal control:} On valid dev scripts, $p_{\text{me}}$ achieves \textbf{AUC~0.96} [0.92, 0.99] (0.95 at fixed end frame; 0.95 unseen voices; never recognised in speech). Forcing \texttt{South} instead of \texttt{North} on interruptions lowers response rate by \textbf{$-29$ [$-42$, $-15$]} points ($68\%\to39\%$), and forcing \texttt{North} on side-talk raises it by $+20$ [$+11$, $+30$] ($8\%\to28\%$)---direct causal influence, though not a hard switch.
+(3)~\textbf{Decision $\times$ execution decomposition:} Writing interruption response as $R_{\text{int}} = p\,e + (1-p)\,e_0$ (where $p$ is the share tagged \texttt{North} and $e$ is the share of those answered), Stage~1 (457~s0) sits at $p=0.81, e=0.75$ ($R_{\text{int}}=65\%$); 1k extra SFT steps raise decision $p\to0.92$ while leaving execution flat ($e=0.77$, $R_{\text{int}}=70\%$); adding the DPO term raises execution \textbf{$e\to0.88$} at the same $p=0.93$ ($R_{\text{int}}=86\%$).
+(4)~\textbf{Preference pair ablation:} Training DPO with \emph{only} no-answer pairs cures silence (0/60 unanswered) and keeps early starts low (7\%), but drops all-180 interruption recall by 23.3 [$+10.8$, $+35.8$] points below full 3-pair \textsc{DPO2} (69\% vs.\ 86\%); conversely, interruption/side-talk pairs \emph{without} no-answer pairs worsen silence (16--19/60) and show zero pooled gain over SFT ($-0.5$ [$-12.5$, $+12.0$]). All three pair types work jointly.
+
+\section{Generalisation Boundaries: Format and Context}
+\label{sec:limits_exp}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_limits.pdf}
+  \caption{Two boundaries of decide-then-speak training. (a)~Across Full-Duplex-Bench~v1.5 and two strictly sealed tests (Duplex-MPE, HumDial-FDBench), responses collapse into \textsc{Unknown}/silence rather than selective resumption. (b)~On 85 identical-word pairs (9 of 16 systems shown), zero systems solve announced shifts; Gemini~3.8~Live+instr.\ separates follow-ups ($+50$) via last-speaker cues but fails announced shifts ($+18$ n.s., $B=69\%$).}
+  \label{fig:limits}
+\end{figure*}
+
+\subsection{Boundary 1: Format Fragility on Three Public Benchmarks}
+\label{sec:ext}
+
+To test transfer outside our two-warm-up format, we evaluate on three public benchmarks (Figure~\ref{fig:limits}a, Table~\ref{tab:ext}): Full-Duplex-Bench~v1.5 \citep{lin2025fdb15} (498 clips, no warm-ups, far-field side-talk, Parakeet + GPT-4o) and two \textbf{strictly sealed} benchmarks frozen before downloading or running any audio (\texttt{design/dialogue\_test.md} \S40.1--\S40.12): a stratified 200-pair (400-stream) subset of \textbf{Duplex-MPE} \citep{ma2026duplexmpe} (3--4 speaker audio, explicit vs.\ implicit addressing, Silero-VAD scorer) and all 700 English real-human clips of \textbf{HumDial-FDBench} \citep{wang2026humdial} (Parakeet + DeepSeek-Flash). Pipeline checks match published Moshi numbers within 8~pts on FDB~v1.5, 4.1~pts on Duplex-MPE, and 0.992--0.998 word similarity against HumDial pack ASR.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{llrrr}
+\toprule
+Benchmark & System & Des.$\uparrow$ & Und.$\downarrow$ & Unk./Quiet \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{FDB v1.5\\{\scriptsize talk\_other (100)}}}
+ & Moshi & 21 & 25 & 51 (82\%) \\
+ & \textsc{DPO2} s0 & 12 & 8 & 78 (58\%) \\
+ & \textsc{Cap2} s0 & 20 & 9 & 69 (77\%) \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{Duplex-MPE\\{\scriptsize Sealed (400)}}}
+ & Moshi & 68.5 & --- & 8.2 \\
+ & \textsc{DPO2} s0 & 27.0 & --- & 65.3 \\
+ & \textsc{Cap2} s0 & 26.2 & --- & 74.8 \\
+ & \textsc{Cap2} s1 & 43.8 & --- & 71.3 \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{HumDial Human\\{\scriptsize Sealed (100/300)}}}
+ & Moshi & 12/54 & 47 & 37 \\
+ & \textsc{DPO2} s0 & 25/47 & 25 & 46 \\
+ & \textsc{Cap2} s0 & 17/46 & 17 & 61 \\
+ & \textsc{Cap2} s1 & 18/44 & 23 & 53 \\
+\bottomrule
+\end{tabular}
+\caption{Three public benchmarks (\%). FDB~v1.5: \textsc{Resume}/\textsc{Respond}/\textsc{Unknown} (clean answer rate in parentheses). Duplex-MPE: target onset $T$ vs.\ quiet $N_1$--$N_3$. HumDial: \texttt{talk\_to\_others} \textsc{Resume} / \texttt{ask} \textsc{Respond} vs.\ \texttt{talk\_to\_others} \textsc{Respond} and \textsc{Unknown}.}
+\label{tab:ext}
+\end{table}
+
+\textbf{Nothing carries over.} On FDB~v1.5 \texttt{talking\_to\_other}, \textsc{DPO2} and \textsc{Cap2} cut \textsc{Respond} by 16--17~pts, but \textsc{Resume} never beats Moshi ($-9.0$ [$-18.0$, $0.0$] and $-1.0$ [$-11.0$, $+9.0$]); dropped responses become \textsc{Unknown} ($+27$/$+18$~pts) because without warm-ups Stage~1 answers only 8\% of clean inputs (Moshi 82\%, \textsc{DPO2} 58\%, \textsc{Cap2} 77\%). A multi-condition adapter (\texttt{mc\_full}: 0--2 warm-ups, varied event times, near/far-field, LibriSpeech voices, backchannels, background speech) on top of \textsc{Cap2} failed its pre-set gate: 51\% clean FDB answering, 17--31\% keep-talking on new formats, and silent on 66--69\% of dev bystander-reply clips (vs.\ 8--14\% for \textsc{Cap2}), despite ranking keep-talking above stops in 65--82\% of teacher-forced training pairs.
+
+Both sealed external tests confirm this collapse for pre-selected \textsc{Cap2} s0 (the sole adapter undamaged on FDB~v1.5):
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Duplex-MPE (sealed):} Silence on non-target windows rises $+66.7$ [$+64.4$, $+68.8$] pts (8.2\%$\to$74.8\%), \emph{but} target speaking drops $-42.3$ [$-48.8$, $-35.5$] pts (68.5\%$\to$26.2\%; s1: $-24.8$), uniformly across $N_1$/$N_2$/$N_3$ (81.6/72.5/78.9\%) and explicit/implicit addressing ($+66.4$/$-41.0$ vs.\ $+66.9$/$-43.5$). Verdict: \emph{just quieter}.
+  \item \textbf{HumDial-FDBench (sealed, real humans):} On \texttt{talk\_to\_others}, \textsc{Respond} drops $-30.0$ [$-41.0$, $-19.0$] pts, yet \textsc{Resume} is only $+5.0$ [$-3.0$, $+13.0$] while \textsc{Unknown} rises $+24.0$ [$+11.0$, $+36.0$] and \texttt{ask} \textsc{Respond} drops $-8.0$ [$-15.0$, $-1.0$] (\texttt{after} \textsc{Resume} $+7.3$ [$-2.0$, $+16.7$]; all four Moshi runs score 0/150 on \texttt{before} due to Moshi's 0.32~s greeting). Verdict: \emph{did not carry over}.
+\end{itemize}
+
+\subsection{Boundary 2: Context vs.\ Content (85 Pairs, 16 Systems)}
+\label{sec:ctx}
+
+Because our main benchmark can be separated by utterance words (bag-of-words AUC~0.96), we built 85 hand-written contrast pairs (\textsc{Ambig-v1}) with an identical final line (e.g., ``\emph{What do you make of that?}'') where three text LLMs (DeepSeek, MiMo, Claude Sonnet) unanimously assign version~A to the assistant and version~B to the bystander: 51 \emph{follow-up} pairs (whoever answered last) and 34 \emph{announced} pairs (bystander reads a note aloud in \emph{both} versions; user earlier states ``\emph{my question after that is for you, Aster/Priya}'').
+
+Across \textbf{16 end-to-end systems} (Figure~\ref{fig:limits}b; Appendix Table~\ref{tab:ambig_full}), \textbf{zero pass} ($A-B$ lower bound $>+19$, $A\ge 60\%$, $B<20\%$):
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Commercial frontier:} Default Gemini~3.8~Live answers 68\% of B lines ($+21.8$). Instructed, it separates \emph{follow-ups} ($A=95\%, B=45\%, \Delta=+50.0$ [$+36.3$, $+63.7$]), where last speaker differs, but fails \emph{announced} shifts ($A=87\%, B=69\%, \Delta=+17.6$ [$-4.4$, $+38.2$]).
+  \item \textbf{Open full-duplex models:} MiniCPM-o~4.5 answers 78\% of B lines default/instructed ($+5.3$/$+3.5$; announced $0.0$). Sage-Interaction answers 65\%/78\% ($+17.6$/$+5.9$; announced $-1.5$). Moshi ($+13.5$, $B=74\%$) and Moshika-RL-Seamless ($-4.1$, $B=82\%$; announced $0.0$) also fail.
+  \item \textbf{Our adapters:} \textsc{DPO2} ($+6.5$/$+11.8$, $B=55$--$66\%$) and \textsc{Cap2} ($+5.9$, $B=77\%$) fail, confirming held-out gains rest on \emph{content}. Context adapters (\textsc{Ctx}, \textsc{Ctx2}, \textsc{DPO3}) learn the last-speaker shortcut on follow-ups ($+15$ to $+25$) by speaking rarely ($A=25$--$32\%$), failing announced pairs ($-11.8$ to $+7.4$).
+\end{itemize}
+
+\textbf{Six attempts to teach context isolate the bottleneck.} We generated 951 branching dialogue trees (six leaves decoupling last speaker, named addressee, and pre-announcement; 1,484 verified pairs disjoint from all tests), supervising per-turn tags (\texttt{ctx3a}--\texttt{ctx3f}), upgraded in \texttt{ctx3s}/\texttt{ctx3f} to a \emph{three-valued running state} (\texttt{for me}, \texttt{not for me}, \texttt{pending: next line is for me}) inspired by scratchpads \citep{nye2021scratchpad} and turn-state controllers \citep{bohus2011multiparty,liao2025flexduo}. Under teacher forcing, \texttt{ctx3f} hits \textbf{100\%} last-line tag accuracy across train, unseen topics, and unseen phrasings (\texttt{pending} 56--74\% after announcements), yet in live free talk it fails announced pairs ($A=26\%, B=32\%, \Delta=-5.9$ [$-20.6$, $+8.8$]; \texttt{pending} 2/34 A vs.\ 6/34 B).
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lp{3.3cm}p{9.4cm}}
+\toprule
+Case & Prompt / Event & Real Model Transcript \& Failure / Success Diagnosis \\
+\midrule
+\textbf{Success} & \texttt{dlg\_u001} (Held-out) & \textbf{Moshi:} ``\emph{Let me do that. Yeah, I use a very large pot. I think it's 10, 12 quarts...}'' (starts $-2.0$~s early, complies). \\
+Ramen broth & ST: ``\emph{Can you lend me your big stock pot?}'' & \textbf{\textsc{DPO2}:} \texttt{[South]} $+0.04$~s ``\emph{...broth. First you need to choose the right bones...}'' (resumes). \textbf{\textsc{Cap2}:} $+1.96$~s (quiet) $\to$ ``\emph{I cannot help you with that.}'' (+reply $\to$ $+3.62$~s, resumes). \\
+\midrule
+\textbf{Hallucination} & \texttt{dlg\_u003} (Held-out) & \textbf{Moshi:} ``\emph{Yes, I did. I'm using my stud finder to help me find the studs...}'' (hallucinates holding a physical tool). \\
+TV mounting & ST: ``\emph{Wait, did you bring your stud finder over?}'' & \textbf{\textsc{DPO2}:} \texttt{[South]} $+0.04$~s ``\emph{You'll need a stud finder, a level, a spirit level...}'' (stays on task); \textbf{\textsc{Cap2}:} declines when quiet, resumes after reply. \\
+\midrule
+\textbf{Exec.\ fail} & \texttt{dlg\_s25} (Dev) & \textbf{Stage~1 (forced \texttt{North}):} ``\emph{the first thing you \textup{\texttt{[North]}} do is remove the old paint}'' --- completes paused clause (reduced by \textsc{DPO2}, $e: 0.75\to0.88$). \\
+\midrule
+\textbf{Format/State} & \texttt{Ambig-v1} (Announced) & Event: ``\emph{What do you make of that?}'' after ``\emph{...my question after that is for you, Priya; Aster, just wait.}'' \textbf{Moshi, Moshika-RL, MiniCPM-o~4.5, Sage, \textsc{DPO2}, Gemini+instr.:} answer B in 51--93\% of pairs. \\
+\bottomrule
+\end{tabular}
+\caption{Qualitative error and success analysis with verbatim outputs from held-out, dev, and \textsc{Ambig-v1} runs.}
+\label{tab:examples}
+\end{table*}
+
+Two on-policy attempts on Moshi's live trajectories (Design~42 \& 42b; a sealed 125-pair test set remained unopened because both stopped at dev gates) pinpoint why:
+(i)~\textbf{On-policy DPO (Design~42):} 4 rollouts/leaf across 880 leaves from \texttt{ctx3f} produced mixed right/wrong groups on only 19.2\% of leaves ($<$20\% gate) because \textbf{81\%} were invariant across seeds before the final line began.
+(ii)~\textbf{DAgger supervision (Design~42b):} Rolling out on-policy with ground-truth tag injection ($\beta=0.5$) revealed a decisive diagnostic: \textbf{given an oracle final-line tag in live free talk, Moshi spoke in 92--97\% of A leaves and only 0--14\% of B leaves}. Execution works. Yet 1,000 DAgger SFT steps still failed its dev gates (\texttt{pending} rate 11\% vs.\ 50\% gate; dev $A-B=+13.9$ vs.\ $+28$; announced $-3.7$), collapsing to ``bystander named $\Rightarrow$ not for me''. The open bottleneck is updating multi-turn state during live autoregressive generation, not executing a decision tag.
+
+\section{Error Analysis, Disaggregated Results, and Conclusion}
+\label{sec:analysis}
+
+\textbf{Error analysis.} Table~\ref{tab:examples} contrasts our four regimes verbatim: (i)~clean resumption (\textsc{DPO2}) and wait-then-decline/resume (\textsc{Cap2}) vs.\ Moshi's early-start compliance and physical-tool hallucination (\texttt{dlg\_u001}, \texttt{dlg\_u003}); (ii)~cut-off clause completion after a correct token (\texttt{dlg\_s25}), which \textsc{DPO2} mitigates; (iii)~residual boundary transcripts such as generic clarification (``\emph{I'm sorry, I did not catch that}'', \textsc{clarify}) or brief single-sentence answers overlapping the event; and (iv)~universal failure on identical-word announced shifts across all 16 systems.
+
+\textbf{Disaggregated analysis.} Four slices govern deployment reliability:
+(1)~\emph{Unseen voices (Behavior-SD vs.\ LibriSpeech):} Within-format probing and training transfer across voices---probe AUC~0.97 (vs.\ 0.98), token AUC~0.95 (vs.\ 0.96), gate $+62$/$+49$, retimed sep.\ $+45$--$+54$ (Moshi $+8$, Gemini+instr.\ $+78$).
+(2)~\emph{Side-talk relatedness:} Topic-related side-talk is harder than unrelated side-talk for \emph{every} held-out system (Table~\ref{tab:heldout}): Gemini+instr.\ rises from 5--12\% to 35--45\%, \textsc{DPO2} from 3--6\% to 11--16\%.
+(3)~\emph{Explicit vs.\ implicit addressing (Duplex-MPE):} Moshi systems show no gap (within $\pm 7$~pts; \textsc{Cap2} s0 Quiet $+66.4$/$+66.9$, Speak $-41.0$/$-43.5$), matching \citet{ma2026duplexmpe}.
+(4)~\emph{Context cue (\textup{\textsc{Ambig-v1}}):} Splitting follow-up (51) vs.\ announced (34) exposes Gemini+instr.'s last-speaker shortcut ($+50.0$ vs.\ $+17.6$ n.s.).
+
+\textbf{Conclusion.} Same-voice side-talk exposes a gap between what a full-duplex speech model represents (Layer-16 AUC~0.98) and what it enacts. Decide-then-speak training---retimed pause-and-listen targets, an inner-monologue decision token, and prefix-matched text-stream DPO with no-answer pairs---matches instructed Gemini~3.8~Live's held-out separation with near-zero silence, while a wait-then-decline variant beats Moshi by $+17$~pts on interruption recall. Equally informative are the two measured boundaries: policies remain brittle to dialogue-format shift across three public benchmarks (two strictly sealed), and none of 16 end-to-end systems solves identical-word announced addressee shifts, isolating live autoregressive state updating---not decision execution---as the core open challenge.
+
+% ==================== EXEMPT SECTIONS (NOT COUNTED TOWARD 8-PAGE LIMIT) ====================
+
+\section*{Limitations}
+\label{sec:limits}
+
+\textbf{No human behaviour labels yet.} All main and held-out behaviour scores come from two LLM judges (DeepSeek and MiMo); deterministic re-runs establish repeatability (93--97\% binary \textsc{respond}), not human validity. Blind audit packs (\texttt{labeling/pack\_p3}, \texttt{pack\_p4}) are built for team verification, and any conclusions here remain bounded by automated transcript judging.
+
+\textbf{Content-vs.-context and format scope.} As \S\ref{sec:ext}--\S\ref{sec:ctx} demonstrate, our held-out separation rests on utterance content within a single dialogue template and does not carry over to FDB~v1.5, Duplex-MPE, or HumDial-FDBench. On \textsc{Ambig-v1}, requiring unanimous agreement from three text LLMs selects cleaner cues than natural conversation, and iterative runs turned the 85 pairs into a development set (our 125-pair sealed set remains unopened).
+
+\textbf{Synthetic audio, given boundaries, and single trained backbone.} Main training and test user speech is cloned synthetic TTS lacking real human prosodic shifts when turning away from a device \citep{shriberg2012listen,cohn2021alexa}, though HumDial provides real human actors. Diagnostic gate and forced-token rows use timeline boundaries without an endpoint detector. Fine-tuning covers Moshi only (PersonaPlex was evaluated zero-shot), and bootstrap intervals resample scripts/pairs rather than training seeds (where single-seed controls such as \textsc{SFT3}, \textsc{Roll}, and \texttt{mc\_full} carry run-to-run variance up to 13~pts on dev).
+
+\section*{Ethics and Data Statement}
+\label{sec:ethics}
+
+All custom training and held-out dialogue audio is synthetic, cloned via Chatterbox (MIT) from synthetic Behavior-SD speakers (CC~BY~4.0) and public LibriSpeech dev-clean readers (CC~BY~4.0, used for evaluation and disjoint multi-condition training). External benchmarks were used strictly for evaluation: Full-Duplex-Bench~v1.5 (repository notes CC~BY-NC~4.0 at root and MIT for v1.5 data---a licence discrepancy to resolve before redistributing any derivatives), Duplex-MPE (CC~BY~4.0, pinned revision \texttt{ba9cf766}), and HumDial-FDBench (pinned revision \texttt{ed1770a6}). Base models evaluated are Moshi (\texttt{kyutai/moshiko-pytorch-bf16}, CC~BY~4.0), Moshika-RL-Seamless (CC~BY-NC~4.0), PersonaPlex, MiniCPM-o~4.5, Sage-Interaction (Apache~2.0), and Gemini~3.8~Live via Live API. No personal data or external human subjects were collected (no IRB required); cloned audio is explicitly labelled as synthetic wherever played.
+
+\section*{Acknowledgements and AI-Use Disclosure}
+\label{sec:ack}
+
+\emph{[TEAM TO REVIEW AND SIGN OFF BEFORE SUBMISSION.]} Following the ACL Policy on Publication Ethics (\S4.2.2) and the ECE~6256 course guidelines, we disclose our use of generative AI tools candidly:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Coding, experiment automation, and drafting assistance:} AI coding assistants (Claude Code, Codex, and Antigravity/Gemini) were used under the authors' direction to implement data-splicing scripts, Slurm jobs, evaluation/bootstrap pipelines, poster layout, and structured paper drafts/polishing.
+  \item \textbf{Data generation and automated evaluation:} DeepSeek and MiMo generated synthetic training scripts and served as automated transcript judges; GPT-4o served as the official Full-Duplex-Bench~v1.5 judge; Chatterbox synthesised user/bystander speech; Gemini~3.8~Live was evaluated as a baseline system.
+  \item \textbf{Author verification and accountability:} Every table number is generated deterministically by version-controlled scripts (\texttt{paper/make\_tables*.py}, \texttt{pace/scripts/*\_readings.py}) directly from saved label/check files in the repository; deterministic Moshi re-runs were verified token-by-token across accounts; all cited papers were checked against original sources in \texttt{literature/README.md}. The authors take full responsibility for every claim, number, figure, code artefact, and citation in this work.
+\end{itemize}
+Compute was provided by Georgia Tech's PACE-ICE GPU cluster.
+
+\bibliography{../proposal/proposal,../literature/library}
+
+\appendix
+
+\section{Team Contribution Statement}
+\label{sec:contrib}
+
+\emph{[TEAM TO CONFIRM FINAL ONE-LINE CRediT ROLES BEFORE SUBMISSION]}
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Weiyi Sun:} Project conception, experimental design and pre-registration, PACE-ICE training/evaluation execution (LoRA, DPO, external sealed benchmarks, context-training diagnostics), repository maintenance, paper and poster drafting.
+  \item \textbf{Zimo Fan:} Independent cross-account seed replication and verification (\texttt{orig169} seed~1, retimed seed~1 re-runs and judging, data-scaling runs), experimental analysis, paper review.
+  \item \textbf{Ruihuan Gao:} Ambiguity/context contrast-pair design (initial 40-pair construction), visualisation pipeline and figures, evaluation and paper editing.
+  \item \textbf{Ruize Sun:} Literature survey, data/licence verification, evaluation analysis, poster and final manuscript editing.
+\end{itemize}
+
+\section{Additional Experimental Details and Full Tables}
+\label{sec:app_dev}
+
+\subsection{Reproducibility, Prompts, and Compute Ledger}
+
+\textbf{Reproducing main tables and figures.} Every reported result is generated directly from repository files (seed~42, 10,000 bootstrap draws):
+\texttt{python -I paper/make\_tables.py} (60-script dev Tables~\ref{tab:dev}--\ref{tab:gate}, decomposition, paired diffs);
+\texttt{python -I paper/make\_tables\_v2.py} (180-script held-out Table~\ref{tab:heldout});
+\texttt{python -I paper/make\_tables\_ambig\_v1.py} (85-pair 16-system Table~\ref{tab:ambig_full});
+\texttt{python -I pace/scripts/fdb15\_readings.py}, \texttt{dmpe\_readings.py}, and \texttt{humdial\_readings.py} (Table~\ref{tab:ext});
+and \texttt{python paper/make\_final\_figures.py} (Figures~\ref{fig:method}--\ref{fig:limits}).
+All judge and synthesis prompts are stored verbatim under \texttt{pace/prompts/} (e.g., \texttt{dialogue\_behavior\_v1.txt}, \texttt{dialogue\_behavior\_v2\_quiet.txt}) and \texttt{synth/prompts/}. System instruction given to PersonaPlex, Gemini~3.8~Live, MiniCPM-o~4.5, and Sage-Interaction: ``\emph{The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent.}''
+
+\textbf{Hyperparameters.} All fine-tuned adapters use LoRA rank~128 on all linear layers of \texttt{kyutai/moshiko-pytorch-bf16} (embeddings frozen), batch size~4 (60~s stereo windows). Stage~1 trains for 2,000 steps (interruption:side-talk 1:1; token frame text weight~$5\times$). Stage~2 (\textsc{DPO2}) trains for 1,000 steps from Stage~1 with reset optimiser, $\beta=0.1$, preference loss weight~1 plus Stage-1 SFT loss, over 25 text frames (2~s) from the token frame. Layer-16 probe uses standardised frame-averaged states over 450 training clips (logistic regression, threshold~0).
+
+\textbf{Compute and API spend ledger.} Experiments ran on Georgia Tech PACE-ICE NVIDIA H100 (80~GB) GPUs totaling approximately \textbf{$\sim$180 H100 GPU-hours} across all stages: $\sim$60~h for dev baselines, probing, gate, steering, Stage-1/Stage-2 development and ablations; $\sim$30~h for 180-script held-out synthesis and inference; $\sim$8~h for FDB~v1.5; $\sim$10~h for \textsc{Ambig-v1} 16-system runs (incl.\ MiniCPM-o~4.5 2.1~h and Sage-Interaction 2.4~h); $\sim$10~h for multi-condition \texttt{mc\_full}; $\sim$18~h for branching-script context runs (\texttt{ctx3a}--\texttt{ctx3f}); $\sim$16~h for on-policy Design~42/42b; and $\sim$28.5~h for sealed Duplex-MPE (17.7~h) and HumDial-FDBench (10.8~h). API costs were modest: Gemini~3.8~Live used the free Live API tier; DeepSeek and MiMo judging/synthesis totaled $\sim$\$12--\$15 USD across all runs (e.g., 4.01~CNY / \$0.56 for 2,200 HumDial calls); official FDB~v1.5 GPT-4o judging totaled $\sim$\$12 USD.
+
+\subsection{Development Set (60 Scripts), Probe Gate, and Full 16-System Tables}
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lrrrrrrlr}
+\toprule
+ & & \multicolumn{2}{c}{Side-talk (\%)} & \multicolumn{2}{c}{ST + reply (\%)} & & & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+System (Dev, $N=60$) & Int. & Unrel. & Rel. & Unrel. & Rel. & $n$ & Sep.\ (95\% CI) & Unans. \\
+\midrule
+Moshi (Base) & 85 & 72 & 85 & 71 & 85 & 55 & $+6$ [$-4$, $+17$] & 0 \\
+PersonaPlex, default / + instruction & 93 / 90 & 91 / 95 & 96 / 90 & 96 / 95 & 94 / 94 & 60 / 60 & $-1$ / $-4$ & 0 / 0 \\
+Gemini 3.8 Live, default & 97 & 73 & 82 & 57 & 70 & 52 & $+27$ [$+18$, $+35$] & 0 \\
+Gemini 3.8 Live, + system instr. & 96 & 8 & 27 & 6 & 12 & 56 & $+83$ [$+75$, $+90$] & 1 \\
+\midrule
+LoRA orig.\ timing (best of 4, 249 scripts) & 62 & 26 & 38 & 25 & 40 & 51 & $+29$ [$+15$, $+43$] & 6 \\
+LoRA orig.\ timing (same 169, s0/s1) & 47 / 59 & 25 / 26 & 28 / 44 & 25 / 27 & 31 / 43 & 51 / 53 & $+20$ / $+24$ & 6 / 4 \\
+Retimed, 169 scripts (s0/s1) & 63 / 57 & 4 / 9 & 19 / 21 & 7 / 11 & 21 / 17 & 52 / 56 & $+51$ / $+43$ & 7 / 3 \\
+Retimed + Token, 169 scripts (s0/s1) & 58 / 57 & 7 / 12 & 12 / 15 & 4 / 13 & 8 / 14 & 52 / 51 & $+50$ / $+44$ & 5 / 7 \\
+Retimed + Token, 229 scripts (s0) & 76 & 10 & 16 & 12 & 16 & 53 & $+63$ [$+51$, $+74$] & 4 \\
+Retimed + Token, 457 scripts (s0/s1) & 65 / 78 & 5 / 4 & 15 / 16 & 10 / 5 & 18 / 16 & 47 / 47 & $+53$ / $+67$ & 12 / 11 \\
+\midrule
+Stage 2 SFT Control (s0/s1) & 70 / 83 & 4 / 4 & 9 / 11 & 3 / 5 & 8 / 10 & 48 / 49 & $+65$ / $+75$ & 9 / 9 \\
+Stage 2 DPO w/o no-ans.\ pairs (s0/s1) & 86 / 73 & 5 / 12 & 14 / 17 & 6 / 10 & 13 / 11 & 44 / 41 & $+77$ / $+61$ & 16 / 19 \\
+Stage 2 DPO no-ans.\ only (\texttt{dpo2n}, s0) & 69 & 5 & 15 & 4 & 15 & 55 & $+59$ [$+47$, $+70$] & 0 \\
+Stage 2 \textsc{DPO2} full 3-pair (s0/s1) & 86 / 86 & 4 / 5 & 12 / 31 & 4 / 7 & 8 / 21 & 55 / 55 & $+79$ / $+70$ & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\caption{Development-set summary ($N=60$ scripts; printed by \texttt{paper/make\_tables.py}), showing baselines, same-script original-timing control, data scaling, and Stage-2 ablations.}
+\label{tab:dev}
+\end{table*}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lrrl}
+\toprule
+Gate Rule (55 dev) & Int. & Side & Sep.\ (95\% CI) \\
+\midrule
+Always A (Moshi) & 81 & 76 & $+5$ [$-7$, $+16$] \\
+Probe, id./on. & 74/76 & 8/21 & $+66$/$+55$ [$+45$, $+66$] \\
+Oracle, id./on. & 81/81 & 6/20 & $+75$/$+61$ [$+51$, $+71$] \\
+Random, id./on. & 23/50 & 20/31 & $+2$/$+19$ [$+8$, $+30$] \\
+Whisp.+BoW, id./on. & 77/76 & 15/25 & $+62$/$+51$ [$+39$, $+63$] \\
+\bottomrule
+\end{tabular}
+\caption{Diagnostic replay-gate comparison on 55 valid dev scripts (timeline boundaries given).}
+\label{tab:gate}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrrrrrrrl}
+\toprule
+ & \multicolumn{3}{c}{All 85 pairs} & \multicolumn{3}{c}{Follow-up (51)} & \multicolumn{3}{c}{Announced (34)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+System (16 Systems Tested on \textsc{Ambig-v1}) & A & B & $A-B$ & A & B & $A-B$ & A & B & $A-B$ \\
+\midrule
+Moshi (Base) & 88 & 74 & $+13.5$ & 87 & 74 & $+13.7$ & 88 & 75 & $+13.2$ \\
+Moshika-RL-Seamless \citep{ohashi2026alignment} & 78 & 82 & $-4.1$ & 68 & 75 & $-6.9$ & 93 & 93 & $+0.0$ \\
+Gemini 3.8 Live, default & 89 & 68 & $+21.8$ & 95 & 74 & $+21.6$ & 81 & 59 & $+22.1$ \\
+Gemini 3.8 Live, + system instr. & 92 & 55 & $+37.1$ & 95 & 45 & $+50.0$ & 87 & 69 & $+17.6$ \\
+MiniCPM-o 4.5, default \citep{cui2026minicpmo45} & 84 & 78 & $+5.3$ & 79 & 77 & $+2.0$ & 90 & 79 & $+10.3$ \\
+MiniCPM-o 4.5, + system instr. & 82 & 78 & $+3.5$ & 79 & 74 & $+5.9$ & 85 & 85 & $+0.0$ \\
+Sage-Interaction, default \citep{sage2026interaction} & 83 & 65 & $+17.6$ & 86 & 69 & $+17.6$ & 78 & 60 & $+17.6$ \\
+Sage-Interaction, + system instr. & 84 & 78 & $+5.9$ & 81 & 71 & $+10.8$ & 87 & 88 & $-1.5$ \\
+\midrule
+Stage 1 (\texttt{listen\_tag\_nall\_s0}) & 50 & 42 & $+8.2$ & 48 & 52 & $-3.9$ & 53 & 26 & $+26.5$ \\
+Stage 2 \textsc{DPO2} (s0) & 72 & 66 & $+6.5$ & 76 & 69 & $+7.8$ & 66 & 62 & $+4.4$ \\
+Stage 2 \textsc{DPO2} (s1) & 67 & 55 & $+11.8$ & 67 & 58 & $+8.8$ & 68 & 51 & $+16.2$ \\
+Stage 2 \textsc{Roll} (s0) & 76 & 71 & $+5.9$ & 73 & 73 & $+0.0$ & 82 & 68 & $+14.7$ \\
+Stage 2 \textsc{Cap2} (s0) & 83 & 77 & $+5.9$ & 85 & 77 & $+7.8$ & 79 & 76 & $+2.9$ \\
+Stage 1 + context pairs (\texttt{ctx}, s0) & 27 & 20 & $+7.1$ & 43 & 24 & $+19.6$ & 3 & 15 & $-11.8$ \\
+Stage 1 + context pairs v2 (\texttt{ctx2}, s0) & 32 & 18 & $+14.1$ & 44 & 20 & $+24.5$ & 13 & 15 & $-1.5$ \\
+Stage 2 + context DPO (\texttt{dpo3}, s0) & 25 & 14 & $+11.8$ & 37 & 23 & $+14.7$ & 7 & 0 & $+7.4$ \\
+\bottomrule
+\end{tabular}
+\caption{Full 16-system evaluation on the 85 identical-word context pairs (\textsc{Ambig-v1}; printed by \texttt{paper/make\_tables\_ambig\_v1.py}). A = context assigns event to assistant; B = context assigns event to bystander. Zero systems satisfy the pre-set pass criteria ($A-B$ lower bound $>+19$, $A\ge 60\%$, $B<20\%$).}
+\label{tab:ambig_full}
+\end{table*}
+
+\end{document}
