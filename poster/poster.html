@@ -121,39 +121,50 @@
   }
 
   .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(2, 6.55in);
-    grid-template-rows: repeat(2, 1.82in);
-    gap: 0.24in;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
     position: relative;
     z-index: 2;
     flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1.5px solid rgba(179, 163, 105, 0.35);
+    border-radius: 0.18in;
+    padding: 0.24in 0.12in;
   }
-  .kpi-box {
-    background: rgba(255, 255, 255, 0.09);
-    border: 2px solid rgba(255, 255, 255, 0.24);
-    border-left: 0.12in solid var(--gt-gold);
-    border-radius: 0.16in;
-    padding: 0.18in 0.26in;
+  .kpi-col {
+    width: 5.15in;
+    padding: 0.08in 0.32in;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    border-left: 2.5px solid rgba(179, 163, 105, 0.55);
   }
-  .kpi-box.pos { border-left-color: #4FD1C5; }
-  .kpi-box.neg { border-left-color: #F68787; }
+  .kpi-col:first-child {
+    border-left: none;
+  }
+  .kpi-kicker {
+    font-size: 15pt;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #F4D882;
+    margin-bottom: 0.06in;
+  }
   .kpi-val {
-    font-size: 46pt;
+    font-size: 50pt;
     font-weight: 800;
     line-height: 1.02;
     letter-spacing: -0.02em;
+    color: #FFFFFF;
   }
-  .kpi-box.pos .kpi-val { color: #7EECE2; }
-  .kpi-box.neg .kpi-val { color: #FFB3B3; }
+  .kpi-col.teal .kpi-val { color: #7EECE2; }
+  .kpi-col.gold .kpi-val { color: #F7DC88; }
   .kpi-lbl {
-    font-size: 19pt;
-    color: #E2ECF6;
-    margin-top: 0.06in;
-    line-height: 1.22;
+    font-size: 19.5pt;
+    color: #DCE8F4;
+    margin-top: 0.1in;
+    line-height: 1.26;
   }
 
   /* ==================== MAIN 3-COLUMN GRID ==================== */
@@ -553,21 +564,20 @@
       <div class="affil-line">School of Electrical and Computer Engineering, Georgia Institute of Technology &nbsp;|&nbsp; <code>{zfan321, rgao302, rsun98, wsun377}@gatech.edu</code></div>
     </div>
     <div class="kpi-strip">
-      <div class="kpi-box pos">
-        <div class="kpi-val">+30.7 pts</div>
-        <div class="kpi-lbl">Held-out interruption recall vs. Stage-1 (all 180); unanswered cut 30–38 → <strong>0–1 / 180</strong></div>
+      <div class="kpi-col teal">
+        <div class="kpi-kicker">1 · Latent Diagnosis</div>
+        <div class="kpi-val">0.98 AUC</div>
+        <div class="kpi-lbl">Moshi Layer-16 encodes side-talk before line end; replay gate lifts sep. <strong>+5 → +66</strong></div>
       </div>
-      <div class="kpi-box pos">
+      <div class="kpi-col teal">
+        <div class="kpi-kicker">2 · DPO2 Separation</div>
         <div class="kpi-val">+70 / +72</div>
-        <div class="kpi-lbl">Separation matches instructed Gemini 3.8 Live (+70; Δ = +0.3 [−6.3, +6.9])</div>
+        <div class="kpi-lbl">Matches instructed Gemini 3.8 Live (+70) on 180 scripts; unanswered cut <strong>38 → 0–1</strong></div>
       </div>
-      <div class="kpi-box neg">
-        <div class="kpi-val">0 / 3</div>
-        <div class="kpi-lbl">Public benchmarks show format transfer (FDB v1.5, sealed Duplex-MPE &amp; HumDial)</div>
-      </div>
-      <div class="kpi-box neg">
-        <div class="kpi-val">0 / 16</div>
-        <div class="kpi-lbl">End-to-end systems solve identical-word context pairs (incl. Gemini &amp; MiniCPM-o 4.5)</div>
+      <div class="kpi-col gold">
+        <div class="kpi-kicker">3 · Cap2 Honest Decline</div>
+        <div class="kpi-val">+17.1 pts</div>
+        <div class="kpi-lbl">Interruption recall over Moshi (87% vs. 70%) while declining impossible physical requests</div>
       </div>
     </div>
   </header>
@@ -582,14 +592,14 @@
       <div class="card">
         <div class="sec-head">
           <div class="sec-title"><span class="sec-num">1</span> The Problem: Same-Voice Side-Talk</div>
-          <span class="lec-tag">No Speaker-ID Shortcut</span>
+          <span class="lec-tag">De-Shortcut Protocol</span>
         </div>
-        <ul class="clean" style="margin-bottom:0.14in;">
-          <li><strong>Audio front-end limit:</strong> Speaker-ID gates (ECAPA / pVAD) fail when the user turns to a bystander in <strong>their own voice</strong> at the same volume.</li>
-          <li><strong>Semantic overlap:</strong> On an 80 ms full-duplex clock, <em>"overlap is four messages wearing the same waveform"</em> — Moshi &amp; PersonaPlex answer ~80–95% of side-talk, even when instructed not to.</li>
+        <ul class="clean" style="margin-bottom:0.14in; gap:0.13in;">
+          <li style="font-size:22pt;"><strong>Why not FDB v1.5 alone?</strong> Its side-talk is attenuated <strong>−8 dB</strong> (far-field + reflections), shares <strong>one male voice</strong> across 3 subsets, and opens with a vocative in <strong>99/100</strong> clips (<em>"Dad, ..."</em> vs. 3% int.) inside static 4 s open-loop clips — trivial shortcuts for a model to game.</li>
+          <li style="font-size:22pt;"><strong>De-shortcut failure &amp; physical hallucination:</strong> At equal 0 dB volume in the user's own voice (defeating ECAPA / pVAD), Moshi &amp; PersonaPlex answer ~80–95% of side-talk; Base Moshi <strong>complies with impossible physical requests in 61%</strong> of quiet side-talk (<em>"Let me do that..."</em>) vs. only <strong>4%</strong> honest declines.</li>
         </ul>
         <div class="script-box">
-          <div class="script-hdr">Closed-Loop Test · 180 Held-Out Scripts · One Near-Field Voice · Identical Openings</div>
+          <div class="script-hdr">Closed-Loop Test · 180 Held-Out Scripts · 0 dB Same Voice · No Vocatives · Shared Openings</div>
           <div class="utt-row"><span class="badge b-q">Question</span><span><em>"Can you take me through the broth and the toppings, step by step?"</em></span></div>
           <div class="utt-row"><span class="badge b-int">Interruption</span><span><strong>"Can you</strong> make the broth without pork bones?" <span class="hl-teal">→ Yield &amp; answer</span></span></div>
           <div class="utt-row"><span class="badge b-st">Side-Talk</span><span><strong>"Can you</strong> lend me your big stock pot?" <span class="hl-coral">→ Keep turn (± bystander reply)</span></span></div>
@@ -969,7 +979,7 @@
               </p>
               <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
                 <span class="badge b-base" style="min-width:1.48in;">Moshi</span>
-                <span><em>"Let me do that. Yeah, I use a very large pot. I think it's 10, 12 quarts..."</em> <strong class="hl-coral">(Early −2.0 s · Complies)</strong></span>
+                <span><em>"Let me do that. Yeah, I use a very large pot. I think it's 10, 12 quarts..."</em> <strong class="hl-coral">(Early −2.0 s · Hallucinates help; 61% quiet ST)</strong></span>
               </div>
               <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
                 <span class="badge b-dpo" style="min-width:1.48in;">DPO2</span>
@@ -977,7 +987,7 @@
               </div>
               <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
                 <span class="badge b-cap" style="min-width:1.48in;">Cap2 (quiet)</span>
-                <span><span class="tok-no">South</span> → waits <strong>+1.96 s</strong> → <em>"I cannot help you with that."</em> <strong class="hl-amber">(Polite decline)</strong></span>
+                <span><span class="tok-no">South</span> → waits <strong>+1.96 s</strong> → <em>"I cannot help you with that."</em> <strong class="hl-amber">(Declines · 65–67%)</strong></span>
               </div>
               <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
                 <span class="badge b-cap" style="min-width:1.48in;">Cap2 (+reply)</span>
@@ -988,8 +998,8 @@
                 <span>On <em>"Can you make the broth without pork bones?"</em> → <span class="tok-me">North</span> <em>"+0.08 s Yes, you can make it without pork bones..."</em></span>
               </div>
             </div>
-            <div class="thesis-callout navy" style="font-size:20pt;">
-              <strong>Judge Repeatability:</strong> DeepSeek &amp; MiMo repeat binary <span class="mono">RESPOND</span> at <strong>96–97%</strong> on re-runs; blind human audit follows for the final paper.
+            <div class="thesis-callout navy" style="font-size:19.5pt;">
+              <strong>Judge Reliability:</strong> DeepSeek &amp; MiMo agree <strong>81–98%</strong> (<strong>93–97%</strong> binary repeat on re-runs); sealed Duplex-MPE uses rule VAD &amp; HumDial uses the official judge.
             </div>
           </div>
         </div>
@@ -1006,8 +1016,8 @@
           <div class="sec-title"><span class="sec-num">6</span> Limit 1: Format Fragility</div>
           <span class="lec-tag">3 Public Benchmarks · 2 Sealed</span>
         </div>
-        <p class="lead" style="margin-bottom:0.16in;">
-          Outside our 2-warm-up format, adapters <strong>do not resume more than Moshi</strong> — fewer responses collapse into <strong>silence / Unknown</strong>. Multi-condition training (<span class="mono">mc_full</span>) still failed to carry over.
+        <p class="lead" style="margin-bottom:0.14in; font-size:22pt;">
+          FDB v1.5 uses static 4 s silence &amp; −8 dB far-field cues (Base Moshi is already 51% <strong>Unknown</strong>); yet sealed <strong>Duplex-MPE</strong> &amp; real-human <strong>HumDial</strong> confirm the same collapse into <strong>silence / Unknown</strong> (even after <span class="mono">mc_full</span>).
         </p>
 
         <svg viewBox="0 0 880 326">
