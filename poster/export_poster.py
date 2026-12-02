@@ -1,4 +1,4 @@
-"""Export poster/poster.html to an exact 48in x 36in vector PDF and preview PNGs.
+"""Export poster/poster.html to an exact A0 Portrait (841mm x 1189mm / 33.11in x 46.81in) vector PDF and preview PNGs.
 
 Usage:
     python poster/export_poster.py
@@ -48,28 +48,33 @@ def main() -> None:
         print("STDERR:", res.stderr)
         sys.exit(1)
 
-    import fitz
+    import pymupdf
 
-    doc = fitz.open(PDF_PATH)
+    doc = pymupdf.open(PDF_PATH)
     print(f"Exported PDF: {PDF_PATH} ({len(doc)} page(s))")
     for i, page in enumerate(doc):
         r = page.rect
-        print(f"  Page {i+1}: {r.width/72:.2f}in x {r.height/72:.2f}in ({r.width:.1f} x {r.height:.1f} pt)")
-    # Render full preview PNG at readable resolution (~2400 x 1800)
+        w_in, h_in = r.width / 72, r.height / 72
+        w_mm, h_mm = w_in * 25.4, h_in * 25.4
+        print(
+            f"  Page {i+1}: {w_mm:.1f}mm x {h_mm:.1f}mm | "
+            f"{w_in:.2f}in x {h_in:.2f}in ({r.width:.1f} x {r.height:.1f} pt)"
+        )
+    # Render full preview PNG at readable resolution
     page0 = doc[0]
     pix = page0.get_pixmap(dpi=60)
     pix.save(PNG_PATH)
     print(f"Saved preview PNG: {PNG_PATH} ({pix.width} x {pix.height} px)")
 
-    # Also render 3 column crops at higher DPI (110) for visual QA
+    # Render 3 horizontal band crops at higher DPI for portrait visual QA
     w, h = page0.rect.width, page0.rect.height
     crops = {
-        "preview_col1.png": fitz.Rect(0, 0, w * 0.34, h),
-        "preview_col2.png": fitz.Rect(w * 0.32, 0, w * 0.68, h),
-        "preview_col3.png": fitz.Rect(w * 0.66, 0, w, h),
+        "preview_col1.png": pymupdf.Rect(0, 0, w, h * 0.38),
+        "preview_col2.png": pymupdf.Rect(0, h * 0.35, w, h * 0.70),
+        "preview_col3.png": pymupdf.Rect(0, h * 0.67, w, h),
     }
     for name, rect in crops.items():
-        c = page0.get_pixmap(dpi=90, clip=rect)
+        c = page0.get_pixmap(dpi=85, clip=rect)
         c.save(ROOT / name)
         print(f"Saved crop: {ROOT / name} ({c.width} x {c.height} px)")
 

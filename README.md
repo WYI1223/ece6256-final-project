@@ -26,7 +26,7 @@ Always-on full-duplex speech models hear everything in the room, including **sam
 |---|---|---|
 | Proposal (2 pp. ACL) | Nov 5, 2026 (done) | [`proposal/proposal_submitted_2026-11-05.pdf`](proposal/proposal_submitted_2026-11-05.pdf) |
 | Milestone (4 pp. ACL) | Nov 19, 2026 (done) | [`paper/milestone.pdf`](paper/milestone.pdf) |
-| Poster (48" × 36" PDF) | Dec 2, 2026 | [`poster/poster.pdf`](poster/poster.pdf) (source: [`poster/poster.html`](poster/poster.html)) |
+| Poster (A0 Portrait PDF, 841 × 1189 mm) | Dec 2, 2026 | [`poster/poster.pdf`](poster/poster.pdf) (source: [`poster/poster.html`](poster/poster.html)) |
 | Final Paper (≤ 8 pp. body + refs/app.) | Dec 8, 2026 | [`paper/final.pdf`](paper/final.pdf) (source: [`paper/final.tex`](paper/final.tex); internal 26-pp. archive in [`paper/draft.tex`](paper/draft.tex)) |
 
 ---
@@ -36,7 +36,7 @@ Always-on full-duplex speech models hear everything in the room, including **sam
 | Path | Contents |
 |---|---|
 | `paper/` | Final 8-page ACL paper (`final.tex`, `final.pdf`), vector figures (`make_final_figures.py`, `fig_{method,heldout,limits}.pdf`), deterministic table generators (`make_tables.py`, `make_tables_v2.py`, `make_tables_ambig_v1.py`), generated Markdown tables (`tables*.md`), milestone, internal `draft.tex`, and review logs (`reviews/`). |
-| `poster/` | Single-file 48" × 36" vector poster (`poster.html`), headless-Chrome PDF exporter (`export_poster.py`), and `poster.pdf`. |
+| `poster/` | Single-file A0 Portrait (841 × 1189 mm) LaTeX-style academic poster (`poster.html`), headless-Chrome PDF exporter (`export_poster.py`), and `poster.pdf`. |
 | `pace/` | PACE-ICE environment setup (`setup_env.sh`, `download_assets.sh`), `moshi-finetune` patches (`patches/`), Slurm job scripts (`slurm/`), evaluation/probing/reading scripts (`scripts/`), verbatim judge prompts (`prompts/`), and all saved metric/label/reading artefacts (`results/`). |
 | `synth/` | Synthetic dialogue & side-talk generation scripts (`scripts/`), verbatim event prompt (`prompts/`), script JSONLs (`events/`), judge configs (`configs/`), and TTS/QC summaries (`results/`). |
 | `gemini/` | Gemini 3.8 Live closed-loop runner, Whisper word-alignment bridge, and dependencies (`requirements.txt`). |
@@ -59,7 +59,7 @@ git submodule update --init
 
 ### 2. Local CPU environment (tables, figures, paper, poster)
 - **Tables & bootstrap readings:** Python 3.11 + `numpy` (all main table scripts use `numpy` and Python stdlib only — no GPU, audio, or API keys required).
-- **Vector figures & 48" × 36" poster:** Python 3.11 + Google Chrome / Microsoft Edge (headless `--print-to-pdf`) + `pymupdf` (for preview PNG checks).
+- **Vector figures & A0 Portrait poster:** Python 3.11 + Google Chrome / Microsoft Edge (headless `--print-to-pdf`) + `pymupdf` (for preview PNG checks).
 - **Final paper PDF:** TeX Live (`pdflatex` + `bibtex`, verified on TeX Live 2022).
 - **Gemini Live API runner (optional re-run):** `pip install -r gemini/requirements.txt` (`google-genai>=1.0`, `numpy`, `soundfile`, `scipy`).
 
@@ -90,7 +90,7 @@ All paper tables and figures are deterministically generated from checked-in lab
 | **Appendix Table 6** (`Ambig-v1` 85 pairs × 16 systems) | `python -I paper/make_tables_ambig_v1.py` | `paper/tables_ambig_v1.md` |
 | **Figures 1–3** (`fig_method.pdf`, `fig_heldout.pdf`, `fig_limits.pdf`) | `python paper/make_final_figures.py` | `paper/fig_*.pdf` |
 | **Final Paper PDF** (8-page body + refs/app.) | `cd paper && pdflatex final && bibtex final && pdflatex final && pdflatex final` | `paper/final.pdf` |
-| **48" × 36" Vector Poster PDF** | `python poster/export_poster.py` | `poster/poster.pdf` |
+| **A0 Portrait Vector Poster PDF (841 × 1189 mm)** | `python poster/export_poster.py` | `poster/poster.pdf` |
 
 For end-to-end GPU training and inference reproduction on PACE-ICE (LoRA Stage 1, `DPO2`, `Cap2`, `Roll`, `mc_full`, probing, and external benchmark runners), see [`pace/README.md`](pace/README.md) and [`synth/README.md`](synth/README.md). Deterministic Moshi inference across accounts is verified token-by-token via `pace/scripts/compare_tokens.py`.
 
