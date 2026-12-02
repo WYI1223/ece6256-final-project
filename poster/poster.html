@@ -676,10 +676,10 @@
             <line x1="556" y1="214" x2="566" y2="214" stroke="#235D63" stroke-width="2.4"/>
             <line x1="556" y1="288" x2="566" y2="288" stroke="#235D63" stroke-width="2.4"/>
             <rect x="566" y="182" width="339" height="64" rx="6" fill="#EFF4F4" stroke="#235D63" stroke-width="2"/>
-            <text x="580" y="208" font-size="16.5" font-weight="800" fill="#235D63">+0.24 s: answers the user</text>
+            <text x="580" y="208" font-size="15.5" font-weight="800" fill="#235D63">target at +0.24 s: answers the user</text>
             <text x="580" y="232" font-size="14" fill="#5A6470">(the interruption)</text>
             <rect x="566" y="256" width="339" height="64" rx="6" fill="#FFFFFF" stroke="#235D63" stroke-width="2"/>
-            <text x="580" y="282" font-size="16.5" font-weight="800" fill="#235D63">+0.24 s: resumes the old answer</text>
+            <text x="580" y="282" font-size="15.5" font-weight="800" fill="#235D63">target at +0.24 s: resumes old answer</text>
             <text x="580" y="306" font-size="14" font-weight="700" fill="#9A4F12">Cap2: waits 2 s, declines if nobody replies</text>
 
             <text x="16" y="396" font-size="18" font-weight="800" fill="#1B242E">DPO</text>
@@ -975,7 +975,7 @@
           </div>
           <div class="block-body compact">
             <p class="lead" style="margin-bottom:0.10in; font-size:20pt;">
-          FDB v1.5 uses static open-loop clips &amp; far-field cues (Base Moshi is already 51% <strong>Unknown</strong>); yet sealed <strong>Duplex-MPE</strong> &amp; real-human <strong>HumDial</strong> confirm the same collapse into <strong>silence / Unknown</strong>. Multi-condition training (<span class="mono">mc_full</span>) also failed its pre-set gate.
+          FDB v1.5 uses static open-loop clips &amp; far-field cues (Base Moshi is already 51% <strong>Unknown</strong>); yet sealed <strong>Duplex-MPE</strong> &amp; real-human <strong>HumDial</strong> confirm the same collapse into <strong>silence / Unknown</strong> for the pre-selected Cap2 (DPO2 is the exception on HumDial: Resume +13 [+4, +22]). Multi-condition training (<span class="mono">mc_full</span>) also failed its pre-set gate.
         </p>
 
         <svg viewBox="0 0 880 326">
@@ -1208,7 +1208,7 @@
           <div class="concl-title">Conclusions</div>
           <ol class="concl-list">
             <li><strong>Timing + Preference works in-format:</strong> Retimed pause-and-listen targets, an inner-monologue token, and 3-pair text-stream DPO match instructed Gemini&rsquo;s separation (+70&ndash;72) with 0&ndash;1/180 unanswered.</li>
-            <li><strong>Format fragility is severe:</strong> Across FDB v1.5 and two sealed benchmarks (Duplex-MPE, HumDial), adapters turn quiet rather than selectively resuming.</li>
+            <li><strong>Format fragility is severe:</strong> On FDB v1.5 and both sealed benchmarks (Duplex-MPE, HumDial), the pre-selected adapter (Cap2) turns quiet rather than selectively resuming; DPO2 resumes more only on HumDial (+13 pts).</li>
             <li><strong>Live state tracking remains open:</strong> 0/16 end-to-end systems solve identical-word announced shifts. Given the right tag, Moshi acts on it; when it has to write the tag itself while speaking, it loses track.</li>
           </ol>
         </div>
