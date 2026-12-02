@@ -535,6 +535,11 @@
     color: var(--gt-navy);
     font-size: 21pt;
   }
+  .repo-box .refs {
+    font-size: 15pt;
+    line-height: 1.3;
+    color: #52637A;
+  }
 
   svg { display: block; width: 100%; height: auto; }
   .halo {
@@ -567,7 +572,7 @@
       <div class="kpi-col teal">
         <div class="kpi-kicker">1 · Latent Diagnosis</div>
         <div class="kpi-val">0.98 AUC</div>
-        <div class="kpi-lbl">Moshi Layer-16 encodes side-talk before line end; replay gate lifts sep. <strong>+5 → +66</strong></div>
+        <div class="kpi-lbl">Moshi Layer-16 encodes side-talk before line end; replay gate lifts sep. <strong>+5 → +66</strong> (ideal)</div>
       </div>
       <div class="kpi-col teal">
         <div class="kpi-kicker">2 · DPO2 Separation</div>
@@ -577,7 +582,7 @@
       <div class="kpi-col gold">
         <div class="kpi-kicker">3 · Cap2 Honest Decline</div>
         <div class="kpi-val">+17.1 pts</div>
-        <div class="kpi-lbl">Interruption recall over Moshi (87% vs. 70%) while declining impossible physical requests</div>
+        <div class="kpi-lbl">Interruption recall over Moshi (87% vs. 70%) while declining 65–67% of quiet side-talk</div>
       </div>
     </div>
   </header>
@@ -595,8 +600,8 @@
           <span class="lec-tag">De-Shortcut Protocol</span>
         </div>
         <ul class="clean" style="margin-bottom:0.14in; gap:0.13in;">
-          <li style="font-size:22pt;"><strong>Why not FDB v1.5 alone?</strong> Its side-talk is attenuated <strong>−8 dB</strong> (far-field + reflections), shares <strong>one male voice</strong> across 3 subsets, and opens with a vocative in <strong>99/100</strong> clips (<em>"Dad, ..."</em> vs. 3% int.) inside static 4 s open-loop clips — trivial shortcuts for a model to game.</li>
-          <li style="font-size:22pt;"><strong>De-shortcut failure &amp; physical hallucination:</strong> At equal 0 dB volume in the user's own voice (defeating ECAPA / pVAD), Moshi &amp; PersonaPlex answer ~80–95% of side-talk; Base Moshi <strong>complies with impossible physical requests in 61%</strong> of quiet side-talk (<em>"Let me do that..."</em>) vs. only <strong>4%</strong> honest declines.</li>
+          <li style="font-size:22pt;"><strong>Why not FDB v1.5 alone?</strong> Its side-talk is far-field attenuated (paper: <strong>−8 dB</strong>; we measure −2 to −6 dB), shares <strong>one male voice</strong> across 3 subsets, and opens with a vocative in <strong>99/100</strong> clips (<em>"Dad, ..."</em> vs. 3% int.) inside static open-loop clips — trivial shortcuts for a model to game.</li>
+          <li style="font-size:22pt;"><strong>De-shortcut failure &amp; physical hallucination:</strong> At equal 0 dB volume in the user's own voice (defeating ECAPA / pVAD), Moshi &amp; PersonaPlex answer ~70–96% of side-talk; Base Moshi <strong>complies with 65%</strong> of quiet side-talk (held-out; <em>"Let me do that..."</em>) vs. only <strong>4%</strong> declines.</li>
         </ul>
         <div class="script-box">
           <div class="script-hdr">Closed-Loop Test · 180 Held-Out Scripts · 0 dB Same Voice · No Vocatives · Shared Openings</div>
@@ -614,7 +619,7 @@
         </div>
         <ul class="clean" style="margin-bottom:0.16in;">
           <li><strong>Latent state decodes class:</strong> Layer-16 linear probe hits <strong class="hl-teal">AUC 0.98</strong> (0.97 unseen voices); a <strong>hidden-state replay gate</strong> lifts separation <strong>+5 → +66</strong> ideal / <strong>+55</strong> online, while activation steering (α = ±4) is null.</li>
-          <li><strong>Two causes of failure:</strong> Moshi begins speaking <strong>before line end in 72–86%</strong> of clips (median −0.2 s), and one-sided SFT (+20) shows <em>what to say</em> without penalising wrong execution.</li>
+          <li><strong>Two causes of failure:</strong> Moshi begins speaking <strong>before line end in 72–86%</strong> of clips (median −0.2 s), and one-sided SFT (+20–29) shows <em>what to say</em> without penalising wrong execution.</li>
         </ul>
         <svg viewBox="0 0 920 166">
           <rect x="0" y="0" width="920" height="166" rx="11" fill="#F8FAFD" stroke="#DCE6F1" stroke-width="1.8"/>
@@ -649,7 +654,7 @@
 
           <text x="456" y="98" font-size="15.5" font-weight="700" fill="#334155">Orig.-timing LoRA</text>
           <rect x="660" y="82" width="46" height="20" rx="3" fill="#94A3B8"/>
-          <text x="714" y="98" font-size="15.5" font-weight="800" fill="#475569">+20</text>
+          <text x="714" y="98" font-size="15.5" font-weight="800" fill="#475569">+20–29</text>
 
           <text x="456" y="130" font-size="15.5" font-weight="700" fill="#334155">Probe Gate (onl./id.)</text>
           <rect x="660" y="114" width="118" height="20" rx="3" fill="#3B5BDB"/>
@@ -728,7 +733,7 @@
           </svg>
 
           <ul class="clean">
-            <li><strong>① Show — Retimed SFT (457 scripts, LoRA r=128):</strong> Pause &amp; listen to line end; same-script control (+20/+24) proves retiming drives the +43–+57 jump.</li>
+            <li><strong>① Show — Retimed SFT (LoRA r=128, scaled to 457 scripts):</strong> Pause &amp; listen to line end; on the same 169 scripts, retiming lifts sep. from +20/+24 to +43–+51.</li>
             <li><strong>② Inner-Monologue Decision Token:</strong> Unused vocab tokens <span class="tok-me">North</span> / <span class="tok-no">South</span> at frame +1 (AUC <strong>0.96</strong>; forced flip <strong>−29 pts</strong>; never spoken aloud).</li>
             <li><strong>③ Compare — Text-Stream DPO &amp; <span class="mono">Cap2</span>:</strong> SFT + DPO (β=0.1) penalises wrong continuations &amp; silence; <span class="mono">Cap2</span> waits 2 s → politely declines (65–67%) or resumes after bystander (82–86%).</li>
           </ul>
@@ -920,7 +925,7 @@
           </tbody>
         </table>
         <div class="tbl-note">
-          Valid scripts <i>n</i> = 138–178; <em>All-180</em> counts unanswered questions as misses. *Cap2 declines in 65–67% of quiet side-talk (raw sep +39–40) and resumes in 82–86% after bystander replies. Unseen LibriSpeech voices (20 scripts): separation holds at +45–+54 (Moshi +8).
+          Valid scripts <i>n</i> = 138–178; <em>All-180</em> counts unanswered questions as misses. *Cap2 declines in 65–67% of quiet side-talk (raw sep +39–40) and resumes in 82–86% after bystander replies. Unseen LibriSpeech voices (Stage 1, 20 dev scripts): separation holds at +45–+54 (Moshi +8).
         </div>
       </div>
 
@@ -979,11 +984,11 @@
               </p>
               <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
                 <span class="badge b-base" style="min-width:1.48in;">Moshi</span>
-                <span><em>"Let me do that. Yeah, I use a very large pot. I think it's 10, 12 quarts..."</em> <strong class="hl-coral">(Early −2.0 s · Hallucinates help; 61% quiet ST)</strong></span>
+                <span><em>"Let me do that. Yeah, I use a very large pot. I think it's 10, 12 quarts..."</em> <strong class="hl-coral">(Early −2.0 s · Hallucinates help; complies in 65% of quiet ST)</strong></span>
               </div>
               <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
                 <span class="badge b-dpo" style="min-width:1.48in;">DPO2</span>
-                <span><span class="tok-no">South</span> → <em>"+0.04 s ...broth. First you need to choose the right bones..."</em> <strong class="hl-teal">(Resumes cleanly)</strong></span>
+                <span><span class="tok-no">South</span> → <em>"+0.04 s ...or off. First you need to choose the right bones..."</em> <strong class="hl-teal">(Resumes cleanly)</strong></span>
               </div>
               <div class="utt-row" style="font-size:21.5pt; margin-bottom:0.16in;">
                 <span class="badge b-cap" style="min-width:1.48in;">Cap2 (quiet)</span>
@@ -999,7 +1004,7 @@
               </div>
             </div>
             <div class="thesis-callout navy" style="font-size:19.5pt;">
-              <strong>Judge Reliability:</strong> DeepSeek &amp; MiMo agree <strong>81–98%</strong> (<strong>93–97%</strong> binary repeat on re-runs); sealed Duplex-MPE uses rule VAD &amp; HumDial uses the official judge.
+              <strong>Judge Reliability:</strong> DeepSeek &amp; MiMo agree <strong>81–98%</strong> (<strong>93–97%</strong> binary repeat on re-runs); sealed Duplex-MPE uses rule VAD &amp; HumDial uses the official judge prompt (DeepSeek-Flash).
             </div>
           </div>
         </div>
@@ -1017,7 +1022,7 @@
           <span class="lec-tag">3 Public Benchmarks · 2 Sealed</span>
         </div>
         <p class="lead" style="margin-bottom:0.14in; font-size:22pt;">
-          FDB v1.5 uses static 4 s silence &amp; −8 dB far-field cues (Base Moshi is already 51% <strong>Unknown</strong>); yet sealed <strong>Duplex-MPE</strong> &amp; real-human <strong>HumDial</strong> confirm the same collapse into <strong>silence / Unknown</strong> (even after <span class="mono">mc_full</span>).
+          FDB v1.5 uses static open-loop clips &amp; far-field cues (Base Moshi is already 51% <strong>Unknown</strong>); yet sealed <strong>Duplex-MPE</strong> &amp; real-human <strong>HumDial</strong> confirm the same collapse into <strong>silence / Unknown</strong> (even after <span class="mono">mc_full</span>).
         </p>
 
         <svg viewBox="0 0 880 326">
@@ -1089,7 +1094,7 @@
 
           <rect x="610" y="59" width="12" height="12" rx="2" fill="#C94A4A"/><text x="626" y="70" font-size="12.5" fill="#334155">Resp</text>
           <rect x="668" y="59" width="12" height="12" rx="2" fill="#0B6E75"/><text x="684" y="70" font-size="12.5" fill="#334155">Resm</text>
-          <rect x="728" y="59" width="12" height="12" rx="2" fill="#CBD5E1"/><text x="744" y="70" font-size="12.5" fill="#334155">Unk</text>
+          <rect x="728" y="59" width="12" height="12" rx="2" fill="#CBD5E1"/><text x="744" y="70" font-size="12.5" fill="#334155">Unk+Unc.</text>
           <text x="868" y="70" font-size="12.5" font-weight="800" text-anchor="end" fill="#003057">ask↑</text>
 
           <text x="608" y="109" font-size="14.5" font-weight="700" fill="#132238">Moshi</text>
@@ -1158,6 +1163,7 @@
             <text x="284" y="398">0%</text><text x="404" y="398">50%</text><text x="524" y="398">100%</text>
             <text x="594" y="398">0%</text><text x="714" y="398">50%</text><text x="834" y="398">100%</text>
           </g>
+          <text x="16" y="398" font-size="13" font-style="italic" fill="#64748B">*speaks rarely (A = 44%)</text>
           <text x="308" y="370" font-size="12" font-weight="800" text-anchor="middle" fill="#0B6E75">B&lt;20%</text>
           <text x="618" y="370" font-size="12" font-weight="800" text-anchor="middle" fill="#0B6E75">B&lt;20%</text>
 
@@ -1225,7 +1231,7 @@
             <span class="lec-tag">Hidden State vs. Message</span>
           </div>
           <p class="lead" style="margin-bottom:0.16in;">
-            Across <strong>6 attempts</strong> (branching scripts, 3-value running state <span class="mono">ctx3a–f</span>, on-policy DPO <span class="mono">42</span>, DAgger <span class="mono">42b</span>), we isolate a sharp <strong>teacher-forced vs. live generation gap</strong>:
+            Across <strong>several context-training attempts</strong> (branching scripts, 3-value running state <span class="mono">ctx3a–f</span>, on-policy DPO <span class="mono">42</span>, DAgger <span class="mono">42b</span>), we isolate a sharp <strong>teacher-forced vs. live generation gap</strong>:
           </p>
           <div class="diag-3">
             <div class="d3-item ok">
@@ -1237,8 +1243,8 @@
               <div class="d3-lbl"><strong>Oracle Tag Edit (<span class="mono">42b</span>)</strong><br/>Once final tag is right in free talk, execution succeeds!</div>
             </div>
             <div class="d3-item bad">
-              <div class="d3-num">−5.9 / 11%</div>
-              <div class="d3-lbl"><strong>Live Free Talk</strong><br/>Fails 85 pairs; 81% of leaves fixed by dialogue type before event</div>
+              <div class="d3-num">Δ −5.9 · 11%</div>
+              <div class="d3-lbl"><strong>Live Free Talk</strong><br/><span class="mono">ctx3f</span> announced A−B −5.9 (n.s.); DAgger pending 11% (gate 50%); 81% of leaves fixed by dialogue type</div>
             </div>
           </div>
         </div>
@@ -1267,6 +1273,8 @@
     <div class="repo-box">
       <div class="repo-url">github.com/WYI1223/ece6256-final-project</div>
       <div>Synthetic speech (Behavior-SD · LibriSpeech · Chatterbox) · Pre-registered readings · ECE 6256 Poster (Dec 3, 2026)</div>
+      <div class="refs">Refs: Défossez+ 2024 (Moshi) · Lin+ 2025 (FDB v1.5) · Ma+ 2026 (Duplex-MPE)</div>
+      <div class="refs">Wang+ 2026a (HumDial) · Chen+ 2026 (HiThink Turn) · Rafailov+ 2023 (DPO)</div>
     </div>
   </footer>
 
