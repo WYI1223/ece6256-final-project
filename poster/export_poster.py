@@ -17,6 +17,9 @@ CHROME_CANDIDATES = [
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
 ]
 
 
@@ -24,7 +27,7 @@ def find_browser() -> str:
     for p in CHROME_CANDIDATES:
         if pathlib.Path(p).exists():
             return p
-    raise FileNotFoundError("Chrome or Edge not found in standard Windows locations.")
+    raise FileNotFoundError("Chrome or Edge not found in standard Windows or macOS locations.")
 
 
 def main() -> None:
