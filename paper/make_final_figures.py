@@ -233,13 +233,13 @@ FIG_HELDOUT_SVG = """<svg viewBox="0 0 1120 436">
 FIG_LIMITS_SVG = """<svg viewBox="0 0 1120 400">
   <!-- LEFT HALF: 3 External Public Benchmarks (stacked compactly inside x=0..465) -->
   <rect x="1" y="1" width="468" height="398" rx="10" fill="#F9FBFD" stroke="#D5E0EC" stroke-width="1.6"/>
-  <text x="235" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#003057">(a) Public Benchmarks: Format Collapse</text>
+  <text x="235" y="26" font-size="16" font-weight="800" text-anchor="middle" fill="#003057">(a) Public Benchmarks: Format Fragility</text>
 
   <!-- Sub-block 1: FDB v1.5 -->
   <text x="16" y="52" font-size="13.5" font-weight="800" fill="#003057">FDB v1.5 (talk_other, n=100)</text>
-  <rect x="305" y="41" width="10" height="10" rx="2" fill="#C94A4A"/><text x="318" y="50" font-size="11.5" fill="#334155">Resp</text>
-  <rect x="357" y="41" width="10" height="10" rx="2" fill="#0B6E75"/><text x="370" y="50" font-size="11.5" fill="#334155">Resm</text>
-  <rect x="411" y="41" width="10" height="10" rx="2" fill="#CBD5E1"/><text x="424" y="50" font-size="11.5" fill="#334155">Unk</text>
+  <rect x="293" y="41" width="10" height="10" rx="2" fill="#C94A4A"/><text x="306" y="50" font-size="11.5" fill="#334155">Resp</text>
+  <rect x="343" y="41" width="10" height="10" rx="2" fill="#0B6E75"/><text x="356" y="50" font-size="11.5" fill="#334155">Resm</text>
+  <rect x="395" y="41" width="10" height="10" rx="2" fill="#CBD5E1"/><text x="408" y="50" font-size="11.5" fill="#334155">Unk+Unc.</text>
   <!-- bar width 365 (x=86..451) -->
   <text x="16" y="76" font-size="12.5" font-weight="700" fill="#132238">Moshi</text>
   <rect x="86" y="62" width="91.2" height="18" fill="#C94A4A"/><text x="131" y="75" font-size="11" font-weight="800" text-anchor="middle" fill="#FFF">25%</text>
@@ -280,6 +280,7 @@ FIG_LIMITS_SVG = """<svg viewBox="0 0 1120 400">
 
   <!-- Sub-block 3: HumDial (Sealed, Real Human) -->
   <text x="16" y="294" font-size="13.5" font-weight="800" fill="#003057">HumDial Sealed · Human (talk_to_others 100 | ask 300)</text>
+  <text x="86" y="309" font-size="10.5" fill="#64748B">grey = Unknown + uncertain; Δ = Unknown only</text>
   <text x="450" y="309" font-size="11" font-weight="800" text-anchor="end" fill="#003057">ask↑</text>
 
   <!-- bar width 310 (x=86..396) -->

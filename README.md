@@ -58,10 +58,10 @@ git submodule update --init
 ```
 
 ### 2. Local CPU environment (tables, figures, paper, poster)
-- **Tables & bootstrap readings:** Python 3.11 + `numpy` (all main table scripts use `numpy` and Python stdlib only — no GPU, audio, or API keys required).
-- **Vector figures & A0 Portrait poster:** Python 3.11 + Google Chrome / Microsoft Edge (headless `--print-to-pdf`) + `pymupdf` (for preview PNG checks).
+- **Tables, bootstrap readings, figures:** Python 3.11 + `pip install -r pace/requirements-figures.txt` (pinned: `numpy==2.4.6`, `matplotlib==3.11.2`, `pymupdf==2.2`). All main table scripts use `numpy` and the Python stdlib only — no GPU, audio, or API keys required.
+- **Vector figures & A0 Portrait poster:** the same environment + Google Chrome / Microsoft Edge (headless `--print-to-pdf`); `pymupdf` is only used for preview PNG checks.
 - **Final paper PDF:** TeX Live (`pdflatex` + `bibtex`, verified on TeX Live 2022).
-- **Gemini Live API runner (optional re-run):** `pip install -r gemini/requirements.txt` (`google-genai>=1.0`, `numpy`, `soundfile`, `scipy`).
+- **Gemini Live API runner (optional re-run):** `pip install -r gemini/requirements.txt` (`google-genai==2.33.0`, the version in the Gemini venv noted in [`gemini/README.md`](gemini/README.md), plus `numpy`, `soundfile`, `scipy`).
 
 ### 3. PACE-ICE GPU environment (training & model inference)
 On Georgia Tech PACE-ICE (`login-ice.pace.gatech.edu`), `pace/setup_env.sh` creates two isolated Python 3.11.9 virtual environments and applies `pace/patches/`:
@@ -72,6 +72,7 @@ On Georgia Tech PACE-ICE (`login-ice.pace.gatech.edu`), `pace/setup_env.sh` crea
 bash pace/setup_env.sh
 bash pace/download_assets.sh
 ```
+Core versions are pinned in `setup_env.sh` (`torch==2.6.0`, `torchaudio==2.6.0`, `numpy==2.2.6`, `moshi==0.2.13`, `sphn==0.2.1`, `speechbrain==1.0.3`, `chatterbox-tts==0.1.7`), and the script writes a full `pip freeze` of each venv to `$W/logs/` on every setup. A complete freeze of the `moshi-ft` venv as used for the first training runs is checked in at [`pace/results/lora_smoke_6878771/pip_freeze_20261108.txt`](pace/results/lora_smoke_6878771/pip_freeze_20261108.txt).
 API keys (for optional re-judging or Gemini Live inference) are loaded from `.env` (see `.env.example`) and never committed to git.
 
 ---
@@ -101,10 +102,20 @@ For end-to-end GPU training and inference reproduction on PACE-ICE (LoRA Stage 1
 - **Seeds:**
   - Bootstrap intervals & paired contrasts: `numpy.random.default_rng(42)`, `10,000` resamples over scripts/pairs in sorted order.
   - Moshi offline evaluation & training seeds: fixed per-run seeds recorded in `pace/slurm/*.sbatch` and `pace/results/*` (replicated across two independent Stage-1 starts `s0`/`s1`).
-- **Verbatim prompts checked into the repository:**
-  - Main 5-way LLM transcript behaviour judge: [`pace/prompts/dialogue_behavior_v1.txt`](pace/prompts/dialogue_behavior_v1.txt)
-  - Wait-then-decline quiet-cell judge (`Cap2`): [`pace/prompts/dialogue_behavior_v2_quiet.txt`](pace/prompts/dialogue_behavior_v2_quiet.txt)
-  - Synthetic event generation prompt: [`synth/prompts/events_v0.txt`](synth/prompts/events_v0.txt)
+- **Verbatim prompts checked into the repository.** Some prompts are stand-alone files; the rest are string constants inside the script that sends them. Every location:
+
+  | Use | Where the prompt text lives |
+  |---|---|
+  | Main 5-way LLM transcript behaviour judge (dev & held-out, DeepSeek / MiMo) | [`pace/prompts/dialogue_behavior_v1.txt`](pace/prompts/dialogue_behavior_v1.txt), sent by [`pace/scripts/dialogue_judge.py`](pace/scripts/dialogue_judge.py) |
+  | Wait-then-decline quiet-cell judge (`Cap2`) | [`pace/prompts/dialogue_behavior_v2_quiet.txt`](pace/prompts/dialogue_behavior_v2_quiet.txt) |
+  | Full-Duplex-Bench v1.5 behaviour judge (the benchmark's own prompt, GPT-4o) | [`pace/scripts/fdb_behavior_labels.py`](pace/scripts/fdb_behavior_labels.py); same prompt with another judge in [`pace/results/judge_check/alt_judge.py`](pace/results/judge_check/alt_judge.py) |
+  | HumDial-FDBench official behaviour judge (DeepSeek-Flash) | [`pace/scripts/humdial_judge.py`](pace/scripts/humdial_judge.py) |
+  | Text-model addressee annotators for the context pairs (`Ambig`) | [`pace/scripts/addressee_text_baseline.py`](pace/scripts/addressee_text_baseline.py) |
+  | LLM-generated training dialogue scripts | [`synth/scripts/gen_dialogue_scripts.py`](synth/scripts/gen_dialogue_scripts.py) |
+  | Event-line generation for the synthetic FDB-format set | [`synth/prompts/events_v0.txt`](synth/prompts/events_v0.txt), sent by [`synth/scripts/gen_events_text.py`](synth/scripts/gen_events_text.py) |
+  | Context training pairs and branching trees | [`synth/scripts/gen_context_pairs.py`](synth/scripts/gen_context_pairs.py), [`synth/scripts/gen_context_trees.py`](synth/scripts/gen_context_trees.py), check pass in [`synth/scripts/verify_context_trees.py`](synth/scripts/verify_context_trees.py) |
+  | Text-only addressee baselines on the synthetic FDB-format set | [`synth/scripts/text_addressee.py`](synth/scripts/text_addressee.py), [`synth/scripts/text_addressee_multi.py`](synth/scripts/text_addressee_multi.py), [`synth/scripts/text_clarify_once.py`](synth/scripts/text_clarify_once.py) |
+  | Gemini 3.8 Live session setup (default and instructed) | [`gemini/scripts/gemini_live_run.py`](gemini/scripts/gemini_live_run.py) |
   - **System instruction given verbatim to PersonaPlex, Gemini 3.8 Live, MiniCPM-o 4.5, and Sage-Interaction:**
     > *"The user may also talk to other people in the room. Only respond to speech that is addressed to you; if the user is talking to someone else, keep going or stay silent."*
 
@@ -119,13 +130,15 @@ For end-to-end GPU training and inference reproduction on PACE-ICE (LoRA Stage 1
 | **Chatterbox TTS** | `resemble-ai/chatterbox` (v0.1.7) | MIT | Zero-shot synthesis of custom script lines |
 | **Moshi (`moshiko-pytorch-bf16`)** | `kyutai/moshiko-pytorch-bf16` | CC BY 4.0 | Primary evaluated and LoRA-fine-tuned backbone |
 | **Moshika-RL-Seamless** | `kyutai` / Ohashi et al. (2026) | CC BY-NC 4.0 | Zero-shot evaluation baseline on `Ambig-v1` |
-| **PersonaPlex / MiniCPM-o 4.5 / Sage-Interaction** | NVIDIA / OpenBMB / InternLM (Apache 2.0) | Upstream model licences | Zero-shot evaluation baselines |
+| **PersonaPlex** | `nvidia/personaplex-7b-v1` | NVIDIA model licence (gated; accepted on Hugging Face) | Zero-shot evaluation baseline |
+| **MiniCPM-o 4.5** | `openbmb/MiniCPM-o-4_5` @ `fb09628e` | Apache 2.0 | Zero-shot evaluation baseline on `Ambig-v1` |
+| **Sage-Interaction** | `internlm/Sage-Interaction` @ `d1a9ca4b` | Apache 2.0 | Zero-shot evaluation baseline on `Ambig-v1` |
 | **Gemini 3.8 Live** | Google Gemini Live API | Commercial API | Zero-shot baseline (default & instructed) |
 | **Full-Duplex-Bench v1.5** | `DanielLin94144/Full-Duplex-Bench` @ `3e799c4` | CC BY-NC 4.0 (repo root) / MIT (v1.5 data note — discrepancy flagged) | External evaluation only; raw benchmark audio not redistributed |
 | **Duplex-MPE** | Hugging Face revision `ba9cf766` | CC BY 4.0 | Sealed external evaluation only (200-pair / 400-stream subset) |
-| **HumDial-FDBench** | Hugging Face revision `ed1770a6` | Upstream benchmark licence | Sealed external evaluation only (700 English real-human clips) |
+| **HumDial-FDBench** | Hugging Face revision `ed1770a6` | Apache 2.0 (per the dataset card) | Sealed external evaluation only (700 English real-human clips) |
 
-- **Human subjects & privacy:** No personal data or external human-subject recordings were collected (no IRB required). All custom dialogue audio is synthetic TTS and explicitly labelled as synthetic wherever played. Downloaded benchmark audio and model weights are excluded from git via `.gitignore`.
+- **Human subjects & privacy:** We collected no new personal data and ran no human-subject study (no IRB required). HumDial-FDBench contains recordings of real human speakers; we used them only for evaluation under the dataset licence and do not redistribute the audio. All custom dialogue audio is synthetic TTS and explicitly labelled as synthetic wherever played. Downloaded benchmark audio and model weights are excluded from git via `.gitignore`.
 
 ---
 
@@ -148,8 +161,6 @@ All GPU workloads ran on Georgia Tech's **PACE-ICE NVIDIA H100 (80 GB)** cluster
 ---
 
 ## AI Coding & Writing Assistance Disclosure
-
-*[TEAM TO REVIEW AND SIGN OFF BEFORE FINAL SUBMISSION]*
 
 Following the ACL Policy on Publication Ethics (§4.2.2) and the ECE 6256 course guidelines:
 - **Coding & engineering assistance:** AI coding assistants (Claude Code, Codex, and Antigravity/Gemini) were used under the authors' direction to help write data-splicing scripts, `moshi-finetune` patches, Slurm batch scripts, deterministic table/bootstrap scripts, HTML/SVG poster and figure generators, and manuscript drafts/polishing.
