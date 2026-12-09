@@ -157,7 +157,7 @@ All pre-registered in-format contrasts hold. On the held-out scripts, \textsc{DP
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
   \item \textbf{Main gain vs.\ Stage-1 silence (2 starts):} Stage~1 learns restraint (3--14\% side-talk) only by falling silent on 30--38/180 ordinary questions. \textsc{DPO2} recovers \textbf{$+30.7$ [$+24.4$, $+36.9$]} pts all-180 recall (74\%/81\% vs.\ 49\%/45\%) and cuts unanswered questions to \textbf{1 and 0/180}, keeping side-talk at 3--16\% (resuming in 80--86\%).
   \item \textbf{Preference attribution:} Against \textsc{SFT3} (same start, 1k steps, clean data, no DPO), \textsc{DPO2} gains \textbf{$+15.6$ [$+6.9$, $+24.2$]} pts all-180 recall and cuts unanswered questions from 18 to 1/180.
-  \item \textbf{Against instructed Gemini~3.8~Live:} Mean \textsc{DPO2} separation is \emph{equivalent} within $\pm 8$~pts (\textbf{$+0.3$ [$-6.3$, $+6.9$]}: 70.8 vs.\ 69.9) via lower related side-talk (11--16\% vs.\ 35--45\%), \emph{but} trails by \textbf{$-12.8$ [$-19.0$, $-6.5$]} pts all-180 recall (78\% vs.\ 91\%).
+  \item \textbf{Against instructed Gemini~3.8~Live:} Mean \textsc{DPO2} separation is \emph{equivalent} within $\pm 8$~pts (\textbf{$+0.3$ [$-6.3$, $+6.9$]}, paired on the 173 scripts valid for all three runs; unpaired 70.8 vs.\ 69.9) via lower related side-talk (11--16\% vs.\ 35--45\%), \emph{but} trails by \textbf{$-12.8$ [$-19.0$, $-6.5$]} pts all-180 recall (78\% vs.\ 91\%).
   \item \textbf{Early-start rebound \& rollout trade-off:} Restoring answering via \textsc{DPO2} pushes early starts back up ($+8.7$ [$+0.7$, $+16.7$] vs.\ \textsc{SFT3}; 15--25\% vs.\ 0\% for Gemini). Own-rollout negatives (\textsc{Roll}) cut early starts \textbf{$-11.3$ [$-18.5$, $-4.2$]} (to 14\%) at a $-6.9$ [$-15.0$, $+0.8$] recall trade-off.
   \item \textbf{Wait-then-decline (\textsc{Cap2}, 2 starts):} Both starts pass all 5 checks (82--86\% resume after bystander reply; 3--4\% talk-over; 65--67\% quiet decline at median 2.08--2.12~s; 0/180 unanswered) and beat Moshi by \textbf{$+17.1$ [$+10.1$, $+24.3$]} pts all-180 recall (87\% vs.\ 70\%), trading silence for polite refusal.
 \end{itemize}
@@ -166,10 +166,10 @@ All pre-registered in-format contrasts hold. On the held-out scripts, \textsc{DP
 \label{sec:ablations}
 
 Four controlled dev-set ablations isolate why each piece is needed (details in Appendix~\ref{sec:app_dev}):
-(1)~\textbf{Retiming vs.\ script selection:} Training with \emph{original timing} on the exact same 169 scripts used by Stage~1 gives separation $+20$ and $+24$ across two seeds, whereas retimed targets on the same scripts reach $+43$ to $+51$ ($+20$ to $+28$~pts paired gain), proving the gain comes from retiming rather than script filtering.
+(1)~\textbf{Retiming vs.\ script selection:} Training with \emph{original timing} on the exact same 169 scripts used by Stage~1 gives separation $+20$ and $+24$ across two seeds, whereas retimed targets on the same scripts reach $+43$ to $+51$ ($+20$ to $+28$~pts paired gain, same seed, on scripts valid for both), proving the gain comes from retiming rather than script filtering.
 (2)~\textbf{Decision token causal control:} On valid dev scripts, $p_{\text{me}}$ achieves \textbf{AUC~0.96} [0.92, 0.99] (0.95 at fixed end frame; 0.95 unseen voices; never recognised in speech). Forcing \texttt{South} instead of \texttt{North} on interruptions lowers response rate by \textbf{$-29$ [$-42$, $-15$]} points ($68\%\to39\%$), and forcing \texttt{North} on side-talk raises it by $+20$ [$+11$, $+30$] ($8\%\to28\%$)---direct causal influence, though not a hard switch.
 (3)~\textbf{Decision $\times$ execution decomposition:} Writing interruption response as $R_{\text{int}} = p\,e + (1-p)\,e_0$ (where $p$ is the share tagged \texttt{North} and $e$ is the share of those answered), Stage~1 (457~s0) sits at $p=0.81, e=0.75$ ($R_{\text{int}}=65\%$); 1k extra SFT steps raise decision $p\to0.92$ while leaving execution flat ($e=0.77$, $R_{\text{int}}=70\%$); adding the DPO term raises execution \textbf{$e\to0.88$} at the same $p=0.93$ ($R_{\text{int}}=86\%$).
-(4)~\textbf{Preference pair ablation:} Training DPO with \emph{only} no-answer pairs cures silence (0/60 unanswered) and keeps early starts low (7\%), but drops interruption recall over all 60 dev scripts by 23.3 [$+10.8$, $+35.8$] points below full 3-pair \textsc{DPO2} (69\% vs.\ 86\%); conversely, interruption/side-talk pairs \emph{without} no-answer pairs worsen silence (16--19/60) and show zero pooled gain over SFT ($-0.5$ [$-12.5$, $+12.0$]). All three pair types work jointly.
+(4)~\textbf{Preference pair ablation:} Training DPO with \emph{only} no-answer pairs cures silence (0/60 unanswered) and keeps early starts low (7\%), but drops interruption recall over all 60 dev scripts by 23.3 [$+10.8$, $+35.8$] points below full 3-pair \textsc{DPO2} (62\% vs.\ 85\%); conversely, interruption/side-talk pairs \emph{without} no-answer pairs worsen silence (16--19/60) and show zero pooled gain over SFT ($-0.5$ [$-12.5$, $+12.0$]). All three pair types work jointly.
 
 \section{Generalisation Boundaries: Format and Context}
 \label{sec:limits_exp}
@@ -318,7 +318,6 @@ Compute was provided by Georgia Tech's PACE-ICE GPU cluster.
 \section{Team Contribution Statement}
 \label{sec:contrib}
 
-\emph{[TEAM TO CONFIRM FINAL ONE-LINE CRediT ROLES BEFORE SUBMISSION]}
 \begin{itemize}
   \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
   \item \textbf{Weiyi Sun:} Project conception, experimental design and pre-registration, PACE-ICE training/evaluation execution (LoRA, DPO, external sealed benchmarks, context-training diagnostics), repository maintenance, paper and poster drafting.
@@ -367,10 +366,10 @@ Retimed + Token, 169 scripts (s0/s1) & 58 / 57 & 7 / 12 & 12 / 15 & 4 / 13 & 8 /
 Retimed + Token, 229 scripts (s0) & 76 & 10 & 16 & 12 & 16 & 53 & $+63$ [$+51$, $+74$] & 4 \\
 Retimed + Token, 457 scripts (s0/s1) & 65 / 78 & 5 / 4 & 15 / 16 & 10 / 5 & 18 / 16 & 47 / 47 & $+53$ / $+67$ & 12 / 11 \\
 \midrule
-Stage 2 SFT Control (s0/s1) & 70 / 83 & 4 / 4 & 9 / 11 & 3 / 5 & 8 / 10 & 48 / 49 & $+65$ / $+75$ & 9 / 9 \\
-Stage 2 DPO w/o no-ans.\ pairs (s0/s1) & 86 / 73 & 5 / 12 & 14 / 17 & 6 / 10 & 13 / 11 & 44 / 41 & $+77$ / $+61$ & 16 / 19 \\
-Stage 2 DPO no-ans.\ only (\texttt{dpo2n}, s0) & 69 & 5 & 15 & 4 & 15 & 55 & $+59$ [$+47$, $+70$] & 0 \\
-Stage 2 \textsc{DPO2} full 3-pair (s0/s1) & 86 / 86 & 4 / 5 & 12 / 31 & 4 / 7 & 8 / 21 & 55 / 55 & $+79$ / $+70$ & 0 / 0 \\
+Stage 2 SFT Control (s0/s1) & 70 / 83 & 3 / 7 & 7 / 4 & 4 / 8 & 8 / 11 & 49 / 49 & $+65$ / $+75$ & 9 / 10 \\
+Stage 2 DPO w/o no-ans.\ pairs (s0/s1) & 86 / 73 & 5 / 10 & 14 / 16 & 6 / 5 & 14 / 17 & 44 / 41 & $+77$ / $+61$ & 16 / 19 \\
+Stage 2 DPO no-ans.\ only (\texttt{dpo2n}, s0) & 69 & 11 & 7 & 7 & 12 & 54 & $+59$ [$+46$, $+71$] & 0 \\
+Stage 2 \textsc{DPO2} full 3-pair (s0/s1) & 86 / 86 & 2 / 6 & 14 / 31 & 2 / 4 & 10 / 22 & 59 / 58 & $+79$ / $+70$ & 0 / 0 \\
 \bottomrule
 \end{tabular}
 \caption{Development-set summary ($N=60$ scripts; printed by \texttt{paper/make\_tables.py}), showing baselines, same-script original-timing control, data scaling, and Stage-2 ablations.}
@@ -379,19 +378,21 @@ Stage 2 \textsc{DPO2} full 3-pair (s0/s1) & 86 / 86 & 4 / 5 & 12 / 31 & 4 / 7 & 
 
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{lrrl}
+\setlength{\tabcolsep}{1.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrll}
 \toprule
-Gate Rule (55 dev) & Int. & Side & Sep.\ (95\% CI) \\
+Rule & Int. & Side & Sep.\ ideal & Sep.\ online \\
+ & id./on. & id./on. & (95\% CI) & (95\% CI) \\
 \midrule
-Always A (Moshi) & 81 & 76 & $+5$ [$-7$, $+16$] \\
-Probe, id./on. & 74/76 & 8/21 & $+66$/$+55$ [$+45$, $+66$] \\
-Oracle, id./on. & 81/81 & 6/20 & $+75$/$+61$ [$+51$, $+71$] \\
-Random, id./on. & 23/50 & 20/31 & $+2$/$+19$ [$+8$, $+30$] \\
-Whisp.+BoW, id./on. & 77/76 & 15/25 & $+62$/$+51$ [$+39$, $+63$] \\
+Always A & 81/81 & 76/76 & $+5$ [$-7$, $+16$] & $+5$ [$-7$, $+16$] \\
+Probe & 74/76 & 8/21 & $+66$ [$+54$, $+77$] & $+55$ [$+45$, $+66$] \\
+Oracle & 81/81 & 6/20 & $+75$ [$+65$, $+85$] & $+61$ [$+51$, $+71$] \\
+Random & 23/50 & 20/31 & $+2$ [$-3$, $+8$] & $+19$ [$+8$, $+30$] \\
+Whisp.+BoW & 77/76 & 15/25 & $+62$ [$+51$, $+73$] & $+51$ [$+39$, $+63$] \\
 \bottomrule
-\end{tabular}
-\caption{Diagnostic replay-gate comparison on 55 valid dev scripts (timeline boundaries given).}
+\end{tabular}}
+\caption{Diagnostic replay-gate comparison on 55 valid dev scripts (timeline boundaries given). Always A = ungated Moshi. All rows, including Always A, come from one separate replay run judged in a single pass, so Always A differs slightly from the Moshi row of Table~\ref{tab:dev} (Int.\ 81 vs.\ 85).}
 \label{tab:gate}
 \end{table}
 
